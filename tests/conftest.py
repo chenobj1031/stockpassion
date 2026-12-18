@@ -23,6 +23,13 @@ TENCENT_PROXY_003011 = FIXTURE_DIR / "tencent_proxy_sz003011_qfq_2024.json"
 SINA_PAGE1 = FIXTURE_DIR / "sina_hs_a_page1.json"
 CALENDAR_2023_2026 = FIXTURE_DIR / "calendar_ths_1A0001_2023_2026.json"
 
+# B1：003011 真实样本（2026-12-19 抓取）
+THS_003011_RAW = {
+    year: FIXTURE_DIR / f"ths_hs_003011_00_{year}.js" for year in (2023, 2024, 2025, 2026)
+}
+THS_003011_FORWARD_2024 = FIXTURE_DIR / "ths_hs_003011_01_2024.js"
+CORPORATE_ACTIONS_003011 = FIXTURE_DIR / "corporate_actions_003011_2023_2026.json"
+
 PILOT_DIR = REPO_ROOT / "pilot"
 UNIVERSE_SNAPSHOT = PILOT_DIR / "universe_snapshot_20261219.csv"
 UNIVERSE_META = PILOT_DIR / "universe_snapshot_20261219.meta.json"
@@ -91,3 +98,18 @@ def universe_meta() -> dict:
 @pytest.fixture(scope="session")
 def pilot_payload() -> dict:
     return json.loads(read_text(PILOT_50))
+
+
+@pytest.fixture(scope="session")
+def ths_003011_raw_texts() -> dict[int, str]:
+    return {year: read_text(path) for year, path in THS_003011_RAW.items()}
+
+
+@pytest.fixture(scope="session")
+def ths_003011_forward_2024_text() -> str:
+    return read_text(THS_003011_FORWARD_2024)
+
+
+@pytest.fixture(scope="session")
+def corporate_actions_003011_payload() -> dict:
+    return json.loads(read_text(CORPORATE_ACTIONS_003011))
