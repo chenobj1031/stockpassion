@@ -16,9 +16,15 @@ from datetime import date
 from pathlib import Path
 
 from stockpassion.calendar import TradingCalendar
-from stockpassion.models import VALID_ADJUST, DailyBar
+from stockpassion.models import (
+    ADJUST_FORWARD,
+    VALID_ADJUST,
+    AdjustedBar,
+    CorporateAction,
+    DailyBar,
+)
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -52,6 +58,80 @@ CREATE TABLE IF NOT EXISTS schema_meta (
 )
 """
 
+# v2 新增（只做加法，不重建旧表）：
+# corporate_actions 存除权除息事件；bars_qfq 存由 raw + 公司行为派生的前复权价。
+_CORPORATE_ACTIONS_DDL = """
+CREATE TABLE IF NOT EXISTS corporate_actions (
+    code                    TEXT NOT NULL,
+    ex_date                 TEXT NOT NULL,
+    action_type             TEXT NOT NULL CHECK (
+        action_type IN ('cash_dividend', 'bonus_share', 'transfer_share', 'rights_issue')),
+    cash_dividend_per_share REAL,
+    share_ratio             REAL,
+    rights_price            REAL,
+    rights_ratio            REAL,
+    announcement_date       TEXT,
+    announcement_id         TEXT NOT NULL,
+    announcement_source     TEXT NOT NULL,
+    announcement_url        TEXT,
+    total_shares            INTEGER,
+    repurchase_shares       INTEGER,
+    dividend_base_shares    INTEGER,
+    total_cash_dividend     REAL,
+    note                    TEXT,
+    PRIMARY KEY (code, ex_date, action_type),
+    CHECK (
+        (action_type = 'cash_dividend' AND cash_dividend_per_share IS NOT NULL)
+        OR (action_type IN ('bonus_share', 'transfer_share') AND share_ratio IS NOT NULL)
+        OR (action_type = 'rights_issue' AND rights_price IS NOT NULL AND rights_ratio IS NOT NULL)
+    )
+)
+"""
+
+_BARS_QFQ_DDL = """
+CREATE TABLE IF NOT EXISTS bars_qfq (
+    code            TEXT NOT NULL,
+    trade_date      TEXT NOT NULL,
+    basis_date      TEXT NOT NULL,
+    open            REAL NOT NULL,
+    high            REAL NOT NULL,
+    low             REAL NOT NULL,
+    close           REAL NOT NULL,
+    formula_version TEXT NOT NULL,
+    PRIMARY KEY (code, trade_date, basis_date)
+)
+"""
+
+_ACTION_COLUMNS = (
+    "code",
+    "ex_date",
+    "action_type",
+    "cash_dividend_per_share",
+    "share_ratio",
+    "rights_price",
+    "rights_ratio",
+    "announcement_date",
+    "announcement_id",
+    "announcement_source",
+    "announcement_url",
+    "total_shares",
+    "repurchase_shares",
+    "dividend_base_shares",
+    "total_cash_dividend",
+    "note",
+)
+
+_QFQ_COLUMNS = (
+    "code",
+    "trade_date",
+    "basis_date",
+    "open",
+    "high",
+    "low",
+    "close",
+    "formula_version",
+)
+
 _BAR_COLUMNS = (
     "code",
     "trade_date",
@@ -79,16 +159,24 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    """建表并记录 schema 版本；幂等。"""
+    """建表并记录 schema 版本；幂等、只做加法（v1 -> v2 只新增两张表）。"""
     with conn:
         conn.execute(_BARS_DDL)
         conn.execute(_TRADING_DAYS_DDL)
         conn.execute(_SCHEMA_META_DDL)
+        conn.execute(_CORPORATE_ACTIONS_DDL)
+        conn.execute(_BARS_QFQ_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (str(SCHEMA_VERSION),),
         )
+
+
+def get_schema_version(conn: sqlite3.Connection) -> str | None:
+    row = conn.execute(
+        "SELECT value FROM schema_meta WHERE key = 'schema_version'").fetchone()
+    return row[0] if row else None
 
 
 def upsert_bars(conn: sqlite3.Connection, bars: Iterable[DailyBar]) -> int:
@@ -227,3 +315,238 @@ def load_trading_days(conn: sqlite3.Connection) -> TradingCalendar:
         (date.fromisoformat(row["day"]) for row in rows),
         source=", ".join(sorted(sources)),
     )
+
+
+# ---------- corporate_actions（v2） ----------
+
+def upsert_corporate_actions(
+    conn: sqlite3.Connection, actions: Iterable[CorporateAction]) -> int:
+    """幂等写入公司行为，唯一键 (code, ex_date, action_type)。"""
+    rows = []
+    for action in actions:
+        action.validate()
+        rows.append(
+            (
+                action.code,
+                action.ex_date.isoformat(),
+                action.action_type,
+                action.cash_dividend_per_share,
+                action.share_ratio,
+                action.rights_price,
+                action.rights_ratio,
+                action.announcement_date.isoformat() if action.announcement_date else None,
+                action.announcement_id,
+                action.announcement_source,
+                action.announcement_url,
+                action.total_shares,
+                action.repurchase_shares,
+                action.dividend_base_shares,
+                action.total_cash_dividend,
+                action.note,
+            )
+        )
+    if not rows:
+        return 0
+    placeholders = ", ".join("?" for _ in _ACTION_COLUMNS)
+    sql = (
+        f"INSERT INTO corporate_actions ({', '.join(_ACTION_COLUMNS)}) "
+        f"VALUES ({placeholders}) "
+        "ON CONFLICT(code, ex_date, action_type) DO UPDATE SET "
+        + ", ".join(f"{col} = excluded.{col}" for col in _ACTION_COLUMNS[3:])
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def _action_where(
+    *,
+    code: str | None,
+    start: date | None,
+    end: date | None,
+) -> tuple[str, list]:
+    clauses: list[str] = []
+    params: list = []
+    if code is not None:
+        clauses.append("code = ?")
+        params.append(code)
+    if start is not None:
+        clauses.append("ex_date >= ?")
+        params.append(start.isoformat())
+    if end is not None:
+        clauses.append("ex_date <= ?")
+        params.append(end.isoformat())
+    return (" WHERE " + " AND ".join(clauses)) if clauses else "", params
+
+
+def query_corporate_actions(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    start: date | None = None,
+    end: date | None = None,
+) -> list[CorporateAction]:
+    where, params = _action_where(code=code, start=start, end=end)
+    sql = (
+        f"SELECT {', '.join(_ACTION_COLUMNS)} FROM corporate_actions{where} "
+        "ORDER BY code, ex_date, action_type"
+    )
+    return [
+        CorporateAction(
+            code=row["code"],
+            ex_date=date.fromisoformat(row["ex_date"]),
+            action_type=row["action_type"],
+            cash_dividend_per_share=row["cash_dividend_per_share"],
+            share_ratio=row["share_ratio"],
+            rights_price=row["rights_price"],
+            rights_ratio=row["rights_ratio"],
+            announcement_date=(
+                date.fromisoformat(row["announcement_date"])
+                if row["announcement_date"] else None
+            ),
+            announcement_id=row["announcement_id"],
+            announcement_source=row["announcement_source"],
+            announcement_url=row["announcement_url"],
+            total_shares=row["total_shares"],
+            repurchase_shares=row["repurchase_shares"],
+            dividend_base_shares=row["dividend_base_shares"],
+            total_cash_dividend=row["total_cash_dividend"],
+            note=row["note"],
+        )
+        for row in conn.execute(sql, params)
+    ]
+
+
+def count_corporate_actions(conn: sqlite3.Connection, *, code: str | None = None) -> int:
+    where, params = _action_where(code=code, start=None, end=None)
+    return int(conn.execute(
+        f"SELECT COUNT(*) FROM corporate_actions{where}", params).fetchone()[0])
+
+
+def corporate_actions_digest(conn: sqlite3.Connection, *, code: str | None = None) -> str:
+    where, params = _action_where(code=code, start=None, end=None)
+    sql = (
+        f"SELECT {', '.join(_ACTION_COLUMNS)} FROM corporate_actions{where} "
+        "ORDER BY code, ex_date, action_type"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql, params):
+        line = "|".join(repr(row[col]) for col in _ACTION_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+# ---------- bars_qfq（v2 派生表） ----------
+
+def upsert_bars_qfq(conn: sqlite3.Connection, bars: Iterable[AdjustedBar]) -> int:
+    """幂等写入前复权派生价，唯一键 (code, trade_date, basis_date)。"""
+    rows = []
+    for bar in bars:
+        if bar.adjust != ADJUST_FORWARD:
+            raise ValueError(f"bars_qfq 只接受前复权派生结果，收到 adjust={bar.adjust!r}")
+        bar.validate()
+        rows.append(
+            (
+                bar.code,
+                bar.trade_date.isoformat(),
+                bar.basis_date.isoformat(),
+                bar.open,
+                bar.high,
+                bar.low,
+                bar.close,
+                bar.formula_version,
+            )
+        )
+    if not rows:
+        return 0
+    placeholders = ", ".join("?" for _ in _QFQ_COLUMNS)
+    sql = (
+        f"INSERT INTO bars_qfq ({', '.join(_QFQ_COLUMNS)}) VALUES ({placeholders}) "
+        "ON CONFLICT(code, trade_date, basis_date) DO UPDATE SET "
+        + ", ".join(f"{col} = excluded.{col}" for col in _QFQ_COLUMNS[3:])
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def _qfq_where(
+    *,
+    code: str | None,
+    basis_date: date | None,
+    start: date | None,
+    end: date | None,
+) -> tuple[str, list]:
+    clauses: list[str] = []
+    params: list = []
+    if code is not None:
+        clauses.append("code = ?")
+        params.append(code)
+    if basis_date is not None:
+        clauses.append("basis_date = ?")
+        params.append(basis_date.isoformat())
+    if start is not None:
+        clauses.append("trade_date >= ?")
+        params.append(start.isoformat())
+    if end is not None:
+        clauses.append("trade_date <= ?")
+        params.append(end.isoformat())
+    return (" WHERE " + " AND ".join(clauses)) if clauses else "", params
+
+
+def query_bars_qfq(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    basis_date: date | None = None,
+    start: date | None = None,
+    end: date | None = None,
+) -> list[AdjustedBar]:
+    where, params = _qfq_where(code=code, basis_date=basis_date, start=start, end=end)
+    sql = (
+        f"SELECT {', '.join(_QFQ_COLUMNS)} FROM bars_qfq{where} "
+        "ORDER BY code, trade_date, basis_date"
+    )
+    return [
+        AdjustedBar(
+            code=row["code"],
+            trade_date=date.fromisoformat(row["trade_date"]),
+            basis_date=date.fromisoformat(row["basis_date"]),
+            adjust=ADJUST_FORWARD,
+            open=row["open"],
+            high=row["high"],
+            low=row["low"],
+            close=row["close"],
+            formula_version=row["formula_version"],
+        )
+        for row in conn.execute(sql, params)
+    ]
+
+
+def count_bars_qfq(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    basis_date: date | None = None,
+) -> int:
+    where, params = _qfq_where(code=code, basis_date=basis_date, start=None, end=None)
+    return int(conn.execute(
+        f"SELECT COUNT(*) FROM bars_qfq{where}", params).fetchone()[0])
+
+
+def bars_qfq_digest(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    basis_date: date | None = None,
+) -> str:
+    where, params = _qfq_where(code=code, basis_date=basis_date, start=None, end=None)
+    sql = (
+        f"SELECT {', '.join(_QFQ_COLUMNS)} FROM bars_qfq{where} "
+        "ORDER BY code, trade_date, basis_date"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql, params):
+        line = "|".join(repr(row[col]) for col in _QFQ_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()

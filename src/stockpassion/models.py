@@ -14,9 +14,31 @@ ADJUST_FORWARD = "forward"
 ADJUST_BACKWARD = "backward"
 VALID_ADJUST = frozenset({ADJUST_RAW, ADJUST_FORWARD, ADJUST_BACKWARD})
 
+# 公司行为类型
+ACTION_CASH_DIVIDEND = "cash_dividend"
+ACTION_BONUS_SHARE = "bonus_share"
+ACTION_TRANSFER_SHARE = "transfer_share"
+ACTION_RIGHTS_ISSUE = "rights_issue"
+ACTION_TYPES = (
+    ACTION_CASH_DIVIDEND,
+    ACTION_BONUS_SHARE,
+    ACTION_TRANSFER_SHARE,
+    ACTION_RIGHTS_ISSUE,
+)
+ACTION_TYPE_LABELS = {
+    ACTION_CASH_DIVIDEND: "现金分红",
+    ACTION_BONUS_SHARE: "送股",
+    ACTION_TRANSFER_SHARE: "转增",
+    ACTION_RIGHTS_ISSUE: "配股",
+}
+
 
 class BarValidationError(ValueError):
     """单根日线不满足不变量。"""
+
+
+class CorporateActionValidationError(ValueError):
+    """公司行为记录不满足不变量。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,3 +84,118 @@ class DailyBar:
         if self.turnover_rate is not None and self.turnover_rate < 0:
             raise BarValidationError(
                 f"{self.code} {self.trade_date} turnover_rate 为负: {self.turnover_rate}")
+
+
+@dataclass(frozen=True, slots=True)
+class CorporateAction:
+    """一次除权除息事件（按 (code, ex_date, action_type) 唯一）。
+
+    * ``cash_dividend_per_share``：每股现金红利（元/股，税前，**按总股本折算**）。
+      回购专户不参与分红时，公告会给出 分红总额 ÷ 总股本 的折算值（如 003011）。
+    * ``share_ratio``：送股或转增比例（每股送/转股数，**按总股本折算**）。
+    * ``rights_price`` / ``rights_ratio``：配股价格（元/股）与每股配股比例。
+    * 公告未披露的字段一律为 None，不估算。
+    """
+
+    code: str
+    ex_date: date
+    action_type: str
+    cash_dividend_per_share: float | None = None
+    share_ratio: float | None = None
+    rights_price: float | None = None
+    rights_ratio: float | None = None
+    announcement_date: date | None = None
+    announcement_id: str = ""
+    announcement_source: str = "cninfo"
+    announcement_url: str | None = None
+    total_shares: int | None = None
+    repurchase_shares: int | None = None
+    dividend_base_shares: int | None = None
+    total_cash_dividend: float | None = None
+    note: str | None = None
+
+    def validate(self) -> None:
+        if not self.code or not isinstance(self.code, str):
+            raise CorporateActionValidationError(f"代码非法: {self.code!r}")
+        if not isinstance(self.ex_date, date):
+            raise CorporateActionValidationError(f"除权除息日非法: {self.ex_date!r}")
+        if self.action_type not in ACTION_TYPES:
+            raise CorporateActionValidationError(f"未知方案类型: {self.action_type!r}")
+        if not self.announcement_id or not self.announcement_source:
+            raise CorporateActionValidationError(
+                f"{self.code} {self.ex_date} 缺少公告来源/ID")
+
+        if self.action_type == ACTION_CASH_DIVIDEND:
+            if self.cash_dividend_per_share is None:
+                raise CorporateActionValidationError("现金分红缺少每股现金红利")
+            if self.share_ratio is not None or self.rights_price is not None or self.rights_ratio is not None:
+                raise CorporateActionValidationError("现金分红行不应携带送转/配股字段")
+            if self.cash_dividend_per_share < 0:
+                raise CorporateActionValidationError("每股现金红利为负")
+        elif self.action_type in (ACTION_BONUS_SHARE, ACTION_TRANSFER_SHARE):
+            if self.share_ratio is None:
+                raise CorporateActionValidationError("送转缺少送转比例")
+            if self.share_ratio <= 0:
+                raise CorporateActionValidationError("送转比例必须为正")
+            if (
+                self.cash_dividend_per_share is not None
+                or self.rights_price is not None
+                or self.rights_ratio is not None
+            ):
+                raise CorporateActionValidationError("送转行不应携带现金/配股字段")
+        else:  # rights_issue
+            if self.rights_price is None or self.rights_ratio is None:
+                raise CorporateActionValidationError("配股缺少配股价格或配股比例")
+            if self.rights_price < 0 or self.rights_ratio <= 0:
+                raise CorporateActionValidationError("配股价格/比例非法")
+            if self.cash_dividend_per_share is not None or self.share_ratio is not None:
+                raise CorporateActionValidationError("配股行不应携带现金/送转字段")
+
+        if self.total_shares is not None and self.total_shares <= 0:
+            raise CorporateActionValidationError("总股本必须为正")
+        if self.repurchase_shares is not None:
+            if self.repurchase_shares < 0:
+                raise CorporateActionValidationError("回购专户股数为负")
+            if self.total_shares is not None and self.repurchase_shares > self.total_shares:
+                raise CorporateActionValidationError("回购专户股数大于总股本")
+        if self.dividend_base_shares is not None:
+            if self.dividend_base_shares <= 0:
+                raise CorporateActionValidationError("参与分配股本必须为正")
+            if self.total_shares is not None and self.dividend_base_shares > self.total_shares:
+                raise CorporateActionValidationError("参与分配股本大于总股本")
+        if self.total_cash_dividend is not None and self.total_cash_dividend < 0:
+            raise CorporateActionValidationError("分红总额为负")
+
+
+@dataclass(frozen=True, slots=True)
+class AdjustedBar:
+    """派生复权日线（前复权/后复权）。只存价格，不存成交量。"""
+
+    code: str
+    trade_date: date
+    basis_date: date
+    adjust: str  # forward / backward
+    open: float
+    high: float
+    low: float
+    close: float
+    formula_version: str
+
+    def validate(self) -> None:
+        if self.adjust not in (ADJUST_FORWARD, ADJUST_BACKWARD):
+            raise BarValidationError(f"派生复权口径非法: {self.adjust!r}")
+        if not self.formula_version:
+            raise BarValidationError("缺少公式版本")
+        for name in ("open", "high", "low", "close"):
+            value = getattr(self, name)
+            if value is None or value <= 0:
+                raise BarValidationError(
+                    f"{self.code} {self.trade_date} {name} 非正: {value!r}")
+        if self.high < max(self.open, self.close):
+            raise BarValidationError(
+                f"{self.code} {self.trade_date} high 小于 open/close")
+        if self.low > min(self.open, self.close):
+            raise BarValidationError(
+                f"{self.code} {self.trade_date} low 大于 open/close")
+        if self.high < self.low:
+            raise BarValidationError(f"{self.code} {self.trade_date} high < low")
