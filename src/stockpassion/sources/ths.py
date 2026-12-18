@@ -18,7 +18,7 @@ import json
 import re
 from datetime import date
 
-from stockpassion.http import FetchError, fetch_text
+from stockpassion.http import FetchError, NotFoundError, fetch_text
 from stockpassion.models import (
     ADJUST_BACKWARD,
     ADJUST_FORWARD,
@@ -210,7 +210,12 @@ class ThsDailyBarSource:
 
         collected: dict[date, DailyBar] = {}
         for year in range(start.year, end.year + 1):
-            text = self._fetch(url_for(canonical, adjust, year))
+            try:
+                text = self._fetch(url_for(canonical, adjust, year))
+            except NotFoundError:
+                # 该年份接口 404：实测为尚未上市年份（如 2026 年上市的新股查 2024 年），
+                # 按"该年无数据"处理，继续其他年份。
+                continue
             for bar in parse_payload(text, code=canonical, adjust=adjust):
                 if not (start <= bar.trade_date <= end):
                     continue

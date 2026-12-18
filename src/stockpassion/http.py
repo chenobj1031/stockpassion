@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import time
+import urllib.error
 import urllib.request
 
 DEFAULT_TIMEOUT = 20.0
@@ -18,6 +19,10 @@ DEFAULT_UA = (
 
 class FetchError(RuntimeError):
     """抓取失败（已按重试次数尝试过）。"""
+
+
+class NotFoundError(FetchError):
+    """HTTP 404：该地址没有数据（例如尚未上市年份），不重试。"""
 
 
 def fetch_text(
@@ -43,6 +48,12 @@ def fetch_text(
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 payload = response.read()
             return payload.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise NotFoundError(f"HTTP 404: {url}") from None
+            last_error = exc
+            if attempt + 1 < retries:
+                time.sleep(backoff * (attempt + 1))
         except Exception as exc:  # 网络错误类型多，统一收口
             last_error = exc
             if attempt + 1 < retries:

@@ -148,6 +148,27 @@ def test_fetch_bars_rejects_duplicate_dates(ths_forward_text):
     assert "重复" in str(excinfo.value)
 
 
+def test_fetch_bars_treats_404_year_as_empty():
+    """未上市年份返回 404：按空年份处理并继续其他年份，不当中断。"""
+    from stockpassion.http import NotFoundError
+
+    calls: list[str] = []
+
+    def fake_fetch(url: str) -> str:
+        calls.append(url)
+        raise NotFoundError(f"HTTP 404: {url}")
+
+    source = ths.ThsDailyBarSource(fetcher=fake_fetch)
+    bars = source.fetch_bars(
+        "688806.SH", dt.date(2024, 1, 1), dt.date(2025, 12, 31), adjust="forward")
+
+    assert bars == []
+    assert calls == [
+        ths.url_for("688806.SH", "forward", 2024),
+        ths.url_for("688806.SH", "forward", 2025),
+    ]
+
+
 def test_fetch_bars_rejects_reversed_range():
     source = ths.ThsDailyBarSource(fetcher=lambda _: pytest.fail("不应发起抓取"))
     with pytest.raises(ValueError):

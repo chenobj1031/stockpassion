@@ -62,3 +62,45 @@ def test_url_building():
 def test_malformed_payload_raises(bad_text):
     with pytest.raises(SourceError):
         tencent.parse_payload(bad_text, code=CODE, adjust="forward")
+
+
+def test_url_uses_proxy_host():
+    """2026-12-19 起原端点 501（WAF），改用腾讯备用官方入口。"""
+    url = tencent.url_for(CODE, "forward", dt.date(2024, 1, 1), dt.date(2024, 12, 31))
+    assert url.startswith("https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?")
+
+
+def test_proxy_payload_600000_range_filter(tencent_proxy_600000_text):
+    """备用接口按结束日期往前给 320 根（含 2023），source 层必须过滤回 2024。"""
+    payloads = {
+        tencent.url_for(CODE, "forward", dt.date(2024, 1, 1), dt.date(2024, 12, 31)):
+            tencent_proxy_600000_text,
+    }
+    source = tencent.TencentDailyBarSource(fetcher=lambda url: payloads[url])
+    bars = source.fetch_bars(CODE, dt.date(2024, 1, 1), dt.date(2024, 12, 31), adjust="forward")
+
+    assert len(bars) == 242
+    assert bars[0].trade_date == dt.date(2024, 1, 2)
+    assert bars[-1].trade_date == dt.date(2024, 12, 31)
+    first = bars[0]
+    assert (first.open, first.close, first.high, first.low) == (5.48, 5.45, 5.50, 5.45)
+    assert first.volume == 22_066_700  # 220667 手 × 100
+
+
+def test_proxy_payload_688213_volume_is_already_shares(tencent_proxy_688213_text):
+    """科创板 688：源成交量直接是股，不能再 ×100（实测 2024-10-09 = 18,821,658 股）。"""
+    bars = tencent.parse_payload(tencent_proxy_688213_text, code="688213.SH", adjust="forward")
+    by_date = {bar.trade_date: bar for bar in bars}
+    bar = by_date[dt.date(2024, 10, 9)]
+    assert bar.volume == 18_821_658
+    # 同花顺同日也是 18,821,658 股（见 pilot 落库数据）
+    assert bar.close == 68.70
+
+
+def test_proxy_payload_003011_forward_one_tick_off(tencent_proxy_003011_text):
+    """003011 实测：腾讯前复权整体比同花顺高 0.01 元，此处锁定该已知差异。"""
+    bars = tencent.parse_payload(tencent_proxy_003011_text, code="003011.SZ", adjust="forward")
+    by_date = {bar.trade_date: bar for bar in bars}
+    bar = by_date[dt.date(2024, 1, 2)]
+    assert bar.close == 20.01  # 同花顺前复权 20.00；两源不复权均为 21.50
+    assert bar.volume == 1_645_100  # 16451 手 × 100（非科创板按手换算）

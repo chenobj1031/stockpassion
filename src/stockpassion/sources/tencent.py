@@ -1,12 +1,20 @@
-"""腾讯行情（web.ifzq.gtimg.cn）日线适配器——用作独立交叉校验源。
+"""腾讯行情日线适配器——用作独立交叉校验源。
 
-实测记录（2026-12-18，本环境）：
+实测记录：
 
-* 端点：``https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=<sym>,day,<start>,<end>,<count>,<fq>``
-* ``fq`` 取 ``qfq`` 为前复权（返回键 ``qfqday``），留空为不复权（返回键 ``day``）
-* 行格式：``[日期, 开, 收, 高, 低, 成交量(手)]``——注意第 2、3 位是开、收，不是开、高
-* 成交量单位是「手」，×100 得「股」；该换算已用同花顺同一交易日成交量对齐验证
-* 单次最多约 320 根，来源不提供成交额/换手率/复权因子，对应字段为 None（查不到）
+* 2026-12-18：原端点 ``web.ifzq.gtimg.cn/appstock/app/fqkline/get`` 可用。
+* 2026-12-19：原端点对本环境整体返回 HTTP 501（腾讯 WAF 拦截，连昨日可取的
+  600000 也一样）；改用腾讯另一官方入口
+  ``proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get``，实测 200 可用。
+* 两套端点行格式前 6 位一致：``[日期, 开, 收, 高, 低, 成交量(手)]``——
+  注意第 2、3 位是开、收，不是开、高。
+* 成交量单位按板块不同：科创板（688/689）源直接给「股」；其他板块给「手」，
+  ×100 得「股」（源按整手取整）。已用同花顺同一交易日成交量逐日对齐验证。
+* 新端点单次最多 320 根，且按结束日期往前取（会带上 start 之前的历史），
+  适配器按 [start, end] 过滤，调用方不必处理。
+* 新端点行尾还有附加字段（实测含换手率、成交额等），本适配器只取前 6 位做
+  OHLCV 交叉核对，附加字段一律忽略，``amount``/``turnover_rate``/``adj_factor``
+  仍为 None。
 """
 
 from __future__ import annotations
@@ -22,7 +30,7 @@ from stockpassion.symbols import normalize_code, to_tencent_symbol
 SOURCE_NAME = "tencent"
 
 _URL_TEMPLATE = (
-    "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+    "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get"
     "?param={symbol},day,{start},{end},{count},{fq}"
 )
 
@@ -76,9 +84,9 @@ def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAM
             close=float(row[2]),
             high=float(row[3]),
             low=float(row[4]),
-            volume=int(round(float(row[5]) * 100)),  # 手 -> 股（源按整手取整）
-            amount=None,  # 来源不提供，查不到
-            turnover_rate=None,  # 来源不提供，查不到
+            volume=_volume_to_shares(canonical, row[5]),
+            amount=None,  # 来源不提供（或未启用），查不到
+            turnover_rate=None,  # 来源不提供（或未启用），查不到
             adjust=adjust,
             source=source,
             adj_factor=None,  # 来源不提供，查不到
@@ -89,6 +97,21 @@ def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAM
             raise SourceError(f"来源数据不满足不变量: {exc} | 原始行: {row!r}") from None
         bars.append(bar)
     return bars
+
+
+def _volume_to_shares(canonical_code: str, raw_text) -> int:
+    """把腾讯成交量换算成「股」。
+
+    2026-12-19 实测（腾讯备用接口）：
+    * 科创板（688/689）：源直接给「股」。5 只 688 股票各 242 个交易日，
+      源值 ÷ 同花顺股数 恒为 1.000（如 688213 于 2024-10-09 源值 18,821,658）。
+    * 其他板块：源给「手」，×100 得「股」（源按整手取整）。
+    """
+    value = float(raw_text)
+    body, exchange = canonical_code.split(".", 1)
+    if exchange == "SH" and body[:3] in ("688", "689"):
+        return int(round(value))
+    return int(round(value * 100))
 
 
 def _parse_date(text: str) -> date:
