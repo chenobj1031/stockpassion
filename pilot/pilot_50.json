@@ -1,0 +1,764 @@
+{
+  "version": 1,
+  "stage": "A",
+  "created_at": "2026-12-19T01:13:25+08:00",
+  "seed": "stockpassion-stageA-2024-v1",
+  "rules": {
+    "universe": "新浪行情列表快照内全部 A 股，剔除北交所（Stage 0 未支持）",
+    "strata": "板块（沪主板/深主板/创业板/科创板）× 板块内市值三等分档（低/中/高）",
+    "tier_split": "板块内按 (mktcap_wan, symbol) 升序后按索引 [0,n//3) / [n//3,2n//3) / [2n//3,n) 切三档",
+    "order": "层内按 sha256(\"<seed>|<symbol>\") 十六进制升序",
+    "prefix_diversity": "层内取候选时优先取该板块尚未出现过的 3 位前缀中哈希最小者，否则取哈希最小者",
+    "eligibility": "按顺序逐只探测 2024 年日线，非空且可解析才合格；空数据或来源数据异常记入 skips 并写明原因",
+    "quotas": {
+      "沪主板": {
+        "low": 5,
+        "mid": 5,
+        "high": 5
+      },
+      "深主板": {
+        "low": 5,
+        "mid": 4,
+        "high": 4
+      },
+      "创业板": {
+        "low": 4,
+        "mid": 4,
+        "high": 4
+      },
+      "科创板": {
+        "low": 4,
+        "mid": 3,
+        "high": 3
+      }
+    },
+    "total": 50
+  },
+  "snapshot": {
+    "file": "pilot/universe_snapshot_20261219.csv",
+    "meta": {
+      "version": 1,
+      "source": {
+        "name": "sina_market_center",
+        "list_url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page={page}&num={num}&sort=symbol&asc=1&node=hs_a&symbol=&_s_r_a=page",
+        "count_url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeStockCount?node=hs_a"
+      },
+      "fetched_at": "2026-12-19T01:12:15+08:00",
+      "count": 5582,
+      "board_counts": {
+        "沪主板": 1700,
+        "深主板": 1494,
+        "创业板": 1411,
+        "科创板": 617,
+        "北交所": 360
+      },
+      "elapsed_s": 12.913,
+      "fetch_stats": {
+        "requests": 57,
+        "retries": 0,
+        "rate_limit_hits": 0,
+        "transient_errors": 0,
+        "sleep_seconds": 8.15
+      },
+      "notes": [
+        "mktcap_wan 为源字段 mktcap 原值，单位：万元，未做换算",
+        "快照为抓取时刻的行情列表，市值随行情变动，复现选样请使用本快照文件"
+      ]
+    }
+  },
+  "window": {
+    "start": "2024-01-01",
+    "end": "2024-12-31",
+    "adjust": "forward"
+  },
+  "summary": {
+    "total": 50,
+    "by_board": {
+      "沪主板": 15,
+      "深主板": 13,
+      "创业板": 12,
+      "科创板": 10
+    },
+    "by_board_tier": {
+      "沪主板": {
+        "低市值": 5,
+        "中市值": 5,
+        "高市值": 5
+      },
+      "深主板": {
+        "低市值": 5,
+        "中市值": 4,
+        "高市值": 4
+      },
+      "创业板": {
+        "低市值": 4,
+        "中市值": 4,
+        "高市值": 4
+      },
+      "科创板": {
+        "低市值": 4,
+        "中市值": 3,
+        "高市值": 3
+      }
+    },
+    "by_board_prefix": {
+      "沪主板": {
+        "600": 11,
+        "601": 1,
+        "603": 2,
+        "605": 1
+      },
+      "深主板": {
+        "000": 4,
+        "001": 1,
+        "002": 6,
+        "003": 1,
+        "302": 1
+      },
+      "创业板": {
+        "300": 8,
+        "301": 4
+      },
+      "科创板": {
+        "688": 10
+      }
+    }
+  },
+  "selection_stats": {
+    "probed": 52,
+    "skipped": 2,
+    "excluded_not_in_scope": 360,
+    "elapsed_s": 15.466,
+    "fetch_stats": {
+      "requests": 52,
+      "retries": 0,
+      "rate_limit_hits": 0,
+      "transient_errors": 0,
+      "sleep_seconds": 7.617
+    }
+  },
+  "stocks": [
+    {
+      "code": "600630.SH",
+      "symbol": "sh600630",
+      "name": "龙头股份",
+      "board": "沪主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "600",
+      "mktcap_wan": 258315.850976,
+      "selection_hash": "0022f3f516860ad54ffe84bc6645340ae2d1ba7cc1c3c38fba1da0f9838a1681",
+      "probe_n": 242
+    },
+    {
+      "code": "603266.SH",
+      "symbol": "sh603266",
+      "name": "天龙股份",
+      "board": "沪主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "603",
+      "mktcap_wan": 323389.8555,
+      "selection_hash": "0053688ede289199b30cc8fcca2b61fcb11849c3ee73dfc7c311c8c7ab266bf6",
+      "probe_n": 242
+    },
+    {
+      "code": "605138.SH",
+      "symbol": "sh605138",
+      "name": "盛泰集团",
+      "board": "沪主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "605",
+      "mktcap_wan": 275563.55328,
+      "selection_hash": "0337cd12c5d5c636c39ccc03179f6159bc01637363f019c747591f5b1c2065d5",
+      "probe_n": 242
+    },
+    {
+      "code": "601996.SH",
+      "symbol": "sh601996",
+      "name": "丰林集团",
+      "board": "沪主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "601",
+      "mktcap_wan": 201764.59488,
+      "selection_hash": "10e9f8ff01d932fd9825b2828c5033fd6aa4eb3a9954608dd603676e64ef26d4",
+      "probe_n": 242
+    },
+    {
+      "code": "600287.SH",
+      "symbol": "sh600287",
+      "name": "苏豪时尚",
+      "board": "沪主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "600",
+      "mktcap_wan": 181270.37071,
+      "selection_hash": "00837398e83ea641811127f099a55c39651550d2d66f8d9fe259507417d10c3f",
+      "probe_n": 241
+    },
+    {
+      "code": "600751.SH",
+      "symbol": "sh600751",
+      "name": "海航科技",
+      "board": "沪主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "600",
+      "mktcap_wan": 835009.281504,
+      "selection_hash": "007beef4dfecce52942b2f6555e8f05a9472ef07c0b96f76afa77ee42e9710b3",
+      "probe_n": 242
+    },
+    {
+      "code": "600227.SH",
+      "symbol": "sh600227",
+      "name": "赤天化",
+      "board": "沪主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "600",
+      "mktcap_wan": 506618.3055,
+      "selection_hash": "014527c7197109e7c3c47e0537ec9c452c862b169e354d8ced2abc0e9a61bf6a",
+      "probe_n": 242
+    },
+    {
+      "code": "600400.SH",
+      "symbol": "sh600400",
+      "name": "红豆股份",
+      "board": "沪主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "600",
+      "mktcap_wan": 765318.198568,
+      "selection_hash": "01942bf6f24e5172817bb140858656340f262372b503f8dbdfa6bae994c14b69",
+      "probe_n": 242
+    },
+    {
+      "code": "603533.SH",
+      "symbol": "sh603533",
+      "name": "掌阅科技",
+      "board": "沪主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "603",
+      "mktcap_wan": 957672.89397,
+      "selection_hash": "0246ee139d0f091acd71934d1948d413b3f49e426a6f191aa9b56a825d8ad4b2",
+      "probe_n": 242
+    },
+    {
+      "code": "600337.SH",
+      "symbol": "sh600337",
+      "name": "ST美克",
+      "board": "沪主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "600",
+      "mktcap_wan": 520193.325594,
+      "selection_hash": "025045c40fd0d48a018d891f865bb146fb111cd9e6c1eaefbc7130229cd86b1a",
+      "probe_n": 242
+    },
+    {
+      "code": "600877.SH",
+      "symbol": "sh600877",
+      "name": "电科芯片",
+      "board": "沪主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "600",
+      "mktcap_wan": 1676628.240672,
+      "selection_hash": "00897c3824b06e888a5722f6781fc9b439c0561084874553e0915b775f33b793",
+      "probe_n": 242
+    },
+    {
+      "code": "600941.SH",
+      "symbol": "sh600941",
+      "name": "中国移动",
+      "board": "沪主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "600",
+      "mktcap_wan": 224718302.05693,
+      "selection_hash": "00b3feb00000b0c6e668ad56986ea1bc75dfe57457a9385c77717c43fb0bbaad",
+      "probe_n": 242
+    },
+    {
+      "code": "600406.SH",
+      "symbol": "sh600406",
+      "name": "国电南瑞",
+      "board": "沪主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "600",
+      "mktcap_wan": 20151676.195404,
+      "selection_hash": "01065f5577b95d8b7cf466c4d6419ee3af659f1df2cac175a76229424b66b186",
+      "probe_n": 242
+    },
+    {
+      "code": "600176.SH",
+      "symbol": "sh600176",
+      "name": "中国巨石",
+      "board": "沪主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "600",
+      "mktcap_wan": 11324873.803512,
+      "selection_hash": "025bd0bc8d7dbc8016b55640b71bc90ac2280be17354ef593dd981ee80c2bf17",
+      "probe_n": 242
+    },
+    {
+      "code": "600346.SH",
+      "symbol": "sh600346",
+      "name": "恒力石化",
+      "board": "沪主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "600",
+      "mktcap_wan": 11178090.460168,
+      "selection_hash": "02aa9c5cbe42b2732410a253dc23ed9b40d6146611e063d8bccebd2c9c1524ac",
+      "probe_n": 242
+    },
+    {
+      "code": "001268.SZ",
+      "symbol": "sz001268",
+      "name": "联合精密",
+      "board": "深主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "001",
+      "mktcap_wan": 268853.557928,
+      "selection_hash": "001c9f7b3b66f0c61854001e4213f7255b595953525c6d6cecfd860d3cf27a85",
+      "probe_n": 242
+    },
+    {
+      "code": "002225.SZ",
+      "symbol": "sz002225",
+      "name": "濮耐股份",
+      "board": "深主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "002",
+      "mktcap_wan": 324586.96116,
+      "selection_hash": "003ed9459ad289242ea7f6fcaf472b71d0097462c473559debbc134ab865f60c",
+      "probe_n": 242
+    },
+    {
+      "code": "000701.SZ",
+      "symbol": "sz000701",
+      "name": "厦门信达",
+      "board": "深主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "000",
+      "mktcap_wan": 300072.584594,
+      "selection_hash": "033eeb5a6bb1f89d5087e656783d9923513ff0643f2a5d8facd24581b6f2320c",
+      "probe_n": 242
+    },
+    {
+      "code": "003011.SZ",
+      "symbol": "sz003011",
+      "name": "海象新材",
+      "board": "深主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "003",
+      "mktcap_wan": 158942.448,
+      "selection_hash": "0e3f448e15932475b9a20979ddc35b592552f3ab1db2d07ca4283e5c9cb1ca47",
+      "probe_n": 242
+    },
+    {
+      "code": "002198.SZ",
+      "symbol": "sz002198",
+      "name": "ST嘉应",
+      "board": "深主板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "002",
+      "mktcap_wan": 141087.737744,
+      "selection_hash": "00797a57d4541c13cde6177e469e129b2f0299934064392a8e4133f997632aad",
+      "probe_n": 242
+    },
+    {
+      "code": "002291.SZ",
+      "symbol": "sz002291",
+      "name": "遥望科技",
+      "board": "深主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "002",
+      "mktcap_wan": 448113.080499,
+      "selection_hash": "003c77939881be5360d13c467e849b7c4470fa9aedf5596d6a81f9e73fb90655",
+      "probe_n": 242
+    },
+    {
+      "code": "000601.SZ",
+      "symbol": "sz000601",
+      "name": "韶能股份",
+      "board": "深主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "000",
+      "mktcap_wan": 559708.672654,
+      "selection_hash": "00b3b87a8b54b87756881b026e83988c0b602f4395d7374f16e5a6f95ddba896",
+      "probe_n": 242
+    },
+    {
+      "code": "000561.SZ",
+      "symbol": "sz000561",
+      "name": "烽火电子",
+      "board": "深主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "000",
+      "mktcap_wan": 563636.847479,
+      "selection_hash": "019d31c79b5f2ec6fe1522b0d6f7f4b4fb72a5517f7f7ef3a7794bdb9990c999",
+      "probe_n": 242
+    },
+    {
+      "code": "002560.SZ",
+      "symbol": "sz002560",
+      "name": "通达股份",
+      "board": "深主板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "002",
+      "mktcap_wan": 385282.3577,
+      "selection_hash": "02db951aa9c3991b04fe0c40e8e7e9e4dc99694defbd619cf593b9e9e7a608b1",
+      "probe_n": 242
+    },
+    {
+      "code": "302132.SZ",
+      "symbol": "sz302132",
+      "name": "中航成飞",
+      "board": "深主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "302",
+      "mktcap_wan": 13766614.769152,
+      "selection_hash": "4835ede4dff1390f2dce993bb7f3152b80e7cd79949add772df909093a4cbc45",
+      "probe_n": 242
+    },
+    {
+      "code": "002027.SZ",
+      "symbol": "sz002027",
+      "name": "分众传媒",
+      "board": "深主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "002",
+      "mktcap_wan": 8145400.645464,
+      "selection_hash": "00c35db0211871c2fe9bfe1fc3e7ef1ee49064e096762506593e9b82a134f02e",
+      "probe_n": 242
+    },
+    {
+      "code": "000553.SZ",
+      "symbol": "sz000553",
+      "name": "安道麦A",
+      "board": "深主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "000",
+      "mktcap_wan": 943573.76523,
+      "selection_hash": "019ed107429d647058a422d034f44faaa04faeb2c29707d132f88b57e2982fca",
+      "probe_n": 242
+    },
+    {
+      "code": "002262.SZ",
+      "symbol": "sz002262",
+      "name": "恩华药业",
+      "board": "深主板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "002",
+      "mktcap_wan": 2357184.501321,
+      "selection_hash": "027aec17895edcdaf0682757facb22a0effd24e6673ff885e35bce994e793b49",
+      "probe_n": 242
+    },
+    {
+      "code": "300359.SZ",
+      "symbol": "sz300359",
+      "name": "全通教育",
+      "board": "创业板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "300",
+      "mktcap_wan": 219766.697434,
+      "selection_hash": "00c3c8586c13b87a46af0288e8b1c3c785303dbb9fdfb393041473cb0e243880",
+      "probe_n": 242
+    },
+    {
+      "code": "301006.SZ",
+      "symbol": "sz301006",
+      "name": "迈拓股份",
+      "board": "创业板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "301",
+      "mktcap_wan": 153904.4,
+      "selection_hash": "03a6d27b988bf32cc4c7a78ee70e9a24d0df713b52fc270275d50c48ef3d0ac9",
+      "probe_n": 242
+    },
+    {
+      "code": "300176.SZ",
+      "symbol": "sz300176",
+      "name": "鸿特科技",
+      "board": "创业板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "300",
+      "mktcap_wan": 181225.786379,
+      "selection_hash": "0131b28c725c8b4c6c6555496d79285d7e27c910b801958ebbe2357f53b79d6b",
+      "probe_n": 242
+    },
+    {
+      "code": "300575.SZ",
+      "symbol": "sz300575",
+      "name": "中旗股份",
+      "board": "创业板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "300",
+      "mktcap_wan": 242642.82315,
+      "selection_hash": "023391f9ed0bdc7250dc55d3b1a9bcdee88b4a6e14d298656f5c28debd6e305f",
+      "probe_n": 242
+    },
+    {
+      "code": "301578.SZ",
+      "symbol": "sz301578",
+      "name": "辰奕智能",
+      "board": "创业板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "301",
+      "mktcap_wan": 363431.834185,
+      "selection_hash": "0079e444c9420e580bba7926555be73c724caf9095a7703a837db81920f3c218",
+      "probe_n": 242
+    },
+    {
+      "code": "300080.SZ",
+      "symbol": "sz300080",
+      "name": "易成新能",
+      "board": "创业板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "300",
+      "mktcap_wan": 569507.652544,
+      "selection_hash": "009633c09ca03d9f9a5286079db555a4aa5fe2f0b8bd4f2a29e607b6f34ce6a1",
+      "probe_n": 242
+    },
+    {
+      "code": "300494.SZ",
+      "symbol": "sz300494",
+      "name": "盛天网络",
+      "board": "创业板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "300",
+      "mktcap_wan": 426253.256044,
+      "selection_hash": "020e6a526e5e461febbcbe0449fc90fa61d0275e62d40a7924c9f314568cbdcf",
+      "probe_n": 242
+    },
+    {
+      "code": "300885.SZ",
+      "symbol": "sz300885",
+      "name": "海昌新材",
+      "board": "创业板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "300",
+      "mktcap_wan": 445680.6328,
+      "selection_hash": "0335a83f396a35230e5631b124a38483e7cf2ff7f7d831e70e8529b99d7b5ec5",
+      "probe_n": 242
+    },
+    {
+      "code": "301218.SZ",
+      "symbol": "sz301218",
+      "name": "华是科技",
+      "board": "创业板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "301",
+      "mktcap_wan": 651738.6,
+      "selection_hash": "000416d26d6a2ddc089ccead7dd576684450117bca6bb938cb4056443ce26d9f",
+      "probe_n": 242
+    },
+    {
+      "code": "300204.SZ",
+      "symbol": "sz300204",
+      "name": "舒泰神",
+      "board": "创业板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "300",
+      "mktcap_wan": 797941.56453,
+      "selection_hash": "008ca0e9520f36dc802e5cf45803800fb025415197eafead48366800c0ba06ed",
+      "probe_n": 242
+    },
+    {
+      "code": "301571.SZ",
+      "symbol": "sz301571",
+      "name": "国科天成",
+      "board": "创业板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "301",
+      "mktcap_wan": 1230861.72888,
+      "selection_hash": "008eaf640938af0299474616317cbecb945d24e17d5e07921fb348e1ce7c75dd",
+      "probe_n": 88
+    },
+    {
+      "code": "300486.SZ",
+      "symbol": "sz300486",
+      "name": "东杰智能",
+      "board": "创业板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "300",
+      "mktcap_wan": 655125.489128,
+      "selection_hash": "00e016ced01e9c43fa601594dd5a94878cb9eab24f184be00195ba65a26ca26b",
+      "probe_n": 242
+    },
+    {
+      "code": "688273.SH",
+      "symbol": "sh688273",
+      "name": "麦澜德",
+      "board": "科创板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "688",
+      "mktcap_wan": 231200.0,
+      "selection_hash": "01985cb57558144d34fed46f16f7db1886f94253ead7cc4552fc444a0d0430ba",
+      "probe_n": 242
+    },
+    {
+      "code": "688196.SH",
+      "symbol": "sh688196",
+      "name": "卓越新能",
+      "board": "科创板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "688",
+      "mktcap_wan": 368217.351525,
+      "selection_hash": "02fa65591c2e2ebf96a1cdb0405023a9c93ea83edab11a95bf8cf26abf1868f7",
+      "probe_n": 242
+    },
+    {
+      "code": "688458.SH",
+      "symbol": "sh688458",
+      "name": "美芯晟",
+      "board": "科创板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "688",
+      "mktcap_wan": 371082.364683,
+      "selection_hash": "0343425f25d1d09e5126e29ddb1a48c51c0984f800afb808bbd4c4341269fc84",
+      "probe_n": 242
+    },
+    {
+      "code": "688595.SH",
+      "symbol": "sh688595",
+      "name": "芯海科技",
+      "board": "科创板",
+      "tier": "low",
+      "tier_label": "低市值",
+      "prefix": "688",
+      "mktcap_wan": 336558.246912,
+      "selection_hash": "0400e82271b39a54ddfa3a63242568fd7d34081dd14e56574f23e837e5a4d9ca",
+      "probe_n": 242
+    },
+    {
+      "code": "688103.SH",
+      "symbol": "sh688103",
+      "name": "国力电子",
+      "board": "科创板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "688",
+      "mktcap_wan": 724410.4844,
+      "selection_hash": "0019059f3086a32f1d1c5fed007ec9f8729dbf0880d3b47809d2fa4a83c3b765",
+      "probe_n": 242
+    },
+    {
+      "code": "688663.SH",
+      "symbol": "sh688663",
+      "name": "新风光",
+      "board": "科创板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "688",
+      "mktcap_wan": 604360.39212,
+      "selection_hash": "02352a13f3b32723a82dc838732eea41625a53bac8fa3cc4bb592afcb48220eb",
+      "probe_n": 242
+    },
+    {
+      "code": "688260.SH",
+      "symbol": "sh688260",
+      "name": "昀冢科技",
+      "board": "科创板",
+      "tier": "mid",
+      "tier_label": "中市值",
+      "prefix": "688",
+      "mktcap_wan": 608880.0,
+      "selection_hash": "03bafa28da0ae8b59f2a04bacbed2aa13a28d61591947302d4296ba2dbcbe893",
+      "probe_n": 242
+    },
+    {
+      "code": "688213.SH",
+      "symbol": "sh688213",
+      "name": "思特威",
+      "board": "科创板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "688",
+      "mktcap_wan": 3520239.639234,
+      "selection_hash": "004ddaa12ebd23cac307e0364c26b90e0a75ca7dc385b9b8ff77dd7ba7a7aa30",
+      "probe_n": 242
+    },
+    {
+      "code": "688318.SH",
+      "symbol": "sh688318",
+      "name": "财富趋势",
+      "board": "科创板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "688",
+      "mktcap_wan": 2026263.58626,
+      "selection_hash": "046520f37d9353221c57df785dc55ac2f6777e973bb33c4cbe79abff2722f916",
+      "probe_n": 242
+    },
+    {
+      "code": "688525.SH",
+      "symbol": "sh688525",
+      "name": "佰维存储",
+      "board": "科创板",
+      "tier": "high",
+      "tier_label": "高市值",
+      "prefix": "688",
+      "mktcap_wan": 6753690.4142,
+      "selection_hash": "046a747fa7d15f2e496cbee0d99f35c01ed44ba84e6d0004e3365a2aef8a017b",
+      "probe_n": 242
+    }
+  ],
+  "skips": [
+    {
+      "symbol": "sh688806",
+      "code": "688806.SH",
+      "name": "泰诺麦博",
+      "board": "科创板",
+      "tier": "中市值",
+      "prefix": "688",
+      "selection_hash": "000f4d0aef94a92429947142235fd360b5162188bc79002708e643e2519bb791",
+      "reason": "2024 年无日线（源返回空数据，具体原因查不到）"
+    },
+    {
+      "symbol": "sh688785",
+      "code": "688785.SH",
+      "name": "恒运昌",
+      "board": "科创板",
+      "tier": "高市值",
+      "prefix": "688",
+      "selection_hash": "002749a197d6b53211b1c38554d37b5ffce58d80652bfe31b907208805bad4d7",
+      "reason": "2024 年无日线（源返回空数据，具体原因查不到）"
+    }
+  ]
+}

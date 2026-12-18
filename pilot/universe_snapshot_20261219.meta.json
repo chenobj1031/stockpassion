@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source": {
+    "name": "sina_market_center",
+    "list_url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page={page}&num={num}&sort=symbol&asc=1&node=hs_a&symbol=&_s_r_a=page",
+    "count_url": "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeStockCount?node=hs_a"
+  },
+  "fetched_at": "2026-12-19T01:12:15+08:00",
+  "count": 5582,
+  "board_counts": {
+    "沪主板": 1700,
+    "深主板": 1494,
+    "创业板": 1411,
+    "科创板": 617,
+    "北交所": 360
+  },
+  "elapsed_s": 12.913,
+  "fetch_stats": {
+    "requests": 57,
+    "retries": 0,
+    "rate_limit_hits": 0,
+    "transient_errors": 0,
+    "sleep_seconds": 8.15
+  },
+  "notes": [
+    "mktcap_wan 为源字段 mktcap 原值，单位：万元，未做换算",
+    "快照为抓取时刻的行情列表，市值随行情变动，复现选样请使用本快照文件"
+  ]
+}
