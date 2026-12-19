@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "code": "600027.SH",
+  "target_date": "2024-07-24",
+  "target_is_trading_day": true,
+  "range": [
+    "2024-07-15",
+    "2024-08-05"
+  ],
+  "has_target_by_source": {
+    "ths": false,
+    "tencent": false,
+    "sina": false
+  },
+  "near_dates_by_source": {
+    "2024-07-23": {
+      "ths": false,
+      "tencent": false,
+      "sina": false
+    },
+    "2024-07-25": {
+      "ths": false,
+      "tencent": false,
+      "sina": false
+    }
+  },
+  "adjacent_available_check": [
+    {
+      "trade_date": "2024-07-18",
+      "sources": {
+        "ths": {
+          "trade_date": "2024-07-18",
+          "open": 5.93,
+          "high": 6.09,
+          "low": 5.84,
+          "close": 6.08,
+          "volume": 66269108
+        },
+        "tencent": {
+          "trade_date": "2024-07-18",
+          "open": 5.93,
+          "high": 6.09,
+          "low": 5.84,
+          "close": 6.08,
+          "volume": 66269100
+        },
+        "sina": {
+          "trade_date": "2024-07-18",
+          "open": 5.93,
+          "high": 6.09,
+          "low": 5.84,
+          "close": 6.08,
+          "volume": 66269108
+        }
+      },
+      "price_match": true,
+      "volume_max_diff": 8
+    },
+    {
+      "trade_date": "2024-08-02",
+      "sources": {
+        "ths": {
+          "trade_date": "2024-08-02",
+          "open": 6.2,
+          "high": 6.2,
+          "low": 5.43,
+          "close": 5.54,
+          "volume": 261017910
+        },
+        "tencent": {
+          "trade_date": "2024-08-02",
+          "open": 6.2,
+          "high": 6.2,
+          "low": 5.43,
+          "close": 5.54,
+          "volume": 261017900
+        },
+        "sina": {
+          "trade_date": "2024-08-02",
+          "open": 6.2,
+          "high": 6.2,
+          "low": 5.43,
+          "close": 5.54,
+          "volume": 261017906
+        }
+      },
+      "price_match": true,
+      "volume_max_diff": 10
+    }
+  ],
+  "ths_rows": [
+    {
+      "trade_date": "2024-07-15",
+      "open": 6.0,
+      "high": 6.15,
+      "low": 5.93,
+      "close": 6.13,
+      "volume": 99568425
+    },
+    {
+      "trade_date": "2024-07-16",
+      "open": 6.1,
+      "high": 6.19,
+      "low": 6.04,
+      "close": 6.16,
+      "volume": 64477646
+    },
+    {
+      "trade_date": "2024-07-17",
+      "open": 6.11,
+      "high": 6.14,
+      "low": 5.93,
+      "close": 5.96,
+      "volume": 73780412
+    },
+    {
+      "trade_date": "2024-07-18",
+      "open": 5.93,
+      "high": 6.09,
+      "low": 5.84,
+      "close": 6.08,
+      "volume": 66269108
+    },
+    {
+      "trade_date": "2024-08-02",
+      "open": 6.2,
+      "high": 6.2,
+      "low": 5.43,
+      "close": 5.54,
+      "volume": 261017910
+    },
+    {
+      "trade_date": "2024-08-05",
+      "open": 5.4,
+      "high": 5.43,
+      "low": 5.27,
+      "close": 5.35,
+      "volume": 179204140
+    }
+  ],
+  "tencent_rows": [
+    {
+      "trade_date": "2024-07-15",
+      "open": 6.0,
+      "high": 6.15,
+      "low": 5.93,
+      "close": 6.13,
+      "volume": 99568400
+    },
+    {
+      "trade_date": "2024-07-16",
+      "open": 6.1,
+      "high": 6.19,
+      "low": 6.04,
+      "close": 6.16,
+      "volume": 64477600
+    },
+    {
+      "trade_date": "2024-07-17",
+      "open": 6.11,
+      "high": 6.14,
+      "low": 5.93,
+      "close": 5.96,
+      "volume": 73780400
+    },
+    {
+      "trade_date": "2024-07-18",
+      "open": 5.93,
+      "high": 6.09,
+      "low": 5.84,
+      "close": 6.08,
+      "volume": 66269100
+    },
+    {
+      "trade_date": "2024-08-02",
+      "open": 6.2,
+      "high": 6.2,
+      "low": 5.43,
+      "close": 5.54,
+      "volume": 261017900
+    },
+    {
+      "trade_date": "2024-08-05",
+      "open": 5.4,
+      "high": 5.43,
+      "low": 5.27,
+      "close": 5.35,
+      "volume": 179204100
+    }
+  ],
+  "sina_rows": [
+    {
+      "trade_date": "2024-07-15",
+      "open": 6.0,
+      "high": 6.15,
+      "low": 5.93,
+      "close": 6.13,
+      "volume": 99568425
+    },
+    {
+      "trade_date": "2024-07-16",
+      "open": 6.1,
+      "high": 6.19,
+      "low": 6.04,
+      "close": 6.16,
+      "volume": 64477646
+    },
+    {
+      "trade_date": "2024-07-17",
+      "open": 6.11,
+      "high": 6.14,
+      "low": 5.93,
+      "close": 5.96,
+      "volume": 73780412
+    },
+    {
+      "trade_date": "2024-07-18",
+      "open": 5.93,
+      "high": 6.09,
+      "low": 5.84,
+      "close": 6.08,
+      "volume": 66269108
+    },
+    {
+      "trade_date": "2024-08-02",
+      "open": 6.2,
+      "high": 6.2,
+      "low": 5.43,
+      "close": 5.54,
+      "volume": 261017906
+    },
+    {
+      "trade_date": "2024-08-05",
+      "open": 5.4,
+      "high": 5.43,
+      "low": 5.27,
+      "close": 5.35,
+      "volume": 179204144
+    }
+  ],
+  "validation_passed": false,
+  "raw_inserted": false,
+  "qfq_rows_600027_before": 0,
+  "qfq_rows_600027_after": 0,
+  "conclusion": "2024-07-24 是交易日，但同花顺/腾讯/新浪均无该日数据（停牌区间 2024-07-19~2024-08-01）；相邻可用日 2024-07-18 与 2024-08-02 三源 OHLC 一致、成交量仅有整手舍入差。补源验证不通过，不补 raw；按约定将 600027.SH 剔除 qfq/回测并披露。",
+  "source_urls": {
+    "tencent": "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=sh600027,day,2024-07-15,2024-08-05,320,",
+    "sina": "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData?symbol=sh600027&scale=240&ma=no&datalen=1023"
+  }
+}

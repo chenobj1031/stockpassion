@@ -9,7 +9,11 @@ from pathlib import Path
 import pytest
 
 from stockpassion import db
-from stockpassion.actions_parse import ActionParseError, parse_announcement_text
+from stockpassion.actions_parse import (
+    ActionParseError,
+    parse_announcement_text,
+    parse_rights_announcement_text,
+)
 from stockpassion.adjust import actions_from_records, compute_qfq
 from stockpassion.calendar import TradingCalendar
 from stockpassion.models import (
@@ -89,6 +93,8 @@ def test_preferred_share_announcements_excluded_by_title_filter():
     assert mod.is_implementation_title("2023年A股末期股息分派实施公告") is True
     assert mod.is_implementation_title("2025年年度末期现金红利实施公告") is True
     assert mod.is_implementation_title("平安银行优先股股息发放实施公告") is False
+    assert mod.is_implementation_title("中国光大银行股份有限公司2022年度光大优3股息发放实施公告") is False
+    assert mod.is_implementation_title("中国光大银行股份有限公司2025年度光大优3股息发放实施公告") is False
     assert mod.is_implementation_title("2025年年度利润分配方案公告") is False
     assert mod.is_implementation_title("2025年年度权益分派实施后调整回购价格上限的公告") is False
 
@@ -96,21 +102,24 @@ def test_preferred_share_announcements_excluded_by_title_filter():
 def test_committed_actions_coverage_and_dedupe():
     payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
     summary = payload["coverage"]
-    assert summary == {"covered": 333, "no_event": 18, "uncollected": 3, "unverifiable": 61}
+    assert summary == {"covered": 393, "no_event": 18, "uncollected": 3, "unverifiable": 1}
     assert sum(summary.values()) == 415
     assert sorted(payload["delisted"]) == ["600837.SH", "601059.SH", "601989.SH"]
     assert payload["event_counts"] == {
-        "cash_dividend": 1650, "transfer_share": 79, "bonus_share": 1, "total": 1730}
+        "cash_dividend": 1973, "transfer_share": 94, "bonus_share": 1,
+        "rights_issue": 1, "total": 2069}
 
     events = payload["events"]
     keys = [(e["code"], e["ex_date"], e["action_type"]) for e in events]
-    assert len(keys) == len(set(keys)) == 1730  # 无重复
+    assert len(keys) == len(set(keys)) == 2069  # 无重复
     for e in events:
         assert date(2023, 1, 3) <= date.fromisoformat(e["ex_date"]) <= date(2026, 12, 18)
         assert e["announcement_id"] and e["announcement_url"] and e["announcement_date"]
         if e["action_type"] == "cash_dividend":
             assert e["cash_dividend_per_share_ex_rights"] is not None
             assert e["cash_dividend_per_share_entitlement"] is not None
+        elif e["action_type"] == "rights_issue":
+            assert e["rights_price"] is not None and e["rights_ratio"] is not None
         else:
             assert e["share_ratio_ex_rights"] is not None
             assert e["share_ratio_entitlement"] is not None
@@ -123,10 +132,18 @@ def test_committed_actions_coverage_and_dedupe():
     assert completeness and all(e["code"] in payload["delisted"] for e in completeness)
     assert not (set(e["code"] for e in events) & set(payload["delisted"]))
     unverifiable_codes = {x["code"] for x in payload["unverifiable"]}
-    assert len(unverifiable_codes) == 61
+    assert unverifiable_codes == {"600989.SH"}
+    assert "差异化分红" in payload["unverifiable"][0]["note"]
     assert not (set(e["code"] for e in events) & unverifiable_codes)
 
-    # 有回购/差异化样本：ex-rights 与 entitlement 必须不同（公告四舍五入同值的除外并计数披露）
+    # 复核后 49 条同值已全部按 总额÷总股本 精确化，有回购样本 ex-rights 与 entitlement 全部不同
+    review = payload["same_value_review"]
+    assert review == {
+        "same_value_total": 49, "same_value_exactified": 49,
+        "same_value_kept_rounded": 0, "same_value_value_changed": 49,
+        "new_covered_cash_events": 323, "new_covered_exactified": 41,
+        "new_covered_transfer_exactified": 1,
+    }
     repurchase = [
         e for e in events
         if e["action_type"] == "cash_dividend" and e.get("total_shares")
@@ -134,8 +151,24 @@ def test_committed_actions_coverage_and_dedupe():
     ]
     differing = [e for e in repurchase if abs(e["cash_dividend_per_share_ex_rights"] - e["cash_dividend_per_share_entitlement"]) > 1e-12]
     equal = [e for e in repurchase if abs(e["cash_dividend_per_share_ex_rights"] - e["cash_dividend_per_share_entitlement"]) <= 1e-12]
-    assert len(repurchase) == 433
-    assert len(differing) == 384 and len(equal) == 49
+    assert len(repurchase) == 568
+    assert len(differing) == 568 and len(equal) == 0
+    assert all(
+        e.get("ex_rights_note") in (
+            None, "exactified_total_div_total_shares",
+            "exactified_total_transfer_div_total_shares")
+        for e in events
+    )
+    # 49 条中的典型样本：600009.SH 2025-08-08 公告值 0.30 → 精确值 0.2999826
+    by_key = {(e["code"], e["ex_date"], e["action_type"]): e for e in events}
+    sample49 = by_key[("600009.SH", "2025-08-08", "cash_dividend")]
+    assert sample49["cash_dividend_per_share_ex_rights"] == pytest.approx(0.2999826)
+    assert sample49["ex_rights_note"] == "exactified_total_div_total_shares"
+    # 新增配股事件（浙商银行）
+    rights = by_key[("601916.SH", "2023-06-27", "rights_issue")]
+    assert rights["rights_price"] == pytest.approx(2.02)
+    assert rights["rights_ratio"] == pytest.approx(0.3)
+    assert rights["record_date"] == "2023-06-14"
     # 典型有回购/A+H 样本必须不同
     by_key = {(e["code"], e["ex_date"], e["action_type"]): e for e in events}
     assert by_key[("000002.SZ", "2023-08-25", "cash_dividend")]["cash_dividend_per_share_ex_rights"] != \
@@ -238,11 +271,14 @@ def test_db_write_idempotent_and_coverage_gate():
     assert len(db.query_action_search_log(conn)) == 415
     # 门禁：只有 covered/no_event 可 qfq；uncollected/unverifiable 不可
     eligible = {c for c, s in status_map.items() if s in (COVERAGE_COVERED, COVERAGE_NO_EVENT)}
-    assert len(eligible) == 351  # 333 covered + 18 no_event
+    assert len(eligible) == 411  # 393 covered + 18 no_event
     assert sum(1 for s in status_map.values() if s == COVERAGE_UNCOLLECTED) == 3
-    assert sum(1 for s in status_map.values() if s == COVERAGE_UNVERIFIABLE) == 61
+    assert sum(1 for s in status_map.values() if s == COVERAGE_UNVERIFIABLE) == 1
     assert "600837.SH" not in eligible and "601059.SH" not in eligible
-    assert "600027.SH" in eligible
+    assert "600989.SH" not in eligible
+    assert "600027.SH" in eligible and "601916.SH" in eligible
+    # 601916 有配股事件，但 qfq 因停牌缺前收按约定剔除并披露（不是覆盖状态回退）
+    assert {x["code"] for x in payload["qfq_excluded_codes"]} == {"600027.SH", "601916.SH"}
     conn.close()
 
 
@@ -261,3 +297,169 @@ def test_003011_qfq_2024_01_02_no_lookahead():
     pit = {b.trade_date: b for b in compute_qfq(raw, actions, basis_date=date(2024, 1, 2), calendar=cal)}
     assert latest[date(2024, 1, 2)].close == 19.67
     assert pit[date(2024, 1, 2)].close == 21.50  # 当天基准，不偷看 2024-05-31 分红
+
+
+def test_review_61_split_and_remaining_unverifiable():
+    payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
+    assert payload["coverage_before"] == {
+        "covered": 333, "no_event": 18, "uncollected": 3, "unverifiable": 61}
+    assert payload["coverage_after"] == {
+        "covered": 393, "no_event": 18, "uncollected": 3, "unverifiable": 1}
+    assert len(payload["newly_covered_codes"]) == 60
+    assert "601916.SH" in payload["newly_covered_codes"]
+    assert "601998.SH" in payload["newly_covered_codes"]
+    assert "601818.SH" in payload["newly_covered_codes"]
+    assert "600989.SH" not in payload["newly_covered_codes"]
+    assert payload["remaining_unverifiable_codes"] == ["600989.SH"]
+    assert len(payload["unverifiable"]) == 1
+
+    review = json.loads((ROOT / "pilot" / "csi300_actions_review_20261219.json").read_text(encoding="utf-8"))
+    assert review["reviewed_stocks"] == 61
+    assert review["newly_covered"] == 60
+    assert review["remaining_unverifiable"] == 1
+    assert review["remaining_unverifiable_codes"] == ["600989.SH"]
+    assert review["baseline_failed_announcements"] == 93
+    assert review["preferred_share_announcements_ignored"] == 4
+    by_code = {s["code"]: s for s in review["stocks"]}
+    assert by_code["600989.SH"]["status_after"] == "unverifiable"
+    assert len(by_code["600989.SH"]["errors_before"]) == 3
+    assert by_code["601916.SH"]["status_after"] == "covered"
+    assert any(r["conclusion"] == "covered_rights_issue" for r in by_code["601916.SH"]["rights_review"])
+    assert by_code["601998.SH"]["status_after"] == "covered"
+    assert by_code["601818.SH"]["status_after"] == "covered"
+    assert all(
+        a["conclusion"] == "ignored_preferred_share"
+        for a in by_code["601818.SH"]["announcements"]
+        if "优3" in a["title"]
+    )
+    # 60 只新增 covered 每只都有修正后事件与除权日/登记日
+    for code, stock in by_code.items():
+        if stock["status_after"] == "covered":
+            assert stock["final_events"], code
+            for ev in stock["final_events"]:
+                assert ev["ex_date"] and ev["announcement_id"] and ev["announcement_url"], code
+
+
+def test_exactification_helper_behavior():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "collect_csi300_actions", ROOT / "scripts" / "collect_csi300_actions.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    prev = {
+        "events": [{
+            "code": "600009.SH", "ex_date": "2025-08-08", "action_type": "cash_dividend",
+            "cash_dividend_per_share_ex_rights": 0.30,
+            "cash_dividend_per_share_entitlement": 0.30,
+            "total_shares": 1000, "dividend_base_shares": 900,
+            "total_cash_dividend": 270.0,
+        }]
+    }
+    active = [dict(prev["events"][0])]
+    stats = mod._apply_exactification(active, prev, {"600009.SH"})
+    assert active[0]["cash_dividend_per_share_ex_rights"] == pytest.approx(0.27)
+    assert active[0]["ex_rights_note"] == "exactified_total_div_total_shares"
+    assert stats["same_value_total"] == 1 and stats["same_value_exactified"] == 1
+    assert stats["same_value_value_changed"] == 1 and stats["same_value_kept_rounded"] == 0
+
+    # 只有 2 位小数且无总额：保留公告值并标注 rounded_same_as_entitlement
+    prev2 = {"events": [{
+        "code": "600009.SH", "ex_date": "2025-08-08", "action_type": "cash_dividend",
+        "cash_dividend_per_share_ex_rights": 0.30,
+        "cash_dividend_per_share_entitlement": 0.30,
+        "total_shares": 1000, "dividend_base_shares": 900,
+        "total_cash_dividend": None,
+    }]}
+    active2 = [dict(prev2["events"][0])]
+    stats2 = mod._apply_exactification(active2, prev2, {"600009.SH"})
+    assert active2[0]["cash_dividend_per_share_ex_rights"] == 0.30
+    assert active2[0]["ex_rights_note"] == "rounded_same_as_entitlement"
+    assert stats2["same_value_kept_rounded"] == 1
+
+
+def test_600027_source_check_and_exclusion():
+    evidence_path = ROOT / "pilot" / "csi300_600027_source_check_20261219.json"
+    ev = json.loads(evidence_path.read_text(encoding="utf-8"))
+    assert ev["code"] == "600027.SH" and ev["target_date"] == "2024-07-24"
+    assert ev["target_is_trading_day"] is True
+    assert ev["has_target_by_source"] == {"ths": False, "tencent": False, "sina": False}
+    assert all(v is False for v in ev["has_target_by_source"].values())
+    assert len(ev["adjacent_available_check"]) == 2
+    assert all(r["price_match"] is True for r in ev["adjacent_available_check"])
+    assert all(r["volume_max_diff"] <= 10 for r in ev["adjacent_available_check"])
+    assert ev["validation_passed"] is False
+    assert ev["raw_inserted"] is False
+    assert ev["qfq_rows_600027_before"] == 0 and ev["qfq_rows_600027_after"] == 0
+    assert "停牌" in ev["conclusion"] and "剔除" in ev["conclusion"]
+    payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
+    excluded = {x["code"]: x["reason"] for x in payload["qfq_excluded_codes"]}
+    assert "600027.SH" in excluded and "2024-07-24" in excluded["600027.SH"]
+    assert "601916.SH" in excluded and "停牌" in excluded["601916.SH"]
+
+
+def test_real_announcement_fixtures_review_cases():
+    p = parse_announcement_text(
+        (FIXTURES / "600690_2025_annual_1225474603.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["ex_date"] == "2026-08-21" and p["record_date"] == "2026-08-20"
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.89151, abs=1e-9)
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.8737335, abs=1e-7)
+    assert p["total_shares"] == 6_253_028_411 and p["dividend_base_shares"] == 6_128_344_725
+    assert p["repurchase_shares"] == 124_683_686
+    assert p["total_cash_dividend"] == pytest.approx(5_463_480_605.78, abs=0.01)
+
+    p = parse_announcement_text(
+        (FIXTURES / "688065_2023_annual_1220663799.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["ex_date"] == "2024-07-24" and p["record_date"] == "2024-07-23"
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.19001, abs=1e-9)
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.1893314, abs=1e-7)
+    assert p["total_shares"] == 583_378_039 and p["dividend_base_shares"] == 581_294_540
+    assert p["repurchase_shares"] == 2_083_499
+    assert p["total_cash_dividend"] == pytest.approx(110_451_775.55, abs=0.01)
+
+    p = parse_announcement_text(
+        (FIXTURES / "601236_2025_annual_1225317028.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["ex_date"] == "2026-05-28" and p["record_date"] == "2026-05-27"
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.16, abs=1e-9)
+    assert p["total_shares"] == 4_716_787_742 and p["dividend_base_shares"] == 4_693_233_706
+    assert p["repurchase_shares"] == 23_554_036
+    assert p["total_cash_dividend"] == pytest.approx(750_917_392.96, abs=0.01)
+
+    p = parse_announcement_text(
+        (FIXTURES / "600196_2024_annual_1224282793.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["ex_date"] == "2025-08-04" and p["record_date"] == "2025-08-01"
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.32, abs=1e-9)
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.3169931, abs=1e-7)
+    assert p["total_shares"] == 2_118_488_825 and p["dividend_base_shares"] == 2_098_582_573
+    assert p["repurchase_shares"] == 19_906_252
+    assert p["total_cash_dividend"] == pytest.approx(671_546_423.36, abs=0.01)
+
+    p = parse_announcement_text(
+        (FIXTURES / "300751_2026_half_1225563180.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.5, abs=1e-9)
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.4990941, abs=1e-7)
+    assert p["total_shares"] == 278_901_752 and p["dividend_base_shares"] == 278_396_492
+    assert p["repurchase_shares"] == 505_260
+
+    p = parse_announcement_text(
+        (FIXTURES / "601818_2024_annual_1224202498.txt").read_text(encoding="utf-8"),
+        prefer_a_share=True)
+    assert p["cash_dividend_per_share_entitlement"] == pytest.approx(0.085, abs=1e-9)
+    assert p["total_shares"] == 46_406_815_561
+    assert p["total_cash_dividend"] == pytest.approx(3_944_579_322.69, abs=0.01)
+
+    rights = parse_rights_announcement_text(
+        (FIXTURES / "601916_rights_2023_1217034932.txt").read_text(encoding="utf-8"))
+    assert rights == {
+        "ex_date": "2023-06-27", "record_date": "2023-06-14",
+        "rights_price": 2.02, "rights_ratio": 0.3,
+    }
+
+    with pytest.raises(ActionParseError, match="差异化分红"):
+        parse_announcement_text(
+            (FIXTURES / "600989_2023_annual_1220664181.txt").read_text(encoding="utf-8"),
+            prefer_a_share=True)
