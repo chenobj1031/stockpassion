@@ -13,7 +13,7 @@ from stockpassion.models import BarValidationError, DailyBar
 CODE = "600000.SH"
 
 
-def make_bar(day: str = "2024-01-02", *, close: float = 5.45, adjust: str = "forward") -> DailyBar:
+def make_bar(day: str = "2024-01-02", *, close: float = 5.45, adjust: str = "raw") -> DailyBar:
     return DailyBar(
         code=CODE,
         trade_date=dt.date.fromisoformat(day),
@@ -73,11 +73,13 @@ def test_digest_changes_when_value_changes(conn):
     assert db.count_bars(conn) == 1
 
 
-def test_different_adjust_are_separate_rows(conn):
-    db.upsert_bars(conn, [make_bar(adjust="forward"), make_bar(adjust="raw")])
-    assert db.count_bars(conn) == 2
-    assert db.count_bars(conn, adjust="raw") == 1
-    assert db.count_bars(conn, adjust="forward") == 1
+def test_non_raw_upsert_is_rejected(conn):
+    """P0-1：bars 只收 raw 真值，forward 写入直接拒绝。"""
+    with pytest.raises(ValueError):
+        db.upsert_bars(conn, [make_bar(adjust="forward")])
+    assert db.count_bars(conn) == 0
+    db.upsert_bars(conn, [make_bar(adjust="raw")])
+    assert db.count_bars(conn) == 1
 
 
 def test_query_filters(conn):
@@ -89,7 +91,7 @@ def test_query_filters(conn):
     db.upsert_bars(conn, bars)
 
     picked = db.query_bars(
-        conn, code=CODE, adjust="forward",
+        conn, code=CODE, adjust="raw",
         start=dt.date(2024, 1, 3), end=dt.date(2024, 1, 4))
     assert [b.trade_date.day for b in picked] == [3, 4]
     assert db.query_bars(conn, code="000001.SZ") == []
@@ -108,7 +110,7 @@ def test_invalid_bar_is_rejected_and_not_written(conn):
         volume=1,
         amount=1.0,
         turnover_rate=0.0,
-        adjust="forward",
+        adjust="raw",
         source="test",
     )
     with pytest.raises(BarValidationError):

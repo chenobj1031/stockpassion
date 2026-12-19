@@ -49,7 +49,7 @@ class FakeSource:
         self._retry_codes = set(retry_codes or ())
         self.calls: list[str] = []
 
-    def fetch_bars(self, code, start, end, *, adjust="forward"):
+    def fetch_bars(self, code, start, end, *, adjust="raw"):
         self.calls.append(code)
         if self._stats is not None:
             self._stats.requests += 1
@@ -63,17 +63,17 @@ class FakeSource:
         return [b for b in bars if start <= b.trade_date <= end]
 
 
-def ths_bars_factory(ths_forward_text):
-    def make(code, adjust="forward"):
-        return ths.parse_payload(ths_forward_text, code=code, adjust=adjust)
+def ths_bars_factory(ths_raw_text):
+    def make(code, adjust="raw"):
+        return ths.parse_payload(ths_raw_text, code=code, adjust=adjust)
     return make
 
 
-def tencent_bars_factory(tencent_proxy_600000_text):
+def tencent_bars_factory(tencent_proxy_600000_raw_text):
     base = tencent.parse_payload(
-        tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+        tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
 
-    def make(code, adjust="forward"):
+    def make(code, adjust="raw"):
         return [dataclasses.replace(bar, code=code) for bar in base]
     return make
 
@@ -111,10 +111,10 @@ def test_load_pilot_list_missing_file(tmp_path):
 
 # ---------- 交叉核对 ----------
 
-def test_compare_bars_identical_passes(ths_forward_text, tencent_proxy_600000_text):
-    primary = ths.parse_payload(ths_forward_text, code="600000.SH", adjust="forward")
+def test_compare_bars_identical_passes(ths_raw_text, tencent_proxy_600000_raw_text):
+    primary = ths.parse_payload(ths_raw_text, code="600000.SH", adjust="raw")
     other = tencent.parse_payload(
-        tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+        tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
     other = [b for b in other if START <= b.trade_date <= END]
     result = compare_bars(primary, other)
     assert result["dates_equal"] is True
@@ -126,11 +126,11 @@ def test_compare_bars_identical_passes(ths_forward_text, tencent_proxy_600000_te
     assert result["passed"] is True
 
 
-def test_compare_bars_detects_price_shift(ths_forward_text, tencent_proxy_600000_text):
-    primary = ths.parse_payload(ths_forward_text, code="600000.SH", adjust="forward")
+def test_compare_bars_detects_price_shift(ths_raw_text, tencent_proxy_600000_raw_text):
+    primary = ths.parse_payload(ths_raw_text, code="600000.SH", adjust="raw")
     other = [
         b for b in tencent.parse_payload(
-            tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+            tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
         if START <= b.trade_date <= END
     ]
     other[0] = dataclasses.replace(other[0], close=other[0].close * 1.001)
@@ -140,11 +140,11 @@ def test_compare_bars_detects_price_shift(ths_forward_text, tencent_proxy_600000
     assert result["max_price_rel_diff"] > 0.0005
 
 
-def test_compare_bars_detects_missing_date(ths_forward_text, tencent_proxy_600000_text):
-    primary = ths.parse_payload(ths_forward_text, code="600000.SH", adjust="forward")
+def test_compare_bars_detects_missing_date(ths_raw_text, tencent_proxy_600000_raw_text):
+    primary = ths.parse_payload(ths_raw_text, code="600000.SH", adjust="raw")
     other = [
         b for b in tencent.parse_payload(
-            tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+            tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
         if START <= b.trade_date <= END
     ][1:]
     result = compare_bars(primary, other)
@@ -153,11 +153,11 @@ def test_compare_bars_detects_missing_date(ths_forward_text, tencent_proxy_60000
     assert result["only_primary_dates"] == ["2024-01-02"]
 
 
-def test_compare_bars_detects_volume_diff(ths_forward_text, tencent_proxy_600000_text):
-    primary = ths.parse_payload(ths_forward_text, code="600000.SH", adjust="forward")
+def test_compare_bars_detects_volume_diff(ths_raw_text, tencent_proxy_600000_raw_text):
+    primary = ths.parse_payload(ths_raw_text, code="600000.SH", adjust="raw")
     other = [
         b for b in tencent.parse_payload(
-            tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+            tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
         if START <= b.trade_date <= END
     ]
     other[0] = dataclasses.replace(other[0], volume=other[0].volume + 200)
@@ -167,11 +167,11 @@ def test_compare_bars_detects_volume_diff(ths_forward_text, tencent_proxy_600000
     assert result["max_volume_diff"] == 200
 
 
-def test_compare_bars_allows_one_lot_rounding(ths_forward_text, tencent_proxy_600000_text):
-    primary = ths.parse_payload(ths_forward_text, code="600000.SH", adjust="forward")
+def test_compare_bars_allows_one_lot_rounding(ths_raw_text, tencent_proxy_600000_raw_text):
+    primary = ths.parse_payload(ths_raw_text, code="600000.SH", adjust="raw")
     other = [
         b for b in tencent.parse_payload(
-            tencent_proxy_600000_text, code="600000.SH", adjust="forward")
+            tencent_proxy_600000_raw_text, code="600000.SH", adjust="raw")
         if START <= b.trade_date <= END
     ]
     other[0] = dataclasses.replace(other[0], volume=other[0].volume + 50)
@@ -197,11 +197,11 @@ def test_pick_crosscheck_handles_fewer_stocks(pilot_stocks):
 # ---------- 试跑主流程 ----------
 
 def test_run_pilot_end_to_end_all_50(tmp_path, calendar, pilot_stocks,
-                                     ths_forward_text, tencent_proxy_600000_text):
+                                     ths_raw_text, tencent_proxy_600000_raw_text):
     stats = FetchStats()
     cross_stats = FetchStats()
-    source = FakeSource(ths_bars_factory(ths_forward_text), stats=stats)
-    tencent_source = FakeSource(tencent_bars_factory(tencent_proxy_600000_text),
+    source = FakeSource(ths_bars_factory(ths_raw_text), stats=stats)
+    tencent_source = FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text),
                                 stats=cross_stats)
     report_path = tmp_path / "reports" / "report.json"
 
@@ -261,13 +261,13 @@ def test_run_pilot_end_to_end_all_50(tmp_path, calendar, pilot_stocks,
 
     # 再跑一次到同一个库：行数与内容指纹保持不变
     conn = db.connect(tmp_path / "pilot.db")
-    digest_first = db.bars_digest(conn, adjust="forward")
-    count_first = db.count_bars(conn, adjust="forward")
+    digest_first = db.bars_digest(conn, adjust="raw")
+    count_first = db.count_bars(conn, adjust="raw")
     conn.close()
     report2 = run_pilot(
         pilot_stocks[:2],
-        source=FakeSource(ths_bars_factory(ths_forward_text)),
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        source=FakeSource(ths_bars_factory(ths_raw_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "pilot.db",
         start=START,
@@ -276,21 +276,21 @@ def test_run_pilot_end_to_end_all_50(tmp_path, calendar, pilot_stocks,
     )
     assert report2["idempotency"]["passed"] is True
     conn = db.connect(tmp_path / "pilot.db")
-    assert db.count_bars(conn, adjust="forward") == count_first
-    assert db.bars_digest(conn, adjust="forward") == digest_first
+    assert db.count_bars(conn, adjust="raw") == count_first
+    assert db.bars_digest(conn, adjust="raw") == digest_first
     conn.close()
 
 
 def test_run_pilot_records_failure_without_abort(tmp_path, calendar, pilot_stocks,
-                                                 ths_forward_text,
-                                                 tencent_proxy_600000_text):
+                                                 ths_raw_text,
+                                                 tencent_proxy_600000_raw_text):
     stocks = pilot_stocks[:4]
     failing = stocks[1].code
-    source = FakeSource(ths_bars_factory(ths_forward_text), fail_codes={failing})
+    source = FakeSource(ths_bars_factory(ths_raw_text), fail_codes={failing})
     report = run_pilot(
         stocks,
         source=source,
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -311,14 +311,14 @@ def test_run_pilot_records_failure_without_abort(tmp_path, calendar, pilot_stock
 
 
 def test_run_pilot_aborts_when_failures_exceed_threshold(tmp_path, calendar, pilot_stocks,
-                                                         ths_forward_text,
-                                                         tencent_proxy_600000_text):
+                                                         ths_raw_text,
+                                                         tencent_proxy_600000_raw_text):
     stocks = pilot_stocks[:4]
-    source = FakeSource(ths_bars_factory(ths_forward_text), fail_codes={stocks[0].code})
+    source = FakeSource(ths_bars_factory(ths_raw_text), fail_codes={stocks[0].code})
     report = run_pilot(
         stocks,
         source=source,
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -334,14 +334,14 @@ def test_run_pilot_aborts_when_failures_exceed_threshold(tmp_path, calendar, pil
 
 
 def test_run_pilot_aborts_on_rate_limit(tmp_path, calendar, pilot_stocks,
-                                        ths_forward_text, tencent_proxy_600000_text):
+                                        ths_raw_text, tencent_proxy_600000_raw_text):
     stocks = pilot_stocks[:4]
     source = FakeSource(
-        ths_bars_factory(ths_forward_text), rate_limit_codes={stocks[0].code})
+        ths_bars_factory(ths_raw_text), rate_limit_codes={stocks[0].code})
     report = run_pilot(
         stocks,
         source=source,
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -357,11 +357,11 @@ def test_run_pilot_aborts_on_rate_limit(tmp_path, calendar, pilot_stocks,
 
 
 def test_run_pilot_aborts_on_time_threshold(tmp_path, calendar, pilot_stocks,
-                                            ths_forward_text, tencent_proxy_600000_text):
+                                            ths_raw_text, tencent_proxy_600000_raw_text):
     report = run_pilot(
         pilot_stocks[:3],
-        source=FakeSource(ths_bars_factory(ths_forward_text)),
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        source=FakeSource(ths_bars_factory(ths_raw_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -375,9 +375,9 @@ def test_run_pilot_aborts_on_time_threshold(tmp_path, calendar, pilot_stocks,
 
 
 def test_run_pilot_detects_partial_coverage_and_out_of_calendar(
-        tmp_path, calendar, pilot_stocks, ths_forward_text, tencent_proxy_600000_text):
+        tmp_path, calendar, pilot_stocks, ths_raw_text, tencent_proxy_600000_raw_text):
     stocks = pilot_stocks[:2]
-    full = ths.parse_payload(ths_forward_text, code=stocks[0].code, adjust="forward")
+    full = ths.parse_payload(ths_raw_text, code=stocks[0].code, adjust="raw")
     partial = full[10:]  # 少 10 个交易日
 
     def bars_fn(code, adjust):
@@ -392,7 +392,7 @@ def test_run_pilot_detects_partial_coverage_and_out_of_calendar(
     report = run_pilot(
         stocks,
         source=FakeSource(bars_fn),
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -419,15 +419,15 @@ def test_run_pilot_detects_partial_coverage_and_out_of_calendar(
 
 
 def test_run_pilot_records_per_stock_retries(tmp_path, calendar, pilot_stocks,
-                                             ths_forward_text, tencent_proxy_600000_text):
+                                             ths_raw_text, tencent_proxy_600000_raw_text):
     stocks = pilot_stocks[:2]
     stats = FetchStats()
     source = FakeSource(
-        ths_bars_factory(ths_forward_text), stats=stats, retry_codes={stocks[0].code})
+        ths_bars_factory(ths_raw_text), stats=stats, retry_codes={stocks[0].code})
     report = run_pilot(
         stocks,
         source=source,
-        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
         calendar=calendar,
         db_path=tmp_path / "p.db",
         start=START,
@@ -443,13 +443,13 @@ def test_run_pilot_records_per_stock_retries(tmp_path, calendar, pilot_stocks,
 
 
 def test_run_pilot_handles_crosscheck_fetch_failure(tmp_path, calendar, pilot_stocks,
-                                                    ths_forward_text):
+                                                    ths_raw_text):
     stocks = pilot_stocks[:2]
     tencent_source = FakeSource(
         lambda code, adjust: [], fail_codes={stocks[0].code, stocks[1].code})
     report = run_pilot(
         stocks,
-        source=FakeSource(ths_bars_factory(ths_forward_text)),
+        source=FakeSource(ths_bars_factory(ths_raw_text)),
         tencent_source=tencent_source,
         calendar=calendar,
         db_path=tmp_path / "p.db",
@@ -474,3 +474,53 @@ def test_run_pilot_rejects_empty_stock_list(calendar):
             start=START,
             end=END,
         )
+
+
+def test_run_pilot_defaults_to_raw_and_rejects_forward(
+        tmp_path, calendar, pilot_stocks, ths_raw_text, tencent_proxy_600000_raw_text):
+    """P0-1：run_pilot 默认只写 raw，旧 forward 口径直接拒绝。"""
+    stocks = pilot_stocks[:2]
+    db_path = tmp_path / "raw_only.db"
+    report = run_pilot(
+        stocks,
+        source=FakeSource(ths_bars_factory(ths_raw_text)),
+        tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
+        calendar=calendar,
+        db_path=db_path,
+        start=START,
+        end=END,
+        crosscheck_n=0,
+    )
+    assert report["summary"]["ok"] == 2
+    conn = db.connect(db_path)
+    assert db.count_bars(conn, adjust="raw") == 2 * 242
+    assert db.count_bars(conn, adjust="forward") == 0
+    assert db.count_legacy_bars(conn) == 0
+    conn.close()
+
+    with pytest.raises(ValueError):
+        run_pilot(
+            stocks,
+            source=FakeSource(ths_bars_factory(ths_raw_text)),
+            tencent_source=FakeSource(tencent_bars_factory(tencent_proxy_600000_raw_text)),
+            calendar=calendar,
+            db_path=tmp_path / "should_not_exist.db",
+            start=START,
+            end=END,
+            adjust="forward",
+        )
+
+
+def test_fetch_and_store_defaults_raw_and_rejects_forward(tmp_path, ths_raw_text):
+    from stockpassion.pilot import fetch_and_store
+
+    conn = db.connect(tmp_path / "fs.db")
+    db.init_db(conn)
+    source = FakeSource(ths_bars_factory(ths_raw_text))
+    bars = fetch_and_store(conn, source, "600000.SH", START, END)
+    assert len(bars) == 242
+    assert all(bar.adjust == "raw" for bar in bars)
+    assert db.count_bars(conn, adjust="raw") == 242
+    with pytest.raises(ValueError):
+        fetch_and_store(conn, source, "600000.SH", START, END, adjust="forward")
+    conn.close()

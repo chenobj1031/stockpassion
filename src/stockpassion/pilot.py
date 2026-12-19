@@ -23,7 +23,7 @@ from pathlib import Path
 
 from stockpassion import db
 from stockpassion.calendar import CalendarCoverageError, TradingCalendar
-from stockpassion.models import BarValidationError, DailyBar
+from stockpassion.models import ADJUST_RAW, BarValidationError, DailyBar
 from stockpassion.symbols import normalize_code
 from stockpassion.throttle import FetchStats, RateLimitAbort
 from stockpassion.universe import BOARDS
@@ -238,6 +238,28 @@ def _analyze_bars(
     }
 
 
+def fetch_and_store(
+    conn,
+    source,
+    code: str,
+    start: date,
+    end: date,
+    *,
+    adjust: str = ADJUST_RAW,
+) -> list[DailyBar]:
+    """抓取并落库（P0-1：默认且只允许 raw 真值）。"""
+    if adjust != ADJUST_RAW:
+        raise ValueError(
+            f"新链路只写 raw，禁止 adjust={adjust!r}（{code}）")
+    bars = source.fetch_bars(code, start, end, adjust=ADJUST_RAW)
+    for bar in bars:
+        if bar.adjust != ADJUST_RAW:
+            raise ValueError(
+                f"源返回非 raw 日线: {bar.code} {bar.trade_date} adjust={bar.adjust!r}")
+    db.upsert_bars(conn, bars)
+    return bars
+
+
 def run_pilot(
     stocks: list[PilotStock],
     *,
@@ -247,7 +269,7 @@ def run_pilot(
     db_path: str | Path,
     start: date,
     end: date,
-    adjust: str = "forward",
+    adjust: str = ADJUST_RAW,
     stats: FetchStats | None = None,
     crosscheck_stats: FetchStats | None = None,
     report_path: str | Path | None = None,
@@ -257,11 +279,13 @@ def run_pilot(
     metadata: dict | None = None,
     on_progress=None,
 ) -> dict:
-    """跑完固定名单并返回报告字典（同时可写入 JSON）。"""
+    """跑完固定名单并返回报告字典（同时可写入 JSON）。默认且只允许 raw。"""
     if not stocks:
         raise ValueError("试跑名单为空")
     if start > end:
         raise ValueError(f"start({start}) 晚于 end({end})")
+    if adjust != ADJUST_RAW:
+        raise ValueError(f"新链路只写 raw，禁止 adjust={adjust!r}")
 
     expected_dates = calendar.trading_days(start, end)
     expected_days = len(expected_dates)
@@ -288,7 +312,7 @@ def run_pilot(
         before = _stats_snapshot(stats)
         t0 = time.perf_counter()
         try:
-            bars = source.fetch_bars(stock.code, start, end, adjust=adjust)
+            bars = fetch_and_store(conn, source, stock.code, start, end)
         except RateLimitAbort as exc:
             elapsed = time.perf_counter() - t0
             after = _stats_snapshot(stats)
@@ -397,7 +421,6 @@ def run_pilot(
             continue
 
         analysis = _analyze_bars(bars, calendar, expected_dates)
-        db.upsert_bars(conn, bars)
         collected.extend(bars)
         bars_by_code[stock.code] = bars
         record = {

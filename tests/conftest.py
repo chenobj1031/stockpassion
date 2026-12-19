@@ -18,6 +18,7 @@ THS_RAW_2024 = FIXTURE_DIR / "ths_hs_600000_00_2024.js"
 THS_FORWARD_2024 = FIXTURE_DIR / "ths_hs_600000_01_2024.js"
 TENCENT_FORWARD_2024 = FIXTURE_DIR / "tencent_sh600000_qfq_2024.json"
 TENCENT_PROXY_600000 = FIXTURE_DIR / "tencent_proxy_sh600000_qfq_2024.json"
+TENCENT_PROXY_600000_RAW = FIXTURE_DIR / "tencent_proxy_sh600000_raw_2024.json"
 TENCENT_PROXY_688213 = FIXTURE_DIR / "tencent_proxy_sh688213_qfq_2024.json"
 TENCENT_PROXY_003011 = FIXTURE_DIR / "tencent_proxy_sz003011_qfq_2024.json"
 SINA_PAGE1 = FIXTURE_DIR / "sina_hs_a_page1.json"
@@ -58,6 +59,11 @@ def tencent_forward_text() -> str:
 @pytest.fixture(scope="session")
 def tencent_proxy_600000_text() -> str:
     return read_text(TENCENT_PROXY_600000)
+
+
+@pytest.fixture(scope="session")
+def tencent_proxy_600000_raw_text() -> str:
+    return read_text(TENCENT_PROXY_600000_RAW)
 
 
 @pytest.fixture(scope="session")

@@ -18,13 +18,16 @@ from pathlib import Path
 from stockpassion.calendar import TradingCalendar
 from stockpassion.models import (
     ADJUST_FORWARD,
+    ADJUST_RAW,
+    COVERAGE_STATUSES,
     VALID_ADJUST,
     AdjustedBar,
     CorporateAction,
+    CoverageEntry,
     DailyBar,
 )
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -102,6 +105,56 @@ CREATE TABLE IF NOT EXISTS bars_qfq (
 )
 """
 
+# v3 新增（只做加法）：legacy 表收容旧 forward/backward 行；覆盖台账控制 qfq 门禁。
+_BARS_LEGACY_DDL = """
+CREATE TABLE IF NOT EXISTS bars_legacy (
+    code          TEXT NOT NULL,
+    trade_date    TEXT NOT NULL,
+    adjust        TEXT NOT NULL,
+    open          REAL NOT NULL,
+    high          REAL NOT NULL,
+    low           REAL NOT NULL,
+    close         REAL NOT NULL,
+    volume        INTEGER,
+    amount        REAL,
+    turnover_rate REAL,
+    adj_factor    REAL,
+    source        TEXT NOT NULL,
+    legacy_reason TEXT NOT NULL,
+    PRIMARY KEY (code, trade_date, adjust)
+)
+"""
+
+_COVERAGE_DDL = """
+CREATE TABLE IF NOT EXISTS corporate_action_coverage (
+    code       TEXT PRIMARY KEY,
+    status     TEXT NOT NULL CHECK (
+        status IN ('covered', 'no_event', 'uncollected', 'unverifiable')),
+    batch      TEXT NOT NULL DEFAULT 'none' CHECK (
+        batch IN ('pilot_50', 'csi300', 'csi500', 'full_market', 'none')),
+    checked_on TEXT,
+    note       TEXT
+)
+"""
+
+_LEGACY_COLUMNS = (
+    "code",
+    "trade_date",
+    "adjust",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "amount",
+    "turnover_rate",
+    "adj_factor",
+    "source",
+    "legacy_reason",
+)
+
+_COVERAGE_COLUMNS = ("code", "status", "batch", "checked_on", "note")
+
 _ACTION_COLUMNS = (
     "code",
     "ex_date",
@@ -159,18 +212,21 @@ def connect(path: str | Path) -> sqlite3.Connection:
 
 
 def init_db(conn: sqlite3.Connection) -> None:
-    """建表并记录 schema 版本；幂等、只做加法（v1 -> v2 只新增两张表）。"""
+    """建表并记录 schema 版本；幂等、只做加法（v1->v2->v3 只新增表）。"""
     with conn:
         conn.execute(_BARS_DDL)
         conn.execute(_TRADING_DAYS_DDL)
         conn.execute(_SCHEMA_META_DDL)
         conn.execute(_CORPORATE_ACTIONS_DDL)
         conn.execute(_BARS_QFQ_DDL)
+        conn.execute(_BARS_LEGACY_DDL)
+        conn.execute(_COVERAGE_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (str(SCHEMA_VERSION),),
         )
+    migrate_legacy_bars(conn)
 
 
 def get_schema_version(conn: sqlite3.Connection) -> str | None:
@@ -180,10 +236,17 @@ def get_schema_version(conn: sqlite3.Connection) -> str | None:
 
 
 def upsert_bars(conn: sqlite3.Connection, bars: Iterable[DailyBar]) -> int:
-    """幂等写入日线，返回本次写入（含覆盖）的行数。"""
+    """幂等写入日线，返回本次写入（含覆盖）的行数。
+
+    P0 起 bars 只接受 raw 真值；旧 forward/backward 行由 migrate_legacy_bars
+    移入 bars_legacy，不再写入 bars。
+    """
     rows = []
     for bar in bars:
         bar.validate()
+        if bar.adjust != ADJUST_RAW:
+            raise ValueError(
+                f"bars 只接受 raw 真值，收到 adjust={bar.adjust!r}（{bar.code} {bar.trade_date}）")
         rows.append(
             (
                 bar.code,
@@ -548,5 +611,186 @@ def bars_qfq_digest(
     hasher = hashlib.sha256()
     for row in conn.execute(sql, params):
         line = "|".join(repr(row[col]) for col in _QFQ_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+# ---------- v3：legacy forward 迁移 ----------
+
+def migrate_legacy_bars(conn: sqlite3.Connection) -> int:
+    """把 bars 中非 raw 的旧行移到 bars_legacy（幂等）；返回移动行数。
+
+    旧行保留可查，但不再位于 bars、不会被当作 qfq 输入。
+    """
+    with conn:
+        rows = conn.execute(
+            f"SELECT {', '.join(_BAR_COLUMNS)} FROM bars WHERE adjust != 'raw'"
+        ).fetchall()
+        if not rows:
+            return 0
+        payload = [
+            tuple(row[col] for col in _BAR_COLUMNS) + ("legacy_non_raw_not_truth",)
+            for row in rows
+        ]
+        placeholders = ", ".join("?" for _ in _LEGACY_COLUMNS)
+        conn.executemany(
+            f"INSERT INTO bars_legacy ({', '.join(_LEGACY_COLUMNS)}) "
+            f"VALUES ({placeholders}) "
+            "ON CONFLICT(code, trade_date, adjust) DO UPDATE SET "
+            + ", ".join(f"{col} = excluded.{col}" for col in _LEGACY_COLUMNS[3:]),
+            payload,
+        )
+        conn.execute("DELETE FROM bars WHERE adjust != 'raw'")
+    return len(rows)
+
+
+def query_legacy_bars(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    adjust: str | None = None,
+) -> list[dict]:
+    clauses: list[str] = []
+    params: list = []
+    if code is not None:
+        clauses.append("code = ?")
+        params.append(code)
+    if adjust is not None:
+        clauses.append("adjust = ?")
+        params.append(adjust)
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    sql = (
+        f"SELECT {', '.join(_LEGACY_COLUMNS)} FROM bars_legacy{where} "
+        "ORDER BY code, trade_date, adjust"
+    )
+    return [dict(row) for row in conn.execute(sql, params)]
+
+
+def count_legacy_bars(conn: sqlite3.Connection) -> int:
+    return int(conn.execute("SELECT COUNT(*) FROM bars_legacy").fetchone()[0])
+
+
+def bars_legacy_digest(conn: sqlite3.Connection) -> str:
+    sql = (
+        f"SELECT {', '.join(_LEGACY_COLUMNS)} FROM bars_legacy "
+        "ORDER BY code, trade_date, adjust"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql):
+        line = "|".join(repr(row[col]) for col in _LEGACY_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+# ---------- v3：公司行为覆盖台账 ----------
+
+def upsert_coverage(conn: sqlite3.Connection, entries: Iterable[CoverageEntry]) -> int:
+    rows = []
+    for entry in entries:
+        entry.validate()
+        rows.append(
+            (
+                entry.code,
+                entry.status,
+                entry.batch,
+                entry.checked_on.isoformat() if entry.checked_on else None,
+                entry.note,
+            )
+        )
+    if not rows:
+        return 0
+    placeholders = ", ".join("?" for _ in _COVERAGE_COLUMNS)
+    sql = (
+        f"INSERT INTO corporate_action_coverage ({', '.join(_COVERAGE_COLUMNS)}) "
+        f"VALUES ({placeholders}) "
+        "ON CONFLICT(code) DO UPDATE SET "
+        + ", ".join(f"{col} = excluded.{col}" for col in _COVERAGE_COLUMNS[1:])
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def ensure_uncollected(conn: sqlite3.Connection, codes: Iterable[str], note: str | None = None) -> int:
+    """为尚未在台账里的代码补 uncollected 行；不覆盖已有状态。"""
+    before = count_coverage(conn)
+    rows = [(code, "uncollected", "none", None, note) for code in codes]
+    if rows:
+        with conn:
+            conn.executemany(
+                "INSERT OR IGNORE INTO corporate_action_coverage "
+                "(code, status, batch, checked_on, note) VALUES (?, ?, ?, ?, ?)",
+                rows,
+            )
+    return count_coverage(conn) - before
+
+
+def query_coverage(
+    conn: sqlite3.Connection,
+    *,
+    code: str | None = None,
+    status: str | None = None,
+    batch: str | None = None,
+) -> list[CoverageEntry]:
+    clauses: list[str] = []
+    params: list = []
+    if code is not None:
+        clauses.append("code = ?")
+        params.append(code)
+    if status is not None:
+        if status not in COVERAGE_STATUSES:
+            raise ValueError(f"未知覆盖状态: {status!r}")
+        clauses.append("status = ?")
+        params.append(status)
+    if batch is not None:
+        clauses.append("batch = ?")
+        params.append(batch)
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    sql = (
+        f"SELECT {', '.join(_COVERAGE_COLUMNS)} FROM corporate_action_coverage{where} "
+        "ORDER BY code"
+    )
+    return [
+        CoverageEntry(
+            code=row["code"],
+            status=row["status"],
+            batch=row["batch"],
+            checked_on=(
+                date.fromisoformat(row["checked_on"]) if row["checked_on"] else None),
+            note=row["note"],
+        )
+        for row in conn.execute(sql, params)
+    ]
+
+
+def count_coverage(
+    conn: sqlite3.Connection,
+    *,
+    status: str | None = None,
+    batch: str | None = None,
+) -> int:
+    clauses: list[str] = []
+    params: list = []
+    if status is not None:
+        if status not in COVERAGE_STATUSES:
+            raise ValueError(f"未知覆盖状态: {status!r}")
+        clauses.append("status = ?")
+        params.append(status)
+    if batch is not None:
+        clauses.append("batch = ?")
+        params.append(batch)
+    where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+    return int(conn.execute(
+        f"SELECT COUNT(*) FROM corporate_action_coverage{where}", params).fetchone()[0])
+
+
+def coverage_digest(conn: sqlite3.Connection) -> str:
+    sql = (
+        f"SELECT {', '.join(_COVERAGE_COLUMNS)} FROM corporate_action_coverage "
+        "ORDER BY code"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql):
+        line = "|".join(repr(row[col]) for col in _COVERAGE_COLUMNS) + "\n"
         hasher.update(line.encode("utf-8"))
     return hasher.hexdigest()

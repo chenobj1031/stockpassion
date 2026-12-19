@@ -1,6 +1,7 @@
 """Stage 0 冒烟：真实抓取 3 只票一段日线，落库，打印样本量与一致性核对。
 
-默认：3 只票、2024 全年、前复权，落盘 data/stockpassion.db。
+P0-1 起：只落**不复权 raw 真值**（bars.adjust='raw'），不再写 forward。
+默认：3 只票、2024 全年、raw，落盘 data/stockpassion.db。
 
 用法：
     python scripts/stage0_ingest.py
@@ -22,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from stockpassion import db  # noqa: E402
 from stockpassion.calendar import TradingCalendar  # noqa: E402
 from stockpassion.http import fetch_text  # noqa: E402
+from stockpassion.models import ADJUST_RAW  # noqa: E402
 from stockpassion.sources import tencent, ths  # noqa: E402
 
 DEFAULT_CODES = ("600000.SH", "000001.SZ", "600519.SH")
@@ -45,10 +47,10 @@ def build_calendar(start_year: int, end_year: int) -> TradingCalendar:
 
 
 def crosscheck(code: str, bars: list) -> str:
-    """用腾讯同一区间前复权日线做独立核对，只报告差异，不改数据。"""
+    """用腾讯同一区间不复权日线做独立核对，只报告差异，不改数据。"""
     try:
         other = tencent.TencentDailyBarSource().fetch_bars(
-            code, bars[0].trade_date, bars[-1].trade_date, adjust="forward")
+            code, bars[0].trade_date, bars[-1].trade_date, adjust=ADJUST_RAW)
     except Exception as exc:  # 核对失败不该影响主流程，但要如实打印
         return f"交叉核对失败：{exc!r}"
 
@@ -68,13 +70,12 @@ def main() -> int:
     parser.add_argument("--db", type=Path, default=Path("data/stockpassion.db"))
     parser.add_argument("--start", type=dt.date.fromisoformat, default=DEFAULT_START)
     parser.add_argument("--end", type=dt.date.fromisoformat, default=DEFAULT_END)
-    parser.add_argument("--adjust", default="forward", choices=("raw", "forward", "backward"))
     parser.add_argument("--codes", nargs="+", default=list(DEFAULT_CODES))
     args = parser.parse_args()
 
     stamp = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     print(f"=== Stage 0 抓取 {stamp} ===")
-    print(f"区间 {args.start} ~ {args.end}  复权口径 {args.adjust}  库 {args.db}")
+    print(f"区间 {args.start} ~ {args.end}  口径 {ADJUST_RAW}（不复权真值，只写 raw）  库 {args.db}")
 
     print("\n[1/4] 构建交易日历（上证指数日线日期集合）")
     calendar = build_calendar(*CALENDAR_YEARS)
@@ -88,7 +89,7 @@ def main() -> int:
     source = ths.ThsDailyBarSource()
     total = 0
     for code in args.codes:
-        bars = source.fetch_bars(code, args.start, args.end, adjust=args.adjust)
+        bars = source.fetch_bars(code, args.start, args.end, adjust=ADJUST_RAW)
         if not bars:
             print(f"      {code}: N=0 查不到，源未返回任何日线")
             continue
@@ -107,13 +108,13 @@ def main() -> int:
     print(f"      本次抓取合计 N={total}")
 
     print("\n[3/4] 落库校验")
-    print(f"      库内行数 {db.count_bars(conn, adjust=args.adjust)}")
-    print(f"      内容指纹 {db.bars_digest(conn, adjust=args.adjust)}")
+    print(f"      库内 raw 行数 {db.count_bars(conn, adjust=ADJUST_RAW)}")
+    print(f"      内容指纹 {db.bars_digest(conn, adjust=ADJUST_RAW)}")
 
-    before = db.bars_digest(conn, adjust=args.adjust)
+    before = db.bars_digest(conn, adjust=ADJUST_RAW)
     for code in args.codes:
-        db.upsert_bars(conn, source.fetch_bars(code, args.start, args.end, adjust=args.adjust))
-    after = db.bars_digest(conn, adjust=args.adjust)
+        db.upsert_bars(conn, source.fetch_bars(code, args.start, args.end, adjust=ADJUST_RAW))
+    after = db.bars_digest(conn, adjust=ADJUST_RAW)
     print(f"      同库重写一次后指纹{'不变（幂等）' if before == after else '变了（异常）'}")
 
     print("\n[4/4] 交易日历落库")

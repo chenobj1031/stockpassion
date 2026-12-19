@@ -32,6 +32,22 @@ ACTION_TYPE_LABELS = {
     ACTION_RIGHTS_ISSUE: "配股",
 }
 
+# 公司行为覆盖台账状态
+COVERAGE_COVERED = "covered"  # 已核对公告原文，存在公司行为事件
+COVERAGE_NO_EVENT = "no_event"  # 已检索并核对，2023-2026 无公司行为事件
+COVERAGE_UNCOLLECTED = "uncollected"  # 尚未采集（未覆盖）
+COVERAGE_UNVERIFIABLE = "unverifiable"  # 公告取不到或无法核对
+COVERAGE_STATUSES = (
+    COVERAGE_COVERED,
+    COVERAGE_NO_EVENT,
+    COVERAGE_UNCOLLECTED,
+    COVERAGE_UNVERIFIABLE,
+)
+# 只有 covered / no_event 才允许计算 qfq；uncollected/unverifiable 绝不写 qfq
+QFQ_ELIGIBLE_STATUSES = frozenset({COVERAGE_COVERED, COVERAGE_NO_EVENT})
+
+COVERAGE_BATCHES = ("pilot_50", "csi300", "csi500", "full_market", "none")
+
 
 class BarValidationError(ValueError):
     """单根日线不满足不变量。"""
@@ -39,6 +55,10 @@ class BarValidationError(ValueError):
 
 class CorporateActionValidationError(ValueError):
     """公司行为记录不满足不变量。"""
+
+
+class CoverageValidationError(ValueError):
+    """覆盖台账记录不满足不变量。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -165,6 +185,32 @@ class CorporateAction:
                 raise CorporateActionValidationError("参与分配股本大于总股本")
         if self.total_cash_dividend is not None and self.total_cash_dividend < 0:
             raise CorporateActionValidationError("分红总额为负")
+
+
+@dataclass(frozen=True, slots=True)
+class CoverageEntry:
+    """公司行为覆盖台账的一条记录（每股一行）。"""
+
+    code: str
+    status: str
+    batch: str = "none"
+    checked_on: date | None = None
+    note: str | None = None
+
+    def validate(self) -> None:
+        if not self.code or not isinstance(self.code, str):
+            raise CoverageValidationError(f"代码非法: {self.code!r}")
+        if self.status not in COVERAGE_STATUSES:
+            raise CoverageValidationError(f"未知覆盖状态: {self.status!r}")
+        if self.batch not in COVERAGE_BATCHES:
+            raise CoverageValidationError(f"未知批次: {self.batch!r}")
+        if self.status in QFQ_ELIGIBLE_STATUSES and self.batch == "none":
+            raise CoverageValidationError(
+                f"{self.code} 状态为 {self.status} 时必须标明批次")
+
+    @property
+    def qfq_eligible(self) -> bool:
+        return self.status in QFQ_ELIGIBLE_STATUSES
 
 
 @dataclass(frozen=True, slots=True)

@@ -85,31 +85,37 @@ def qfq_bar(day="2024-01-02", *, basis="2026-12-18", close=19.67, adjust=ADJUST_
     )
 
 
-def test_migration_v1_to_v2_is_additive_and_idempotent(tmp_path):
+def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
     conn = make_v1_db(tmp_path / "legacy.db")
-    before_count = db.count_bars(conn)
-    before_digest = db.bars_digest(conn)
-    assert before_count == 1
+    assert db.count_bars(conn) == 1
     assert db.get_schema_version(conn) == "1"
 
     db.init_db(conn)
 
-    assert db.get_schema_version(conn) == "2"
+    assert db.get_schema_version(conn) == "3"
     tables = {
         row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'")
     }
-    assert {"bars", "trading_days", "schema_meta", "corporate_actions", "bars_qfq"} <= tables
-    # 旧数据原样保留：行数与内容指纹不变
-    assert db.count_bars(conn) == before_count
-    assert db.bars_digest(conn) == before_digest
-    legacy = db.query_bars(conn, code=CODE, adjust="forward")
-    assert len(legacy) == 1 and legacy[0].close == 20.00
+    assert {
+        "bars", "trading_days", "schema_meta", "corporate_actions",
+        "bars_qfq", "bars_legacy", "corporate_action_coverage",
+    } <= tables
+    # 旧 forward 行移入 bars_legacy：bars 只剩 raw（此时为空），旧行仍可查
+    assert db.count_bars(conn) == 0
+    assert db.count_legacy_bars(conn) == 1
+    legacy = db.query_legacy_bars(conn, code=CODE, adjust="forward")
+    assert len(legacy) == 1
+    assert legacy[0]["close"] == 20.00
+    assert legacy[0]["legacy_reason"] == "legacy_non_raw_not_truth"
+    legacy_digest = db.bars_legacy_digest(conn)
 
-    # 再跑一次幂等
+    # 再跑一次幂等：不再新增、legacy 指纹不变
     db.init_db(conn)
-    assert db.get_schema_version(conn) == "2"
-    assert db.bars_digest(conn) == before_digest
+    assert db.get_schema_version(conn) == "3"
+    assert db.count_bars(conn) == 0
+    assert db.count_legacy_bars(conn) == 1
+    assert db.bars_legacy_digest(conn) == legacy_digest
     conn.close()
 
 
@@ -208,7 +214,7 @@ def test_bars_qfq_rejects_backward(tmp_path):
     conn.close()
 
 
-def test_raw_and_legacy_forward_coexist(tmp_path):
+def test_forward_rejected_and_raw_stored(tmp_path):
     conn = db.connect(tmp_path / "raw.db")
     db.init_db(conn)
     raw = DailyBar(
@@ -221,9 +227,12 @@ def test_raw_and_legacy_forward_coexist(tmp_path):
         low=19.65, close=20.00, volume=1_645_100, amount=34_000_000.0,
         turnover_rate=0.8, adjust=ADJUST_FORWARD, source="ths",
     )
-    db.upsert_bars(conn, [raw, forward])
-    assert db.count_bars(conn, code=CODE) == 2
+    db.upsert_bars(conn, [raw])
+    with pytest.raises(ValueError):
+        db.upsert_bars(conn, [forward])
+    assert db.count_bars(conn, code=CODE) == 1
     assert db.count_bars(conn, code=CODE, adjust=ADJUST_RAW) == 1
     got = db.query_bars(conn, code=CODE, adjust=ADJUST_RAW)
     assert got[0].close == 21.50
+    assert db.count_legacy_bars(conn) == 0
     conn.close()

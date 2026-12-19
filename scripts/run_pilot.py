@@ -51,7 +51,6 @@ def main() -> int:
     )
     parser.add_argument("--start", type=date.fromisoformat, default=date(2024, 1, 1))
     parser.add_argument("--end", type=date.fromisoformat, default=date(2024, 12, 31))
-    parser.add_argument("--adjust", default="forward")
     parser.add_argument("--interval", type=float, default=0.3)
     parser.add_argument("--max-retries", type=int, default=2)
     parser.add_argument("--max-rate-limit-hits", type=int, default=3)
@@ -92,7 +91,7 @@ def main() -> int:
 
     print(
         f"Stage A 试跑：名单 {len(stocks)} 只，区间 {args.start} ~ {args.end}，"
-        f"复权 {args.adjust}，库 {args.db}")
+        f"口径 raw（只写不复权真值），库 {args.db}")
     print(
         f"阈值：失败>{args.max_failures}只 或 总耗时>{args.max_total_seconds:.0f}s "
         f"或 累计限流>={args.max_rate_limit_hits}次 即中止")
@@ -121,7 +120,6 @@ def main() -> int:
         db_path=args.db,
         start=args.start,
         end=args.end,
-        adjust=args.adjust,
         stats=ths_fetcher.stats,
         crosscheck_stats=tencent_fetcher.stats,
         report_path=args.report,
