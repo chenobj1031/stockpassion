@@ -112,7 +112,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
         "bars", "trading_days", "schema_meta", "corporate_actions",
         "bars_qfq", "bars_legacy", "corporate_action_coverage",
         "ingest_state", "qfq_state", "risk_status",
-        "index_membership", "index_adjustments", "stock_life",
+        "index_membership", "index_adjustments", "stock_life", "action_search_log",
     } <= tables
     # 旧 forward 行移入 bars_legacy：bars 只剩 raw（此时为空），旧行仍可查
     assert db.count_bars(conn) == 0

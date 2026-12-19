@@ -116,6 +116,10 @@ def actions_from_records(records: list[dict]) -> list[CorporateAction]:
                 share_ratio_entitlement=record.get("share_ratio_entitlement"),
                 rights_price=record.get("rights_price"),
                 rights_ratio=record.get("rights_ratio"),
+                record_date=(
+                    date.fromisoformat(record["record_date"])
+                    if record.get("record_date") else None
+                ),
                 announcement_date=(
                     date.fromisoformat(record["announcement_date"])
                     if record.get("announcement_date") else None

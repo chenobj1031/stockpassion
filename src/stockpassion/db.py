@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS corporate_actions (
     share_ratio_entitlement             REAL,
     rights_price            REAL,
     rights_ratio            REAL,
+    record_date             TEXT,
     announcement_date       TEXT,
     announcement_id         TEXT NOT NULL,
     announcement_source     TEXT NOT NULL,
@@ -241,6 +242,23 @@ CREATE TABLE IF NOT EXISTS stock_life (
 )
 """
 
+_ACTION_SEARCH_LOG_DDL = """
+CREATE TABLE IF NOT EXISTS action_search_log (
+    code               TEXT PRIMARY KEY,
+    batch              TEXT NOT NULL,
+    keywords           TEXT NOT NULL,
+    date_from          TEXT NOT NULL,
+    date_to            TEXT NOT NULL,
+    raw_hits           INTEGER NOT NULL,
+    implementation_hits INTEGER NOT NULL,
+    rights_hits        INTEGER NOT NULL DEFAULT 0,
+    keyword_hits       TEXT,
+    status             TEXT NOT NULL,
+    checked_on         TEXT,
+    note               TEXT
+)
+"""
+
 # 规范列（模型/指纹使用）：ex-rights 与 entitlement 双口径
 _ACTION_COLUMNS = (
     "code",
@@ -252,6 +270,7 @@ _ACTION_COLUMNS = (
     "share_ratio_entitlement",
     "rights_price",
     "rights_ratio",
+    "record_date",
     "announcement_date",
     "announcement_id",
     "announcement_source",
@@ -277,6 +296,7 @@ _ACTION_DB_COLUMNS = (
     "share_ratio_entitlement",
     "rights_price",
     "rights_ratio",
+    "record_date",
     "announcement_date",
     "announcement_id",
     "announcement_source",
@@ -347,6 +367,7 @@ def init_db(conn: sqlite3.Connection) -> None:
         conn.execute(_INDEX_MEMBERSHIP_DDL)
         conn.execute(_INDEX_ADJUSTMENTS_DDL)
         conn.execute(_STOCK_LIFE_DDL)
+        conn.execute(_ACTION_SEARCH_LOG_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -537,11 +558,14 @@ def load_trading_days(conn: sqlite3.Connection) -> TradingCalendar:
 # ---------- corporate_actions（v2） ----------
 
 def migrate_v7_columns(conn: sqlite3.Connection) -> None:
-    """v6 -> v7 只做加法：stock_life 增加 eligibility_reason（剔除理由）。"""
+    """v6 -> v7 只做加法：stock_life.eligibility_reason、corporate_actions.record_date。"""
     columns = {row[1] for row in conn.execute("PRAGMA table_info(stock_life)")}
-    if columns and "eligibility_reason" not in columns:
-        with conn:
+    action_columns = {row[1] for row in conn.execute("PRAGMA table_info(corporate_actions)")}
+    with conn:
+        if columns and "eligibility_reason" not in columns:
             conn.execute("ALTER TABLE stock_life ADD COLUMN eligibility_reason TEXT")
+        if action_columns and "record_date" not in action_columns:
+            conn.execute("ALTER TABLE corporate_actions ADD COLUMN record_date TEXT")
 
 
 def upsert_corporate_actions(
@@ -575,6 +599,7 @@ def upsert_corporate_actions(
                 action.share_ratio_entitlement,
                 action.rights_price,
                 action.rights_ratio,
+                action.record_date.isoformat() if action.record_date else None,
                 action.announcement_date.isoformat() if action.announcement_date else None,
                 action.announcement_id,
                 action.announcement_source,
@@ -644,6 +669,9 @@ def query_corporate_actions(
             share_ratio_entitlement=row["share_ratio_entitlement"],
             rights_price=row["rights_price"],
             rights_ratio=row["rights_ratio"],
+            record_date=(
+                date.fromisoformat(row["record_date"]) if row["record_date"] else None
+            ),
             announcement_date=(
                 date.fromisoformat(row["announcement_date"])
                 if row["announcement_date"] else None
@@ -1316,4 +1344,60 @@ def stock_life_digest(conn: sqlite3.Connection) -> str:
             "backtest_eligibility", "eligibility_reason", "price_data_note",
             "listing_source"))
         hasher.update((line + "\n").encode())
+    return hasher.hexdigest()
+
+
+# ---------- v7：公司行为检索日志（no_event 可复现检索记录） ----------
+
+_SEARCH_LOG_COLUMNS = (
+    "code", "batch", "keywords", "date_from", "date_to", "raw_hits",
+    "implementation_hits", "rights_hits", "keyword_hits", "status", "checked_on", "note",
+)
+
+
+def upsert_action_search_log(conn: sqlite3.Connection, rows: Iterable[dict]) -> int:
+    data = []
+    for item in rows:
+        data.append((
+            item["code"], item.get("batch", "csi300"), item["keywords"],
+            item["date_from"], item["date_to"], int(item.get("raw_hits", 0)),
+            int(item.get("implementation_hits", 0)), int(item.get("rights_hits", 0)),
+            json.dumps(item.get("keyword_hits") or {}, ensure_ascii=False, sort_keys=True),
+            item["status"], item.get("checked_on"), item.get("note"),
+        ))
+    if not data:
+        return 0
+    sql = (
+        f"INSERT INTO action_search_log ({', '.join(_SEARCH_LOG_COLUMNS)}) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET "
+        + ", ".join(f"{col}=excluded.{col}" for col in _SEARCH_LOG_COLUMNS[1:])
+    )
+    with conn:
+        conn.executemany(sql, data)
+    return len(data)
+
+
+def query_action_search_log(
+    conn: sqlite3.Connection, *, code: str | None = None
+) -> list[dict]:
+    where = " WHERE code = ?" if code is not None else ""
+    params = [code] if code is not None else []
+    sql = (
+        f"SELECT {', '.join(_SEARCH_LOG_COLUMNS)} FROM action_search_log{where} "
+        "ORDER BY code"
+    )
+    out = []
+    for row in conn.execute(sql, params):
+        item = dict(row)
+        item["keyword_hits"] = json.loads(item["keyword_hits"]) if item["keyword_hits"] else {}
+        out.append(item)
+    return out
+
+
+def action_search_log_digest(conn: sqlite3.Connection) -> str:
+    hasher = hashlib.sha256()
+    for row in conn.execute(
+        f"SELECT {', '.join(_SEARCH_LOG_COLUMNS)} FROM action_search_log ORDER BY code"
+    ):
+        hasher.update(("|".join(str(v) for v in row) + "\n").encode())
     return hasher.hexdigest()

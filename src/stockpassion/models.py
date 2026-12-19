@@ -121,6 +121,7 @@ class CorporateAction:
     code: str
     ex_date: date
     action_type: str
+    record_date: date | None = None
     cash_dividend_per_share_ex_rights: float | None = None
     cash_dividend_per_share_entitlement: float | None = None
     share_ratio_ex_rights: float | None = None

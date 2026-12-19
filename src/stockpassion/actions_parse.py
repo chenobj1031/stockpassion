@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 import re
-from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from typing import Any
 
 from stockpassion.models import ACTION_BONUS_SHARE, ACTION_CASH_DIVIDEND, ACTION_TRANSFER_SHARE
@@ -57,7 +57,7 @@ def compact_announcement_text(text: str) -> str:
     """去掉独立页码行后压缩空白，避免“3.30\\n1”被拼成“3.301”。"""
     lines = [
         line for line in text.splitlines()
-        if not re.fullmatch(r"\s*\d{1,3}\s*", line)
+        if not re.fullmatch(r"\s*(?:\d+\s*/\s*\d+|\d{1,3})\s*", line)
     ]
     return re.sub(r"\s+", "", "\n".join(lines))
 
@@ -91,6 +91,19 @@ def extract_ex_date(compact: str, spaced: str) -> str:
     if matches:
         year, month, day = (int(x) for x in matches[0])
         return f"{year:04d}-{month:02d}-{day:02d}"
+    for pat in (
+        r"除息日及现金红利发放日[为：:]*" + _DATE_CN,
+        r"除权[（(]息[）)]日及现金红利发放日[为：:]*" + _DATE_CN,
+        r"除权日[（(]除息日[）)][为：:]*" + _DATE_CN,
+        r"A股除息日[为：:]*" + _DATE_CN,
+        r"除息日[为：:]*" + _DATE_CN,
+        r"A股除息日[为：:]*" + _DATE_SLASH,
+        r"除息日[为：:]*" + _DATE_SLASH,
+    ):
+        m = re.search(pat, compact)
+        if m:
+            year, month, day = (int(x) for x in m.groups())
+            return f"{year:04d}-{month:02d}-{day:02d}"
     for marker in ("除权（息）日", "除权(息)日", "除权（息）", "除权(息)"):
         index = spaced.find(marker)
         if index >= 0:
@@ -102,6 +115,26 @@ def extract_ex_date(compact: str, spaced: str) -> str:
             if len(parsed) == 1:
                 return parsed[0]
     raise ActionParseError("未找到除权除息日")
+
+
+def extract_record_date(compact: str, spaced: str) -> str | None:
+    """股权登记日（缺失返回 None，不猜）。"""
+    for pat in (
+        r"股权登记日[为：:]*" + _DATE_CN,
+        r"股权登记日[为：:]*" + _DATE_SLASH,
+    ):
+        m = re.search(pat, compact)
+        if m:
+            year, month, day = (int(x) for x in m.groups())
+            return f"{year:04d}-{month:02d}-{day:02d}"
+    index = spaced.find("股权登记日")
+    if index >= 0:
+        window = spaced[index:index + 120]
+        dates = re.findall(_DATE_SLASH, window) or re.findall(_DATE_CN, window)
+        if dates:
+            year, month, day = (int(x) for x in dates[0])
+            return f"{year:04d}-{month:02d}-{day:02d}"
+    return None
 
 
 def _uniq_pairs(items: list[tuple[int, Decimal]]) -> list[tuple[int, Decimal]]:
@@ -123,6 +156,14 @@ def _extract_candidates(c: str) -> dict[str, list]:
         (r"(?:总股本|股本总数)(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
         (r"(?:总股本|股本总数)(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)万股", 10000),
         (r"股本总额(?:和[^。；]{0,50}?)?(?:均为|为)([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"(?:总股本|股本总数)（[^）]{0,30}）(?:为|是)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"(?:其中)?A股(?:股数)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"A股总股本(?:（[^）]*）)?[^0-9]{0,140}?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"(?:÷|/)([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"÷([0-9][0-9,]*)", 1),
+        (r"A股总股本(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"其中，?A股股本(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"A股股本([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
     ):
         for m in re.finditer(pat, c):
             pre = c[max(0, m.start() - 25):m.start()]
@@ -143,8 +184,6 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"回购(?:专用证券账户|专户)(?:中)?(?:持有|持有公司股份|持有股票数量|股份数|股份数量|已回购股份)?(?:为|是)?([0-9][0-9,]*(?:\.[0-9]+)?)万股",
         r"已回购股份(?:数|数量)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"剔除已回购股份([0-9][0-9,]*(?:\.[0-9]+)?)股",
-        r"扣除[^。；]{0,30}?回购[^。；]{0,25}?([0-9][0-9,]*(?:\.[0-9]+)?)股",
-        r"剔除[^。；]{0,30}?回购[^。；]{0,25}?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"回购股份([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"回购专用(?:证券)?账户所持有的?本公司股份([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"回购专用证券账户中股份总数([0-9][0-9,]*(?:\.[0-9]+)?)股",
@@ -154,7 +193,8 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"回购专用账户的?股数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"扣减回购专用证券账户中股份总数([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"扣减回购专用(?:证券)?账户中(?:的)?(?:股份|股份总数)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
-        r"(?:回购专用(?:证券)?账户|回购专户)(?:中)?(?:的)?(?:持有|所持有|持有的)?(?:本公司)?(?:股份|股票)?(?:数量|总数|股数)?(?:的)?(?:为|是)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"(?:回购专用(?:证券)?账户|回购专户)(?:中|内)?(?:的)?(?:持有|所持有|持有的)?(?:本公司)?(?:股份数|股份数量|股份|股票)?(?:数量|总数|股数)?(?:的)?(?:为|是)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"回购专用证券账户中已回购的A股股份合计([0-9][0-9,]*(?:\.[0-9]+)?)股",
     )
     for pat in rep_patterns:
         for m in re.finditer(pat, c):
@@ -167,6 +207,8 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"实际参与分配(?:的)?(?:总股本|股本总数|股本|股份总数|股份数量)(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"本次实际参与分配的股本数为([0-9][0-9,]*(?:\.[0-9]+)?)万股",
         r"本次实际参与分配的股本数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"本次实际参与分配的A股股份数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"实际参与分配的A股股份数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"可参与(?:权益分派|利润分配)的股份(?:数量|总数)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"以公司A股股数([0-9][0-9,]*(?:\.[0-9]+)?)股为基数",
         r"扣除[^。；]{0,80}?([0-9][0-9,]*(?:\.[0-9]+)?)股后为([0-9][0-9,]*(?:\.[0-9]+)?)股",
@@ -178,6 +220,14 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"实际参与分配的股份数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"实际参与分配的股本数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"参与分配的股本总数(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"分红派息股权登记日股本总数[^0-9]{0,40}?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"股本总数（包括A股及H股）(?:为|是)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"公司A股总股本剔除已回购股份[0-9,]+股后的([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"其中，?A股股本([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"A股实际参与分配的股本为([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"剔除已回购股份0股后的([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"总股本扣除回购[^。；]{0,40}?股份数为([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"以公司现有总股本剔除已回购股份0股后的([0-9][0-9,]*(?:\.[0-9]+)?)股",
     )
     for pat in base_patterns:
         for m in re.finditer(pat, c):
@@ -185,6 +235,10 @@ def _extract_candidates(c: str) -> dict[str, list]:
             value = groups[-1] if ("后为" in m.group(0) or "后的" in m.group(0)) else groups[0]
             if value >= 1_000_000:
                 out["base"].append((m.start(), value))
+    for m in re.finditer(r"[（(]([0-9][0-9,]*)股-([0-9][0-9,]*)股[）)]", c):
+        first = int(_D(m.group(1))); second = int(_D(m.group(2)))
+        if first > second >= 0 and first - second >= 1_000_000:
+            out["base"].append((m.start(), first - second))
     for m in re.finditer(r"以([^。]{0,220}?)为基数", c):
         clause = m.group(1)
         for mm in re.finditer(r"([0-9][0-9,]*(?:\.[0-9]+)?)(万股|股)", clause):
@@ -193,20 +247,30 @@ def _extract_candidates(c: str) -> dict[str, list]:
                 out["base"].append((m.start() + mm.start(), value))
     # 名义每 10 股派现
     for pat in (
-        r"每10股(?:派发现金红利|派发现金股利|派发现金|派现金|派息|派发)(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
-        r"每10股派(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股(?:派发现金红利|派发现金股利|派发现金分红|派发现金|派现金|派送|派息|派发)(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股派(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股派(?:人民币)?现金(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股股息为(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股派送现金股利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股派(?:送)?现金股利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
     ):
         for m in re.finditer(pat, c):
             pre = _sentence_prefix(c, m.start())
             if any(w in pre for w in _TAX_WORDS) or any(w in pre for w in _EXR_WORDS):
+                continue
+            sentence = _sentence_text(c, m.start())
+            if "回购价格" in sentence or "价格上限" in sentence:
                 continue
             out["cash10"].append((m.start(), _D(m.group(1))))
     # 每股 entitlement 明示值
     for pat in (
         r"每股分配比例[^。；]{0,25}?每股现金红利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"A股(?:末期|中期)?每股现金红利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
-        r"每股现金红利(?:为|是|=|＝|：|:)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
-        r"每股(?:实际)?派发现金红利(?:为|是)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"A股(?:末期|中期)?每股派发现金股息(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"A股每股派发[^。；]{0,20}?现金红利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每股派发现金股息(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每股现金红利(?:为|是|=|＝|：|:)?(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每股(?:实际)?派发现金红利(?:为|是)?(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"确定每股派发现金红利为(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"每1股派(?:发现金红利|发现金|派息)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"向全体股东每股派发现金红利(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
@@ -228,16 +292,24 @@ def _extract_candidates(c: str) -> dict[str, list]:
         (r"按总股本计算的每10股现金分红金额为([0-9]+(?:\.[0-9]+)?)元", True),
         (r"即每股现金红利(?:为|[=＝])?([0-9]+(?:\.[0-9]+)?)元", False),
         (r"每股现金红利(?:应)?(?:以|为)?[≈=]?([0-9]+(?:\.[0-9]+)?)元/股", False),
-        (r"虚拟分派的(?:每股)?现金红利[^。；]{0,180}?[≈=]([0-9]+(?:\.[0-9]+)?)元/股", False),
+        (r"虚拟分派的(?:A股)?(?:每股)?现金红利[^。；]{0,180}?[≈=]([0-9]+(?:\.[0-9]+)?)元(?:/股)?", False),
         (r"每股现金红利[^。；]{0,120}?[=≈]([0-9]+(?:\.[0-9]+)?)元/股", False),
-        (r"按总股本折算的?每10股现金分红(?:比例|金额)?[^。；]{0,160}?[=＝]([0-9]+(?:\.[0-9]+)?)元", True),
+        (r"按总股本折算的?每10股现金分红(?:比例|金额)?[^。；]{0,160}?(?:[=＝]|为|即)([0-9]+(?:\.[0-9]+)?)元", True),
         (r"按总股本折算每股现金分红的?比例[=＝]([0-9]+(?:\.[0-9]+)?)元", False),
-        (r"按公司总股本（含回购股份）折算每10股现金分红金额[^。；]{0,140}?[=＝]([0-9]+(?:\.[0-9]+)?)元", True),
+        (r"按总股本折算每股现金分红比例[^。；]{0,80}?[-－]([0-9]+(?:\.[0-9]+)?)元", False),
+        (r"按A股股本折算每股现金分红比例[^。；]{0,80}?[-－]([0-9]+(?:\.[0-9]+)?)元", False),
+        (r"按公司总股本（含回购股份）折算每10股现金分红(?:（含税）|\(含税\))?(?:金额|比例)?[^。；]{0,180}?(?:即|[=＝])([0-9]+(?:\.[0-9]+)?)元", True),
         (r"每股现金红利[^。；]{0,140}?[≈=]([0-9]+(?:\.[0-9]+)?)元(?![/股])", False),
+        (r"(?:按)?A股股本折算每股现金分红[^。；]{0,200}?[=＝]([0-9]+(?:\.[0-9]+)?)元/股", False),
+        (r"折算每股现金分红[^。；]{0,200}?[=＝]([0-9]+(?:\.[0-9]+)?)元/股", False),
+        (r"每股现金红利的比例[^。；]{0,160}?[≈=]([0-9]+(?:\.[0-9]+)?)(?![\d,元])", False),
     ):
         for m in re.finditer(pat, c):
             pre = _sentence_prefix(c, m.start())
             if any(w in pre for w in _TAX_WORDS):
+                continue
+            prefix_in_match = m.group(0)[:m.start(1) - m.start()]
+            if "回购价格" in m.group(0) or "价格上限" in m.group(0) or "元/股" in prefix_in_match:
                 continue
             value = _D(m.group(1))
             if div10:
@@ -287,20 +359,26 @@ def _extract_candidates(c: str) -> dict[str, list]:
                 out["exr_tr"].append((m.start(), value))
     # 实际分红总额
     total_cash_patterns = (
-        r"(?:合计|共计|共)(?:拟)?派发(?:A股)?(?:现金红利|现金分红|现金股利|现金)(?:约)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"(?:合计|共计|共)(?:拟)?派发现金红利(?:约)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"(?:合计|共计|共)(?:拟)?派发现金股利([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"(?:共计|合计|共)现金红利([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"(?:共计|合计|共)派发([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"实际分配现金股利共计([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"实际(?:利润分配|派发现金分红|现金分红|派发现金红利)(?:总额)?[^。；]{0,240}?([0-9][0-9,]{3,}\.[0-9]{2})(万元|元)",
-        r"(?:本次)?(?:实际)?(?:现金分红|利润分配)(?:总额)?(?:为|=|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"(?:分红|派发现金红利)总额(?:为|=|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"派发现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"派发现金股利([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"共计(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"现金分红金额预计([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
-        r"现金分红金额(?:为|预计|约)?([0-9][0-9,]*(?:\.[0-9]+)?)(万元|元)",
+        r"(?:合计|共计|共)(?:拟)?派发(?:A股)?(?:现金红利|现金分红|现金股利|现金)(?:约)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:合计|共计|共)(?:拟)?派发现金红利(?:约)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:合计|共计|共)(?:拟)?派发现金股利([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:共计|合计|共)现金红利([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:共计|合计|共)派发([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"实际分配现金股利共计([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"实际(?:利润分配|派发现金分红|现金分红|派发现金红利)(?:总额)?[^。；]{0,240}?([0-9][0-9,]{3,}\.[0-9]{2})(亿元|万元|元)",
+        r"(?:本次)?(?:实际)?(?:现金分红|利润分配)(?:总额)?(?:为|=|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:分红|派发现金红利)总额(?:为|=|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"派发现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"派发现金股利([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"共计(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"现金分红金额预计([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"现金分红金额(?:为|预计|约)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"实际现金分红(?:的)?总金额[^。；]{0,120}?([0-9][0-9,]*\.[0-9]{2})(亿元|万元|元)",
+        r"分红总金额(?:为|=|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"派发A股现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"A股现金分红总额[^。；]{0,80}?([0-9][0-9,]*\.[0-9]{2})(亿元|万元|元)",
+        r"本次实际A股现金分红总额[^。；]{0,80}?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"本次实际现金分红总额[^。；]{0,80}?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
     )
     for pat in total_cash_patterns:
         for m in re.finditer(pat, c):
@@ -311,7 +389,9 @@ def _extract_candidates(c: str) -> dict[str, list]:
             if any(w in sentence for w in _BAD_TOTAL_WORDS):
                 continue
             value = _D(m.group(1))
-            if m.group(2) == "万元":
+            if m.group(2) == "亿元":
+                value *= 100_000_000
+            elif m.group(2) == "万元":
                 value *= 10000
             if value < 1000:
                 continue
@@ -408,17 +488,24 @@ def parse_announcement_text(text: str) -> dict:
         if not re.fullmatch(r"\s*\d{1,3}\s*", line)
     ))
     ex_date = extract_ex_date(compact, spaced)
+    record_date = extract_record_date(compact, spaced)
     cands = _extract_candidates(compact)
 
     a_only = (
         "以公司A股股数" in compact or "A股实施公告" in compact
         or "A股利润分派" in compact or "A股末期" in compact
     )
+    markers = ("本次实施的", "本次实施权益", "本次权益分派方案为", "本次利润分配方案为", "A股派息方案为")
+    marker_positions = [compact.find(m) for m in markers if compact.find(m) >= 0]
+    impl_start = min(marker_positions) if marker_positions else 0
+    base_pref = [item for item in cands["base"] if item[0] >= impl_start]
+    if base_pref:
+        cands = {**cands, "base": base_pref}
     T, R, B, share_notes = _choose_shares(cands, a_only)
-
     C_list = _uniq_pairs(cands["total_cash"])
     E_cand = [(pos, v / 10) for pos, v in cands["cash10"]] + list(cands["cash1"])
-    E_unique = _uniq_pairs(E_cand)
+    E_pref = [(pos, v) for pos, v in E_cand if pos >= impl_start]
+    E_unique = _uniq_pairs(E_pref if E_pref else E_cand)
     X_unique = _uniq_pairs(cands["exr_cash"])
 
     TE_cand_by_kind: dict[str, list[tuple[int, Decimal]]] = {"transfer": [], "bonus": []}
@@ -431,6 +518,7 @@ def parse_announcement_text(text: str) -> dict:
 
     result: dict[str, Any] = {
         "ex_date": ex_date,
+        "record_date": record_date,
         "cash_dividend_per_share_ex_rights": None,
         "cash_dividend_per_share_entitlement": None,
         "bonus_share_ratio_ex_rights": None,
@@ -578,9 +666,13 @@ def parse_announcement_text(text: str) -> dict:
                 TT_source = "announcement"
             elif B is not None:
                 exact = Decimal(B) * chosen_TE
+                floor_value = int(exact.to_integral_value(rounding=ROUND_FLOOR))
                 if exact == exact.to_integral_value():
                     chosen_TT = int(exact)
                     TT_source = "computed_base_x_entitlement_exact"
+                elif exact - floor_value < 1:
+                    chosen_TT = floor_value
+                    TT_source = "computed_base_x_entitlement_floor"
                 else:
                     raise ActionParseError(
                         f"送转缺少实际总数且 {B}×{chosen_TE} 非整数，无法核对")
