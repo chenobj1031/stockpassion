@@ -1,0 +1,50 @@
+# 研究/回测底座变异验证（2026-12-19，全量测试套件）
+
+## M1 T+1 当日买入可卖
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 241 passed in 5.48s
+  FAILED tests/test_research_backtest.py::test_t_plus_one_blocks_same_day_sell - AssertionError: assert Fill(date=datetime.date(2024, 1, 1), code='600000.SH', side='sell', quantity=1000, open_price=Decimal('10.0'), price=D...ecimal('10.10'), cash_flow=Decimal('9989.90'), realized_pnl=Decimal('-25.20'), reason='rebalance_sell', shares_after=0) is None
+
+## M2 涨跌停判断漏掉等于边界
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 241 passed in 5.47s
+  FAILED tests/test_research_backtest.py::test_limit_up_no_buy_and_limit_down_no_sell - AssertionError: assert Fill(date=datetime.date(2024, 1, 1), code='600000.SH', side='buy', quantity=100, open_price=Decimal('11.0'), price=Dec...total_cost=Decimal('6.01'), cash_flow=Decimal('-1106.01'), realized_pnl=None, reason='rebalance_buy', shares_after=100) is None
+
+## M3 取消 100 股整手校验
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 241 passed in 5.38s
+  FAILED tests/test_research_backtest.py::test_board_lot_and_cash_constraint - AssertionError: assert Fill(date=datetime.date(2024, 1, 1), code='600000.SH', side='buy', quantity=150, open_price=Decimal('10.0'), price=Dec...total_cost=Decimal('6.52'), cash_flow=Decimal('-1506.52'), realized_pnl=None, reason='rebalance_buy', shares_after=150) is None
+
+## M4 取消现金不足校验
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 241 passed in 4.53s
+  FAILED tests/test_research_backtest.py::test_board_lot_and_cash_constraint - AssertionError: assert Fill(date=datetime.date(2024, 1, 1), code='600000.SH', side='buy', quantity=1000, open_price=Decimal('10.0'), price=De...al_cost=Decimal('15.10'), cash_flow=Decimal('-10015.10'), realized_pnl=None, reason='rebalance_buy', shares_after=1000) is None
+
+## M5 卖出印花税置 0
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 241 passed in 4.73s
+  FAILED tests/test_research_backtest.py::test_costs_exact_buy_sell_and_stamp_change - AssertionError: assert Decimal('0.00') == Decimal('99.95')
+
+## M6 买入时提前入账未来公司行为
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 1 failed, 241 passed in 4.82s
+  FAILED tests/test_research_backtest.py::test_no_lookahead_003011_cannot_see_2024_05_31_dividend - AssertionError: assert 'f963fdde1ea3...4a7a32911ff78' == '537233455487...140ae42f4aa80'
+
+## M7 信号偷看下一交易日收盘
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 1 failed, 241 passed in 6.10s
+  FAILED tests/test_research_backtest.py::test_signal_uses_close_and_executes_next_open - AssertionError: assert Decimal('0.3') == ((Decimal('12.0') / Decimal('10.0')) - Decimal('1'))
+
+## M8 胜率分母改成总成交笔数
+文件: src/stockpassion/research/metrics.py
+结果: exit=1 | 1 failed, 241 passed in 5.84s
+  FAILED tests/test_research_backtest.py::test_metrics_yearly_and_sample_size_warning - assert 0.333333 == 0.5 ± 5.0e-07
+
+## M9 取消最低佣金 5 元
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 2 failed, 240 passed in 4.75s
+  FAILED tests/test_research_backtest.py::test_board_lot_and_cash_constraint - AssertionError: assert Decimal('1.31') == Decimal('6.01')
+  FAILED tests/test_research_backtest.py::test_costs_exact_buy_sell_and_stamp_change - AssertionError: assert Decimal('0.30') == Decimal('5.00')
+
+## 还原后
+结果: exit=0 | 242 passed in 4.73s
