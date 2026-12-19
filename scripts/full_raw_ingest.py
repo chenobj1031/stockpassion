@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 import threading
@@ -32,7 +33,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from stockpassion import db  # noqa: E402
 from stockpassion.calendar import CalendarCoverageError, TradingCalendar  # noqa: E402
 from stockpassion.models import ADJUST_RAW  # noqa: E402
-from stockpassion.recompute import latest_trading_day, refresh_all_qfq  # noqa: E402
+from stockpassion.recompute import latest_trading_day, refresh_qfq_changed  # noqa: E402
 from stockpassion.sources import ths  # noqa: E402
 from stockpassion.throttle import ThrottledFetcher  # noqa: E402
 from stockpassion.universe import BOARDS, load_snapshot, standard_code  # noqa: E402
@@ -51,18 +52,38 @@ def load_universe(snapshot_path: Path):
     return [entry for entry in entries if entry.board in BOARDS]
 
 
-def incremental_noop_reason(calendar: TradingCalendar, as_of: date, max_db_date: date | None) -> str | None:
-    """返回非 None 表示增量应 no-op。"""
-    target = latest_trading_day(calendar, as_of)
-    if max_db_date is not None and max_db_date >= target:
-        try:
-            trading = calendar.is_trading_day(as_of)
-        except CalendarCoverageError:
-            trading = False  # 超出日历覆盖（如最新交易日之后的周末），按非交易日处理
-        if not trading:
-            return f"非交易日 {as_of}，库内已覆盖到最新交易日 {target}，no-op"
-        return f"库内已覆盖到最新交易日 {target}，no-op"
-    return None
+def plan_incremental_raw(
+    conn, codes: list[str], target: date, start: date
+) -> tuple[list[tuple[str, date]], int]:
+    """按每只票的最后 raw 日期 / 已检查到目标日，决定本次 raw 待抓清单。
+
+    规则（P0 修复）：
+    * 不用全库 MAX(trade_date) 做整体 no-op；
+    * 每只票：最后 raw 日期 >= target 或 ingest_state.raw_checked_through >= target
+      → 跳过；否则待抓，起始日为最后 raw 日期次日（无 raw 则用 start）；
+    * 失败不写 ingest_state，下次仍会重试；空数据/停牌成功检查后写 ingest_state。
+    """
+    last_rows = conn.execute(
+        "SELECT code, MAX(trade_date) FROM bars WHERE adjust = 'raw' GROUP BY code"
+    ).fetchall()
+    last_by_code = {
+        row[0]: date.fromisoformat(row[1]) for row in last_rows if row[1] is not None
+    }
+    checked_by_code = db.query_ingest_state(conn)
+    todo: list[tuple[str, date]] = []
+    skipped = 0
+    for code in codes:
+        last = last_by_code.get(code)
+        checked = checked_by_code.get(code)
+        if last is not None and last >= target:
+            skipped += 1
+            continue
+        if checked is not None and checked >= target:
+            skipped += 1
+            continue
+        start_day = (last + timedelta(days=1)) if last is not None else start
+        todo.append((code, start_day))
+    return todo, skipped
 
 
 def run_full(args, universe, calendar, conn) -> dict:
@@ -114,7 +135,8 @@ def run_full(args, universe, calendar, conn) -> dict:
         try:
             text = fetcher(ths.full_history_url(code))
             bars = ths.parse_payload(
-                text, code=code, adjust=ADJUST_RAW, date_from=start, date_to=end)
+                text, code=code, adjust=ADJUST_RAW, date_from=start, date_to=end,
+                include_turnover_rate=False)
             return code, bars, None
         except Exception as exc:  # 单只失败不拖垮全局，记录后继续
             return code, None, f"{type(exc).__name__}: {exc}"
@@ -195,10 +217,13 @@ def run_full(args, universe, calendar, conn) -> dict:
         "transient_errors": sum(f.stats.transient_errors for f in fetchers),
         "sleep_seconds": round(sum(f.stats.sleep_seconds for f in fetchers), 3),
     }
+    # 全量完成后：所有已完成（含空数据/跳过）的票都记录“raw 已检查到 end”
+    db.upsert_ingest_state(conn, [(code, end) for code in completed])
     total_rows = db.count_bars(conn, adjust=ADJUST_RAW)
     digest = db.bars_digest(conn, adjust=ADJUST_RAW)
     summary = {
         "mode": "full",
+        "ingest_state_rows": len(completed),
         "window": [start.isoformat(), end.isoformat()],
         "universe": len(codes),
         "calendar_days": len(calendar),
@@ -220,35 +245,30 @@ def run_full(args, universe, calendar, conn) -> dict:
     return summary
 
 
-def run_incremental(args, universe, calendar, conn) -> dict:
+def run_incremental(
+    args, universe, calendar, conn, *, fetch_bars=None, qfq_refresh=None
+) -> dict:
+    """增量更新：raw 抓取判断与 qfq 重算判断完全独立。
+
+    * raw 阶段按每只票最后日期 / ingest_state.raw_checked_through 判断；
+      空数据/停牌也记“已检查到目标日”，失败不记（下次重试）。
+    * qfq 阶段每次都会独立执行（即使 raw no-op 或非交易日），由
+      qfq_state 的基准日/raw 指纹/公司行为指纹判断是否需要重算；
+      因此非交易日只修公司行为时 qfq 仍能刷新。
+    """
     as_of = args.as_of or date.today()
     target = latest_trading_day(calendar, as_of)
-    row = conn.execute(
-        "SELECT MAX(trade_date) FROM bars WHERE adjust = 'raw'").fetchone()
-    max_db_date = date.fromisoformat(row[0]) if row[0] else None
-    reason = incremental_noop_reason(calendar, as_of, max_db_date)
-    digest = db.bars_digest(conn, adjust=ADJUST_RAW)
-    total_rows = db.count_bars(conn, adjust=ADJUST_RAW)
-    if reason is not None:
-        print(f"[增量] {reason}")
-        print(f"[增量] 行数 {total_rows}，指纹 {digest}")
-        return {
-            "mode": "incremental", "as_of": as_of.isoformat(), "target": target.isoformat(),
-            "noop": True, "reason": reason, "rows": total_rows, "digest": digest,
-        }
-
-    # 每只票最后日期 -> 需要补的区间
-    last_rows = conn.execute(
-        "SELECT code, MAX(trade_date) FROM bars WHERE adjust = 'raw' GROUP BY code").fetchall()
-    last_by_code = {row[0]: date.fromisoformat(row[1]) for row in last_rows}
     codes = [standard_code(entry.symbol) for entry in universe]
-    todo = []
-    for code in codes:
-        last = last_by_code.get(code)
-        if last is not None and last >= target:
-            continue
-        todo.append((code, (last + timedelta(days=1)) if last else args.start))
-    print(f"[增量] as_of={as_of} 目标最新交易日={target}；需更新 {len(todo)} 只")
+    started = time.perf_counter()
+    try:
+        trading_today = calendar.is_trading_day(as_of)
+    except CalendarCoverageError:
+        trading_today = False
+
+    todo, skipped_uptodate = plan_incremental_raw(conn, codes, target, args.start)
+    raw_noop = len(todo) == 0
+    print(f"[增量] as_of={as_of}（{'交易日' if trading_today else '非交易日'}）"
+          f"目标最新交易日={target}；raw 待抓 {len(todo)} 只，已最新/已检查跳过 {skipped_uptodate} 只")
 
     thread_local = threading.local()
     fetchers: list[ThrottledFetcher] = []
@@ -267,51 +287,97 @@ def run_incremental(args, universe, calendar, conn) -> dict:
         return fetcher
 
     def fetch_one(item):
-        code, start = item
-        fetcher = get_fetcher()
+        code, start_day = item
         try:
-            source = ths.ThsDailyBarSource(fetcher=fetcher)
-            bars = source.fetch_bars(code, start, target, adjust=ADJUST_RAW)
+            if fetch_bars is not None:
+                bars = fetch_bars(code, start_day, target)
+            else:
+                fetcher = get_fetcher()
+                source = ths.ThsDailyBarSource(fetcher=fetcher)
+                bars = source.fetch_bars(code, start_day, target, adjust=ADJUST_RAW)
+            if bars:
+                # 与全量 raw 口径一致：不落不稳定的换手率列
+                bars = [dataclasses.replace(bar, turnover_rate=None) for bar in bars]
             return code, bars, None
         except Exception as exc:
             return code, None, f"{type(exc).__name__}: {exc}"
 
-    started = time.perf_counter()
-    failures = []
+    failures: list[dict] = []
+    skipped_empty: list[str] = []
+    success_states: list[tuple[str, date]] = []
     updated = 0
     rows_written = 0
     aborted = None
-    with ThreadPoolExecutor(max_workers=args.workers) as executor:
-        futures = [executor.submit(fetch_one, item) for item in todo]
-        for future in as_completed(futures):
-            code, bars, error = future.result()
-            if error is not None:
-                failures.append({"code": code, "error": error})
-                continue
-            if bars:
-                db.upsert_bars(conn, bars)
-                rows_written += len(bars)
-            updated += 1
-            if sum(f.stats.rate_limit_hits for f in fetchers) >= args.max_total_rate_limit_hits:
-                aborted = "累计限流达到中止阈值"
-                for pending_future in futures:
-                    pending_future.cancel()
-                break
+    if todo:
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as executor:
+            futures = [executor.submit(fetch_one, item) for item in todo]
+            for future in as_completed(futures):
+                code, bars, error = future.result()
+                if error is not None:
+                    failures.append({"code": code, "error": error})
+                elif bars:
+                    if any(bar.adjust != ADJUST_RAW for bar in bars):
+                        failures.append({"code": code, "error": "源返回非 raw 日线"})
+                    else:
+                        db.upsert_bars(conn, bars)
+                        rows_written += len(bars)
+                        updated += 1
+                        success_states.append((code, target))
+                else:
+                    # 空数据/停牌：检查成功但无新行，仍记录已检查到目标日
+                    skipped_empty.append(code)
+                    success_states.append((code, target))
+                if sum(f.stats.rate_limit_hits for f in fetchers) >= args.max_total_rate_limit_hits:
+                    aborted = "累计限流达到中止阈值"
+                    for pending_future in futures:
+                        pending_future.cancel()
+                    break
+    if success_states:
+        db.upsert_ingest_state(conn, success_states)
 
-    qfq_summary = refresh_all_qfq(conn, basis_date=target, calendar=calendar)
+    # qfq 阶段独立判断：即使 raw_noop / 非交易日也会检查并按输入指纹刷新
+    refresh_fn = qfq_refresh or refresh_qfq_changed
+    qfq_summary = refresh_fn(conn, basis_date=target, calendar=calendar)
+
     elapsed = time.perf_counter() - started
     total_rows = db.count_bars(conn, adjust=ADJUST_RAW)
     digest = db.bars_digest(conn, adjust=ADJUST_RAW)
-    print(f"[增量] 更新 {updated} 只，写入 {rows_written} 行，失败 {len(failures)}，耗时 {elapsed:.1f}s")
-    print(f"[增量] qfq 重算：computed={qfq_summary['computed']} failed={qfq_summary['failed']} "
-          f"purged_ineligible={qfq_summary['purged_ineligible_rows']}")
-    print(f"[增量] 行数 {total_rows}，指纹 {digest}")
+    qfq_rows = db.count_bars_qfq(conn)
+    qfq_digest = db.bars_qfq_digest(conn)
+    noop = (
+        raw_noop
+        and qfq_summary.get("computed", 0) == 0
+        and qfq_summary.get("failed", 0) == 0
+        and not failures
+    )
+    print(f"[增量] raw：待抓 {len(todo)}，有数据更新 {updated} 只（{rows_written} 行），"
+          f"空数据/停牌 {len(skipped_empty)} 只，失败 {len(failures)}，raw_noop={raw_noop}")
+    print(f"[增量] qfq：computed={qfq_summary['computed']} "
+          f"skipped_unchanged={qfq_summary.get('skipped_unchanged', 0)} "
+          f"failed={qfq_summary['failed']} purged_ineligible={qfq_summary['purged_ineligible_rows']}")
+    print(f"[增量] raw 行数 {total_rows}，指纹 {digest}；qfq 行数 {qfq_rows}，指纹 {qfq_digest}")
     return {
-        "mode": "incremental", "as_of": as_of.isoformat(), "target": target.isoformat(),
-        "noop": False, "updated": updated, "rows_written": rows_written,
-        "failures": failures[:50], "failure_count": len(failures),
-        "rows": total_rows, "digest": digest, "elapsed_s": round(elapsed, 3),
-        "qfq": qfq_summary, "aborted": aborted,
+        "mode": "incremental",
+        "as_of": as_of.isoformat(),
+        "target": target.isoformat(),
+        "trading_day": trading_today,
+        "raw_noop": raw_noop,
+        "planned": len(todo),
+        "skipped_uptodate": skipped_uptodate,
+        "updated": updated,
+        "skipped_empty": len(skipped_empty),
+        "skipped_empty_codes": skipped_empty[:50],
+        "rows_written": rows_written,
+        "failures": failures[:50],
+        "failure_count": len(failures),
+        "aborted": aborted,
+        "qfq": qfq_summary,
+        "rows": total_rows,
+        "digest": digest,
+        "qfq_rows": qfq_rows,
+        "qfq_digest": qfq_digest,
+        "noop": noop,
+        "elapsed_s": round(elapsed, 3),
     }
 
 
@@ -356,14 +422,26 @@ def main() -> int:
     print("\n=== 汇总 ===")
     for key in ("mode", "universe", "calendar_days", "completed_total", "failed_total",
                 "skipped_empty", "rows_written_this_run", "db_rows_raw", "elapsed_s",
-                "digest", "aborted", "noop", "reason", "updated", "rows", "failure_count"):
+                "digest", "aborted", "noop", "reason", "raw_noop", "planned",
+                "skipped_uptodate", "updated", "rows_written", "rows", "failure_count",
+                "qfq_rows", "qfq_digest", "ingest_state_rows"):
         if key in summary:
             print(f"  {key}: {summary[key]}")
     if summary.get("stats"):
         print(f"  stats: {summary['stats']}")
+    if isinstance(summary.get("qfq"), dict):
+        print(f"  qfq: {summary['qfq']}")
     print(f"报告已写入 {args.report}")
-    ok = summary.get("aborted") is None and summary.get("failed_total", 0) == 0 \
+    qfq_failed = (
+        summary.get("qfq", {}).get("failed", 0)
+        if isinstance(summary.get("qfq"), dict) else 0
+    )
+    ok = (
+        summary.get("aborted") is None
+        and summary.get("failed_total", 0) == 0
         and summary.get("failure_count", 0) == 0
+        and qfq_failed == 0
+    )
     return 0 if ok else 2
 
 

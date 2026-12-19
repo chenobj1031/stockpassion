@@ -119,11 +119,15 @@ def parse_payload(
     source: str = SOURCE_NAME,
     date_from: date | None = None,
     date_to: date | None = None,
+    include_turnover_rate: bool = True,
 ) -> list[DailyBar]:
     """把一次年份接口返回体解析成日线列表（保持来源顺序，不排序）。
 
     ``date_from`` / ``date_to`` 可选：先按日期过滤再校验，用于全历史报文
     （0.js）只取目标区间，避免区间外的远古历史脏行阻断目标区间。
+    ``include_turnover_rate=False`` 时把换手率统一置 None：实测 0.js 的
+    换手率列在不同请求间随机有值/空值（同一只票 000070 三次请求两次有值
+    一次为空，其余 OHLCV/成交额一致），全量 raw 为保证可复现不落该列。
     """
     canonical = normalize_code(code)
     body = _unwrap(text)
@@ -164,7 +168,8 @@ def parse_payload(
             close=_parse_price(fields[4], chunk),
             volume=_parse_optional_int(fields[5]),
             amount=_parse_optional_float(fields[6]),
-            turnover_rate=_parse_optional_float(fields[7]),
+            turnover_rate=(
+                _parse_optional_float(fields[7]) if include_turnover_rate else None),
             adjust=adjust,
             source=source,
             adj_factor=None,  # 来源不提供，查不到

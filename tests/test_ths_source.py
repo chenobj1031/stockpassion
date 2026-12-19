@@ -167,6 +167,22 @@ def test_parse_payload_date_range_filters_before_validation(ths_raw_text):
     assert len(bars) == 242
 
 
+def test_parse_payload_can_drop_unstable_turnover(ths_raw_text):
+    """0.js 的换手率列在请求间不稳定；include_turnover_rate=False 统一置 None。"""
+    kept = ths.parse_payload(ths_raw_text, code=CODE, adjust="raw")
+    dropped = ths.parse_payload(
+        ths_raw_text, code=CODE, adjust="raw", include_turnover_rate=False)
+    assert len(kept) == len(dropped) == 242
+    assert any(bar.turnover_rate is not None for bar in kept)
+    assert all(bar.turnover_rate is None for bar in dropped)
+    for left, right in zip(kept, dropped):
+        assert left.trade_date == right.trade_date
+        assert (left.open, left.high, left.low, left.close) == (
+            right.open, right.high, right.low, right.close)
+        assert left.volume == right.volume
+        assert left.amount == right.amount
+
+
 def test_fetch_bars_treats_404_year_as_empty():
     """未上市年份返回 404：按空年份处理并继续其他年份，不当中断。"""
     from stockpassion.http import NotFoundError
