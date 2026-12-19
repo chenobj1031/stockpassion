@@ -46,6 +46,7 @@ class RebalanceRecord:
     exec_date: date
     targets: tuple[str, ...]
     returns: tuple[tuple[str, Decimal], ...]
+    filter_state: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -269,11 +270,13 @@ def run_engine(
     *,
     signal_mode: str = "raw",
     membership: dict[date, tuple[str, ...]] | None = None,
+    market_filter: dict[date, bool] | None = None,
 ) -> BacktestResult:
     """按固定基线规则跑完整回测；signal_mode='qfq_pit' 仅改变信号口径。
 
     执行、成本、涨跌停、公司行为入账、估值始终使用 raw 与 entitlement，不读取 bars_qfq。
     membership 非空时，每个信号日只在该日 point-in-time 成分（且属于 data.codes）内选股。
+    market_filter 非空时，仅当信号日状态为 True 才持有目标；否则目标为空（空仓现金）。
     """
     if signal_mode not in ("raw", "qfq_pit"):
         raise ValueError(f"未知信号模式: {signal_mode!r}")
@@ -342,14 +345,21 @@ def run_engine(
             universe = (
                 set(effective_membership[day]) if effective_membership else None
             )
-            targets, returns = select_targets(
-                data, days, index, config, signal_mode=signal_mode,
-                factors_by_code=factors_by_code, universe=universe)
+            filter_state = (
+                market_filter.get(day, False) if market_filter is not None else None
+            )
+            if filter_state is False:
+                targets, returns = (), ()
+            else:
+                targets, returns = select_targets(
+                    data, days, index, config, signal_mode=signal_mode,
+                    factors_by_code=factors_by_code, universe=universe)
             rebalances.append(RebalanceRecord(
                 signal_date=day,
                 exec_date=days[index + 1],
                 targets=targets,
                 returns=returns,
+                filter_state=filter_state,
             ))
             pending_targets = targets
 
