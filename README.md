@@ -1,6 +1,6 @@
 # stockpassion
 
-A 股量化研究底座（Stage 0 + 阶段 A 试跑 + B1 复权模型）。
+A 股量化研究底座（Stage 0 + 阶段 A 试跑 + B1 复权模型 + P0/全量 raw）。
 
 目标只有一个：**能稳定拿到可复现的 A 股日线数据，并留下可验证的骨架**。
 本阶段不包含选股、评分、仓位、交易接口，也不从旧仓搬任何三仓逻辑。
@@ -9,15 +9,16 @@ A 股量化研究底座（Stage 0 + 阶段 A 试跑 + B1 复权模型）。
 
 | 项目 | 结果 |
 | --- | --- |
-| 测试 | 186 个用例，186 通过，0 失败，退出码 0（不联网，全部用真实抓取样本） |
-| 数据源 | 同花顺 `d.10jqka.com.cn` 日线（主源）；腾讯 `proxy.finance.qq.com`（校验源备用入口） |
-| Stage 0 落库样本 | 3 只票 × 2024 全年 × 前复权 = 726 行（每只 242 个交易日） |
-| 阶段 A 试跑 | 50 只 × 2024 全年 × 前复权 = 11,945 行；50/50 成功；总耗时 18.5s，单只平均 0.37s；请求 51 次、重试 1 次、限流 0 次 |
-| 阶段 A 幂等 | 11,945 行原样重写后行数不变，指纹 `a18ed95e4489…` 不变 |
-| 阶段 A 交叉核对 | 腾讯源抽 5 只：4 只通过；003011 因前复权 1 分钱取整差超过事前 0.05% 阈值判未通过（不复权两源完全一致，详见 [阶段 A 报告](docs/stage_a_pilot.md)） |
-| B1 复权模型 | raw 为真值（`bars`），新增 `corporate_actions` / `bars_qfq`，schema v1→v2 只加表；官方公式见 [B1 报告](docs/b1_003011.md) |
-| B1 003011 验证 | 2023-2026 共 6 次现金分红（巨潮公告）；2024-01-02 raw 21.50 → 本公式 19.67（腾讯 20.01、同花顺 20.00，口径差异）；2024 全年 N=242 逐日差异见报告 |
+| 测试 | 224 个用例，224 通过，0 失败，退出码 0（不联网；行情解析与 003011 事件核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource） |
+| 数据源 | 同花顺 `d.10jqka.com.cn` 日线（主源，`00/0.js` 全历史 raw 一只票一次请求）；腾讯 `proxy.finance.qq.com`（校验源备用入口） |
+| Stage 0 / 阶段 A（历史记录） | 3 只票 726 行 / 50 只 11,945 行，当时落的是 `forward`；P0 起旧 forward 行迁移到 `bars_legacy`，不再作真值 |
+| B1 复权模型 | raw 为真值（`bars`），新增 `corporate_actions` / `bars_qfq`；官方单次除权参考价公式 + 本项目比例连乘历史复权构造；003011 2024-01-02 raw 21.50 → 19.67（腾讯 20.01、同花顺 20.00，口径差异），见 [B1 报告](docs/b1_003011.md) |
+| **全量 raw（P0）** | 沪深 A 股 **5222 只**（不含北交所）、日历 **960 天**（2023-01-03 ~ 2026-12-18）、**4,841,059 行**、失败 0、跳过 0、三轮累计约 367.8s、限流 0、指纹 `17508d66…` |
+| **增量（P0）** | 2026-12-19 非交易日，连续两次增量均 no-op；行数 4,841,059、指纹 `17508d66…` 不变 |
+| **覆盖台账（P0）** | 全市场 5222 只：covered 41 / no_event 9 / uncollected（未覆盖）5172 / unverifiable 0；未覆盖不写 qfq |
+| **公司行为第一批（P0）** | 50 只试点：covered 41、no_event 9、unverifiable 0；155 条事件；巨潮公告原文核对；qfq 50 只 / 47,211 行；003011 19.67 与当天基准 21.50 均通过 |
 | 交易日历 | 960 个交易日，覆盖 2023-01-03 ~ 2026-12-18（由上证指数日线日期集合生成） |
+| 信号基准 | **当前无信号/回测模块；历史信号基准日接线未验证，不得宣称已无未来函数；本次不接信号** |
 
 ## 快速开始
 
@@ -39,14 +40,22 @@ python3 -m venv .venv
 # B1：003011 单票验证（离线，样本已固化在 tests/fixtures；在 pilot_a.db 副本上迁移）
 ./.venv/bin/python scripts/b1_003011_validate.py --fresh
 
+# P0：全量 raw（5222 只，约 6 分钟；支持断点续跑）-> 50 只公司行为 -> qfq -> 增量 no-op
+./.venv/bin/python scripts/full_raw_ingest.py --mode full --workers 12 --interval 0.03 \
+    --max-retries 4 --backoff-base 0.5 --fresh
+./.venv/bin/python scripts/collect_actions_pilot.py
+./.venv/bin/python scripts/refresh_qfq.py --db data/stockpassion.db
+./.venv/bin/python scripts/full_raw_ingest.py --mode incremental --db data/stockpassion.db
+
 # 重新生成交易日历 fixture（联网）
 ./.venv/bin/python scripts/build_calendar_fixture.py --start-year 2023 --end-year 2026
 ```
 
-运行期产物（`data/*.db`、`data/reports/`、`.venv/`）不入库，见 `.gitignore`。
+运行期产物（`data/*.db`、`data/*.json`、`data/reports/`、`.venv/`）不入库，见 `.gitignore`。
 试跑名单与股票池快照已落盘并提交：`pilot/universe_snapshot_20261219.csv`、`pilot/pilot_50.json`。
 B1 样本（真实抓取/公告整理）已提交：`tests/fixtures/ths_hs_003011_*`、
 `tests/fixtures/corporate_actions_003011_2023_2026.json`。
+50 只试点公司行为采集结果已提交：`pilot/actions_pilot50_20261219.json`。
 
 ## 数据源实测结论
 
@@ -76,11 +85,13 @@ B1 样本（真实抓取/公告整理）已提交：`tests/fixtures/ths_hs_00301
   实测 600000.SH 2024 年前 25 个交易日比值漂移达 1.24%（源价格只有 0.01 元精度），
   噪声大于信号，故 `adj_factor` 列保留但填 NULL。B1 起复权改为：raw 为真值 +
   公司行为按深交所官方公式自算 qfq（`bars_qfq`），不再依赖该列。
-* Stage 0 与阶段 A 实际落库均为 `forward`，未落 `raw`；B1 只为 003011 落了 raw（960 行），
-  其余 49 只尚未回补 raw。
-* 查不到：腾讯适配器未启用成交额与换手率（字段为 NULL）；北交所 360 只未纳入阶段 A。
+* Stage 0 与阶段 A 当时落的是 `forward`（旧行迁移到 `bars_legacy`，不作真值）；P0 起
+  `bars` 只存 raw，全量 5222 只已回补 raw（4,841,059 行）。
+* 查不到：腾讯适配器未启用成交额与换手率（字段为 NULL）；北交所 360 只未纳入全量范围。
 * B1 查不到清单：003011 2026 年半年度权益分派公告（未检索到）、送股/配股（0 条）、
   转增（仅 2021 年方案，不在 2023-2026 区间）。
+* 覆盖台账：5172 只未采集公司行为，标 `uncollected`（未覆盖），不写 qfq；
+  沪深 300 / 中证 500 / 全市场公司行为批次尚未开始。
 
 ## 目录
 
@@ -94,22 +105,30 @@ src/stockpassion/
   throttle.py          节流 + 指数退避 + 限流计数 + 中止阈值
   universe.py          全 A 快照解析、分层、确定性选样
   pilot.py             Stage A 试跑：覆盖/OHLC 校验、幂等、交叉核对、报告
-  adjust.py            官方除权参考价公式 -> 前复权/后复权（比例连乘，Decimal）
-  sources/ths.py       同花顺日线适配器（主源）
+  adjust.py            官方除权参考价公式 -> 前复权/后复权（比例连乘，Decimal；前收严格校验）
+  recompute.py         覆盖台账门禁 + qfq 整只重算/陈旧清理 + 增量判定
+  sources/ths.py       同花顺日线适配器（主源；00/0.js 全历史）
   sources/tencent.py   腾讯日线适配器（校验源，备用入口）
 scripts/
   build_calendar_fixture.py  从真实指数日线生成日历 fixture
-  stage0_ingest.py           3 只票抓取落库 + 交叉核对 + 幂等自检
+  stage0_ingest.py           3 只票抓取落库（只写 raw）+ 交叉核对 + 幂等自检
   fetch_universe_snapshot.py 全 A 快照抓取落盘
   select_pilot.py            确定性选 50 只试跑名单
-  run_pilot.py               固定名单抓取落库 + 校验 + 报告
+  run_pilot.py               固定名单抓取落库（只写 raw）+ 校验 + 报告
   b1_003011_validate.py      003011 迁移 + raw/公告落库 + 复权比对
+  full_raw_ingest.py         全量 raw（断点续跑/限流退避）+ 增量 no-op
+  collect_actions_pilot.py   50 只试点公告采集 + PDF 原文核对 + 覆盖台账
+  refresh_qfq.py             按覆盖门禁重算 qfq
 pilot/
   universe_snapshot_20261219.csv / .meta.json   全 A 快照（5582 只）
   pilot_50.json                                 固定 50 只名单 + 选法 + 跳过记录
-tests/                 186 个用例，样本全部为真实抓取报文/公告整理
+  actions_pilot50_20261219.json                 50 只试点公司行为采集结果（155 条事件）
+tests/                 224 个用例；行情解析与 003011/公告核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource
 docs/
-  architecture.md      模块边界、表结构、不变量、选样规则、阶段 A 与 B1 实测记录
+  architecture.md      模块边界、表结构、不变量、选样规则、阶段 A / B1 / P0 实测记录
   stage_a_pilot.md     阶段 A 试跑报告（50 只逐只 N、耗时、校验、交叉核对）
   b1_003011.md         B1 报告（官方公式、003011 六次分红、算例、逐日差异、迁移）
+  p0_full_raw.md       P0 修复 + 全量 raw + 增量 + 公司行为第一批报告
+  mutation_b1.txt      B1 公式变异验证原始日志
+  mutation_p0.txt      P0 修复变异验证原始日志
 ```

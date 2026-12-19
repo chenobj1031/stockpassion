@@ -7,13 +7,16 @@
 依赖方向单向向下，上层可以依赖下层，下层不知道上层存在。
 
 ```
-scripts/            CLI 入口：抓取、生成 fixture、冒烟自检、阶段 A 试跑、B1 验证
+scripts/            CLI 入口：抓取、生成 fixture、冒烟自检、阶段 A 试跑、B1 验证、全量 raw、公司行为
   ├── build_calendar_fixture.py
   ├── stage0_ingest.py
   ├── fetch_universe_snapshot.py   全 A 快照（新浪列表接口）
   ├── select_pilot.py              确定性选 50 只试跑名单
-  ├── run_pilot.py                 固定名单抓取 + 校验 + 报告
-  └── b1_003011_validate.py        003011 单票：迁移 + raw/公告落库 + 复权比对
+  ├── run_pilot.py                 固定名单抓取 + 校验 + 报告（只写 raw）
+  ├── b1_003011_validate.py        003011 单票：迁移 + raw/公告落库 + 复权比对
+  ├── full_raw_ingest.py           全量 raw（0.js，8/12 线程、断点续跑、增量 no-op）
+  ├── collect_actions_pilot.py     50 只试点公司行为公告采集 + PDF 原文核对 + 台账
+  └── refresh_qfq.py               按覆盖门禁重算 qfq（只算 covered/no_event）
         │
         ▼
 stockpassion.sources.*      来源适配：HTTP -> list[DailyBar]
@@ -25,10 +28,11 @@ stockpassion.models         DailyBar / CorporateAction / AdjustedBar + 不变量
 stockpassion.symbols        代码标准化
 stockpassion.http           标准库 HTTP（超时/重试/UA；404 抛 NotFoundError）
 stockpassion.throttle       节流 + 指数退避 + 限流计数 + 中止阈值
-stockpassion.adjust         官方除权参考价公式 -> 前复权/后复权（纯计算）
+stockpassion.adjust         官方除权参考价公式 -> 前复权/后复权（纯计算；前收严格校验）
+stockpassion.recompute      覆盖台账门禁 + qfq 整只重算/陈旧清理 + 增量判定
         │
         ▼
-stockpassion.db             SQLite 落库、查询、内容指纹（v2：+corporate_actions / bars_qfq）
+stockpassion.db             SQLite 落库、查询、内容指纹（v3：+corporate_actions / bars_qfq / bars_legacy / coverage）
 stockpassion.calendar       交易日历（独立于 db，可单独使用）
 stockpassion.universe       股票池快照、分层与确定性选样（纯逻辑，不抓行情）
 stockpassion.pilot          Stage A 试跑：抓取统计、覆盖校验、幂等、交叉核对
@@ -45,7 +49,8 @@ stockpassion.pilot          Stage A 试跑：抓取统计、覆盖校验、幂�
 | `throttle` | 请求间隔、429/403 退避、5xx/网络重试、计数与中止 | 不解析业务报文、不落库 |
 | `universe` | 快照解析、分层、配额、确定性排序、跳过记录 | 不直接抓网络（抓取由脚本注入 fetcher） |
 | `pilot` | 固定名单抓取编排、覆盖/OHLC 校验、幂等、交叉核对、报告 | 不改变选样结果、不修数据 |
-| `adjust` | 由 raw 日线 + 公司行为按官方公式算 qfq/hfq | 不抓公告、不落库、不猜缺失的前收盘价 |
+| `adjust` | 由 raw 日线 + 公司行为按官方公式算 qfq/hfq；事件前一交易日 raw 缺失必须报错 | 不抓公告、不落库、不猜缺失的前收盘价 |
+| `recompute` | 按覆盖台账门禁重算 qfq；基准日推进/新事件/修正/迟到 raw 整只替换；清理陈旧与不合格 qfq | 不抓数据、不猜事件 |
 
 ## 2. 数据表结构
 
@@ -117,8 +122,13 @@ CHECK 约束要求各类型必填字段非空（现金→每股现金红利；�
 ### 迁移方式
 
 `db.init_db` 只做加法：`CREATE TABLE IF NOT EXISTS` 建新表，并把 `schema_version`
-从 1 更新为 2；不重建 `bars`、不删旧行。已在 `data/pilot_a.db` 的副本上实测：
-旧 bars 11,945 行行数与指纹完全不变，重复 `init_db` 幂等（详见 `docs/b1_003011.md`）。
+从 1 更新到 2、再更新到 3；不重建 `bars`。P0 起 v3 新增 `bars_legacy` 与
+`corporate_action_coverage`，并把 `bars` 中非 raw 的旧行移入 `bars_legacy`
+（`legacy_reason='legacy_non_raw_not_truth'`），`bars` 只保留 raw 真值。
+迁移逻辑由 `tests/test_db_b1.py` 用合成 v1 库做回归测试（旧行移入 legacy、重复迁移幂等）。
+
+B1 文档中记录的 11,945 行旧库迁移结果属**文档记录，未能独立复核**：源库
+`data/pilot_a.db` 为运行期产物未提交，后续复现时环境重置后已不存在。
 
 ## 3. 不变量
 
@@ -192,13 +202,18 @@ def fetch_bars(code, start, end, *, adjust="forward") -> list[DailyBar]
    已改用腾讯备用官方入口 `proxy.finance.qq.com`；该入口单次最多 320 根且按结束
    日期往前取，适配器按 `[start, end]` 过滤。行尾附加字段（换手率、成交额等）未启用。
 8. B1 自行计算的 qfq 与腾讯/同花顺存在系统性差异，这是**口径不同**而非数据错误：
-   本公式按官方除权参考价比例连乘（等比），腾讯/同花顺用减法。详见第 10 节与
-   `docs/b1_003011.md`。未为对齐第三方改公式。
+   深交所规则 4.4.2 只规定**单次除权（息）参考价**公式；本项目用
+   `k_D = 除权参考价 / 前收盘价` 对历史价格**比例连乘**，是本项目采用的历史复权
+   构造方法（等比复权），**不是交易所规定的唯一历史前复权公式**；腾讯/同花顺
+   采用减法口径。详见第 10 节与 `docs/b1_003011.md`。未为对齐第三方改公式。
 9. 深交所规则 4.4.2 只写"股份变动比例"，未展开定义；本实现按公告惯例映射为
    每股送股 + 每股转增 + 每股配股比例（送转采用按总股本折算口径）。该映射已在
-   `docs/b1_003011.md` 标注为"按公告惯例"，送转/配股真实样本尚未做单票验证。
-10. B1 只落了 003011 一只：raw 960 行、qfq 242 行（2024 窗口）、公司行为 6 条；
-   后复权已实现并测试但未落表；其余 49 只与全市场尚未回补 raw / 重算 qfq。
+   `docs/b1_003011.md` 标注为"按公告惯例"；P0 的 50 只试点中真实出现的送转
+   （如 001268 转增）按公告明示的每股转增比例核对；配股真实样本尚未验证。
+10. **信号基准未验证**：当前没有信号/回测模块；历史信号基准日接线未验证，
+    不得宣称已无未来函数；本次范围内不接信号。
+11. B1 只落了 003011 一只：raw 960 行、qfq 242 行（2024 窗口）、公司行为 6 条；
+    后复权已实现并测试但未落表；其余 49 只与全市场尚未回补 raw / 重算 qfq。
 
 ## 6. 可复现性定义
 
@@ -312,10 +327,94 @@ def fetch_bars(code, start, end, *, adjust="forward") -> list[DailyBar]
 * 逐日比对 2024（N=242，qfq 收盘 − 对方收盘）：
   * vs 同花顺：min -0.33 / max +0.54 / 中位 +0.21 / 绝对中位 0.23 / >0.01 元 236 天；
   * vs 腾讯：min -0.34 / max +0.53 / 中位 +0.20 / 绝对中位 0.22 / >0.01 元 236 天。
-* 落库（`data/pilot_a.db` 副本 `data/b1_003011.db`，原库未改）：schema 1→2，
-  旧 bars 11,945 行指纹不变；新增 corporate_actions 6 行、bars_qfq 242 行
-  （basis=2026-12-18）、bars raw 960 行（003011），重写全部幂等；遗留 forward 242 行保留。
+* 落库（B1 当时记录，**文档记录，未能独立复核**：`data/pilot_a.db` 为运行期产物
+  未提交，后续复现时环境重置已不存在）：schema 1→2，旧 bars 11,945 行指纹不变；
+  新增 corporate_actions 6 行、bars_qfq 242 行（basis=2026-12-18）、bars raw 960 行
+  （003011），重写全部幂等；遗留 forward 242 行保留。
 * 查不到：2026 半年度权益分派公告（未检索到）、送股/配股（0 条）、转增（仅 2021 年
   2020 年度方案，不在区间）。
 * 测试：全量 186 通过、0 失败、退出码 0；新增 28 个用例；4 处公式变异验证全部变红后还原。
 * 详细报告：`docs/b1_003011.md`。
+
+## 11. P0 修复与全量 raw + 增量（2026-12-19）
+
+### 11.1 P0 修复（每项都有改前/改后测试）
+
+1. **统一 raw 入库**：`stage0_ingest.py`、`run_pilot.py`、`pilot.fetch_and_store` 默认且
+   只允许 raw（旧脚本传 `--adjust forward` 会被 argparse 拒绝，退出码 2）；
+   `db.upsert_bars` 拒绝非 raw；`init_db` 把旧 `bars` 中非 raw 行移入 `bars_legacy`
+   （`legacy_reason='legacy_non_raw_not_truth'`），`bars` 只留 raw 真值，不作为 qfq 输入。
+   测试：`test_raw_ingest.py`、`test_db.py::test_non_raw_upsert_is_rejected`、
+   `test_pilot.py::test_run_pilot_defaults_to_raw_and_rejects_forward`、
+   `test_db_b1.py::test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent`。
+2. **覆盖台账**：新增 `corporate_action_coverage`（code PK，status ∈ covered/no_event/
+   uncollected/unverifiable，batch，checked_on，note）。qfq 只对 covered/no_event 计算；
+   uncollected/unverifiable 或无台账一律不写 qfq，已有陈旧 qfq 会被清理。
+   测试：`test_recompute.py` 覆盖门禁/无台账/covered 无事件/撤销覆盖清理。
+3. **增量重算**：`recompute.refresh_qfq_for_code` 按基准日整只重算并替换（旧基准日行删除），
+   `refresh_all_qfq` 统一清理不合格 qfq；支持基准日推进、新事件、修正事件、迟到 raw、
+   重复执行、陈旧清理；测试断言库内结果集与 `compute_qfq` 完全一致。
+   测试：`test_recompute.py`（基准推进/新事件/修正事件/迟到 raw/幂等/陈旧清理/门禁）。
+4. **前收严格校验**：`compute_event_factors` 必须使用交易日历上的前一交易日 raw 收盘价；
+   该日缺失直接抛 `FormulaError`，禁止回退到更早日期。003011 缺 2024-05-30 场景测试：
+   旧逻辑会拿 2024-05-29 的 15.16，新逻辑报错。
+   测试：`test_adjust.py::test_strict_prev_trading_day_no_fallback`、
+   `test_adjust_003011.py::test_missing_prev_trading_day_raw_raises`。
+5. **信号基准**：当前没有信号/回测模块；**历史信号基准日接线未验证，不得宣称已无未来函数**；
+   本次范围内不接信号。
+
+### 11.2 全量 raw（沪深 A 股，不含北交所）
+
+* 范围：`pilot/universe_snapshot_20261219.csv` 沪深 A 股 **N=5222** 只；交易日历
+  **N=960** 天（2023-01-03 ~ 2026-12-18）；数据用同花顺 `00/0.js` 不复权全历史报文
+  （一只票一次请求，已验证 600000 的 2024 年 242 根与分年 raw 报文逐根相等）。
+* 断点续跑（`data/full_raw_checkpoint.json`）与限流退避：
+  * 第 1 轮（12 线程）：完成 5197 只，失败 25 只（均为 502/网络重试耗尽），
+    落库 4,817,665 行，耗时 358.9s，限流 0；
+  * 第 2 轮续跑：完成 5219 只，失败 3 只（原因是 0.js 含 2000 年历史行 OHLC 不自洽，
+    解析器校验了全历史；改为按目标区间先过滤再校验），落库 +20,514 行；
+  * 第 3 轮续跑：完成 **5222 只，失败 0，跳过 0**，落库 +2,880 行。
+* 最终：**股票数 5222，raw 行数 4,841,059，失败 0，跳过 0**，三轮累计耗时约 367.8s，
+  指纹 `17508d660f675f1a5edc5ec001244f0c955644c5467313fca516df78e18940ee`；
+  请求 7748 次，重试 2498 次，限流 0。
+* 完整性：全部 raw 行的交易日都在日历内（非交易日 0 行）；`bars` 非 raw 行 0；
+  `bars_legacy` 0 行（新库无旧 forward）；每股行数 min 9 / 中位 960 / max 960，
+  其中 3850 只满 960 天（其余为区间内上市或停牌）。
+* 增量：2026-12-19 为非交易日，库内已覆盖到 2026-12-18 → 连续两次 `--mode incremental`
+  均 no-op，行数 4,841,059、指纹 `17508d66…` 两次都不变。
+
+### 11.3 公司行为第一批（50 只试点）
+
+* 巨潮资讯网检索（关键词：权益分派/利润分配/利润分派/分红派息/分派/实施/转增股本/送股/配股）
+  + 下载 PDF 原文 `pdftotext` 抽取，结果固化在 `pilot/actions_pilot50_20261219.json`。
+* 50 只：**covered 41、no_event 9、unverifiable 0**，事件 **155** 条，耗时 122.9s。
+  * covered 含 003011（6 条，与 B1 已核实 fixture 逐字段一致）、001268（现金+转增）、
+    600941 中国移动（8 条，公告表述为“利润分派A股实施公告”，已纳入核对；A 股实施公告
+    未披露总股本 → total_shares 为 None，不猜）；
+  * no_event 9 只均用扩展关键词复核无实施公告（如厦门信达/遥望科技/全通教育等
+    2023-2026 均为“不进行利润分配”或检索 0 条）；600941 曾被旧关键词漏判，已修正；
+  * 其余 5172 只台账状态为 **uncollected（未覆盖）**，不写 qfq。
+* 覆盖台账（全市场 5222 只）：covered 41 / no_event 9 / uncollected 5172 /
+  unverifiable 0；所有 code 均为标准代码（如 003011.SZ），已清理误写入的 6 位代码行。
+* qfq：只对 50 只 covered/no_event 计算，basis=2026-12-18，**50 只 / 47,211 行**，
+  失败 0，门禁外代码 qfq 行数 0，指纹
+  `c0f6b003638e32cf23a4ea362360f5b3de7fa0ef3ad34b4720e9f38e0f3e73fc`。
+  003011 两个用例：qfq(2024-01-02, basis=2026-12-18)=**19.67**；
+  qfq(2024-01-02, basis=2024-01-02)=**21.50**（=raw），均通过。
+
+### 11.4 测试与变异验证
+
+* 全量测试：**224 用例，224 通过，0 失败，0 跳过，退出码 0**（不联网）。
+* 变异验证（全量套件实测，原始日志在 `docs/mutation_p0.txt` / `docs/mutation_b1.txt`）：
+  * P0：bars 允许非 raw → 2 failed；取消 legacy 迁移 → 1 failed；
+    前收缺失回退旧日期 → 2 failed；覆盖门禁失效 → 1 failed。
+  * B1 公式：忽略送转比例 → 5 failed；多事件改加法 → 6 failed；
+    忽略现金红利 → 12 failed；除权日当天也乘因子 → 7 failed。
+* 运行期产物（未提交）：`data/stockpassion.db`（约 500MB）、`data/full_raw_checkpoint.json`、
+  `data/reports/*`。详见 `docs/p0_full_raw.md`。
+
+## 12. 信号基准声明
+
+当前仓库**没有信号/回测模块**。历史信号的基准日接线**未验证**，不得宣称"已无未来函数"。
+本次 P0 范围内不接信号；后续接信号时需单独验证基准日（basis_date）与可得数据时点，
+并补相应回归测试。
