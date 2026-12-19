@@ -1,8 +1,8 @@
 ==== M1 除权公式忽略送转/配股比例（分母恒为 1） ====
-....................FFFF.F.............................................. [ 32%]
-........................................................................ [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+....................FFFF.F.............................................. [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 _________________________ test_transfer_share_formula __________________________
 
@@ -143,12 +143,12 @@ FAILED tests/test_adjust.py::test_basis_date_controls_which_events_apply - asser
         6.7,
         6.8,
     ]
-5 failed, 219 passed in 3.62s
+5 failed, 225 passed in 4.63s
 ==== M2 多事件累计改成加法（不连乘） ====
-........................F.........FFFFF................................. [ 32%]
-........................................................................ [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+........................F.........FFFFF................................. [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 _______________ test_multi_event_accumulation_is_multiplicative ________________
 
@@ -230,12 +230,12 @@ E       AssertionError: assert {'n': 242, 'm...n': 0.18, ...} == {'n': 242, 'm..
 E         
 E         Omitting 1 identical items, use -vv to show
 E         Differing items:
-E         {'min': -0.38} != {'min': -0.33}
-E         {'max': 0.51} != {'max': 0.54}
-E         {'abs_median': 0.21} != {'abs_median': 0.23}
-E         {'median': 0.18} != {'median': 0.21}
-E         {'within_001': 8} != {'within_001': 6}
 E         {'over_001': 234} != {'over_001': 236}
+E         {'min': -0.38} != {'min': -0.33}
+E         {'within_001': 8} != {'within_001': 6}
+E         {'median': 0.18} != {'median': 0.21}
+E         {'abs_median': 0.21} != {'abs_median': 0.23}
+E         {'max': 0.51} != {'max': 0.54}
 E         
 E         Full diff:
 E           {
@@ -271,7 +271,7 @@ ___________________ test_repurchase_dilution_changes_result ____________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2025, 2, 18), datetime.date(2024, 7, 24)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2023, 3, 20), datetime.date(2025, 5, 9)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_repurchase_dilution_changes_result(raw_bars, actions, calendar):
         """若误用未折算的 0.60（每10股派6元÷10），结果会不同，证明回购专户折算生效。"""
@@ -293,7 +293,7 @@ _________________________ test_basis_date_changes_qfq __________________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2025, 2, 18), datetime.date(2024, 7, 24)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2023, 3, 20), datetime.date(2025, 5, 9)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_basis_date_changes_qfq(raw_bars, actions, calendar):
         qfq_2024_basis = {
@@ -317,7 +317,7 @@ _______________________ test_hfq_sample_and_consistency ________________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2025, 2, 18), datetime.date(2024, 7, 24)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2023, 3, 20), datetime.date(2025, 5, 9)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_hfq_sample_and_consistency(raw_bars, actions, calendar):
         hfq = compute_hfq(raw_bars, actions, basis_date=date(2023, 1, 3), calendar=calendar)
@@ -358,12 +358,12 @@ FAILED tests/test_adjust_003011.py::test_daily_comparison_2024 - AssertionError:
   
   Omitting 1 identical items, use -vv to show
   Differing items:
-  {'min': -0.38} != {'min': -0.33}
-  {'max': 0.51} != {'max': 0.54}
-  {'abs_median': 0.21} != {'abs_median': 0.23}
-  {'median': 0.18} != {'median': 0.21}
-  {'within_001': 8} != {'within_001': 6}
   {'over_001': 234} != {'over_001': 236}
+  {'min': -0.38} != {'min': -0.33}
+  {'within_001': 8} != {'within_001': 6}
+  {'median': 0.18} != {'median': 0.21}
+  {'abs_median': 0.21} != {'abs_median': 0.23}
+  {'max': 0.51} != {'max': 0.54}
   
   Full diff:
     {
@@ -401,12 +401,12 @@ FAILED tests/test_adjust_003011.py::test_hfq_sample_and_consistency - assert (1.
  +  and   1.1182330012992638 = min([1.1244143675169183, 1.1246819338422394, 1.124748490945674, 1.1246882793017456, 1.1243731193580742, 1.1244999999999998, ...])
  +  and   1075.6008035330615 = sum([1.1244143675169183, 1.1246819338422394, 1.124748490945674, 1.1246882793017456, 1.1243731193580742, 1.1244999999999998, ...])
  +  and   960 = len([1.1244143675169183, 1.1246819338422394, 1.124748490945674, 1.1246882793017456, 1.1243731193580742, 1.1244999999999998, ...])
-6 failed, 218 passed in 3.71s
+6 failed, 224 passed in 4.60s
 ==== M3 现金红利不参与公式 ====
-...................F.F.FF........FFFFFF................................. [ 32%]
-...........................................FF........................... [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+...................F.F.FF........FFFFFF................................. [ 31%]
+..................F..............................FF..................... [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 ____________________ test_single_cash_dividend_qfq_and_hfq _____________________
 
@@ -507,7 +507,7 @@ ________________ test_ex_rights_reference_matches_announcement _________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2026, 1, 8), datetime.date(2023, 4, 26)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2024, 6, 28), datetime.date(2026, 7, 28)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_ex_rights_reference_matches_announcement(raw_bars, actions, calendar):
         """现金分红：除权参考价 = 前收盘价 - 每股现金红利（公告原文口径）。"""
@@ -584,11 +584,11 @@ E
 E         Omitting 1 identical items, use -vv to show
 E         Differing items:
 E         {'within_001': 0} != {'within_001': 6}
-E         {'min': 0.9} != {'min': -0.33}
 E         {'abs_median': 0.9} != {'abs_median': 0.23}
-E         {'median': 0.9} != {'median': 0.21}
 E         {'over_001': 242} != {'over_001': 236}
 E         {'max': 1.5} != {'max': 0.54}
+E         {'median': 0.9} != {'median': 0.21}
+E         {'min': 0.9} != {'min': -0.33}
 E         
 E         Full diff:
 E           {
@@ -624,7 +624,7 @@ ___________________ test_repurchase_dilution_changes_result ____________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2026, 1, 8), datetime.date(2023, 4, 26)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2024, 6, 28), datetime.date(2026, 7, 28)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_repurchase_dilution_changes_result(raw_bars, actions, calendar):
         """若误用未折算的 0.60（每10股派6元÷10），结果会不同，证明回购专户折算生效。"""
@@ -646,7 +646,7 @@ _________________________ test_basis_date_changes_qfq __________________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2026, 1, 8), datetime.date(2023, 4, 26)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2024, 6, 28), datetime.date(2026, 7, 28)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_basis_date_changes_qfq(raw_bars, actions, calendar):
         qfq_2024_basis = {
@@ -663,7 +663,7 @@ _______________________ test_hfq_sample_and_consistency ________________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...(2026, 1, 8), datetime.date(2023, 4, 26)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2024, 6, 28), datetime.date(2026, 7, 28)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_hfq_sample_and_consistency(raw_bars, actions, calendar):
         hfq = compute_hfq(raw_bars, actions, basis_date=date(2023, 1, 3), calendar=calendar)
@@ -677,9 +677,72 @@ E        +  where 15.48 = AdjustedBar(code='003011.SZ', trade_date=datetime.date
 E        +  and   15.48 = DailyBar(code='003011.SZ', trade_date=datetime.date(2026, 12, 18), open=15.56, high=15.77, low=15.28, close=15.48, volume=1226100, amount=19016253.0, turnover_rate=1.57, adjust='raw', source='ths', adj_factor=None).close
 
 tests/test_adjust_003011.py:226: AssertionError
+___________ test_actions_correction_refreshes_qfq_on_non_trading_day ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-39/test_actions_correction_refres0')
+
+    def test_actions_correction_refreshes_qfq_on_non_trading_day(tmp_path):
+        """非交易日 raw 不抓，但公司行为修正后 qfq 必须仍能刷新。"""
+        conn = make_db(tmp_path)
+        add_raw(conn, A, DATES, {
+            dt.date(2024, 1, 2): 10.0, dt.date(2024, 1, 3): 10.2,
+            dt.date(2024, 1, 4): 9.9, dt.date(2024, 1, 5): 9.8,
+        })
+        db.upsert_coverage(conn, [
+            CoverageEntry(A, COVERAGE_COVERED, batch="pilot_50", note="test")
+        ])
+    
+        def action(cash):
+            return CorporateAction(
+                code=A, ex_date=dt.date(2024, 1, 4), action_type=ACTION_CASH_DIVIDEND,
+                cash_dividend_per_share=cash, announcement_id="A1", announcement_source="test",
+            )
+    
+        db.upsert_corporate_actions(conn, [action(0.50)])
+        universe = [entry("sz000001")]
+    
+        r1 = module.run_incremental(
+            make_args(TARGET), universe, CALENDAR, conn,
+            fetch_bars=lambda code, start, end: [])
+        assert r1["raw_noop"] is True
+        assert r1["qfq"]["computed"] == 1
+        qfq_before = db.query_bars_qfq(conn, code=A, basis_date=TARGET)
+        expected_before = compute_qfq(
+            db.query_bars(conn, code=A, adjust="raw"),
+            db.query_corporate_actions(conn, code=A),
+            basis_date=TARGET, calendar=CALENDAR,
+        )
+        assert qfq_before == expected_before
+        assert len(qfq_before) == 4
+    
+        # 修正公司行为（0.50 -> 0.60），在非交易日跑增量
+        db.upsert_corporate_actions(conn, [action(0.60)])
+        calls = []
+        r2 = module.run_incremental(
+            make_args(NON_TRADING_DAY), universe, CALENDAR, conn,
+            fetch_bars=lambda code, start, end: calls.append(code) or [])
+        assert calls == []  # raw 阶段 no-op
+        assert r2["trading_day"] is False
+        assert r2["raw_noop"] is True
+        assert r2["qfq"]["computed"] == 1
+        assert r2["qfq"]["skipped_unchanged"] == 0
+        qfq_after = db.query_bars_qfq(conn, code=A, basis_date=TARGET)
+>       assert qfq_after != qfq_before
+E       AssertionError: assert [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 5), adjust='for...ate(2024, 1, 5), adjust='forward', open=9.8, high=9.9, low=9.7, close=9.8, formula_version='szse_2026_4.4.2_ratio_v1')] != [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 5), adjust='for...ate(2024, 1, 5), adjust='forward', open=9.8, high=9.9, low=9.7, close=9.8, formula_version='szse_2026_4.4.2_ratio_v1')]
+
+tests/test_incremental.py:267: AssertionError
+----------------------------- Captured stdout call -----------------------------
+[增量] as_of=2024-01-05（交易日）目标最新交易日=2024-01-05；raw 待抓 0 只，已最新/已检查跳过 1 只
+[增量] raw：待抓 0，有数据更新 0 只（0 行），空数据/停牌 0 只，失败 0，raw_noop=True
+[增量] qfq：computed=1 skipped_unchanged=0 failed=0 purged_ineligible=0
+[增量] raw 行数 4，指纹 496f388cef0b433ab347f4885e4d4dbf16198bb4643fb82582cdcd1aba2de676；qfq 行数 4，指纹 843a2f3ea900eef8cb4f20c217bc02107d36c0fc7aa7c357ebbcd2bf61990967
+[增量] as_of=2024-01-06（非交易日）目标最新交易日=2024-01-05；raw 待抓 0 只，已最新/已检查跳过 1 只
+[增量] raw：待抓 0，有数据更新 0 只（0 行），空数据/停牌 0 只，失败 0，raw_noop=True
+[增量] qfq：computed=1 skipped_unchanged=0 failed=0 purged_ineligible=0
+[增量] raw 行数 4，指纹 496f388cef0b433ab347f4885e4d4dbf16198bb4643fb82582cdcd1aba2de676；qfq 行数 4，指纹 843a2f3ea900eef8cb4f20c217bc02107d36c0fc7aa7c357ebbcd2bf61990967
 ___________________________ test_new_event_recompute ___________________________
 
-tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-8/test_new_event_recompute0')
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-39/test_new_event_recompute0')
 
     def test_new_event_recompute(tmp_path):
         conn = setup_db(tmp_path)
@@ -693,13 +756,13 @@ tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-8/test_new_event_recompute0')
         after = db.query_bars_qfq(conn, code=COVERED, basis_date=BASIS)
 >       assert db.bars_qfq_digest(conn, code=COVERED) != before_digest
 E       AssertionError: assert 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' != 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591'
-E        +  where 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' = <function bars_qfq_digest at 0x7fd094854860>(<sqlite3.Connection object at 0x7fd09548c130>, code='000001.SZ')
-E        +    where <function bars_qfq_digest at 0x7fd094854860> = db.bars_qfq_digest
+E        +  where 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' = <function bars_qfq_digest at 0x7fbf89ac8a40>(<sqlite3.Connection object at 0x7fbf89766f20>, code='000001.SZ')
+E        +    where <function bars_qfq_digest at 0x7fbf89ac8a40> = db.bars_qfq_digest
 
 tests/test_recompute.py:175: AssertionError
 ________________________ test_corrected_event_recompute ________________________
 
-tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-8/test_corrected_event_recompute0')
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-39/test_corrected_event_recompute0')
 
     def test_corrected_event_recompute(tmp_path):
         conn = setup_db(tmp_path)
@@ -748,11 +811,11 @@ FAILED tests/test_adjust_003011.py::test_daily_comparison_2024 - AssertionError:
   Omitting 1 identical items, use -vv to show
   Differing items:
   {'within_001': 0} != {'within_001': 6}
-  {'min': 0.9} != {'min': -0.33}
   {'abs_median': 0.9} != {'abs_median': 0.23}
-  {'median': 0.9} != {'median': 0.21}
   {'over_001': 242} != {'over_001': 236}
   {'max': 1.5} != {'max': 0.54}
+  {'median': 0.9} != {'median': 0.21}
+  {'min': 0.9} != {'min': -0.33}
   
   Full diff:
     {
@@ -788,16 +851,17 @@ FAILED tests/test_adjust_003011.py::test_basis_date_changes_qfq - AssertionError
 FAILED tests/test_adjust_003011.py::test_hfq_sample_and_consistency - AssertionError: assert 15.48 > 15.48
  +  where 15.48 = AdjustedBar(code='003011.SZ', trade_date=datetime.date(2026, 12, 18), basis_date=datetime.date(2023, 1, 3), adjust='backward', open=15.56, high=15.77, low=15.28, close=15.48, formula_version='szse_2026_4.4.2_ratio_v1').close
  +  and   15.48 = DailyBar(code='003011.SZ', trade_date=datetime.date(2026, 12, 18), open=15.56, high=15.77, low=15.28, close=15.48, volume=1226100, amount=19016253.0, turnover_rate=1.57, adjust='raw', source='ths', adj_factor=None).close
+FAILED tests/test_incremental.py::test_actions_correction_refreshes_qfq_on_non_trading_day - AssertionError: assert [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 5), adjust='for...ate(2024, 1, 5), adjust='forward', open=9.8, high=9.9, low=9.7, close=9.8, formula_version='szse_2026_4.4.2_ratio_v1')] != [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 5), adjust='for...ate(2024, 1, 5), adjust='forward', open=9.8, high=9.9, low=9.7, close=9.8, formula_version='szse_2026_4.4.2_ratio_v1')]
 FAILED tests/test_recompute.py::test_new_event_recompute - AssertionError: assert 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' != 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591'
- +  where 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' = <function bars_qfq_digest at 0x7fd094854860>(<sqlite3.Connection object at 0x7fd09548c130>, code='000001.SZ')
- +    where <function bars_qfq_digest at 0x7fd094854860> = db.bars_qfq_digest
+ +  where 'b8ffbb977fee0c7b3c4c4a496800a850b2c6857234ef2eed27fd0e0cbba4d591' = <function bars_qfq_digest at 0x7fbf89ac8a40>(<sqlite3.Connection object at 0x7fbf89766f20>, code='000001.SZ')
+ +    where <function bars_qfq_digest at 0x7fbf89ac8a40> = db.bars_qfq_digest
 FAILED tests/test_recompute.py::test_corrected_event_recompute - AssertionError: assert [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 9), adjust='for...ate(2024, 1, 9), adjust='forward', open=9.7, high=9.8, low=9.6, close=9.7, formula_version='szse_2026_4.4.2_ratio_v1')] != [AdjustedBar(code='000001.SZ', trade_date=datetime.date(2024, 1, 2), basis_date=datetime.date(2024, 1, 9), adjust='for...ate(2024, 1, 9), adjust='forward', open=9.7, high=9.8, low=9.6, close=9.7, formula_version='szse_2026_4.4.2_ratio_v1')]
-12 failed, 212 passed in 3.74s
+13 failed, 217 passed in 4.68s
 ==== M4 前复权把除权日当天也乘因子（> 改成 >=） ====
-...................FFF..FFF...........F................................. [ 32%]
-........................................................................ [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+...................FFF..FFF...........F................................. [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 ____________________ test_single_cash_dividend_qfq_and_hfq _____________________
 
@@ -980,7 +1044,7 @@ _______________________ test_hfq_sample_and_consistency ________________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...025, 3, 10), datetime.date(2025, 12, 18)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...025, 6, 11), datetime.date(2025, 10, 21)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_hfq_sample_and_consistency(raw_bars, actions, calendar):
         hfq = compute_hfq(raw_bars, actions, basis_date=date(2023, 1, 3), calendar=calendar)
@@ -1067,4 +1131,4 @@ FAILED tests/test_adjust_003011.py::test_hfq_sample_and_consistency - assert (1.
  +  and   1.1178965224766753 = min([1.1185914034179183, 1.118421052631579, 1.11855927963982, 1.1185515873015874, 1.1187624750499003, 1.1183490800596718, ...])
  +  and   1074.010056662785 = sum([1.1185914034179183, 1.118421052631579, 1.11855927963982, 1.1185515873015874, 1.1187624750499003, 1.1183490800596718, ...])
  +  and   960 = len([1.1185914034179183, 1.118421052631579, 1.11855927963982, 1.1185515873015874, 1.1187624750499003, 1.1183490800596718, ...])
-7 failed, 217 passed in 3.68s
+7 failed, 223 passed in 4.73s

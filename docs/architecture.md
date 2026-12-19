@@ -375,13 +375,20 @@ def fetch_bars(code, start, end, *, adjust="forward") -> list[DailyBar]
     解析器校验了全历史；改为按目标区间先过滤再校验），落库 +20,514 行；
   * 第 3 轮续跑：完成 **5222 只，失败 0，跳过 0**，落库 +2,880 行。
 * 最终：**股票数 5222，raw 行数 4,841,059，失败 0，跳过 0**，三轮累计耗时约 367.8s，
-  指纹 `17508d660f675f1a5edc5ec001244f0c955644c5467313fca516df78e18940ee`；
   请求 7748 次，重试 2498 次，限流 0。
+* **指纹更正（第二轮独立复核发现）**：原记录的 `17508d66…` 无法跨次复现，原因已查明：
+  同花顺 `0.js` 的 `turnover_rate`（第 8 列）在不同请求间随机有值/空值（000070 三次请求
+  两次有值一次为空；两次全量 347 只票仅该列不同，其余 OHLCV/成交额/来源逐行一致，
+  去换手率指纹两边均为 `f45524e9…`）。为保证全量 raw 可复现，全量/增量链路统一不落
+  该不稳定列（turnover_rate=NULL，按“查不到/不稳定”处理）；重算后指纹为
+  `bd529eea51e39ff28d9c3faef45b8f7562fd90c008bd4aed0e9b3c57d79a1939`。
 * 完整性：全部 raw 行的交易日都在日历内（非交易日 0 行）；`bars` 非 raw 行 0；
   `bars_legacy` 0 行（新库无旧 forward）；每股行数 min 9 / 中位 960 / max 960，
-  其中 3850 只满 960 天（其余为区间内上市或停牌）。
-* 增量：2026-12-19 为非交易日，库内已覆盖到 2026-12-18 → 连续两次 `--mode incremental`
-  均 no-op，行数 4,841,059、指纹 `17508d66…` 两次都不变。
+  其中 3850 只满 960 天（其余为区间内上市或停牌）；turnover_rate 全为 NULL。
+* 增量（第二轮修复后按每只票判断，见 11.5）：2026-12-19 为非交易日，raw 待抓 0 只
+  （5222 只均为已最新/已检查）；首轮因 raw 指纹变化重算 50 只 qfq，再次运行
+  raw_noop=True、qfq computed=0/skipped_unchanged=50、整体 noop=True；
+  行数 4,841,059、raw 指纹 `bd529eea…`、qfq 行数 47,211、qfq 指纹 `c0f6b003…` 均不变。
 
 ### 11.3 公司行为第一批（50 只试点）
 
@@ -404,14 +411,56 @@ def fetch_bars(code, start, end, *, adjust="forward") -> list[DailyBar]
 
 ### 11.4 测试与变异验证
 
-* 全量测试：**224 用例，224 通过，0 失败，0 跳过，退出码 0**（不联网）。
-* 变异验证（全量套件实测，原始日志在 `docs/mutation_p0.txt` / `docs/mutation_b1.txt`）：
-  * P0：bars 允许非 raw → 2 failed；取消 legacy 迁移 → 1 failed；
-    前收缺失回退旧日期 → 2 failed；覆盖门禁失效 → 1 failed。
-  * B1 公式：忽略送转比例 → 5 failed；多事件改加法 → 6 failed；
-    忽略现金红利 → 12 failed；除权日当天也乘因子 → 7 failed。
-* 运行期产物（未提交）：`data/stockpassion.db`（约 500MB）、`data/full_raw_checkpoint.json`、
+* 全量测试：**230 用例，230 通过，0 失败，0 跳过，退出码 0**（不联网）。
+* 变异验证（全量套件实测，原始日志在 `docs/mutation_p0.txt` / `docs/mutation_b1.txt` /
+  `docs/mutation_incremental.txt`）：
+  * P0：bars 允许非 raw → 2 failed, 228 passed；取消 legacy 迁移 → 1 failed, 229 passed；
+    前收缺失回退旧日期 → 2 failed, 228 passed；覆盖门禁失效 → 1 failed, 229 passed。
+  * B1 公式：忽略送转比例 → 5 failed, 225 passed；多事件改加法 → 6 failed, 224 passed；
+    忽略现金红利 → 13 failed, 217 passed；除权日当天也乘因子 → 7 failed, 223 passed。
+  * 增量修复：退回全库 MAX 整体 no-op → 2 failed, 228 passed；失败也记已检查 → 1 failed, 229 passed；
+    raw no-op 时跳过 qfq → 1 failed, 229 passed；空数据不记已检查 → 2 failed, 228 passed。
+* 运行期产物（未提交）：`data/stockpassion.db`（610MB）、`data/full_raw_checkpoint.json`、
   `data/reports/*`。详见 `docs/p0_full_raw.md`。
+
+### 11.5 第二轮复查修复：增量按票判断（2026-12-19）
+
+**改前 bug**：`run_incremental` 用全库 `MAX(trade_date)` 判断整体 no-op。实测股票 A 到
+12-18、股票 B 停在 12-17 时整体 no-op，B 漏补；部分股票失败后重试也会被跳过；
+且 raw no-op 时 qfq 重算不执行。
+
+**改后**（schema v4，只加两张表）：
+
+* `ingest_state(code PK, raw_checked_through)`：按每只票记录 raw 已检查到的目标交易日；
+  空数据/停牌检查成功也记录（下次不重复抓）；**失败不记录**（下次重试）。
+* `qfq_state(code PK, basis_date, raw_digest, actions_digest, formula_version)`：
+  记录每只票 qfq 上次计算时的输入指纹。
+* `plan_incremental_raw` 按每只票最后 raw 日期 / `raw_checked_through` 决定是否抓取，
+  不再看全库 MAX。
+* raw 阶段与 qfq 阶段完全独立：即使 raw no-op / 非交易日，`refresh_qfq_changed` 仍会
+  按 `qfq_state` 判断是否需要重算；因此非交易日只修公司行为时 qfq 仍能刷新。
+* 回归测试：`tests/test_incremental.py`（一只最新一只落后、部分成功/失败重试、
+  非交易日 no-op、空数据/停牌记录、公司行为修正触发 qfq 重算）。
+
+### 11.6 全量数字独立复核路径
+
+在 `/tmp` 新库重跑一遍全量 raw（不提交 610MB 库）：
+
+```bash
+./.venv/bin/python scripts/full_raw_ingest.py --mode full --workers 12 --interval 0.03 \
+    --max-retries 4 --backoff-base 0.5 --max-rate-limit-hits 5 \
+    --max-total-rate-limit-hits 15 --fresh \
+    --db /tmp/verify_full2.db --checkpoint /tmp/verify_full2_checkpoint.json \
+    --report /tmp/verify_full2_report.json
+# 若首轮有瞬时失败（HTTP 502 等），同库同断点去掉 --fresh 续跑
+```
+
+独立复核结果（2026-12-19，新库 `/tmp/verify_full2.db`）：首轮 5222 只中 3 只遇到
+同花顺 502 瞬时失败（002516.SZ、300463.SZ、300597.SZ），落库 4,838,184 行、耗时
+197.6s；同库断点续跑 1.5s 补齐 3 只后：股票数 5222、日历 960 天、raw 行数 4,841,059、
+失败 0、跳过 0、指纹 `bd529eea51e39ff28d9c3faef45b8f7562fd90c008bd4aed0e9b3c57d79a1939`，
+与正式库一致。第一次独立复跑时发现原指纹 `17508d66…` 因换手率列不稳定无法复现，
+已按 11.2 修正并重跑；详见 `docs/p0_full_raw.md` 第 8 节。
 
 ## 12. 信号基准声明
 

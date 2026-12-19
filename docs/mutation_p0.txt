@@ -1,12 +1,12 @@
 ==== P0-M1 bars 允许写入非 raw（去掉 raw 门禁） ====
-........................................................................ [ 32%]
-.F..........F........................................................... [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+........................................................................ [ 31%]
+.F..........F........................................................... [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 _______________________ test_non_raw_upsert_is_rejected ________________________
 
-conn = <sqlite3.Connection object at 0x7fed4fba13f0>
+conn = <sqlite3.Connection object at 0x7f18b3759f30>
 
     def test_non_raw_upsert_is_rejected(conn):
         """P0-1：bars 只收 raw 真值，forward 写入直接拒绝。"""
@@ -17,7 +17,7 @@ E       Failed: DID NOT RAISE ValueError
 tests/test_db.py:78: Failed
 _____________________ test_forward_rejected_and_raw_stored _____________________
 
-tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-11/test_forward_rejected_and_raw_0')
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-41/test_forward_rejected_and_raw_0')
 
     def test_forward_rejected_and_raw_stored(tmp_path):
         conn = db.connect(tmp_path / "raw.db")
@@ -37,20 +37,20 @@ tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-11/test_forward_rejected_and_ra
              ^^^^^^^^^^^^^^^^^^^^^^^^^
 E       Failed: DID NOT RAISE ValueError
 
-tests/test_db_b1.py:231: Failed
+tests/test_db_b1.py:232: Failed
 =========================== short test summary info ============================
 FAILED tests/test_db.py::test_non_raw_upsert_is_rejected - Failed: DID NOT RAISE ValueError
 FAILED tests/test_db_b1.py::test_forward_rejected_and_raw_stored - Failed: DID NOT RAISE ValueError
-2 failed, 222 passed in 3.56s
+2 failed, 228 passed in 4.47s
 ==== P0-M2 初始化不再迁移 legacy forward ====
-........................................................................ [ 32%]
-......F................................................................. [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+........................................................................ [ 31%]
+......F................................................................. [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 ________ test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent ________
 
-tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-12/test_migration_v1_to_v3_moves_0')
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-42/test_migration_v1_to_v3_moves_0')
 
     def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
         conn = make_v1_db(tmp_path / "legacy.db")
@@ -59,7 +59,7 @@ tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-12/test_migration_v1_to_v3_move
     
         db.init_db(conn)
     
-        assert db.get_schema_version(conn) == "3"
+        assert db.get_schema_version(conn) == "4"
         tables = {
             row[0] for row in conn.execute(
                 "SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -67,24 +67,25 @@ tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-12/test_migration_v1_to_v3_move
         assert {
             "bars", "trading_days", "schema_meta", "corporate_actions",
             "bars_qfq", "bars_legacy", "corporate_action_coverage",
+            "ingest_state", "qfq_state",
         } <= tables
         # 旧 forward 行移入 bars_legacy：bars 只剩 raw（此时为空），旧行仍可查
 >       assert db.count_bars(conn) == 0
 E       assert 1 == 0
-E        +  where 1 = <function count_bars at 0x7f1dcb0f4040>(<sqlite3.Connection object at 0x7f1dcbac4400>)
-E        +    where <function count_bars at 0x7f1dcb0f4040> = db.count_bars
+E        +  where 1 = <function count_bars at 0x7f69bd698220>(<sqlite3.Connection object at 0x7f69be29c400>)
+E        +    where <function count_bars at 0x7f69bd698220> = db.count_bars
 
-tests/test_db_b1.py:105: AssertionError
+tests/test_db_b1.py:106: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_db_b1.py::test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent - assert 1 == 0
- +  where 1 = <function count_bars at 0x7f1dcb0f4040>(<sqlite3.Connection object at 0x7f1dcbac4400>)
- +    where <function count_bars at 0x7f1dcb0f4040> = db.count_bars
-1 failed, 223 passed in 3.59s
+ +  where 1 = <function count_bars at 0x7f69bd698220>(<sqlite3.Connection object at 0x7f69be29c400>)
+ +    where <function count_bars at 0x7f69bd698220> = db.count_bars
+1 failed, 229 passed in 4.25s
 ==== P0-M3 前收缺失时回退到更早日期（取消严格校验） ====
-...........................F...........F................................ [ 32%]
-........................................................................ [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+...........................F...........F................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 ___________________ test_strict_prev_trading_day_no_fallback ___________________
 
@@ -105,7 +106,7 @@ ___________________ test_missing_prev_trading_day_raw_raises ___________________
 
 raw_bars = [DailyBar(code='003011.SZ', trade_date=datetime.date(2023, 1, 3), open=21.38, high=21.67, low=21.21, close=21.6, volum...close=22.49, volume=1193420, amount=26892240.0, turnover_rate=2.159, adjust='raw', source='ths', adj_factor=None), ...]
 actions = [CorporateAction(code='003011.SZ', ex_date=datetime.date(2023, 5, 26), action_type='cash_dividend', cash_dividend_per_...0100, dividend_base_shares=101775900, total_cash_dividend=30532770.0, note='每10股派3.00元（含税）；不送红股；不转增；实施时回购专户为900,100股')]
-calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...2023, 10, 18), datetime.date(2025, 7, 2)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
+calendar = TradingCalendar(_ordered=(datetime.date(2023, 1, 3), datetime.date(2023, 1, 4), datetime.date(2023, 1, 5), datetime.da...024, 8, 23), datetime.date(2023, 10, 13)}), source='ths hs_1A0001 上证指数日线日期集合(adjust=forward)', fetched_on='2026-12-18')
 
     def test_missing_prev_trading_day_raw_raises(raw_bars, actions, calendar):
         """P0-4：003011 缺 2024-05-30（2024-05-31 事件的前一交易日）必须失败。
@@ -125,16 +126,16 @@ tests/test_adjust_003011.py:255: Failed
 =========================== short test summary info ============================
 FAILED tests/test_adjust.py::test_strict_prev_trading_day_no_fallback - Failed: DID NOT RAISE FormulaError
 FAILED tests/test_adjust_003011.py::test_missing_prev_trading_day_raw_raises - Failed: DID NOT RAISE FormulaError
-2 failed, 222 passed in 3.51s
+2 failed, 228 passed in 4.40s
 ==== P0-M4 覆盖门禁失效（unverifiable/uncollected 也计算 qfq） ====
-........................................................................ [ 32%]
-..............................................F......................... [ 64%]
-........................................................................ [ 96%]
-........                                                                 [100%]
+........................................................................ [ 31%]
+....................................................F................... [ 62%]
+........................................................................ [ 93%]
+..............                                                           [100%]
 =================================== FAILURES ===================================
 _________________ test_stale_qfq_cleaned_when_coverage_revoked _________________
 
-tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-14/test_stale_qfq_cleaned_when_co0')
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-44/test_stale_qfq_cleaned_when_co0')
 
     def test_stale_qfq_cleaned_when_coverage_revoked(tmp_path):
         conn = setup_db(tmp_path)
@@ -157,4 +158,4 @@ FAILED tests/test_recompute.py::test_stale_qfq_cleaned_when_coverage_revoked - A
   
   - skipped_uncovered
   + computed
-1 failed, 223 passed in 3.53s
+1 failed, 229 passed in 4.58s
