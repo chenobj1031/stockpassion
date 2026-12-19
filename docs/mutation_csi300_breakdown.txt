@@ -1,0 +1,33 @@
+# CSI300 第一步结果拆解变异验证（2026-12-19，全量测试套件 308 用例）
+
+## M1 分年边界错（1 月收益算到上一年）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 3 failed, 305 passed
+  FAILED tests/test_csi300_breakdown.py::test_annual_boundary_and_chain_equals_total_return - assert [2023] == [2023, 2024]
+  FAILED tests/test_csi300_breakdown.py::test_gross_profit_minus_cost_equals_net_profit
+  FAILED tests/test_csi300_breakdown.py::test_real_breakdown_integration_and_identities - assert [2022, 2023, 2024, 2025, 2026] == [2023, 2024, 2025, 2026]
+
+## M2 滚动窗口起点错（从索引 1 开始）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 2 failed, 306 passed
+  FAILED tests/test_csi300_breakdown.py::test_rolling_window_count_and_bounds - assert 7 == (260 - 252)
+  FAILED tests/test_csi300_breakdown.py::test_real_breakdown_integration_and_identities - assert 707 == 708
+
+## M3 阶段定义偷看未来（用下一日收盘判定当日阶段）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 1 failed, 307 passed
+  FAILED tests/test_csi300_breakdown.py::test_phase_definitions_no_lookahead_and_boundaries - AssertionError: assert 'up' == 'down'
+
+## M4 成本漏计（毛利净值未加回成本）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 2 failed, 306 passed
+  FAILED tests/test_csi300_breakdown.py::test_gross_profit_minus_cost_equals_net_profit - assert 19.0 == 20.0 ± 2.0e-05
+  FAILED tests/test_csi300_breakdown.py::test_real_breakdown_integration_and_identities - assert 0.1336454199912731 == 0.138622 ± 2.0e-06
+
+## M5 beta 公式分母错（用策略方差代替基准方差）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 1 failed, 307 passed
+  FAILED tests/test_csi300_breakdown.py::test_beta_and_capture_formula - assert 0.5 == 2.0 ± 2.0e-06
+
+## 还原后
+结果: exit=0 | 308 passed
