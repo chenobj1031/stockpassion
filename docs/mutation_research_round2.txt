@@ -1,0 +1,62 @@
+# 研究/回测底座第二轮复查变异验证（2026-12-19，全量测试套件）
+
+## M1 回测误用 ex-rights 代替 entitlement
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 4 failed, 257 passed in 6.63s
+  FAILED tests/test_research_backtest.py::test_corporate_actions_cash_dividend_transfer_and_rights - AssertionError: assert 1200 == 1300
+  FAILED tests/test_research_backtest.py::test_no_lookahead_003011_cannot_see_2024_05_31_dividend - AssertionError: assert Decimal('594.16') == Decimal('600.00')
+  FAILED tests/test_research_backtest.py::test_real_announcement_003011_1000_shares_accrues_600_not_594 - AssertionError: assert Decimal('594.16') == Decimal('600.00')
+  FAILED tests/test_research_backtest.py::test_real_announcement_holdings_fixes - AssertionError: assert (Decimal('99494832.24') - Decimal('99491334.36')) == Decimal('3556.00')
+
+## M2 qfq 误用 entitlement 代替 ex-rights
+文件: src/stockpassion/adjust.py
+结果: exit=1 | 8 failed, 253 passed in 7.77s
+  FAILED tests/test_adjust_003011.py::test_ex_rights_reference_matches_announcement - AssertionError: assert Decimal('14.37') == Decimal('14.3758375')
+  FAILED tests/test_adjust_003011.py::test_manual_example_2024_01_02 - AssertionError: assert 19.65 == 19.67
+  FAILED tests/test_adjust_003011.py::test_daily_comparison_2024 - AssertionError: assert {'n': 242, 'm...an': 0.2, ...} == {'n': 242, 'm...n': 0.21, ...}
+  FAILED tests/test_adjust_003011.py::test_repurchase_dilution_changes_result - assert 19.65 == 19.67
+  FAILED tests/test_adjust_003011.py::test_basis_date_changes_qfq - AssertionError: assert 20.64 == 20.65
+  FAILED tests/test_research_backtest.py::test_no_lookahead_003011_cannot_see_2024_05_31_dividend - AssertionError: assert 19.65 == 19.67
+  FAILED tests/test_research_backtest.py::test_real_announcement_003011_1000_shares_accrues_600_not_594 - AssertionError: assert 19.65 == 19.67
+  FAILED tests/test_research_backtest.py::test_ex_date_limit_price_uses_ex_rights_reference_002560 - AssertionError: assert Decimal('11.71') == Decimal('11.73')
+
+## M3 688213 取累计分红总额（不按本次年度分配）
+文件: src/stockpassion/actions_parse.py
+结果: exit=1 | 3 failed, 258 passed in 6.61s
+  FAILED tests/test_actions_collector.py::test_parse_003011_2025_half_uses_final_adjusted_values - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['0.2970014'] 与 总额/总股本 30503115/102676000 不一致
+  FAILED tests/test_actions_collector.py::test_parse_688273_differentiated_dividend - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['0.59334'] 与 总额/总股本 59706000.00/100000000 不一致
+  FAILED tests/test_actions_collector.py::test_parse_688103_adjusted_entitlement_and_ex_rights - assert 0.21 == 0.21047 ± 1.0e-09
+
+## M4 卖出禁止零股一次性申报
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 2 failed, 259 passed in 8.05s
+  FAILED tests/test_research_backtest.py::test_board_lot_and_cash_constraint - assert (None is not None)
+  FAILED tests/test_research_backtest.py::test_engine_clears_odd_lot_residual_without_rejection - AssertionError: 换出时 A 应被卖出
+
+## M5 取消科创板买入最低 200 股
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 260 passed in 7.97s
+  FAILED tests/test_research_backtest.py::test_board_lot_and_cash_constraint - AssertionError: assert Fill(date=datetime.date(2024, 1, 1), code='688001.SH', side='buy', quantity=100, open_price=Decimal('10.0'), price=Dec...total_cost=Decimal('6.01'), cash_flow=Decimal('-1006.01'), realized_pnl=None, reason='rebalance_buy', shares_after=100) is None
+
+## M6 ST 生效日失效（未来 ST 提前生效）
+文件: src/stockpassion/research/portfolio.py
+结果: exit=1 | 1 failed, 260 passed in 7.12s
+  FAILED tests/test_research_backtest.py::test_st_effective_dates_002198_and_600287 - AssertionError: assert Decimal('0.05') == Decimal('0.10')
+
+## M7 除权日涨跌停不用除权参考价
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 1 failed, 260 passed in 7.23s
+  FAILED tests/test_research_backtest.py::test_engine_uses_ex_date_limit_reference_and_no_limit_days - assert not True
+
+## M8 公告数字矛盾不报 unverifiable
+文件: src/stockpassion/actions_parse.py
+结果: exit=1 | 1 failed, 260 passed in 6.40s
+  FAILED tests/test_actions_collector.py::test_parse_contradictory_numbers_raise_unverifiable - Failed: DID NOT RAISE ActionParseError
+
+## M9 区间开始前已上市股票误标新股无涨跌幅
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 1 failed, 260 passed in 7.07s
+  FAILED tests/test_research_backtest.py::test_engine_uses_ex_date_limit_reference_and_no_limit_days - assert not True
+
+## 还原后
+结果: exit=0 | 261 passed in 6.82s

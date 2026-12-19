@@ -9,7 +9,7 @@ A 股量化研究底座（Stage 0 + 阶段 A 试跑 + B1 复权模型 + P0/全�
 
 | 项目 | 结果 |
 | --- | --- |
-| 测试 | 230 个用例，230 通过，0 失败，退出码 0（不联网；行情解析与 003011 事件核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource） |
+| 测试 | 261 个用例，261 通过，0 失败，退出码 0（不联网；行情解析与 003011 事件核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource） |
 | 数据源 | 同花顺 `d.10jqka.com.cn` 日线（主源，`00/0.js` 全历史 raw 一只票一次请求）；腾讯 `proxy.finance.qq.com`（校验源备用入口） |
 | Stage 0 / 阶段 A（历史记录） | 3 只票 726 行 / 50 只 11,945 行，当时落的是 `forward`；P0 起旧 forward 行迁移到 `bars_legacy`，不再作真值 |
 | B1 复权模型 | raw 为真值（`bars`），新增 `corporate_actions` / `bars_qfq`；官方单次除权参考价公式 + 本项目比例连乘历史复权构造；003011 2024-01-02 raw 21.50 → 19.67（腾讯 20.01、同花顺 20.00，口径差异），见 [B1 报告](docs/b1_003011.md) |
@@ -122,8 +122,11 @@ scripts/
 pilot/
   universe_snapshot_20261219.csv / .meta.json   全 A 快照（5582 只）
   pilot_50.json                                 固定 50 只名单 + 选法 + 跳过记录
-  actions_pilot50_20261219.json                 50 只试点公司行为采集结果（155 条事件）
-tests/                 230 个用例；行情解析与 003011/公告核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource
+  actions_pilot50_20261219.json                 修复前公司行为快照（旧单值口径）
+  actions_pilot50_20261219_v2.json              修复后公司行为（双口径 ex-rights / entitlement，155 条）
+  actions_pilot50_diff_20261219.json            与修复前逐条差异（55 条受影响事件）
+  risk_status_20261219.json                     带生效日期的 ST/风险警示状态表（3 只、4 条）
+tests/                 261 个用例；行情解析与 003011/公告核对用真实抓取样本，公式/DB/部分流程用合成算例或 FakeSource
 docs/
   architecture.md      模块边界、表结构、不变量、选样规则、阶段 A / B1 / P0 实测记录
   stage_a_pilot.md     阶段 A 试跑报告（50 只逐只 N、耗时、校验、交叉核对）
@@ -132,4 +135,8 @@ docs/
   mutation_b1.txt      B1 公式变异验证原始日志
   mutation_p0.txt      P0 修复变异验证原始日志
   mutation_incremental.txt  增量修复变异验证原始日志
+  research_v1.md       50 只研究/回测基线 v1 报告（第二轮复查修复版）
+  actions_verify_pilot50.md  50 只公司行为双口径重核报告（全部差异清单）
+  mutation_research.txt      研究底座第一轮变异验证日志
+  mutation_research_round2.txt  研究底座第二轮复查变异验证日志
 ```
