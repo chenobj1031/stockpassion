@@ -29,7 +29,7 @@ from stockpassion.models import (
     RiskStatusEntry,
 )
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -236,6 +236,7 @@ CREATE TABLE IF NOT EXISTS stock_life (
     price_data_source    TEXT,
     price_data_note      TEXT,
     backtest_eligibility TEXT,
+    eligibility_reason   TEXT,
     listing_source       TEXT
 )
 """
@@ -353,6 +354,7 @@ def init_db(conn: sqlite3.Connection) -> None:
         )
     migrate_legacy_bars(conn)
     migrate_v5_columns(conn)
+    migrate_v7_columns(conn)
 
 
 def get_schema_version(conn: sqlite3.Connection) -> str | None:
@@ -533,6 +535,14 @@ def load_trading_days(conn: sqlite3.Connection) -> TradingCalendar:
 
 
 # ---------- corporate_actions（v2） ----------
+
+def migrate_v7_columns(conn: sqlite3.Connection) -> None:
+    """v6 -> v7 只做加法：stock_life 增加 eligibility_reason（剔除理由）。"""
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(stock_life)")}
+    if columns and "eligibility_reason" not in columns:
+        with conn:
+            conn.execute("ALTER TABLE stock_life ADD COLUMN eligibility_reason TEXT")
+
 
 def upsert_corporate_actions(
     conn: sqlite3.Connection, actions: Iterable[CorporateAction]) -> int:
@@ -1195,7 +1205,8 @@ def upsert_stock_life(conn: sqlite3.Connection, stocks: Iterable[dict]) -> int:
             item.get("delisting_reason"), item.get("delisting_source"),
             1 if item.get("price_data_available") else 0,
             item.get("price_data_source"), item.get("price_data_note"),
-            item.get("backtest_eligibility"), item.get("listing_source"),
+            item.get("backtest_eligibility"), item.get("eligibility_reason"),
+            item.get("listing_source"),
         )
         for item in stocks
     ]
@@ -1204,13 +1215,15 @@ def upsert_stock_life(conn: sqlite3.Connection, stocks: Iterable[dict]) -> int:
     sql = (
         "INSERT INTO stock_life (code, name, listing_date, delisting_date, delisting_reason, "
         "delisting_source, price_data_available, price_data_source, price_data_note, "
-        "backtest_eligibility, listing_source) VALUES (?,?,?,?,?,?,?,?,?,?,?) "
+        "backtest_eligibility, eligibility_reason, listing_source) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?) "
         "ON CONFLICT(code) DO UPDATE SET name=excluded.name, listing_date=excluded.listing_date, "
         "delisting_date=excluded.delisting_date, delisting_reason=excluded.delisting_reason, "
         "delisting_source=excluded.delisting_source, "
         "price_data_available=excluded.price_data_available, "
         "price_data_source=excluded.price_data_source, price_data_note=excluded.price_data_note, "
-        "backtest_eligibility=excluded.backtest_eligibility, listing_source=excluded.listing_source"
+        "backtest_eligibility=excluded.backtest_eligibility, "
+        "eligibility_reason=excluded.eligibility_reason, listing_source=excluded.listing_source"
     )
     with conn:
         conn.executemany(sql, rows)
@@ -1225,7 +1238,8 @@ def query_stock_life(
     sql = (
         "SELECT code, name, listing_date, delisting_date, delisting_reason, delisting_source, "
         "price_data_available, price_data_source, price_data_note, backtest_eligibility, "
-        f"listing_source FROM stock_life{where} ORDER BY code"
+        "eligibility_reason, listing_source "
+        f"FROM stock_life{where} ORDER BY code"
     )
     return [dict(row) for row in conn.execute(sql, params)]
 
@@ -1299,6 +1313,7 @@ def stock_life_digest(conn: sqlite3.Connection) -> str:
     for item in query_stock_life(conn):
         line = "|".join(str(item[key]) for key in (
             "code", "listing_date", "delisting_date", "price_data_available",
-            "backtest_eligibility"))
+            "backtest_eligibility", "eligibility_reason", "price_data_note",
+            "listing_source"))
         hasher.update((line + "\n").encode())
     return hasher.hexdigest()

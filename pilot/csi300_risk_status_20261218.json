@@ -23,9 +23,9 @@
       "is_st": true,
       "label": "ST天山",
       "reason": "其他风险警示（收到行政处罚事先告知书）",
-      "announcement_id": "1225705092",
-      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225705092.PDF",
-      "note": "公告明确实施后日涨跌幅限制不变，仍为10%；非沪深300成分（2024-06-17调出）"
+      "announcement_id": "1225704616",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225704616.PDF",
+      "note": "公司公告 1225704616（原误引受托管理报告 1225705092，内容一致）；公告明确实施后日涨跌幅限制不变，仍为10%；非沪深300成分（2024-06-17调出）"
     },
     {
       "code": "002198.SZ",
@@ -105,7 +105,7 @@
       "reason": "撤销其他风险警示（5%→10%）",
       "announcement_id": "1214757500",
       "announcement_url": "https://static.cninfo.com.cn/finalpage/2022-10-13/1214757500.PDF",
-      "note": "2023-12-11~2026-12-14 为沪深300成分，期间非ST"
+      "note": "2023-12-11~2026-12-11（2026-12-14 为调出生效日）为沪深300成分，期间非ST"
     },
     {
       "code": "600745.SH",

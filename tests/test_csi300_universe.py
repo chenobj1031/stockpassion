@@ -166,7 +166,8 @@ def test_no_member_after_delisting_and_life_table(built):
     for code in ("600837.SH", "601989.SH", "601059.SH"):
         assert life[code]["price_data_available"] == 0
         assert life[code]["backtest_eligibility"] == "exclude_entire_stock_missing_history"
-        assert "查不到" in life[code]["price_data_note"]
+        assert life[code]["price_data_note"] == "同花顺 00/0.js 返回空；腾讯/新浪可取至停牌前最后交易日；按用户选择整只剔除并披露，不代表历史行情不存在。"
+        assert life[code]["eligibility_reason"] == "同花顺源缺失、按约定剔除"
         assert "主动终止上市" in life[code]["delisting_reason"]
     assert set(summary["price_data_unavailable"]) == {"600837.SH", "601989.SH", "601059.SH"}
     assert summary["checks"]["no_post_delisting"] is True
@@ -200,6 +201,7 @@ def test_st_effective_dates_and_sampling(built):
     entry_000877 = db.query_risk_status(conn, code="000877.SZ")
     assert [(e.effective_date, e.is_st) for e in entry_000877] == [(date(2026, 12, 4), True)]
     assert "仍为10%" in entry_000877[0].note
+    assert entry_000877[0].announcement_id == "1225704616"
     assert summary["checks"]["no_st_overlap"] is True
     assert summary["risk_coverage"]["unverifiable"] == 0
 

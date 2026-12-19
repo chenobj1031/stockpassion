@@ -7,7 +7,7 @@
   ],
   "union_count": 415,
   "sources": {
-    "listing": "新浪财经公司资料页 vCI_CorpInfo 上市日期；区间内新股（16 只）与同花顺首根 raw 日线日期核对一致",
+    "listing": "新浪财经公司资料页 vCI_CorpInfo 上市日期；区间内 16 只新股中 15 只与同花顺首根 raw 日线核对一致，601059.SH 用上交所上市公告书核对（同花顺对退市股查不到）",
     "delisting": "上交所终止上市决定/公司公告（3 只：600837、601989、601059）",
     "price_data": "同花顺 00/0.js 实测（415 只并集：412 只可取，3 只退市股查不到）"
   },
@@ -28,7 +28,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000002.SZ",
@@ -41,7 +42,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000063.SZ",
@@ -54,7 +56,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000069.SZ",
@@ -67,7 +70,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000100.SZ",
@@ -80,7 +84,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000157.SZ",
@@ -93,7 +98,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000166.SZ",
@@ -106,7 +112,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000301.SZ",
@@ -119,7 +126,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000333.SZ",
@@ -132,7 +140,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000338.SZ",
@@ -145,7 +154,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000408.SZ",
@@ -158,7 +168,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000425.SZ",
@@ -171,7 +182,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000538.SZ",
@@ -184,7 +196,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000568.SZ",
@@ -197,7 +210,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000596.SZ",
@@ -210,7 +224,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000617.SZ",
@@ -223,7 +238,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000625.SZ",
@@ -236,7 +252,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000630.SZ",
@@ -249,7 +266,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000651.SZ",
@@ -262,7 +280,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000657.SZ",
@@ -275,7 +294,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000661.SZ",
@@ -288,7 +308,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000708.SZ",
@@ -301,7 +322,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000723.SZ",
@@ -314,7 +336,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000725.SZ",
@@ -327,7 +350,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000733.SZ",
@@ -340,7 +364,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000768.SZ",
@@ -353,7 +378,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000776.SZ",
@@ -366,7 +392,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000786.SZ",
@@ -379,7 +406,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000792.SZ",
@@ -392,7 +420,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000800.SZ",
@@ -405,7 +434,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000807.SZ",
@@ -418,7 +448,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000858.SZ",
@@ -431,7 +462,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000876.SZ",
@@ -444,7 +476,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000877.SZ",
@@ -457,7 +490,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000895.SZ",
@@ -470,7 +504,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000938.SZ",
@@ -483,7 +518,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000958.SZ",
@@ -496,7 +532,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000963.SZ",
@@ -509,7 +546,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000975.SZ",
@@ -522,7 +560,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000977.SZ",
@@ -535,7 +574,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000983.SZ",
@@ -548,7 +588,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000988.SZ",
@@ -561,7 +602,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "000999.SZ",
@@ -574,7 +616,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001248.SZ",
@@ -587,7 +630,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001280.SZ",
@@ -600,7 +644,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001289.SZ",
@@ -613,7 +658,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001309.SZ",
@@ -626,7 +672,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001391.SZ",
@@ -639,7 +686,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001399.SZ",
@@ -652,7 +700,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001965.SZ",
@@ -665,7 +714,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "001979.SZ",
@@ -678,7 +728,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002001.SZ",
@@ -691,7 +742,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002007.SZ",
@@ -704,7 +756,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002008.SZ",
@@ -717,7 +770,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002027.SZ",
@@ -730,7 +784,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002028.SZ",
@@ -743,7 +798,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002032.SZ",
@@ -756,7 +812,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002049.SZ",
@@ -769,7 +826,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002050.SZ",
@@ -782,7 +840,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002064.SZ",
@@ -795,7 +854,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002074.SZ",
@@ -808,7 +868,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002080.SZ",
@@ -821,7 +882,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002120.SZ",
@@ -834,7 +896,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002128.SZ",
@@ -847,7 +910,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002129.SZ",
@@ -860,7 +924,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002142.SZ",
@@ -873,7 +938,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002156.SZ",
@@ -886,7 +952,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002179.SZ",
@@ -899,7 +966,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002180.SZ",
@@ -912,7 +980,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002202.SZ",
@@ -925,7 +994,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002230.SZ",
@@ -938,7 +1008,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002236.SZ",
@@ -951,7 +1022,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002241.SZ",
@@ -964,7 +1036,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002252.SZ",
@@ -977,7 +1050,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002271.SZ",
@@ -990,7 +1064,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002281.SZ",
@@ -1003,7 +1078,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002294.SZ",
@@ -1016,7 +1092,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002304.SZ",
@@ -1029,7 +1106,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002311.SZ",
@@ -1042,7 +1120,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002352.SZ",
@@ -1055,7 +1134,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002353.SZ",
@@ -1068,7 +1148,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002371.SZ",
@@ -1081,7 +1162,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002379.SZ",
@@ -1094,7 +1176,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002384.SZ",
@@ -1107,7 +1190,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002410.SZ",
@@ -1120,7 +1204,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002414.SZ",
@@ -1133,7 +1218,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002415.SZ",
@@ -1146,7 +1232,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002422.SZ",
@@ -1159,7 +1246,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002459.SZ",
@@ -1172,7 +1260,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002460.SZ",
@@ -1185,7 +1274,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002463.SZ",
@@ -1198,7 +1288,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002466.SZ",
@@ -1211,7 +1302,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002475.SZ",
@@ -1224,7 +1316,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002493.SZ",
@@ -1237,7 +1330,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002532.SZ",
@@ -1250,7 +1344,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002555.SZ",
@@ -1263,7 +1358,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002558.SZ",
@@ -1276,7 +1372,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002594.SZ",
@@ -1289,7 +1386,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002600.SZ",
@@ -1302,7 +1400,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002601.SZ",
@@ -1315,7 +1414,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002602.SZ",
@@ -1328,7 +1428,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002603.SZ",
@@ -1341,7 +1442,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002625.SZ",
@@ -1354,7 +1456,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002648.SZ",
@@ -1367,7 +1470,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002709.SZ",
@@ -1380,7 +1484,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002714.SZ",
@@ -1393,7 +1498,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002736.SZ",
@@ -1406,7 +1512,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002756.SZ",
@@ -1419,7 +1526,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002812.SZ",
@@ -1432,7 +1540,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002821.SZ",
@@ -1445,7 +1554,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002837.SZ",
@@ -1458,7 +1568,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002841.SZ",
@@ -1471,7 +1582,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002916.SZ",
@@ -1484,7 +1596,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002920.SZ",
@@ -1497,7 +1610,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "002938.SZ",
@@ -1510,7 +1624,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "003816.SZ",
@@ -1523,7 +1638,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300014.SZ",
@@ -1536,7 +1652,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300015.SZ",
@@ -1549,7 +1666,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300033.SZ",
@@ -1562,7 +1680,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300059.SZ",
@@ -1575,7 +1694,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300122.SZ",
@@ -1588,7 +1708,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300124.SZ",
@@ -1601,7 +1722,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300142.SZ",
@@ -1614,7 +1736,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300207.SZ",
@@ -1627,7 +1750,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300223.SZ",
@@ -1640,7 +1764,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300251.SZ",
@@ -1653,7 +1778,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300274.SZ",
@@ -1666,7 +1792,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300308.SZ",
@@ -1679,7 +1806,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300316.SZ",
@@ -1692,7 +1820,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300347.SZ",
@@ -1705,7 +1834,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300394.SZ",
@@ -1718,7 +1848,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300408.SZ",
@@ -1731,7 +1862,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300413.SZ",
@@ -1744,7 +1876,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300418.SZ",
@@ -1757,7 +1890,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300433.SZ",
@@ -1770,7 +1904,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300442.SZ",
@@ -1783,7 +1918,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300450.SZ",
@@ -1796,7 +1932,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300454.SZ",
@@ -1809,7 +1946,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300476.SZ",
@@ -1822,7 +1960,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300496.SZ",
@@ -1835,7 +1974,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300498.SZ",
@@ -1848,7 +1988,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300502.SZ",
@@ -1861,7 +2002,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300529.SZ",
@@ -1874,7 +2016,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300595.SZ",
@@ -1887,7 +2030,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300601.SZ",
@@ -1900,7 +2044,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300604.SZ",
@@ -1913,7 +2058,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300628.SZ",
@@ -1926,7 +2072,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300661.SZ",
@@ -1939,7 +2086,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300750.SZ",
@@ -1952,7 +2100,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300751.SZ",
@@ -1965,7 +2114,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300759.SZ",
@@ -1978,7 +2128,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300760.SZ",
@@ -1991,7 +2142,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300763.SZ",
@@ -2004,7 +2156,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300769.SZ",
@@ -2017,7 +2170,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300782.SZ",
@@ -2030,7 +2184,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300803.SZ",
@@ -2043,7 +2198,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300832.SZ",
@@ -2056,7 +2212,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300857.SZ",
@@ -2069,7 +2226,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300866.SZ",
@@ -2082,7 +2240,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300896.SZ",
@@ -2095,7 +2254,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300919.SZ",
@@ -2108,7 +2268,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300957.SZ",
@@ -2121,7 +2282,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300979.SZ",
@@ -2134,7 +2296,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "300999.SZ",
@@ -2147,7 +2310,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301165.SZ",
@@ -2160,7 +2324,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301200.SZ",
@@ -2173,7 +2338,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301236.SZ",
@@ -2186,7 +2352,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301269.SZ",
@@ -2199,7 +2366,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301308.SZ",
@@ -2212,7 +2380,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301377.SZ",
@@ -2225,7 +2394,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "301526.SZ",
@@ -2238,7 +2408,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "302132.SZ",
@@ -2251,7 +2422,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600000.SH",
@@ -2264,7 +2436,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600009.SH",
@@ -2277,7 +2450,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600010.SH",
@@ -2290,7 +2464,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600011.SH",
@@ -2303,7 +2478,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600015.SH",
@@ -2316,7 +2492,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600016.SH",
@@ -2329,7 +2506,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600018.SH",
@@ -2342,7 +2520,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600019.SH",
@@ -2355,7 +2534,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600023.SH",
@@ -2368,7 +2548,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600025.SH",
@@ -2381,7 +2562,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600026.SH",
@@ -2394,7 +2576,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600027.SH",
@@ -2407,7 +2590,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600028.SH",
@@ -2420,7 +2604,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600029.SH",
@@ -2433,7 +2618,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600030.SH",
@@ -2446,7 +2632,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600031.SH",
@@ -2459,7 +2646,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600036.SH",
@@ -2472,7 +2660,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600039.SH",
@@ -2485,7 +2674,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600048.SH",
@@ -2498,7 +2688,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600050.SH",
@@ -2511,7 +2702,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600061.SH",
@@ -2524,7 +2716,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600066.SH",
@@ -2537,7 +2730,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600085.SH",
@@ -2550,7 +2744,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600089.SH",
@@ -2563,7 +2758,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600104.SH",
@@ -2576,7 +2772,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600111.SH",
@@ -2589,7 +2786,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600115.SH",
@@ -2602,7 +2800,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600118.SH",
@@ -2615,7 +2814,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600132.SH",
@@ -2628,7 +2828,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600150.SH",
@@ -2641,7 +2842,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600160.SH",
@@ -2654,7 +2856,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600161.SH",
@@ -2667,7 +2870,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600176.SH",
@@ -2680,7 +2884,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600183.SH",
@@ -2693,7 +2898,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600188.SH",
@@ -2706,7 +2912,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600196.SH",
@@ -2719,7 +2926,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600219.SH",
@@ -2732,7 +2940,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600221.SH",
@@ -2745,7 +2954,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600233.SH",
@@ -2758,7 +2968,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600236.SH",
@@ -2771,7 +2982,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600276.SH",
@@ -2784,7 +2996,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600309.SH",
@@ -2797,7 +3010,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600332.SH",
@@ -2810,7 +3024,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600346.SH",
@@ -2823,7 +3038,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600362.SH",
@@ -2836,7 +3052,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600372.SH",
@@ -2849,7 +3066,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600377.SH",
@@ -2862,7 +3080,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600383.SH",
@@ -2875,7 +3094,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600406.SH",
@@ -2888,7 +3108,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600415.SH",
@@ -2901,7 +3122,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600426.SH",
@@ -2914,7 +3136,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600436.SH",
@@ -2927,7 +3150,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600438.SH",
@@ -2940,7 +3164,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600460.SH",
@@ -2953,7 +3178,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600482.SH",
@@ -2966,7 +3192,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600489.SH",
@@ -2979,7 +3206,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600515.SH",
@@ -2992,7 +3220,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600519.SH",
@@ -3005,7 +3234,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600522.SH",
@@ -3018,7 +3248,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600547.SH",
@@ -3031,7 +3262,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600549.SH",
@@ -3044,7 +3276,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600570.SH",
@@ -3057,7 +3290,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600584.SH",
@@ -3070,7 +3304,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600585.SH",
@@ -3083,7 +3318,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600588.SH",
@@ -3096,7 +3332,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600600.SH",
@@ -3109,7 +3346,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600606.SH",
@@ -3122,7 +3360,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600660.SH",
@@ -3135,7 +3374,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600674.SH",
@@ -3148,7 +3388,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600690.SH",
@@ -3161,7 +3402,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600732.SH",
@@ -3174,7 +3416,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600741.SH",
@@ -3187,7 +3430,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600745.SH",
@@ -3200,7 +3444,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600754.SH",
@@ -3213,7 +3458,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600760.SH",
@@ -3226,7 +3472,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600763.SH",
@@ -3239,7 +3486,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600795.SH",
@@ -3252,7 +3500,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600803.SH",
@@ -3265,7 +3514,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600809.SH",
@@ -3278,7 +3528,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600837.SH",
@@ -3289,9 +3540,10 @@
       "delisting_source": "https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2025-03-08/601211_20250308_4K7Z.pdf",
       "price_data_available": false,
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
-      "price_data_note": "查不到：同花顺 00/0.js 返回空数据/404/502；回测阶段整只剔除并披露，不只删退市后",
+      "price_data_note": "同花顺 00/0.js 返回空；腾讯/新浪可取至停牌前最后交易日；按用户选择整只剔除并披露，不代表历史行情不存在。",
       "backtest_eligibility": "exclude_entire_stock_missing_history",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "同花顺源缺失、按约定剔除"
     },
     {
       "code": "600845.SH",
@@ -3304,7 +3556,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600875.SH",
@@ -3317,7 +3570,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600884.SH",
@@ -3330,7 +3584,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600886.SH",
@@ -3343,7 +3598,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600887.SH",
@@ -3356,7 +3612,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600893.SH",
@@ -3369,7 +3626,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600900.SH",
@@ -3382,7 +3640,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600905.SH",
@@ -3395,7 +3654,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600918.SH",
@@ -3408,7 +3668,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600919.SH",
@@ -3421,7 +3682,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600926.SH",
@@ -3434,7 +3696,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600930.SH",
@@ -3447,7 +3710,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600938.SH",
@@ -3460,7 +3724,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600941.SH",
@@ -3473,7 +3738,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600958.SH",
@@ -3486,7 +3752,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600989.SH",
@@ -3499,7 +3766,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "600999.SH",
@@ -3512,7 +3780,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601006.SH",
@@ -3525,7 +3794,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601009.SH",
@@ -3538,7 +3808,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601012.SH",
@@ -3551,7 +3822,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601018.SH",
@@ -3564,7 +3836,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601021.SH",
@@ -3577,7 +3850,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601058.SH",
@@ -3590,7 +3864,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601059.SH",
@@ -3601,9 +3876,10 @@
       "delisting_source": "https://static.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-10-16/601995_20261016_GG9K.pdf",
       "price_data_available": false,
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
-      "price_data_note": "查不到：同花顺 00/0.js 返回空数据/404/502；回测阶段整只剔除并披露，不只删退市后",
+      "price_data_note": "同花顺 00/0.js 返回空；腾讯/新浪可取至停牌前最后交易日；按用户选择整只剔除并披露，不代表历史行情不存在。",
       "backtest_eligibility": "exclude_entire_stock_missing_history",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "上交所上市公告书（2023-02-01 上市）+ 新浪财经公司资料；同花顺首根 raw 日线查不到（退市股）",
+      "eligibility_reason": "同花顺源缺失、按约定剔除"
     },
     {
       "code": "601066.SH",
@@ -3616,7 +3892,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601077.SH",
@@ -3629,7 +3906,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601088.SH",
@@ -3642,7 +3920,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601100.SH",
@@ -3655,7 +3934,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601111.SH",
@@ -3668,7 +3948,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601117.SH",
@@ -3681,7 +3962,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601127.SH",
@@ -3694,7 +3976,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601136.SH",
@@ -3707,7 +3990,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601138.SH",
@@ -3720,7 +4004,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601155.SH",
@@ -3733,7 +4018,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601166.SH",
@@ -3746,7 +4032,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601168.SH",
@@ -3759,7 +4046,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601169.SH",
@@ -3772,7 +4060,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601186.SH",
@@ -3785,7 +4074,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601211.SH",
@@ -3798,7 +4088,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601216.SH",
@@ -3811,7 +4102,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601225.SH",
@@ -3824,7 +4116,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601229.SH",
@@ -3837,7 +4130,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601236.SH",
@@ -3850,7 +4144,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601238.SH",
@@ -3863,7 +4158,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601288.SH",
@@ -3876,7 +4172,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601298.SH",
@@ -3889,7 +4186,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601318.SH",
@@ -3902,7 +4200,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601319.SH",
@@ -3915,7 +4214,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601328.SH",
@@ -3928,7 +4228,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601336.SH",
@@ -3941,7 +4242,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601360.SH",
@@ -3954,7 +4256,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601377.SH",
@@ -3967,7 +4270,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601390.SH",
@@ -3980,7 +4284,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601398.SH",
@@ -3993,7 +4298,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601456.SH",
@@ -4006,7 +4312,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601600.SH",
@@ -4019,7 +4326,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601601.SH",
@@ -4032,7 +4340,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601607.SH",
@@ -4045,7 +4354,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601615.SH",
@@ -4058,7 +4368,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601618.SH",
@@ -4071,7 +4382,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601628.SH",
@@ -4084,7 +4396,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601633.SH",
@@ -4097,7 +4410,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601658.SH",
@@ -4110,7 +4424,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601668.SH",
@@ -4123,7 +4438,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601669.SH",
@@ -4136,7 +4452,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601688.SH",
@@ -4149,7 +4466,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601689.SH",
@@ -4162,7 +4480,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601698.SH",
@@ -4175,7 +4494,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601699.SH",
@@ -4188,7 +4508,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601727.SH",
@@ -4201,7 +4522,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601728.SH",
@@ -4214,7 +4536,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601766.SH",
@@ -4227,7 +4550,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601788.SH",
@@ -4240,7 +4564,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601799.SH",
@@ -4253,7 +4578,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601800.SH",
@@ -4266,7 +4592,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601808.SH",
@@ -4279,7 +4606,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601816.SH",
@@ -4292,7 +4620,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601818.SH",
@@ -4305,7 +4634,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601825.SH",
@@ -4318,7 +4648,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601838.SH",
@@ -4331,7 +4662,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601857.SH",
@@ -4344,7 +4676,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601865.SH",
@@ -4357,7 +4690,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601868.SH",
@@ -4370,7 +4704,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601869.SH",
@@ -4383,7 +4718,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601872.SH",
@@ -4396,7 +4732,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601877.SH",
@@ -4409,7 +4746,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601878.SH",
@@ -4422,7 +4760,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601881.SH",
@@ -4435,7 +4774,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601888.SH",
@@ -4448,7 +4788,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601898.SH",
@@ -4461,7 +4802,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601899.SH",
@@ -4474,7 +4816,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601901.SH",
@@ -4487,7 +4830,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601916.SH",
@@ -4500,7 +4844,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601919.SH",
@@ -4513,7 +4858,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601939.SH",
@@ -4526,7 +4872,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601966.SH",
@@ -4539,7 +4886,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601985.SH",
@@ -4552,7 +4900,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601988.SH",
@@ -4565,7 +4914,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601989.SH",
@@ -4576,9 +4926,10 @@
       "delisting_source": "http://dataclouds.cninfo.com.cn/shgonggao/2025/2025-08-30/6c8759d184c211f09dfbfa163e957f7a.pdf",
       "price_data_available": false,
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
-      "price_data_note": "查不到：同花顺 00/0.js 返回空数据/404/502；回测阶段整只剔除并披露，不只删退市后",
+      "price_data_note": "同花顺 00/0.js 返回空；腾讯/新浪可取至停牌前最后交易日；按用户选择整只剔除并披露，不代表历史行情不存在。",
       "backtest_eligibility": "exclude_entire_stock_missing_history",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "同花顺源缺失、按约定剔除"
     },
     {
       "code": "601995.SH",
@@ -4591,7 +4942,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "601998.SH",
@@ -4604,7 +4956,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603019.SH",
@@ -4617,7 +4970,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603185.SH",
@@ -4630,7 +4984,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603195.SH",
@@ -4643,7 +4998,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603228.SH",
@@ -4656,7 +5012,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603256.SH",
@@ -4669,7 +5026,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603259.SH",
@@ -4682,7 +5040,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603260.SH",
@@ -4695,7 +5054,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603268.SH",
@@ -4708,7 +5068,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603288.SH",
@@ -4721,7 +5082,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603290.SH",
@@ -4734,7 +5096,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603296.SH",
@@ -4747,7 +5110,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603369.SH",
@@ -4760,7 +5124,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603392.SH",
@@ -4773,7 +5138,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603486.SH",
@@ -4786,7 +5152,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603501.SH",
@@ -4799,7 +5166,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603659.SH",
@@ -4812,7 +5180,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603799.SH",
@@ -4825,7 +5194,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603806.SH",
@@ -4838,7 +5208,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603833.SH",
@@ -4851,7 +5222,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603882.SH",
@@ -4864,7 +5236,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603893.SH",
@@ -4877,7 +5250,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603899.SH",
@@ -4890,7 +5264,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603986.SH",
@@ -4903,7 +5278,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "603993.SH",
@@ -4916,7 +5292,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "605117.SH",
@@ -4929,7 +5306,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "605499.SH",
@@ -4942,7 +5320,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688005.SH",
@@ -4955,7 +5334,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688008.SH",
@@ -4968,7 +5348,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688009.SH",
@@ -4981,7 +5362,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688012.SH",
@@ -4994,7 +5376,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688036.SH",
@@ -5007,7 +5390,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688041.SH",
@@ -5020,7 +5404,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688047.SH",
@@ -5033,7 +5418,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688065.SH",
@@ -5046,7 +5432,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688072.SH",
@@ -5059,7 +5446,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688082.SH",
@@ -5072,7 +5460,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688111.SH",
@@ -5085,7 +5474,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688120.SH",
@@ -5098,7 +5488,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688126.SH",
@@ -5111,7 +5502,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688169.SH",
@@ -5124,7 +5516,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688183.SH",
@@ -5137,7 +5530,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688187.SH",
@@ -5150,7 +5544,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688223.SH",
@@ -5163,7 +5558,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688249.SH",
@@ -5176,7 +5572,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688256.SH",
@@ -5189,7 +5586,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688271.SH",
@@ -5202,7 +5600,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688303.SH",
@@ -5215,7 +5614,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688347.SH",
@@ -5228,7 +5628,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688361.SH",
@@ -5241,7 +5642,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688363.SH",
@@ -5254,7 +5656,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688396.SH",
@@ -5267,7 +5670,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688472.SH",
@@ -5280,7 +5684,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688498.SH",
@@ -5293,7 +5698,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688506.SH",
@@ -5306,7 +5712,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688521.SH",
@@ -5319,7 +5726,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688525.SH",
@@ -5332,7 +5740,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688561.SH",
@@ -5345,7 +5754,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688599.SH",
@@ -5358,7 +5768,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688702.SH",
@@ -5371,7 +5782,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688729.SH",
@@ -5384,7 +5796,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688783.SH",
@@ -5397,7 +5810,8 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）+ 同花顺首根 raw 日线核对一致",
+      "eligibility_reason": "行情可取，按成分期纳入"
     },
     {
       "code": "688981.SH",
@@ -5410,7 +5824,11 @@
       "price_data_source": "同花顺 00/0.js 实测 2026-12-19",
       "price_data_note": "可取（raw 全历史）",
       "backtest_eligibility": "include_if_in_index",
-      "listing_source": "新浪财经公司资料（上市日期）；区间内新股与同花顺首根日线核对一致"
+      "listing_source": "新浪财经公司资料（上市日期）",
+      "eligibility_reason": "行情可取，按成分期纳入"
     }
+  ],
+  "validation_notes": [
+    "2023-01-03 完整独立名单查不到；已用 2022-11-25 公告 15/15 和新浪当前 290 只纳入日期交叉核对。"
   ]
 }
