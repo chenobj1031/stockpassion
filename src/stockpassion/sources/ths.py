@@ -32,6 +32,7 @@ from stockpassion.symbols import normalize_code, to_ths_symbol
 SOURCE_NAME = "ths"
 
 _URL_TEMPLATE = "https://d.10jqka.com.cn/v6/line/{symbol}/{flag}/{year}.js"
+_FULL_URL_TEMPLATE = "https://d.10jqka.com.cn/v6/line/{symbol}/00/0.js"
 
 _ADJUST_FLAGS = {
     ADJUST_RAW: "00",
@@ -47,6 +48,16 @@ _WRAPPER_RE = re.compile(r"^[\w.]*\(.*\)\s*;?\s*$", re.S)
 def url_for(code: str, adjust: str, year: int) -> str:
     """拼出某代码某复权口径某年的请求地址。"""
     return _URL_TEMPLATE.format(symbol=to_ths_symbol(code), flag=_flag(adjust), year=year)
+
+
+def full_history_url(code: str) -> str:
+    """不复权全历史报文地址（``0.js``）：一只票一次请求，含 2023-2026。
+
+    实测（2026-12-19）与分年 ``00/<year>.js`` 报文格式相同；600000 的 2024 年
+    242 根逐根相等。单只报文较大（约 0.2~0.4MB），全量抓取用它把请求数从
+    4 次/只降到 1 次/只。
+    """
+    return _FULL_URL_TEMPLATE.format(symbol=to_ths_symbol(code))
 
 
 def index_url_for(index_symbol: str, adjust: str, year: int) -> str:
@@ -100,8 +111,20 @@ def _unwrap(text: str) -> str:
     return text[start + 1 : end]
 
 
-def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAME) -> list[DailyBar]:
-    """把一次年份接口返回体解析成日线列表（保持来源顺序，不排序不过滤）。"""
+def parse_payload(
+    text: str,
+    *,
+    code: str,
+    adjust: str,
+    source: str = SOURCE_NAME,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> list[DailyBar]:
+    """把一次年份接口返回体解析成日线列表（保持来源顺序，不排序）。
+
+    ``date_from`` / ``date_to`` 可选：先按日期过滤再校验，用于全历史报文
+    （0.js）只取目标区间，避免区间外的远古历史脏行阻断目标区间。
+    """
     canonical = normalize_code(code)
     body = _unwrap(text)
     try:
@@ -127,9 +150,14 @@ def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAM
         fields = chunk.split(",")
         if len(fields) < 8:
             raise SourceError(f"行字段不足 8 个: {chunk!r}")
+        trade_date = _parse_date(fields[0], chunk)
+        if date_from is not None and trade_date < date_from:
+            continue
+        if date_to is not None and trade_date > date_to:
+            continue
         bar = DailyBar(
             code=canonical,
-            trade_date=_parse_date(fields[0], chunk),
+            trade_date=trade_date,
             open=_parse_price(fields[1], chunk),
             high=_parse_price(fields[2], chunk),
             low=_parse_price(fields[3], chunk),

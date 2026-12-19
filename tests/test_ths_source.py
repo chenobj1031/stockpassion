@@ -148,6 +148,25 @@ def test_fetch_bars_rejects_duplicate_dates(ths_forward_text):
     assert "重复" in str(excinfo.value)
 
 
+def test_parse_payload_date_range_filters_before_validation(ths_raw_text):
+    """0.js 全历史报文只取目标区间：区间外的脏行不应阻断目标区间。"""
+    june = ths.parse_payload(
+        ths_raw_text, code=CODE, adjust="raw",
+        date_from=dt.date(2024, 6, 1), date_to=dt.date(2024, 6, 30))
+    assert june
+    assert all(dt.date(2024, 6, 1) <= bar.trade_date <= dt.date(2024, 6, 30) for bar in june)
+    assert len(june) == 19  # 2024 年 6 月交易日数
+
+    # 区间外放一条 OHLC 不自洽的历史脏行，区间内仍可正常解析
+    body = ths_raw_text.replace(
+        '"data":"',
+        '"data":"20001016,7.65,7.82,7.65,7.83,2814100,0.00,,,,0;', 1)
+    bars = ths.parse_payload(
+        body, code=CODE, adjust="raw",
+        date_from=dt.date(2024, 1, 1), date_to=dt.date(2024, 12, 31))
+    assert len(bars) == 242
+
+
 def test_fetch_bars_treats_404_year_as_empty():
     """未上市年份返回 404：按空年份处理并继续其他年份，不当中断。"""
     from stockpassion.http import NotFoundError

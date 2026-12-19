@@ -181,7 +181,8 @@ def main() -> int:
           f"缺 {coverage['missing_days']} 天，多 {coverage['extra_days']} 天")
 
     # ---------- 4. 前复权计算与落库（派生结果） ----------
-    qfq_all = compute_qfq(raw_bars, actions, basis_date=BASIS_DATE)
+    calendar = TradingCalendar.from_json(FIXTURES / "calendar_ths_1A0001_2023_2026.json")
+    qfq_all = compute_qfq(raw_bars, actions, basis_date=BASIS_DATE, calendar=calendar)
     qfq_2024 = [bar for bar in qfq_all if START <= bar.trade_date <= END]
     assert len(qfq_2024) == 242
     db.upsert_bars_qfq(conn, qfq_2024)
@@ -197,7 +198,8 @@ def main() -> int:
           f"指纹={qfq_digest[:12]}…")
 
     # ---------- 5. 后复权计算（验证，不落表） ----------
-    hfq_all = compute_hfq(raw_bars, actions, basis_date=raw_bars[0].trade_date)
+    hfq_all = compute_hfq(
+        raw_bars, actions, basis_date=raw_bars[0].trade_date, calendar=calendar)
     assert len(hfq_all) == 960
     print(f"[hfq 验证] 基准日 {raw_bars[0].trade_date} N={len(hfq_all)}；"
           f"{raw_bars[0].trade_date} close={hfq_all[0].close}（=raw），"
@@ -205,7 +207,8 @@ def main() -> int:
 
     # ---------- 6. 事件因子与公告对照 ----------
     factors = compute_event_factors(
-        raw_bars, actions, basis_date=BASIS_DATE, direction="forward")
+        raw_bars, actions, basis_date=BASIS_DATE, direction="forward",
+        calendar=calendar)
     factor_rows = [
         {
             "ex_date": item.ex_date.isoformat(),

@@ -10,6 +10,7 @@ from decimal import Decimal
 import pytest
 
 from stockpassion.adjust import (
+    FormulaError,
     actions_from_records,
     compute_event_factors,
     compute_hfq,
@@ -40,8 +41,13 @@ def actions(corporate_actions_003011_payload):
 
 
 @pytest.fixture(scope="session")
-def qfq_bars(raw_bars, actions):
-    return compute_qfq(raw_bars, actions, basis_date=BASIS)
+def calendar(calendar_path):
+    return TradingCalendar.from_json(calendar_path)
+
+
+@pytest.fixture(scope="session")
+def qfq_bars(raw_bars, actions, calendar):
+    return compute_qfq(raw_bars, actions, basis_date=BASIS, calendar=calendar)
 
 
 @pytest.fixture(scope="session")
@@ -97,10 +103,11 @@ def test_actions_cover_2023_2026_and_dilution(actions, corporate_actions_003011_
         assert action.cash_dividend_per_share == pytest.approx(derived, abs=1e-7)
 
 
-def test_ex_rights_reference_matches_announcement(raw_bars, actions):
+def test_ex_rights_reference_matches_announcement(raw_bars, actions, calendar):
     """现金分红：除权参考价 = 前收盘价 - 每股现金红利（公告原文口径）。"""
     factors = compute_event_factors(
-        raw_bars, actions, basis_date=BASIS, direction=ADJUST_FORWARD)
+        raw_bars, actions, basis_date=BASIS, direction=ADJUST_FORWARD,
+        calendar=calendar)
     assert [item.ex_date.isoformat() for item in factors] == [
         "2023-05-26", "2023-10-18", "2024-05-31",
         "2025-05-28", "2025-09-24", "2026-07-01",
@@ -177,9 +184,9 @@ def test_daily_comparison_2024(qfq_bars, ths_forward_2024, tencent_forward_2024)
     }
 
 
-def test_repurchase_dilution_changes_result(raw_bars, actions):
+def test_repurchase_dilution_changes_result(raw_bars, actions, calendar):
     """若误用未折算的 0.60（每10股派6元÷10），结果会不同，证明回购专户折算生效。"""
-    ours = compute_qfq(raw_bars, actions, basis_date=BASIS)
+    ours = compute_qfq(raw_bars, actions, basis_date=BASIS, calendar=calendar)
     ours_close = {bar.trade_date: bar.close for bar in ours}[date(2024, 1, 2)]
 
     alt_actions = [
@@ -187,30 +194,31 @@ def test_repurchase_dilution_changes_result(raw_bars, actions):
         else dataclasses.replace(action, cash_dividend_per_share=0.60)
         for action in actions
     ]
-    alt = compute_qfq(raw_bars, alt_actions, basis_date=BASIS)
+    alt = compute_qfq(raw_bars, alt_actions, basis_date=BASIS, calendar=calendar)
     alt_close = {bar.trade_date: bar.close for bar in alt}[date(2024, 1, 2)]
     assert ours_close == 19.67
     assert alt_close != ours_close
 
 
-def test_basis_date_changes_qfq(raw_bars, actions):
+def test_basis_date_changes_qfq(raw_bars, actions, calendar):
     qfq_2024_basis = {
         bar.trade_date: bar for bar in compute_qfq(
-            raw_bars, actions, basis_date=date(2024, 12, 31))
+            raw_bars, actions, basis_date=date(2024, 12, 31), calendar=calendar)
     }
     # 以 2024-12-31 为基准：只含 2024-05-31 一次事件
     assert qfq_2024_basis[date(2024, 1, 2)].close == 20.65
     assert qfq_2024_basis[date(2024, 12, 31)].close == 15.20  # 基准日等于 raw
     # 以 2026-12-18 为基准：含 4 次事件
     qfq_latest = {
-        bar.trade_date: bar for bar in compute_qfq(raw_bars, actions, basis_date=BASIS)
+        bar.trade_date: bar for bar in compute_qfq(
+            raw_bars, actions, basis_date=BASIS, calendar=calendar)
     }
     assert qfq_latest[date(2024, 1, 2)].close == 19.67
     assert qfq_latest[date(2026, 12, 18)].close == raw_bars[-1].close
 
 
-def test_hfq_sample_and_consistency(raw_bars, actions):
-    hfq = compute_hfq(raw_bars, actions, basis_date=date(2023, 1, 3))
+def test_hfq_sample_and_consistency(raw_bars, actions, calendar):
+    hfq = compute_hfq(raw_bars, actions, basis_date=date(2023, 1, 3), calendar=calendar)
     assert len(hfq) == 960
     assert all(bar.adjust == ADJUST_BACKWARD for bar in hfq)
     assert hfq[0].trade_date == date(2023, 1, 3)
@@ -218,7 +226,8 @@ def test_hfq_sample_and_consistency(raw_bars, actions):
     assert hfq[-1].close > raw_bars[-1].close
 
     factors = compute_event_factors(
-        raw_bars, actions, basis_date=date(2023, 1, 3), direction=ADJUST_BACKWARD)
+        raw_bars, actions, basis_date=date(2023, 1, 3), direction=ADJUST_BACKWARD,
+        calendar=calendar)
     assert len(factors) == 6
     product = Decimal(1)
     for item in factors:
@@ -226,8 +235,27 @@ def test_hfq_sample_and_consistency(raw_bars, actions):
     expected_last = round_price(Decimal(str(raw_bars[-1].close)) / product)
     assert Decimal(str(hfq[-1].close)) == expected_last
 
-    qfq = compute_qfq(raw_bars, actions, basis_date=BASIS)
+    qfq = compute_qfq(raw_bars, actions, basis_date=BASIS, calendar=calendar)
     assert len(qfq) == 960
     assert all(bar.adjust == ADJUST_FORWARD for bar in qfq)
     ratios = [h.close / q.close for h, q in zip(hfq, qfq)]
     assert max(ratios) - min(ratios) < 0.002 * sum(ratios) / len(ratios)
+
+
+def test_missing_prev_trading_day_raw_raises(raw_bars, actions, calendar):
+    """P0-4：003011 缺 2024-05-30（2024-05-31 事件的前一交易日）必须失败。
+
+    改前会回退到 2024-05-29 的 15.16 计算；改后严格报错，禁止回退。
+    """
+    raw_without_prev = [bar for bar in raw_bars if bar.trade_date != date(2024, 5, 30)]
+    by_date = {bar.trade_date: bar for bar in raw_bars}
+    assert by_date[date(2024, 5, 29)].close == 15.16  # 旧逻辑会误用这一天
+    assert by_date[date(2024, 5, 30)].close == 14.97
+
+    with pytest.raises(FormulaError) as excinfo:
+        compute_event_factors(
+            raw_without_prev, actions, basis_date=BASIS, direction=ADJUST_FORWARD,
+            calendar=calendar)
+    message = str(excinfo.value)
+    assert "2024-05-30" in message
+    assert "禁止回退" in message

@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from stockpassion.calendar import CalendarCoverageError, TradingCalendar
 from stockpassion.models import (
     ACTION_BONUS_SHARE,
     ACTION_CASH_DIVIDEND,
@@ -222,12 +223,14 @@ def compute_event_factors(
     *,
     basis_date: date,
     direction: str,
+    calendar: TradingCalendar,
 ) -> list[EventFactor]:
     """计算落在复权区间内的事件因子。
 
     * direction='forward'：取 min(raw_date) < ex_date ≤ basis_date 的事件；
     * direction='backward'：取 basis_date < ex_date ≤ max(raw_date) 的事件。
-    事件的前收盘价必须能从 raw 日线取到，取不到直接抛 FormulaError。
+    事件的前收盘价必须取**交易日历上的前一交易日**的 raw 收盘价；该日缺失
+    直接抛 FormulaError，禁止回退到更早日期（P0-4 严格校验）。
     """
     if direction not in (ADJUST_FORWARD, ADJUST_BACKWARD):
         raise FormulaError(f"未知复权方向: {direction!r}")
@@ -250,10 +253,18 @@ def compute_event_factors(
         else:
             if not (basis_date < event.ex_date <= last_date):
                 continue
-        prev_candidates = [day for day in dates if day < event.ex_date]
-        if not prev_candidates:
-            raise FormulaError(f"事件 {event.ex_date} 找不到前收盘价（查不到）")
-        prev_date = prev_candidates[-1]
+        try:
+            if not calendar.is_trading_day(event.ex_date):
+                raise FormulaError(
+                    f"事件除权日 {event.ex_date} 不是交易日，无法确定前一交易日")
+            prev_date = calendar.prev_trading_day(event.ex_date, inclusive=False)
+        except CalendarCoverageError as exc:
+            raise FormulaError(
+                f"事件 {event.ex_date} 超出交易日历覆盖，无法确定前一交易日: {exc}") from None
+        if prev_date not in by_date:
+            raise FormulaError(
+                f"事件 {event.ex_date} 的前一交易日 {prev_date} 缺少 raw 日线，"
+                f"禁止回退到更早日期（查不到）")
         prev_close = _to_decimal(by_date[prev_date].close)
         reference = ex_rights_reference_price(
             prev_close,
@@ -292,12 +303,14 @@ def compute_qfq(
     actions: list[CorporateAction],
     *,
     basis_date: date,
+    calendar: TradingCalendar,
     formula_version: str = FORMULA_VERSION,
 ) -> list[AdjustedBar]:
     """前复权：基准日 B 上 qfq=raw；B 之前价格乘以 (t, B] 内事件因子连乘。"""
     code, by_date = _validate_raw_bars(raw_bars)
     factors = compute_event_factors(
-        raw_bars, actions, basis_date=basis_date, direction=ADJUST_FORWARD)
+        raw_bars, actions, basis_date=basis_date, direction=ADJUST_FORWARD,
+        calendar=calendar)
     factors_sorted = sorted(factors, key=lambda item: item.ex_date)
 
     idx = len(factors_sorted) - 1
@@ -332,12 +345,14 @@ def compute_hfq(
     actions: list[CorporateAction],
     *,
     basis_date: date,
+    calendar: TradingCalendar,
     formula_version: str = FORMULA_VERSION,
 ) -> list[AdjustedBar]:
     """后复权：基准日 B 上 hfq=raw；B 之后价格除以 (B, t] 内事件因子连乘。"""
     code, by_date = _validate_raw_bars(raw_bars)
     factors = compute_event_factors(
-        raw_bars, actions, basis_date=basis_date, direction=ADJUST_BACKWARD)
+        raw_bars, actions, basis_date=basis_date, direction=ADJUST_BACKWARD,
+        calendar=calendar)
     factors_sorted = sorted(factors, key=lambda item: item.ex_date)
 
     idx = 0
