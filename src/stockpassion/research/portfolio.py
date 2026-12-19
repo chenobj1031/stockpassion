@@ -106,6 +106,7 @@ class DailySnapshot:
     positions_value: Decimal
     nav: Decimal
     holdings_count: int
+    max_position_weight: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -510,12 +511,27 @@ class Portfolio:
 
     def snapshot(self, day: date) -> DailySnapshot:
         positions_value = self.positions_value()
+        nav = round_money(self.cash + positions_value)
+        max_weight: Decimal | None = None
+        if self.positions:
+            weights = []
+            for code, position in self.positions.items():
+                if position.shares <= 0:
+                    continue
+                price = self.last_price.get(code)
+                if price is None:
+                    continue
+                weights.append(Decimal(position.shares) * price)
+            if weights and nav > 0:
+                max_weight = (max(weights) / nav).quantize(
+                    Decimal("0.000001"), rounding=ROUND_HALF_UP)
         return DailySnapshot(
             date=day,
             cash=round_money(self.cash),
             positions_value=positions_value,
-            nav=round_money(self.cash + positions_value),
+            nav=nav,
             holdings_count=len([p for p in self.positions.values() if p.shares > 0]),
+            max_position_weight=max_weight,
         )
 
     def open_positions(self) -> list[OpenPosition]:
