@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import sqlite3
 from collections.abc import Iterable
 from datetime import date
@@ -28,7 +29,7 @@ from stockpassion.models import (
     RiskStatusEntry,
 )
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -196,6 +197,49 @@ CREATE TABLE IF NOT EXISTS risk_status (
 )
 """
 
+# v6 新增（只做加法）：沪深300 point-in-time 成分、调整事件、个股上市/退市与行情可得性
+_INDEX_MEMBERSHIP_DDL = """
+CREATE TABLE IF NOT EXISTS index_membership (
+    index_code TEXT NOT NULL,
+    trade_date TEXT NOT NULL,
+    code       TEXT NOT NULL,
+    PRIMARY KEY (index_code, trade_date, code)
+)
+"""
+
+_INDEX_ADJUSTMENTS_DDL = """
+CREATE TABLE IF NOT EXISTS index_adjustments (
+    index_code       TEXT NOT NULL,
+    announcement_date TEXT NOT NULL,
+    effective_date   TEXT NOT NULL,
+    event_type       TEXT NOT NULL,
+    announcement_id  TEXT NOT NULL,
+    announcement_url TEXT,
+    attachment_url   TEXT,
+    reason           TEXT,
+    removed_codes    TEXT NOT NULL,
+    added_codes      TEXT NOT NULL,
+    source_note      TEXT,
+    PRIMARY KEY (index_code, effective_date, announcement_id)
+)
+"""
+
+_STOCK_LIFE_DDL = """
+CREATE TABLE IF NOT EXISTS stock_life (
+    code                 TEXT PRIMARY KEY,
+    name                 TEXT,
+    listing_date         TEXT NOT NULL,
+    delisting_date       TEXT,
+    delisting_reason     TEXT,
+    delisting_source     TEXT,
+    price_data_available INTEGER NOT NULL CHECK (price_data_available IN (0, 1)),
+    price_data_source    TEXT,
+    price_data_note      TEXT,
+    backtest_eligibility TEXT,
+    listing_source       TEXT
+)
+"""
+
 # 规范列（模型/指纹使用）：ex-rights 与 entitlement 双口径
 _ACTION_COLUMNS = (
     "code",
@@ -299,6 +343,9 @@ def init_db(conn: sqlite3.Connection) -> None:
         conn.execute(_INGEST_STATE_DDL)
         conn.execute(_QFQ_STATE_DDL)
         conn.execute(_RISK_STATUS_DDL)
+        conn.execute(_INDEX_MEMBERSHIP_DDL)
+        conn.execute(_INDEX_ADJUSTMENTS_DDL)
+        conn.execute(_STOCK_LIFE_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -1085,3 +1132,173 @@ def delete_qfq_state_not_in(conn: sqlite3.Connection, codes: set[str]) -> int:
     with conn:
         conn.executemany("DELETE FROM qfq_state WHERE code = ?", [(c,) for c in stale])
     return len(stale)
+
+
+# ---------- v6：沪深300 point-in-time 成分/调整/个股生命周期 ----------
+
+def upsert_index_adjustments(conn: sqlite3.Connection, adjustments: Iterable[dict]) -> int:
+    rows = []
+    for item in adjustments:
+        rows.append((
+            item["index_code"],
+            item["announcement_date"],
+            item["effective_date"],
+            item["event_type"],
+            str(item["announcement_id"]),
+            item.get("announcement_url"),
+            item.get("attachment_url"),
+            item.get("reason"),
+            json.dumps(sorted(item.get("removed", [])), ensure_ascii=False),
+            json.dumps(sorted(item.get("added", [])), ensure_ascii=False),
+            item.get("source_note"),
+        ))
+    if not rows:
+        return 0
+    sql = (
+        "INSERT INTO index_adjustments (index_code, announcement_date, effective_date, "
+        "event_type, announcement_id, announcement_url, attachment_url, reason, "
+        "removed_codes, added_codes, source_note) VALUES (?,?,?,?,?,?,?,?,?,?,?) "
+        "ON CONFLICT(index_code, effective_date, announcement_id) DO UPDATE SET "
+        "announcement_date=excluded.announcement_date, event_type=excluded.event_type, "
+        "announcement_url=excluded.announcement_url, attachment_url=excluded.attachment_url, "
+        "reason=excluded.reason, removed_codes=excluded.removed_codes, "
+        "added_codes=excluded.added_codes, source_note=excluded.source_note"
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def query_index_adjustments(
+    conn: sqlite3.Connection, *, index_code: str | None = None
+) -> list[dict]:
+    where = " WHERE index_code = ?" if index_code is not None else ""
+    params = [index_code] if index_code is not None else []
+    sql = (
+        "SELECT index_code, announcement_date, effective_date, event_type, announcement_id, "
+        "announcement_url, attachment_url, reason, removed_codes, added_codes, source_note "
+        f"FROM index_adjustments{where} ORDER BY index_code, effective_date, announcement_id"
+    )
+    out = []
+    for row in conn.execute(sql, params):
+        item = dict(row)
+        item["removed"] = json.loads(item.pop("removed_codes"))
+        item["added"] = json.loads(item.pop("added_codes"))
+        out.append(item)
+    return out
+
+
+def upsert_stock_life(conn: sqlite3.Connection, stocks: Iterable[dict]) -> int:
+    rows = [
+        (
+            item["code"], item.get("name"), item["listing_date"], item.get("delisting_date"),
+            item.get("delisting_reason"), item.get("delisting_source"),
+            1 if item.get("price_data_available") else 0,
+            item.get("price_data_source"), item.get("price_data_note"),
+            item.get("backtest_eligibility"), item.get("listing_source"),
+        )
+        for item in stocks
+    ]
+    if not rows:
+        return 0
+    sql = (
+        "INSERT INTO stock_life (code, name, listing_date, delisting_date, delisting_reason, "
+        "delisting_source, price_data_available, price_data_source, price_data_note, "
+        "backtest_eligibility, listing_source) VALUES (?,?,?,?,?,?,?,?,?,?,?) "
+        "ON CONFLICT(code) DO UPDATE SET name=excluded.name, listing_date=excluded.listing_date, "
+        "delisting_date=excluded.delisting_date, delisting_reason=excluded.delisting_reason, "
+        "delisting_source=excluded.delisting_source, "
+        "price_data_available=excluded.price_data_available, "
+        "price_data_source=excluded.price_data_source, price_data_note=excluded.price_data_note, "
+        "backtest_eligibility=excluded.backtest_eligibility, listing_source=excluded.listing_source"
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def query_stock_life(
+    conn: sqlite3.Connection, *, code: str | None = None
+) -> list[dict]:
+    where = " WHERE code = ?" if code is not None else ""
+    params = [code] if code is not None else []
+    sql = (
+        "SELECT code, name, listing_date, delisting_date, delisting_reason, delisting_source, "
+        "price_data_available, price_data_source, price_data_note, backtest_eligibility, "
+        f"listing_source FROM stock_life{where} ORDER BY code"
+    )
+    return [dict(row) for row in conn.execute(sql, params)]
+
+
+def replace_index_membership(
+    conn: sqlite3.Connection, index_code: str, rows: Iterable[tuple[str, str]]
+) -> int:
+    """写入某指数每日成分（rows: (trade_date_iso, code)），先清空该指数旧行。"""
+    data = [(index_code, day, code) for day, code in rows]
+    with conn:
+        conn.execute("DELETE FROM index_membership WHERE index_code = ?", (index_code,))
+        conn.executemany(
+            "INSERT INTO index_membership (index_code, trade_date, code) VALUES (?,?,?)",
+            data,
+        )
+    return len(data)
+
+
+def query_index_membership(
+    conn: sqlite3.Connection,
+    *,
+    index_code: str = "000300.SH",
+    trade_date: str | None = None,
+    code: str | None = None,
+) -> list[str]:
+    clauses = ["index_code = ?"]
+    params: list = [index_code]
+    if trade_date is not None:
+        clauses.append("trade_date = ?")
+        params.append(trade_date)
+    if code is not None:
+        clauses.append("code = ?")
+        params.append(code)
+    sql = (
+        "SELECT code FROM index_membership WHERE " + " AND ".join(clauses)
+        + " ORDER BY trade_date, code"
+    )
+    return [row[0] for row in conn.execute(sql, params)]
+
+
+def index_membership_dates(conn: sqlite3.Connection, index_code: str = "000300.SH") -> list[str]:
+    return [row[0] for row in conn.execute(
+        "SELECT DISTINCT trade_date FROM index_membership WHERE index_code = ? "
+        "ORDER BY trade_date", (index_code,))]
+
+
+def index_membership_digest(conn: sqlite3.Connection, index_code: str = "000300.SH") -> str:
+    hasher = hashlib.sha256()
+    for row in conn.execute(
+        "SELECT trade_date, code FROM index_membership WHERE index_code = ? "
+        "ORDER BY trade_date, code", (index_code,)
+    ):
+        hasher.update(f"{row[0]}|{row[1]}\n".encode())
+    return hasher.hexdigest()
+
+
+def index_adjustments_digest(conn: sqlite3.Connection) -> str:
+    hasher = hashlib.sha256()
+    for item in query_index_adjustments(conn):
+        line = "|".join([
+            item["index_code"], item["announcement_date"], item["effective_date"],
+            item["event_type"], item["announcement_id"],
+            ",".join(item["removed"]), ",".join(item["added"]),
+        ])
+        hasher.update((line + "\n").encode())
+    return hasher.hexdigest()
+
+
+def stock_life_digest(conn: sqlite3.Connection) -> str:
+    hasher = hashlib.sha256()
+    for item in query_stock_life(conn):
+        line = "|".join(str(item[key]) for key in (
+            "code", "listing_date", "delisting_date", "price_data_available",
+            "backtest_eligibility"))
+        hasher.update((line + "\n").encode())
+    return hasher.hexdigest()
