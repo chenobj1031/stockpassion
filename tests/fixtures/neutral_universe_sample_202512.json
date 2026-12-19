@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "note": "中性股票池可行性测试用真实样本（非完整成分表）：2025-12 定期调整与 2026-10 临时调整均来自中证指数官网公告/附件；上市、退市、ST 生效日来自交易所/公司公告与巨潮检索。",
+  "sample_base_members": {
+    "000300.SH": ["000800", "601059", "688458"],
+    "000905.SH": ["000066", "601198"]
+  },
+  "adjustments": [
+    {
+      "index_code": "000300.SH",
+      "effective_date": "2025-12-15",
+      "removed": ["000800"],
+      "added": ["002384"],
+      "source": "https://www.csindex.com.cn/#/about/newsDetail?id=3006000 ; 附件 20251128165753-部分指数样本调整名单.pdf",
+      "note": "2025-12-12 收市后生效（公告：沪深300 更换 11 只），下一交易日 2025-12-15 起新名单"
+    },
+    {
+      "index_code": "000905.SH",
+      "effective_date": "2025-12-15",
+      "removed": ["000066"],
+      "added": ["000088"],
+      "source": "https://www.csindex.com.cn/#/about/newsDetail?id=3006000 ; 附件 20251128165753-部分指数样本调整名单.pdf",
+      "note": "2025-12-12 收市后生效（公告：中证500 更换 50 只）"
+    },
+    {
+      "index_code": "000300.SH",
+      "effective_date": "2026-10-19",
+      "removed": ["601059"],
+      "added": ["002294"],
+      "source": "https://www.csindex.com.cn/index.php/en/about/blogroll#/about/newsDetail?id=3006227 ; 附件 20261013171630-指数样本调整名单.xlsx",
+      "note": "中金公司换股吸收合并东兴证券、信达证券；自 2026-10-19 退市日起临时调整，信达证券调出沪深300、信立泰调入"
+    },
+    {
+      "index_code": "000905.SH",
+      "effective_date": "2026-10-19",
+      "removed": ["601198"],
+      "added": ["603083"],
+      "source": "https://www.csindex.com.cn/index.php/en/about/blogroll#/about/newsDetail?id=3006227 ; 附件 20261013171630-指数样本调整名单.xlsx",
+      "note": "同上临时调整，东兴证券调出中证500、剑桥科技调入"
+    }
+  ],
+  "listing_dates": {
+    "000800": "1997-06-18",
+    "002384": "2010-04-09",
+    "002294": "2009-09-10",
+    "601059": "2022-12-15",
+    "601198": "2015-02-26",
+    "603083": "2017-08-09",
+    "688458": "2023-05-22",
+    "000066": "1997-06-26",
+    "000088": "1997-07-01"
+  },
+  "delisting_dates": {
+    "601059": "2026-10-19",
+    "601198": "2026-10-19"
+  },
+  "risk_status": {
+    "002198": [["2026-05-06", true]],
+    "600287": [["2024-07-09", true], ["2025-07-16", false]]
+  },
+  "regular_adjustments_2023_2026": [
+    {"announce_date": "2023-05-26", "effective_close": "2023-06-09", "effective_trading_day": "2023-06-12", "csi300_changes": 9, "csi500_changes": 50, "source": "中证网 2023-05-26 报道；中证指数编制方案（6 月第二个星期五下一交易日生效）"},
+    {"announce_date": "2023-11-24", "effective_close": "2023-12-08", "effective_trading_day": "2023-12-11", "csi300_changes": 14, "csi500_changes": 50, "source": "中新经纬/证券时报 2023-11-24 报道（12 月 8 日收市后生效）"},
+    {"announce_date": "2024-05-31", "effective_close": "2024-06-14", "effective_trading_day": "2024-06-17", "csi300_changes": 12, "csi500_changes": 50, "source": "中证指数 2024-05-31 公告附件 20240531170829-部分指数样本调整名单.pdf"},
+    {"announce_date": "2024-11-29", "effective_close": "2024-12-13", "effective_trading_day": "2024-12-16", "csi300_changes": 16, "csi500_changes": 50, "source": "中证指数公告 newsDetail?id=15471（12 月 13 日收市后生效）"},
+    {"announce_date": "2025-05-30", "effective_close": "2025-06-13", "effective_trading_day": "2025-06-16", "csi300_changes": 7, "csi500_changes": 50, "source": "中证指数公告 newsDetail?id=15690/15693（6 月 13 日收市后生效）"},
+    {"announce_date": "2025-11-28", "effective_close": "2025-12-12", "effective_trading_day": "2025-12-15", "csi300_changes": 11, "csi500_changes": 50, "source": "中证指数公告 newsDetail?id=3006000（12 月 12 日收市后生效）"},
+    {"announce_date": "2026-05-29", "effective_close": "2026-06-12", "effective_trading_day": "2026-06-15", "csi300_changes": 19, "csi500_changes": 50, "source": "中证指数公告 newsDetail?id=3006137（6 月 12 日收市后生效）"},
+    {"announce_date": "2026-11-27", "effective_close": "2026-12-11", "effective_trading_day": "2026-12-14", "csi300_changes": 30, "csi500_changes": 50, "source": "中证指数公告 newsDetail?id=3006324（12 月 11 日收市后生效）"}
+  ]
+}
