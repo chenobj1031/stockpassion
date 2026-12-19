@@ -1,0 +1,41 @@
+# 两套起点/959 指数口径与中性股票池规则变异验证（2026-12-19，全量测试套件）
+
+## M1 统一视图误用实际建仓起点（等权含首日开盘）
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 2 failed, 272 passed in 4.71s
+  FAILED tests/test_research_compare.py::test_comparison_reproducible_and_baseline_digest_unchanged - assert 25 == (25 - 1)
+  FAILED tests/test_research_compare.py::test_two_start_views_return_difference_and_chain - assert 0.194716 == 0.0 ± 1.0e-06
+
+## M2 指数仍用 960 首日补零收益
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 2 failed, 272 passed in 4.82s
+  FAILED tests/test_research_compare.py::test_comparison_reproducible_and_baseline_digest_unchanged - KeyError: 'daily_returns'
+  FAILED tests/test_research_compare.py::test_two_start_views_return_difference_and_chain - KeyError: 'daily_returns'
+
+## M3 统一视图分年仍从初始资金起算
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 1 failed, 273 passed in 4.74s
+  FAILED tests/test_research_compare.py::test_two_start_views_return_difference_and_chain - AssertionError: equal_weight_50
+
+## M4 成分调整忽略生效日边界
+文件: src/stockpassion/research/neutral_universe.py
+结果: exit=1 | 1 failed, 273 passed in 5.36s
+  FAILED tests/test_neutral_universe.py::test_index_membership_effective_date_boundary - AssertionError: assert ('000800' in frozenset({'002294', '002384', '688458'}))
+
+## M5 上市前股票未排除
+文件: src/stockpassion/research/neutral_universe.py
+结果: exit=1 | 1 failed, 273 passed in 5.09s
+  FAILED tests/test_neutral_universe.py::test_listing_before_after_not_included - assert not True
+
+## M6 退市后股票未排除
+文件: src/stockpassion/research/neutral_universe.py
+结果: exit=1 | 1 failed, 273 passed in 5.16s
+  FAILED tests/test_neutral_universe.py::test_delisting_after_not_included - assert not True
+
+## M7 ST 生效日失效（未来 ST 提前生效）
+文件: src/stockpassion/research/neutral_universe.py
+结果: exit=1 | 1 failed, 273 passed in 5.02s
+  FAILED tests/test_neutral_universe.py::test_st_effective_dates_not_inferred_from_name - assert not True
+
+## 还原后
+结果: exit=0 | 274 passed in 12.13s
