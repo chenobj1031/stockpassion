@@ -17,10 +17,11 @@ from decimal import Decimal
 
 from stockpassion.adjust import (
     aggregate_actions,
+    compute_event_factors,
     ex_rights_reference_price,
     round_price,
 )
-from stockpassion.models import CorporateAction
+from stockpassion.models import ADJUST_FORWARD, CorporateAction
 
 from .config import BacktestConfig
 from .data import MarketData
@@ -68,15 +69,67 @@ class BacktestResult:
     input_digest: str
 
 
+def build_qfq_factors(data: MarketData) -> dict[str, tuple[tuple[date, Decimal], ...]]:
+    """预计算每只票的 ex-rights 除权因子（事件 ex_date, factor）。
+
+    这些因子只依赖事件与 raw 前收，与基准日无关；信号日 t 只取 ex_date ≤ t 的因子，
+    等价于每个信号日单独调用 compute_qfq(..., basis_date=t)，不引入未来事件。
+    """
+    factors_by_code: dict[str, tuple[tuple[date, Decimal], ...]] = {}
+    for code in data.codes:
+        actions = list(data.actions.get(code, ()))
+        if not actions:
+            factors_by_code[code] = ()
+            continue
+        code_bars = data.bars.get(code, {})
+        if not code_bars:
+            factors_by_code[code] = ()
+            continue
+        raw_bars = [code_bars[day] for day in sorted(code_bars)]
+        events = compute_event_factors(
+            raw_bars, actions, basis_date=raw_bars[-1].trade_date,
+            direction=ADJUST_FORWARD, calendar=data.calendar)
+        factors_by_code[code] = tuple((event.ex_date, event.factor) for event in events)
+    return factors_by_code
+
+
+def point_in_time_qfq_ratio(
+    factors: tuple[tuple[date, Decimal], ...],
+    lookback_day: date,
+    signal_day: date,
+    raw_t: Decimal,
+    raw_l: Decimal,
+) -> Decimal:
+    """point-in-time qfq：只用 lookback_day < ex_date <= signal_day 的因子。"""
+    factor = _ONE
+    for ex_date, value in factors:
+        if ex_date <= lookback_day:
+            continue
+        if ex_date > signal_day:
+            break
+        factor *= value
+    return raw_t / (raw_l * factor)
+
+
 def select_targets(
     data: MarketData,
     days: tuple[date, ...],
     signal_index: int,
     config: BacktestConfig,
+    *,
+    signal_mode: str = "raw",
+    factors_by_code: dict[str, tuple[tuple[date, Decimal], ...]] | None = None,
 ) -> tuple[tuple[str, ...], tuple[tuple[str, Decimal], ...]]:
-    """在信号日收盘后按 20 日 raw 涨跌幅选前 N（并列按代码升序）。"""
+    """在信号日收盘后按 20 日涨跌幅选前 N（并列按代码升序）。
+
+    signal_mode='raw'：用 raw 收盘价（现基线）；
+    signal_mode='qfq_pit'：每个信号日 t 用 basis_date=t 的 point-in-time qfq
+    （只含 ex_date ≤ t 的事件），执行仍用 raw。
+    """
     if signal_index < config.lookback_days:
         raise ValueError(f"信号日索引 {signal_index} 不足回看窗口 {config.lookback_days}")
+    if signal_mode not in ("raw", "qfq_pit"):
+        raise ValueError(f"未知信号模式: {signal_mode!r}")
     signal_day = days[signal_index]
     lookback_day = days[signal_index - config.lookback_days]
     scored: list[tuple[Decimal, str]] = []
@@ -90,7 +143,12 @@ def select_targets(
         close_l = Decimal(str(bar_l.close))
         if close_l <= 0:
             continue
-        ret = close_t / close_l - _ONE
+        if signal_mode == "qfq_pit":
+            factors = (factors_by_code or {}).get(code, ())
+            qfq_l = close_l * _factor_product(factors, lookback_day, signal_day)
+            ret = close_t / qfq_l - _ONE
+        else:
+            ret = close_t / close_l - _ONE
         scored.append((ret, code))
     scored.sort(key=lambda item: (-item[0], item[1]))
     chosen = scored[: config.top_n]
@@ -98,6 +156,19 @@ def select_targets(
         tuple(code for _, code in chosen),
         tuple((code, ret) for ret, code in chosen),
     )
+
+
+def _factor_product(
+    factors: tuple[tuple[date, Decimal], ...], lookback_day: date, signal_day: date
+) -> Decimal:
+    factor = _ONE
+    for ex_date, value in factors:
+        if ex_date <= lookback_day:
+            continue
+        if ex_date > signal_day:
+            break
+        factor *= value
+    return factor
 
 
 def _ex_date_reference(
@@ -186,8 +257,18 @@ def _execute_rebalance(
             limit_reference=reference, limit_exempt=exempt)
 
 
-def run_engine(data: MarketData, config: BacktestConfig) -> BacktestResult:
-    """按固定基线规则跑完整回测；不读取任何 qfq 数据。"""
+def run_engine(
+    data: MarketData,
+    config: BacktestConfig,
+    *,
+    signal_mode: str = "raw",
+) -> BacktestResult:
+    """按固定基线规则跑完整回测；signal_mode='qfq_pit' 仅改变信号口径。
+
+    执行、成本、涨跌停、公司行为入账、估值始终使用 raw 与 entitlement，不读取 bars_qfq。
+    """
+    if signal_mode not in ("raw", "qfq_pit"):
+        raise ValueError(f"未知信号模式: {signal_mode!r}")
     days = data.calendar.trading_days(config.start, config.end)
     if len(days) < config.lookback_days + 2:
         raise ValueError(
@@ -213,6 +294,7 @@ def run_engine(data: MarketData, config: BacktestConfig) -> BacktestResult:
                 no_limit_records.append(NoLimitRecord(day, code, "ipo_first_5_days"))
     no_limit_records.sort(key=lambda item: (item.date, item.code))
 
+    factors_by_code = build_qfq_factors(data) if signal_mode == "qfq_pit" else None
     portfolio = Portfolio(config, data.names, risk_status=data.risk_status)
     daily: list[DailySnapshot] = []
     rebalances: list[RebalanceRecord] = []
@@ -245,7 +327,9 @@ def run_engine(data: MarketData, config: BacktestConfig) -> BacktestResult:
 
         # 收盘后：信号日生成下一交易日目标
         if index in signal_indices:
-            targets, returns = select_targets(data, days, index, config)
+            targets, returns = select_targets(
+                data, days, index, config, signal_mode=signal_mode,
+                factors_by_code=factors_by_code)
             rebalances.append(RebalanceRecord(
                 signal_date=day,
                 exec_date=days[index + 1],

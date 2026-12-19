@@ -150,6 +150,7 @@ def build_report(
     config: BacktestConfig,
     *,
     display_qfq: dict | None = None,
+    extra: dict | None = None,
 ) -> dict:
     metrics = compute_metrics(result, config)
     yearly = compute_yearly(result, config)
@@ -185,6 +186,8 @@ def build_report(
         "sample_sizes": sample_sizes,
         "sample_warnings": sample_warnings,
     }
+    if extra is not None:
+        digest_payload["extra"] = extra
     result_digest = sha256_text(canonical_json(digest_payload))
 
     return {
@@ -216,6 +219,7 @@ def build_report(
         "trades": trades,
         "daily_nav": daily_nav,
         "display_qfq": display_qfq,
+        "extra": extra,
     }
 
 
