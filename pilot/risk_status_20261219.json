@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "as_of": "2026-12-19",
+  "batch": "pilot_50",
+  "method": "巨潮资讯网按股票逐只检索关键词“风险警示”（2023-01-01 ~ 2026-12-19），命中 13 条公告，涉及 600287.SH、600337.SH、002198.SZ 三只；按实施/撤销公告的生效日期建表。未检索到风险警示公告的其余 47 只按“非 ST（按板块 10%/20%）”处理；不使用 2026 年股票简称倒推历史。",
+  "query": {
+    "source": "巨潮资讯网 hisAnnouncement/query",
+    "keyword": "风险警示",
+    "stocks_queried": 50,
+    "hits": 13,
+    "stocks_with_status_change": 3
+  },
+  "entries": [
+    {
+      "code": "600287.SH",
+      "effective_date": "2024-07-09",
+      "is_st": true,
+      "label": "ST舜天",
+      "reason": "其他风险警示（收到行政处罚决定书）；日涨跌幅限制 5%",
+      "announcement_id": "1220540316",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-07-06/1220540316.PDF",
+      "note": "2024-07-08 停牌一天，2024-07-09 起实施其他风险警示"
+    },
+    {
+      "code": "600287.SH",
+      "effective_date": "2025-07-16",
+      "is_st": false,
+      "label": "江苏舜天",
+      "reason": "撤销其他风险警示；日涨跌幅限制由 5% 恢复为 10%",
+      "announcement_id": "1224164831",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-07-15/1224164831.PDF",
+      "note": "2025-07-15 停牌一天，2025-07-16 起撤销其他风险警示"
+    },
+    {
+      "code": "600337.SH",
+      "effective_date": "2026-05-06",
+      "is_st": true,
+      "label": "ST美克",
+      "reason": "其他风险警示（连续三年扣非净利润为负且持续经营存在不确定性）；日涨跌幅限制 5%",
+      "announcement_id": "1225266726",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225266726.PDF",
+      "note": "2026-04-30 停牌一天，2026-05-06 起实施风险警示"
+    },
+    {
+      "code": "002198.SZ",
+      "effective_date": "2026-05-06",
+      "is_st": true,
+      "label": "ST嘉应",
+      "reason": "其他风险警示（2025年度内部控制审计报告被出具否定意见）；日涨跌幅限制由 10% 变为 5%",
+      "announcement_id": "1225265919",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225265919.PDF",
+      "note": "2026-04-30 停牌一天，2026-05-06 起实施其他风险警示；2026-04-28 仍按 10%"
+    }
+  ]
+}

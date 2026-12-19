@@ -33,11 +33,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from stockpassion import db  # noqa: E402
 from stockpassion.adjust import actions_from_records  # noqa: E402
 from stockpassion.calendar import TradingCalendar  # noqa: E402
-from stockpassion.models import ADJUST_RAW, CoverageEntry  # noqa: E402
+from stockpassion.models import ADJUST_RAW, CoverageEntry, RiskStatusEntry  # noqa: E402
 from stockpassion.sources import ths  # noqa: E402
 from stockpassion.throttle import ThrottledFetcher  # noqa: E402
 
-DEFAULT_ACTIONS = ROOT / "pilot" / "actions_pilot50_20261219.json"
+DEFAULT_ACTIONS = ROOT / "pilot" / "actions_pilot50_20261219_v2.json"
+DEFAULT_RISK = ROOT / "pilot" / "risk_status_20261219.json"
 DEFAULT_CALENDAR = ROOT / "tests" / "fixtures" / "calendar_ths_1A0001_2023_2026.json"
 DEFAULT_DB = ROOT / "data" / "research_v1.db"
 START = date(2023, 1, 3)
@@ -49,6 +50,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=DEFAULT_DB)
     parser.add_argument("--actions", type=Path, default=DEFAULT_ACTIONS)
+    parser.add_argument("--risk", type=Path, default=DEFAULT_RISK)
     parser.add_argument("--calendar", type=Path, default=DEFAULT_CALENDAR)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--interval", type=float, default=0.05)
@@ -85,6 +87,21 @@ def main() -> int:
     for item in stocks:
         actions.extend(actions_from_records(item.get("events", [])))
     db.upsert_corporate_actions(conn, actions)
+    risk_payload = json.loads(args.risk.read_text(encoding="utf-8"))
+    risk_entries = [
+        RiskStatusEntry(
+            code=item["code"],
+            effective_date=date.fromisoformat(item["effective_date"]),
+            is_st=bool(item["is_st"]),
+            label=item.get("label"),
+            reason=item.get("reason"),
+            announcement_id=item.get("announcement_id"),
+            announcement_url=item.get("announcement_url"),
+            note=item.get("note"),
+        )
+        for item in risk_payload["entries"]
+    ]
+    db.upsert_risk_status(conn, risk_entries)
 
     thread_local = threading.local()
     fetchers: list[ThrottledFetcher] = []
@@ -131,6 +148,7 @@ def main() -> int:
     raw_rows = db.count_bars(conn, adjust=ADJUST_RAW)
     raw_digest = db.bars_digest(conn, adjust=ADJUST_RAW)
     actions_digest = db.corporate_actions_digest(conn)
+    risk_digest = db.risk_status_digest(conn)
     coverage_counts = {
         status: db.count_coverage(conn, status=status)
         for status in ("covered", "no_event", "uncollected", "unverifiable")
@@ -143,6 +161,7 @@ def main() -> int:
           f"每只 min={min(per_code_rows.values()) if per_code_rows else 0} "
           f"max={max(per_code_rows.values()) if per_code_rows else 0}")
     print(f"  公司行为={len(actions)} 条，覆盖台账={coverage_counts}")
+    print(f"  风险警示状态={len(risk_entries)} 条，指纹={risk_digest}")
     print(f"  失败={len(failed)}，空数据={len(missing)}，耗时={elapsed:.1f}s")
     print(f"  raw 指纹={raw_digest}")
     print(f"  actions 指纹={actions_digest}")

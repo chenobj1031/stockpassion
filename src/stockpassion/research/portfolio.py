@@ -1,12 +1,17 @@
-"""组合账本与 A 股执行约束（只使用 raw 价格与公司行为）。
+"""组合账本与 A 股执行约束（只使用 raw 价格与公司行为 entitlement 口径）。
 
 硬约束落在这里：
 * T+1：当日买入的股数当日不可卖；
-* 100 股整手：买卖数量必须是 100 股整数倍（送转产生的零股只能留在账上）；
-* 涨停不买、跌停不卖：以执行日开盘价对比前收盘价涨跌停价判断；
-* 现金不足不买：买入总成本（含费用）不得超过可用现金；
-* 成本写死：佣金、印花税、过户费、滑点逐笔计算并记录；
-* 公司行为发生时入账：现金分红进现金、送转增加股数（不足 1 股舍去）、配股不参与。
+* 整手/零股（分板块）：
+  - 主板/创业板（非科创板）：买入 100 股整数倍；卖出 100 股整数倍，余额不足 100 股
+    或清仓时可一次性申报卖出；
+  - 科创板（688/689）：买入最低 200 股，超过 200 股可按 1 股递增；卖出余额不足 200 股
+    或清仓时可一次性申报卖出；
+* 涨停不买、跌停不卖：以执行日开盘价对比涨跌停价；除权除息日涨跌停价以当日除权参考价
+  为基准；新股上市前 5 个交易日等无涨跌幅情形由引擎单列；
+* 现金不足不买；成本写死逐笔记账；
+* 公司行为发生时入账：只用 entitlement（现金分红进现金、送转增加股数，不足 1 股舍去）；
+* 风险警示（ST）按带生效日期的状态表切换 5% 涨跌停，不用 2026 年名称倒推。
 """
 
 from __future__ import annotations
@@ -28,6 +33,8 @@ from .config import BacktestConfig
 
 CENT = Decimal("0.01")
 _ONE = Decimal("1")
+STAR_PREFIXES = ("688", "689")
+STAR_MIN_BUY = 200
 
 
 def round_money(value: Decimal) -> Decimal:
@@ -43,9 +50,9 @@ def _dec(value) -> Decimal:
 class Position:
     code: str
     shares: int
-    cost_total: Decimal  # 累计买入成本（含买入费用）；卖出时按股数比例结转
-    dividends_received: Decimal  # 持有期间收到的现金分红（卖出时按比例归入已实现盈亏）
-    bought_today: int = 0  # 当日买入股数（T+1 约束）
+    cost_total: Decimal
+    dividends_received: Decimal
+    bought_today: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,24 +64,22 @@ class Fill:
     side: str  # buy / sell
     quantity: int
     open_price: Decimal
-    price: Decimal  # 含滑点成交价
+    price: Decimal
     gross_amount: Decimal
     commission: Decimal
     stamp_duty: Decimal
     transfer_fee: Decimal
     slippage_cost: Decimal
     total_fees: Decimal
-    total_cost: Decimal  # 费用 + 滑点
+    total_cost: Decimal  # 费用 + 滑点（不含本金）
     cash_flow: Decimal  # 买入为负，卖出为正
-    realized_pnl: Decimal | None  # 仅卖出有；含归属分红，扣成本与费用
+    realized_pnl: Decimal | None
     reason: str
     shares_after: int
 
 
 @dataclass(frozen=True, slots=True)
 class CorporateActionEntry:
-    """公司行为入账记录（仅在除权除息日对持仓生效）。"""
-
     date: date
     code: str
     action_types: tuple[str, ...]
@@ -86,8 +91,6 @@ class CorporateActionEntry:
 
 @dataclass(frozen=True, slots=True)
 class RejectedOrder:
-    """被规则拒绝的委托（涨跌停、停牌、T+1、整手、现金不足等）。"""
-
     date: date
     code: str
     side: str
@@ -118,9 +121,18 @@ class OpenPosition:
 class Portfolio:
     """现金 + 持仓账本；所有方法确定性、无外部状态。"""
 
-    def __init__(self, config: BacktestConfig, names: dict[str, str] | None = None) -> None:
+    def __init__(
+        self,
+        config: BacktestConfig,
+        names: dict[str, str] | None = None,
+        risk_status: dict[str, tuple[tuple[date, bool], ...]] | None = None,
+    ) -> None:
         self.config = config
         self.names = dict(names or {})
+        # code -> 按生效日升序的 (effective_date, is_st)
+        self.risk_status = {
+            code: tuple(sorted(entries)) for code, entries in (risk_status or {}).items()
+        }
         self.cash: Decimal = config.initial_cash
         self.positions: dict[str, Position] = {}
         self.last_price: dict[str, Decimal] = {}
@@ -134,18 +146,15 @@ class Portfolio:
     # ---------- 日初/行情 ----------
 
     def begin_day(self) -> None:
-        """新交易日开始：清空当日买入计数（前一日买入的股票变为可卖）。"""
         for position in self.positions.values():
             position.bought_today = 0
 
     def update_price(self, code: str, close: float | Decimal) -> None:
-        """收盘后更新最新价（停牌日不更新，估值沿用最后已知收盘价）。"""
         self.last_price[code] = _dec(close)
 
-    # ---------- 公司行为 ----------
+    # ---------- 公司行为（只用 entitlement） ----------
 
     def apply_actions(self, code: str, day: date, actions: list[CorporateAction]) -> CorporateActionEntry | None:
-        """在除权除息日对持仓应用公司行为；未持有则无账务影响。"""
         if not actions:
             return None
         position = self.positions.get(code)
@@ -161,9 +170,13 @@ class Portfolio:
         for action in actions:
             action.validate()
             if action.action_type == ACTION_CASH_DIVIDEND:
-                cash_per_share += _dec(action.cash_dividend_per_share)
+                if action.cash_dividend_per_share_entitlement is None:
+                    raise ValueError(f"{code} {day} 缺少 entitlement 现金红利，unverifiable 不入账")
+                cash_per_share += _dec(action.cash_dividend_per_share_entitlement)
             elif action.action_type in (ACTION_BONUS_SHARE, ACTION_TRANSFER_SHARE):
-                share_ratio += _dec(action.share_ratio)
+                if action.share_ratio_entitlement is None:
+                    raise ValueError(f"{code} {day} 缺少 entitlement 送转比例，unverifiable 不入账")
+                share_ratio += _dec(action.share_ratio_entitlement)
             elif action.action_type == ACTION_RIGHTS_ISSUE:
                 rights_ratio += _dec(action.rights_ratio)
 
@@ -182,48 +195,61 @@ class Portfolio:
 
         notes = []
         if cash_per_share > 0:
-            notes.append(f"每股现金红利 {cash_per_share}")
+            notes.append(f"每股现金红利(entitlement) {cash_per_share}")
         if share_ratio > 0:
-            notes.append(f"每股送转 {share_ratio}，不足 1 股舍去")
+            notes.append(f"每股送转(entitlement) {share_ratio}，不足 1 股舍去")
         if rights_ratio > 0:
             notes.append("配股不参与（未缴款）")
         entry = CorporateActionEntry(
-            date=day,
-            code=code,
-            action_types=action_types,
-            shares_before=shares_before,
-            shares_after=shares_after,
-            cash_delta=cash_delta,
-            note="；".join(notes),
+            date=day, code=code, action_types=action_types,
+            shares_before=shares_before, shares_after=shares_after,
+            cash_delta=cash_delta, note="；".join(notes),
         )
         self.action_entries.append(entry)
         return entry
 
     # ---------- 涨跌停 ----------
 
-    def limit_rate(self, code: str) -> Decimal:
-        """涨跌停幅度：创业板/科创板 20%，其余 ST 5%，其余 10%。
+    def is_star(self, code: str) -> bool:
+        return code[:3] in STAR_PREFIXES
 
-        ST 状态按 2026-12 试点名单名称静态判断（已知偏差，见报告）。
-        """
-        prefix = code[:3]
-        if prefix in ("300", "301", "302", "688", "689"):
+    def is_risk_warning(self, code: str, day: date | None) -> bool:
+        """按带生效日期的风险警示表判断；查不到记录按非 ST（绝不用当前名称倒推）。"""
+        if day is None:
+            return False
+        entries = self.risk_status.get(code, ())
+        active = False
+        for effective_date, is_st in entries:
+            if effective_date <= day:
+                active = is_st
+            else:
+                break
+        return active
+
+    def limit_rate(self, code: str, day: date | None = None) -> Decimal:
+        """涨跌停幅度：创业板/科创板 20%；风险警示表 ST 5%；其余 10%。"""
+        if code[:3] in ("300", "301", "302", "688", "689"):
             return Decimal("0.20")
-        if "ST" in self.names.get(code, "").upper():
+        if self.is_risk_warning(code, day):
             return Decimal("0.05")
         return Decimal("0.10")
 
-    def limit_prices(self, code: str, prev_close: Decimal) -> tuple[Decimal, Decimal]:
-        rate = self.limit_rate(code)
-        down = round_money(prev_close * (_ONE - rate))
-        up = round_money(prev_close * (_ONE + rate))
+    def limit_prices(
+        self,
+        code: str,
+        prev_close: Decimal,
+        day: date | None = None,
+        reference: Decimal | None = None,
+    ) -> tuple[Decimal, Decimal]:
+        """涨跌停价；除权除息日由调用方传 reference=除权参考价。"""
+        base = reference if reference is not None else prev_close
+        rate = self.limit_rate(code, day)
+        down = round_money(base * (_ONE - rate))
+        up = round_money(base * (_ONE + rate))
         return down, up
-
-    # ---------- 拒绝记录 ----------
 
     def reject(self, day: date, code: str, side: str, reason: str,
                requested_qty: int | None, detail: str) -> None:
-        """记录一笔被规则拒绝的委托。"""
         self.rejected.append(RejectedOrder(
             date=day, code=code, side=side, reason=reason,
             requested_qty=requested_qty, detail=detail,
@@ -243,6 +269,9 @@ class Portfolio:
         bar: DailyBar,
         prev_close: Decimal | None,
         reason: str = "rebalance_sell",
+        *,
+        limit_reference: Decimal | None = None,
+        limit_exempt: bool = False,
     ) -> Fill | None:
         position = self.positions.get(code)
         if position is None or position.shares <= 0:
@@ -250,10 +279,6 @@ class Portfolio:
             return None
         if qty <= 0:
             self._reject(day, code, "sell", "invalid_qty", qty, "卖出数量非正")
-            return None
-        if qty % self.config.lot_size != 0:
-            self._reject(day, code, "sell", "not_board_lot", qty,
-                         f"卖出数量 {qty} 不是 {self.config.lot_size} 股整数倍")
             return None
         sellable = position.shares - position.bought_today
         if sellable <= 0:
@@ -264,15 +289,29 @@ class Portfolio:
             self._reject(day, code, "sell", "insufficient_sellable", qty,
                          f"可卖 {sellable} 股（持仓 {position.shares}，当日买入 {position.bought_today}）")
             return None
-        if prev_close is None:
-            self._reject(day, code, "sell", "no_prev_close", qty, "无前收盘价，无法判断跌停")
-            return None
+        if self.is_star(code):
+            # 科创板：余额不足 200 股或清仓可一次性卖出；其余卖出不少于 200 股
+            if qty != position.shares and qty < STAR_MIN_BUY:
+                self._reject(day, code, "sell", "not_board_lot", qty,
+                             f"科创板卖出 {qty} 股不足 200 股（清仓/余额不足可一次性卖出）")
+                return None
+        else:
+            if qty % self.config.lot_size != 0 and qty != position.shares:
+                self._reject(day, code, "sell", "not_board_lot", qty,
+                             f"卖出 {qty} 股不是 {self.config.lot_size} 股整数倍（清仓可含零股一次性卖出）")
+                return None
+        if not limit_exempt:
+            if prev_close is None:
+                self._reject(day, code, "sell", "no_prev_close", qty, "无前收盘价，无法判断跌停")
+                return None
+            open_price = _dec(bar.open)
+            limit_down, _ = self.limit_prices(
+                code, prev_close, day, reference=limit_reference)
+            if open_price <= limit_down:
+                self._reject(day, code, "sell", "limit_down", qty,
+                             f"开盘 {open_price} <= 跌停价 {limit_down}")
+                return None
         open_price = _dec(bar.open)
-        limit_down, _ = self.limit_prices(code, prev_close)
-        if open_price <= limit_down:
-            self._reject(day, code, "sell", "limit_down", qty,
-                         f"开盘 {open_price} <= 跌停价 {limit_down}")
-            return None
 
         price = round_money(open_price * (_ONE - self.config.slippage_rate))
         if price <= 0:
@@ -330,23 +369,33 @@ class Portfolio:
         bar: DailyBar,
         prev_close: Decimal | None,
         reason: str = "rebalance_buy",
+        *,
+        limit_reference: Decimal | None = None,
+        limit_exempt: bool = False,
     ) -> Fill | None:
         if qty <= 0:
             self._reject(day, code, "buy", "invalid_qty", qty, "买入数量非正")
             return None
-        if qty % self.config.lot_size != 0:
+        if self.is_star(code):
+            if qty < STAR_MIN_BUY:
+                self._reject(day, code, "buy", "not_board_lot", qty,
+                             f"科创板买入最低 {STAR_MIN_BUY} 股（超过 200 股可按 1 股递增）")
+                return None
+        elif qty % self.config.lot_size != 0:
             self._reject(day, code, "buy", "not_board_lot", qty,
                          f"买入数量 {qty} 不是 {self.config.lot_size} 股整数倍")
             return None
-        if prev_close is None:
-            self._reject(day, code, "buy", "no_prev_close", qty, "无前收盘价，无法判断涨停")
-            return None
         open_price = _dec(bar.open)
-        _, limit_up = self.limit_prices(code, prev_close)
-        if open_price >= limit_up:
-            self._reject(day, code, "buy", "limit_up", qty,
-                         f"开盘 {open_price} >= 涨停价 {limit_up}")
-            return None
+        if not limit_exempt:
+            if prev_close is None:
+                self._reject(day, code, "buy", "no_prev_close", qty, "无前收盘价，无法判断涨停")
+                return None
+            _, limit_up = self.limit_prices(
+                code, prev_close, day, reference=limit_reference)
+            if open_price >= limit_up:
+                self._reject(day, code, "buy", "limit_up", qty,
+                             f"开盘 {open_price} >= 涨停价 {limit_up}")
+                return None
 
         price = round_money(open_price * (_ONE + self.config.slippage_rate))
         gross = round_money(price * qty)
@@ -395,20 +444,25 @@ class Portfolio:
         bar: DailyBar,
         prev_close: Decimal | None,
         reason: str = "rebalance_buy",
+        *,
+        limit_reference: Decimal | None = None,
+        limit_exempt: bool = False,
     ) -> Fill | None:
-        """在预算与可用现金内，按 100 股整手买入能买的最大数量。"""
+        """在预算与可用现金内按板块规则买入最大数量。"""
         if budget <= 0:
             self._reject(day, code, "buy", "insufficient_cash", 0, f"预算 {budget} <= 0")
             return None
-        if prev_close is None:
-            self._reject(day, code, "buy", "no_prev_close", None, "无前收盘价，无法判断涨停")
-            return None
         open_price = _dec(bar.open)
-        _, limit_up = self.limit_prices(code, prev_close)
-        if open_price >= limit_up:
-            self._reject(day, code, "buy", "limit_up", None,
-                         f"开盘 {open_price} >= 涨停价 {limit_up}")
-            return None
+        if not limit_exempt:
+            if prev_close is None:
+                self._reject(day, code, "buy", "no_prev_close", None, "无前收盘价，无法判断涨停")
+                return None
+            _, limit_up = self.limit_prices(
+                code, prev_close, day, reference=limit_reference)
+            if open_price >= limit_up:
+                self._reject(day, code, "buy", "limit_up", None,
+                             f"开盘 {open_price} >= 涨停价 {limit_up}")
+                return None
         price = round_money(open_price * (_ONE + self.config.slippage_rate))
         if price <= 0:
             self._reject(day, code, "buy", "invalid_price", None, f"滑点后价格非正: {price}")
@@ -416,8 +470,14 @@ class Portfolio:
         effective_budget = min(budget, self.cash)
         unit_cost = price * (_ONE + self.config.commission_rate + self.config.transfer_fee_rate)
         qty = int((effective_budget / unit_cost).to_integral_value(rounding=ROUND_FLOOR))
-        qty = (qty // self.config.lot_size) * self.config.lot_size
-        while qty > 0:
+        if self.is_star(code):
+            step = 1
+            min_qty = STAR_MIN_BUY
+        else:
+            qty = (qty // self.config.lot_size) * self.config.lot_size
+            step = self.config.lot_size
+            min_qty = self.config.lot_size
+        while qty >= min_qty:
             gross = round_money(price * qty)
             commission = max(
                 self.config.min_commission,
@@ -427,12 +487,14 @@ class Portfolio:
             total_cost = gross + commission + transfer_fee
             if total_cost <= budget and total_cost <= self.cash:
                 break
-            qty -= self.config.lot_size
-        if qty <= 0:
+            qty -= step
+        if qty < min_qty:
             self._reject(day, code, "buy", "insufficient_cash", 0,
-                         f"预算 {budget} 不足以买入 1 手（价格 {price}）")
+                         f"预算 {budget} 不足以买入最小申报数量 {min_qty} 股（价格 {price}）")
             return None
-        return self.buy(code, qty, day, bar, prev_close, reason=reason)
+        return self.buy(
+            code, qty, day, bar, prev_close, reason=reason,
+            limit_reference=limit_reference, limit_exempt=limit_exempt)
 
     # ---------- 估值 ----------
 

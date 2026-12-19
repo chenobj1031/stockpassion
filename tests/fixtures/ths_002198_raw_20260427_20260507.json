@@ -1,0 +1,66 @@
+{
+ "version": 1,
+ "note": "真实同花顺 00/0.js raw 日线样本（2026-12-19 抓取，来自研究库）",
+ "bars": [
+  {
+   "code": "002198.SZ",
+   "trade_date": "2026-04-27",
+   "open": 6.44,
+   "high": 6.65,
+   "low": 6.44,
+   "close": 6.59,
+   "volume": 45097216,
+   "amount": 292281110.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002198.SZ",
+   "trade_date": "2026-04-28",
+   "open": 6.17,
+   "high": 6.73,
+   "low": 6.17,
+   "close": 6.46,
+   "volume": 34736621,
+   "amount": 224739430.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002198.SZ",
+   "trade_date": "2026-04-29",
+   "open": 6.3,
+   "high": 6.31,
+   "low": 5.81,
+   "close": 5.84,
+   "volume": 75488538,
+   "amount": 444660530.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002198.SZ",
+   "trade_date": "2026-05-06",
+   "open": 5.55,
+   "high": 5.55,
+   "low": 5.55,
+   "close": 5.55,
+   "volume": 1053900,
+   "amount": 5849145.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002198.SZ",
+   "trade_date": "2026-05-07",
+   "open": 5.27,
+   "high": 5.27,
+   "low": 5.27,
+   "close": 5.27,
+   "volume": 503200,
+   "amount": 2651864.0,
+   "adjust": "raw",
+   "source": "ths"
+  }
+ ]
+}

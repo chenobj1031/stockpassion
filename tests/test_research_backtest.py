@@ -6,9 +6,11 @@
 
 from __future__ import annotations
 
+import json
 import math
 import statistics
 from datetime import date, timedelta
+from pathlib import Path
 from decimal import Decimal
 
 import pytest
@@ -43,6 +45,8 @@ from stockpassion.research import (
     run_engine,
 )
 from stockpassion.research.portfolio import round_money
+from stockpassion.actions_parse import parse_announcement_text
+from stockpassion.adjust import compute_qfq
 from stockpassion.sources import ths
 
 DAYS12 = [date(2024, 1, 1) + timedelta(days=i) for i in range(12)]
@@ -70,6 +74,7 @@ def make_market(
     days: list[date] | None = None,
     coverage: dict[str, str] | None = None,
     names: dict[str, str] | None = None,
+    risk_status: dict[str, tuple[tuple[date, bool], ...]] | None = None,
 ) -> MarketData:
     if days is None:
         all_days = sorted({bar.trade_date for code_bars in bars.values() for bar in code_bars})
@@ -91,21 +96,31 @@ def make_market(
         actions=actions_by_code,
         calendar=calendar,
         input_digest="test-input-digest",
+        risk_status=risk_status or {},
     )
 
 
-def cash_action(code: str, day: date, cash: float, action_id: str = "A1") -> CorporateAction:
+def cash_action(
+    code: str, day: date, cash: float, action_id: str = "A1",
+    *, entitlement: float | None = None,
+) -> CorporateAction:
     return CorporateAction(
         code=code, ex_date=day, action_type=ACTION_CASH_DIVIDEND,
-        cash_dividend_per_share=cash, announcement_id=action_id,
-        announcement_source="test",
+        cash_dividend_per_share_ex_rights=cash,
+        cash_dividend_per_share_entitlement=cash if entitlement is None else entitlement,
+        announcement_id=action_id, announcement_source="test",
     )
 
 
-def transfer_action(code: str, day: date, ratio: float, action_id: str = "T1") -> CorporateAction:
+def transfer_action(
+    code: str, day: date, ratio: float, action_id: str = "T1",
+    *, entitlement: float | None = None,
+) -> CorporateAction:
     return CorporateAction(
         code=code, ex_date=day, action_type=ACTION_TRANSFER_SHARE,
-        share_ratio=ratio, announcement_id=action_id, announcement_source="test",
+        share_ratio_ex_rights=ratio,
+        share_ratio_entitlement=ratio if entitlement is None else entitlement,
+        announcement_id=action_id, announcement_source="test",
     )
 
 
@@ -215,12 +230,18 @@ def test_limit_up_no_buy_and_limit_down_no_sell():
                   Decimal("10.00")) is None
     assert any(r.reason == "limit_up" and r.code == "300001.SZ" for r in p2.rejected)
 
-    # ST 主板 5%：名称含 ST 时涨停 10.50
-    p3 = Portfolio(config, names={"600337.SH": "ST美克"})
+    # ST 主板 5%：按带生效日期的风险警示表（day1 生效），涨停 10.50
+    p3 = Portfolio(config, names={"600337.SH": "ST美克"},
+                   risk_status={"600337.SH": ((day1, True),)})
     p3.begin_day()
     assert p3.buy("600337.SH", 100, day1, make_bar("600337.SH", day1, 10.50),
                   Decimal("10.00")) is None
     assert any(r.reason == "limit_up" and r.code == "600337.SH" for r in p3.rejected)
+    # 只有 2026 年名称、没有生效日状态记录时不得倒推 5%：仍按 10%（10.50 可买）
+    p3b = Portfolio(config, names={"600337.SH": "ST美克"})
+    p3b.begin_day()
+    assert p3b.buy("600337.SH", 100, day1, make_bar("600337.SH", day1, 10.50),
+                   Decimal("10.00")) is not None
 
     # 302 开头（中航成飞，实测 2023 年连续 20% 涨跌）按 20% 处理：11.00 可买，12.00 不可买
     p4 = Portfolio(config)
@@ -242,7 +263,7 @@ def test_board_lot_and_cash_constraint():
 
     p = Portfolio(config)
     p.begin_day()
-    # 非 100 股整数倍直接拒绝
+    # 非科创板：买入非 100 股整数倍直接拒绝
     assert p.buy("600000.SH", 150, day1, bar, Decimal("10.00")) is None
     assert any(r.reason == "not_board_lot" for r in p.rejected)
 
@@ -272,20 +293,38 @@ def test_board_lot_and_cash_constraint():
     assert any(r.reason == "insufficient_cash" for r in p4.rejected)
     assert p4.cash == Decimal("5000")
 
-    # 送转产生零股：卖出仍必须 100 股整手，零股只能留账
+    # 非科创板零股：送转产生 130 股，清仓可一次性卖出全部 130 股（不再 odd_lot_only 卡死）
     p5 = Portfolio(BacktestConfig(initial_cash=Decimal("100000")))
     p5.begin_day()
     assert p5.buy("600000.SH", 100, day1, bar, Decimal("10.00")) is not None
     p5.apply_actions("600000.SH", day2, [transfer_action("600000.SH", day2, 0.3)])
     assert p5.positions["600000.SH"].shares == 130
     p5.begin_day()
-    assert p5.sell("600000.SH", 130, day2, bar, Decimal("10.00")) is None
-    assert any(r.reason == "not_board_lot" for r in p5.rejected)
-    sold = p5.sell("600000.SH", 100, day2, bar, Decimal("10.00"))
-    assert sold is not None and sold.quantity == 100
-    assert p5.positions["600000.SH"].shares == 30
-    p5.begin_day()
+    # 部分卖出 30 股（不足 1 手且非清仓）拒绝
     assert p5.sell("600000.SH", 30, day2, bar, Decimal("10.00")) is None
+    # 清仓 130 股一次性申报允许
+    sold = p5.sell("600000.SH", 130, day2, bar, Decimal("10.00"))
+    assert sold is not None and sold.quantity == 130
+    assert "600000.SH" not in p5.positions
+
+    # 科创板：买入最低 200 股，超过 200 股可按 1 股递增；卖出余额不足 200 股可一次性卖出
+    p6 = Portfolio(BacktestConfig(initial_cash=Decimal("100000")))
+    p6.begin_day()
+    assert p6.buy("688001.SH", 100, day1, bar, Decimal("10.00")) is None
+    assert p6.buy("688001.SH", 200, day1, bar, Decimal("10.00")) is not None
+    p6.begin_day()
+    assert p6.buy("688001.SH", 201, day2, bar, Decimal("10.00")) is not None
+    assert p6.positions["688001.SH"].shares == 401
+    p6.begin_day()
+    assert p6.sell("688001.SH", 401, day2, bar, Decimal("10.00")) is not None
+    assert "688001.SH" not in p6.positions
+    # 科创板买入预算自动按 1 股递增计算（>=200 股）
+    p7 = Portfolio(BacktestConfig(initial_cash=Decimal("100000")))
+    p7.begin_day()
+    star_fill = p7.buy_max("688001.SH", Decimal("3000"), day1, bar, Decimal("10.00"))
+    assert star_fill is not None
+    assert star_fill.quantity >= 200
+    assert star_fill.quantity % 100 != 0 or star_fill.quantity == 200  # 允许非整百
 
 
 # ---------- 成本逐项核对 ----------
@@ -362,10 +401,10 @@ def test_corporate_actions_cash_dividend_transfer_and_rights():
                  Decimal("10.00")) is not None
     cash_before = p.cash
 
-    # 同日现金分红 0.5 + 转增 0.3：先按旧股数分红，再增加股数
+    # 回测入账只用 entitlement：ex_rights 现金 0.40/送转 0.2，entitlement 现金 0.50/送转 0.30
     entry = p.apply_actions("600000.SH", day2, [
-        cash_action("600000.SH", day2, 0.50),
-        transfer_action("600000.SH", day2, 0.30),
+        cash_action("600000.SH", day2, 0.40, entitlement=0.50),
+        transfer_action("600000.SH", day2, 0.20, entitlement=0.30),
     ])
     assert entry is not None
     assert entry.shares_before == 1000
@@ -376,15 +415,15 @@ def test_corporate_actions_cash_dividend_transfer_and_rights():
     assert p.positions["600000.SH"].dividends_received == Decimal("500.00")
     assert entry.action_types == ("cash_dividend", "transfer_share")
 
-    # 不足 1 股舍去：100 股 × 1.3962569 = 139.62569 -> 139 股
+    # 不足 1 股舍去：100 股 × 1.3962569 = 139.62569 -> 139 股（entitlement）
     p2 = Portfolio(config)
     p2.begin_day()
     assert p2.buy("000001.SZ", 100, day1, make_bar("000001.SZ", day1, 10.00),
                   Decimal("10.00")) is not None
     entry2 = p2.apply_actions("000001.SZ", day2, [
-        transfer_action("000001.SZ", day2, 0.3962569)])
+        transfer_action("000001.SZ", day2, 0.3962569, entitlement=0.4)])
     assert entry2 is not None
-    assert entry2.shares_after == 139
+    assert entry2.shares_after == 140  # 100 * 1.4
 
     # 配股：不参与、不扣款
     p3 = Portfolio(config)
@@ -443,13 +482,13 @@ def test_no_lookahead_003011_cannot_see_2024_05_31_dividend(
         assert portfolio.cash == cash_after_buy
         assert not portfolio.action_entries
 
-    # 2024-05-31 除权日当天才入账：1000 × 0.5941625 = 594.1625 -> 594.16
+    # 2024-05-31 除权日当天才入账：entitlement 0.60 -> 1000 股应计 600.00 元（不是 594.16）
     ex_day = date(2024, 5, 31)
     portfolio.begin_day()
     entry = portfolio.apply_actions(code, ex_day, actions_by_date[ex_day])
     assert entry is not None
-    assert entry.cash_delta == Decimal("594.16")
-    assert portfolio.cash == cash_after_buy + Decimal("594.16")
+    assert entry.cash_delta == Decimal("600.00")
+    assert portfolio.cash == cash_after_buy + Decimal("600.00")
     assert portfolio.positions[code].shares == 1000
 
     # 2) 引擎级：截至 2024-01-02 的结果，不因传入未来日线与未来公司行为而变化
@@ -680,7 +719,7 @@ def test_metrics_yearly_and_sample_size_warning():
         config=config, codes=("000001.SZ",), coverage={"000001.SZ": "covered"},
         trading_days=(date(2023, 12, 29), date(2024, 1, 2), date(2024, 1, 3)),
         trades=trades, daily=daily, corporate_actions=(), rejected=(),
-        rebalances=(), open_positions=(), input_digest="test",
+        rebalances=(), open_positions=(), no_limit_days=(), input_digest="test",
     )
     metrics = compute_metrics(result, config)
     assert metrics["total_return"] == pytest.approx(0.2)
@@ -722,3 +761,327 @@ def test_metrics_yearly_and_sample_size_warning():
     assert any("股票池 N=1 < 30" in warning for warning in warnings)
     assert any("卖出笔数 N=2 < 30" in warning for warning in warnings)
     assert any("样本不足，不可用于调参" in warning for warning in warnings)
+
+
+# ---------- 第二轮复查：真实公告端到端（entitlement vs ex-rights） ----------
+
+FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures"
+
+
+def _action_from_parsed(parsed: dict, code: str, announcement_id: str) -> CorporateAction:
+    base = dict(
+        code=code,
+        ex_date=date.fromisoformat(parsed["ex_date"]),
+        announcement_id=announcement_id,
+        announcement_source="cninfo",
+        total_shares=parsed["total_shares"],
+        repurchase_shares=parsed["repurchase_shares"],
+        dividend_base_shares=parsed["dividend_base_shares"],
+        total_cash_dividend=parsed["total_cash_dividend"],
+        total_transfer_shares=parsed["total_transfer_shares"],
+    )
+    if parsed["cash_dividend_per_share_entitlement"] is not None:
+        return CorporateAction(
+            action_type=ACTION_CASH_DIVIDEND,
+            cash_dividend_per_share_ex_rights=parsed["cash_dividend_per_share_ex_rights"],
+            cash_dividend_per_share_entitlement=parsed["cash_dividend_per_share_entitlement"],
+            **base,
+        )
+    return CorporateAction(
+        action_type=ACTION_TRANSFER_SHARE,
+        share_ratio_ex_rights=parsed["transfer_share_ratio_ex_rights"],
+        share_ratio_entitlement=parsed["transfer_share_ratio_entitlement"],
+        **base,
+    )
+
+
+def _load_bars_fixture(name: str) -> dict[date, DailyBar]:
+    payload = json.loads((FIXTURE_DIR / name).read_text(encoding="utf-8"))
+    bars = {}
+    for row in payload["bars"]:
+        day = date.fromisoformat(row["trade_date"])
+        bar = DailyBar(
+            code=row["code"], trade_date=day, open=row["open"], high=row["high"],
+            low=row["low"], close=row["close"], volume=row["volume"],
+            amount=row["amount"], turnover_rate=None, adjust="raw", source=row["source"],
+        )
+        bar.validate()
+        bars[day] = bar
+    return bars
+
+
+def test_real_announcement_003011_1000_shares_accrues_600_not_594():
+    parsed = parse_announcement_text(
+        (FIXTURE_DIR / "announcements" / "003011_2023_annual_1220133343.txt").read_text(encoding="utf-8"))
+    action = _action_from_parsed(parsed, "003011.SZ", "1220133343")
+    action.validate()
+    assert action.cash_dividend_per_share_entitlement == pytest.approx(0.60, abs=1e-9)
+    assert action.cash_dividend_per_share_ex_rights == pytest.approx(0.5941625, abs=1e-9)
+
+    # 组合账本：1000 股在 2024-05-31 应计 600.00 元，不是 594.16
+    config = BacktestConfig(initial_cash=Decimal("100000"))
+    portfolio = Portfolio(config)
+    day1 = date(2024, 1, 2)
+    bar = make_bar("003011.SZ", day1, 21.15, 21.50)
+    portfolio.begin_day()
+    assert portfolio.buy("003011.SZ", 1000, day1, bar, Decimal("21.23")) is not None
+    cash_before = portfolio.cash
+    entry = portfolio.apply_actions("003011.SZ", date(2024, 5, 31), [action])
+    assert entry is not None
+    assert entry.cash_delta == Decimal("600.00")
+    assert portfolio.cash == cash_before + Decimal("600.00")
+    assert portfolio.positions["003011.SZ"].shares == 1000
+
+    # qfq 仍只用 ex-rights：003011 2024-01-02 qfq(basis=2026-12-18) = 19.67
+    texts = {
+        year: (FIXTURE_DIR / f"ths_hs_003011_00_{year}.js").read_text(encoding="utf-8")
+        for year in (2023, 2024, 2025, 2026)
+    }
+    raw_bars = []
+    for year in sorted(texts):
+        raw_bars.extend(ths.parse_payload(texts[year], code="003011.SZ", adjust="raw"))
+    raw_bars.sort(key=lambda b: b.trade_date)
+    calendar = TradingCalendar.from_json(FIXTURE_DIR / "calendar_ths_1A0001_2023_2026.json")
+    fixture_actions = actions_from_records(
+        json.loads((FIXTURE_DIR / "corporate_actions_003011_2023_2026.json").read_text(encoding="utf-8"))["events"])
+    qfq = {b.trade_date: b for b in compute_qfq(
+        raw_bars, fixture_actions, basis_date=date(2026, 12, 18), calendar=calendar)}
+    assert qfq[date(2024, 1, 2)].close == 19.67
+
+
+def test_real_announcement_holdings_fixes():
+    def parse_fixture(name):
+        return parse_announcement_text(
+            (FIXTURE_DIR / "announcements" / name).read_text(encoding="utf-8"))
+
+    def apply_to_holding(code: str, shares: int, actions: list[CorporateAction], day: date):
+        config = BacktestConfig(initial_cash=Decimal("100000000"))
+        p = Portfolio(config)
+        buy_day = date(2024, 1, 2)
+        p.begin_day()
+        assert p.buy(code, shares, buy_day, make_bar(code, buy_day, 10.0), Decimal("10.0")) is not None
+        cash_before = p.cash
+        entries = [p.apply_actions(code, day, [action]) for action in actions]
+        return p, cash_before, entries
+
+    # 002225：50,800 股应 3,556.00（0.07/股），不是 3,497.88（0.068856）
+    a = _action_from_parsed(parse_fixture("002225_2023_annual_1220346482.txt"), "002225.SZ", "1220346482")
+    p, cash_before, entries = apply_to_holding("002225.SZ", 50_800, [a], date(2024, 6, 20))
+    assert p.cash - cash_before == Decimal("3556.00")
+
+    # 002560：16,600 股应 1,660.00 现金、23,240 股（不是 23,215 股）
+    # 解析结果同时含现金+转增，分别构造两条事件
+    p2 = Portfolio(BacktestConfig(initial_cash=Decimal("100000000")))
+    buy_day = date(2024, 1, 2)
+    p2.begin_day()
+    assert p2.buy("002560.SZ", 16_600, buy_day, make_bar("002560.SZ", buy_day, 10.0), Decimal("10.0")) is not None
+    cash_before = p2.cash
+    parsed_002560 = parse_fixture("002560_2025_annual_1225274111.txt")
+    cash_action_obj = CorporateAction(
+        code="002560.SZ", ex_date=date(2026, 5, 13), action_type=ACTION_CASH_DIVIDEND,
+        cash_dividend_per_share_ex_rights=parsed_002560["cash_dividend_per_share_ex_rights"],
+        cash_dividend_per_share_entitlement=parsed_002560["cash_dividend_per_share_entitlement"],
+        announcement_id="1225274111", announcement_source="cninfo",
+    )
+    transfer_action_obj = CorporateAction(
+        code="002560.SZ", ex_date=date(2026, 5, 13), action_type=ACTION_TRANSFER_SHARE,
+        share_ratio_ex_rights=parsed_002560["transfer_share_ratio_ex_rights"],
+        share_ratio_entitlement=parsed_002560["transfer_share_ratio_entitlement"],
+        announcement_id="1225274111", announcement_source="cninfo",
+    )
+    entry = p2.apply_actions("002560.SZ", date(2026, 5, 13), [cash_action_obj, transfer_action_obj])
+    assert entry is not None
+    assert entry.cash_delta == Decimal("1660.00")
+    assert p2.cash == cash_before + Decimal("1660.00")
+    assert p2.positions["002560.SZ"].shares == 23_240
+
+    # 688213：2,600 股按本次年度 0.88 入账 = 2,288.00，不是累计口径 2,609.14
+    parsed_688213 = parse_fixture("688213_2025_annual_1225306750.txt")
+    assert parsed_688213["total_cash_dividend"] == pytest.approx(353_557_514.64, abs=1e-6)
+    a = _action_from_parsed(parsed_688213, "688213.SH", "1225306750")
+    p3, cash_before, entries = apply_to_holding("688213.SH", 2_600, [a], date(2026, 5, 21))
+    assert p3.cash - cash_before == Decimal("2288.00")
+
+
+def test_st_effective_dates_002198_and_600287():
+    bars_002198 = _load_bars_fixture("ths_002198_raw_20260427_20260507.json")
+    risk_002198 = {"002198.SZ": ((date(2026, 5, 6), True),)}
+    config = BacktestConfig(initial_cash=Decimal("100000"))
+
+    # 2026-04-28：ST 尚未生效（2026-05-06 起才 5%），按 10%：prev 6.59，limit_down 5.93
+    p = Portfolio(config, risk_status=risk_002198)
+    p.begin_day()
+    assert p.buy("002198.SZ", 1000, date(2026, 4, 27), bars_002198[date(2026, 4, 27)], Decimal("7.15")) is not None
+    p.begin_day()
+    assert p.limit_rate("002198.SZ", date(2026, 4, 28)) == Decimal("0.10")
+    sell = p.sell("002198.SZ", 1000, date(2026, 4, 28), bars_002198[date(2026, 4, 28)], Decimal("6.59"))
+    assert sell is not None  # 开盘 6.17 > 10% 跌停价 5.93，不再错误拒单
+    assert not any(r.reason == "limit_down" for r in p.rejected)
+
+    # 2026-05-06 起 ST 5%：prev 5.84，limit_down 5.55，开盘 5.55 跌停不能卖
+    p2 = Portfolio(config, risk_status=risk_002198)
+    p2.begin_day()
+    assert p2.buy("002198.SZ", 1000, date(2026, 4, 29), bars_002198[date(2026, 4, 29)], Decimal("6.59")) is not None
+    p2.begin_day()
+    assert p2.limit_rate("002198.SZ", date(2026, 5, 6)) == Decimal("0.05")
+    down, up = p2.limit_prices("002198.SZ", Decimal("5.84"), date(2026, 5, 6))
+    assert down == Decimal("5.55")
+    assert up == Decimal("6.13")
+    assert p2.sell("002198.SZ", 1000, date(2026, 5, 6), bars_002198[date(2026, 5, 6)], Decimal("5.84")) is None
+    assert any(r.reason == "limit_down" for r in p2.rejected)
+
+    # 600287：2024-07-09 起 5%，2025-07-16 起恢复 10%
+    risk_600287 = {"600287.SH": ((date(2024, 7, 9), True), (date(2025, 7, 16), False))}
+    p3 = Portfolio(config, risk_status=risk_600287)
+    assert p3.limit_rate("600287.SH", date(2024, 7, 8)) == Decimal("0.10")
+    assert p3.limit_rate("600287.SH", date(2024, 7, 9)) == Decimal("0.05")
+    assert p3.limit_rate("600287.SH", date(2025, 7, 15)) == Decimal("0.05")
+    assert p3.limit_rate("600287.SH", date(2025, 7, 16)) == Decimal("0.10")
+
+    # 不得用 2026 年简称“ST嘉应”倒推历史：无状态表时 2026-04-28 仍 10%
+    p4 = Portfolio(config, names={"002198.SZ": "ST嘉应"})
+    assert p4.limit_rate("002198.SZ", date(2026, 4, 28)) == Decimal("0.10")
+
+
+def test_ex_date_limit_price_uses_ex_rights_reference_002560():
+    bars = _load_bars_fixture("ths_002560_raw_20260511_20260514.json")
+    parsed = parse_announcement_text(
+        (FIXTURE_DIR / "announcements" / "002560_2025_annual_1225274111.txt").read_text(encoding="utf-8"))
+    cash = CorporateAction(
+        code="002560.SZ", ex_date=date(2026, 5, 13), action_type=ACTION_CASH_DIVIDEND,
+        cash_dividend_per_share_ex_rights=parsed["cash_dividend_per_share_ex_rights"],
+        cash_dividend_per_share_entitlement=parsed["cash_dividend_per_share_entitlement"],
+        announcement_id="1225274111", announcement_source="cninfo",
+    )
+    transfer = CorporateAction(
+        code="002560.SZ", ex_date=date(2026, 5, 13), action_type=ACTION_TRANSFER_SHARE,
+        share_ratio_ex_rights=parsed["transfer_share_ratio_ex_rights"],
+        share_ratio_entitlement=parsed["transfer_share_ratio_entitlement"],
+        announcement_id="1225274111", announcement_source="cninfo",
+    )
+    config = BacktestConfig(initial_cash=Decimal("100000"))
+    p = Portfolio(config)
+    p.begin_day()
+    buy_day = date(2026, 5, 12)
+    assert p.buy("002560.SZ", 1000, buy_day, bars[buy_day], Decimal("15.00")) is not None
+    p.update_price("002560.SZ", bars[buy_day].close)
+    prev_close = p.last_price["002560.SZ"]
+    assert prev_close == Decimal("16.50")
+
+    # 除权参考价 = (16.50 - 0.0996374) / (1 + 0.3985499) = 11.7266... -> 11.73
+    from stockpassion.adjust import aggregate_actions, ex_rights_reference_price, round_price
+    event = aggregate_actions([cash, transfer])[0]
+    reference = round_price(ex_rights_reference_price(
+        prev_close,
+        cash_dividend_per_share=event.cash_dividend_per_share,
+        share_ratio=event.share_ratio,
+        rights_price=event.rights_price,
+        rights_ratio=event.rights_ratio,
+    ))
+    assert reference == Decimal("11.73")
+    # 主板 10%：涨停 12.90、跌停 10.56；开盘 12.12 在区间内，卖出可成交
+    down, up = p.limit_prices("002560.SZ", prev_close, date(2026, 5, 13), reference=reference)
+    assert (down, up) == (Decimal("10.56"), Decimal("12.90"))
+    # 旧算法（用前收 16.50 算 10% 跌停 14.85）会把开盘 12.12 误判为跌停
+    old_down, _ = p.limit_prices("002560.SZ", prev_close, date(2026, 5, 13))
+    assert old_down == Decimal("14.85")
+    p.begin_day()
+    sell = p.sell(
+        "002560.SZ", 1000, date(2026, 5, 13), bars[date(2026, 5, 13)], prev_close,
+        limit_reference=reference)
+    assert sell is not None
+    assert sell.open_price == Decimal("12.12")
+    assert not any(r.reason == "limit_down" for r in p.rejected)
+
+
+def test_engine_uses_ex_date_limit_reference_and_no_limit_days():
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(12)]
+    code = "000001.SZ"
+    bars = []
+    for i, day in enumerate(days):
+        if i < 3:
+            price = 10.0
+        else:
+            price = 9.95  # 除权日开盘 9.95
+        bars.append(make_bar(code, day, price))
+    action = CorporateAction(
+        code=code, ex_date=days[3], action_type=ACTION_CASH_DIVIDEND,
+        cash_dividend_per_share_ex_rights=1.0,
+        cash_dividend_per_share_entitlement=1.0,
+        announcement_id="A1", announcement_source="test",
+    )
+    data = make_market([code], {code: bars}, actions={code: [action]}, days=days)
+    config = BacktestConfig(
+        start=days[0], end=days[-1], initial_cash=Decimal("100000"),
+        lookback_days=2, rebalance_every=2, top_n=1,
+    )
+    result = run_engine(data, config)
+    # 信号日 days[2] -> 执行日 days[3] 恰为除权日：前收 10，现金 1 → 除权参考价 9.00，
+    # 10% 涨停 9.90；开盘 9.95 应被拒（旧算法用前收 10*1.1=11 会放行）。
+    assert not any(t.date == days[3] and t.code == code and t.side == "buy"
+                   for t in result.trades)
+    assert any(r.date == days[3] and r.code == code and r.reason == "limit_up"
+               for r in result.rejected)
+    # Portfolio 层同样验证：传 limit_reference=9.00 时开盘 9.95 被拒
+    p = Portfolio(config)
+    p.begin_day()
+    assert p.buy(code, 100, days[0], bars[0], Decimal("10.00")) is not None
+    p.update_price(code, Decimal("10.00"))
+    p.begin_day()
+    assert p.buy(code, 100, days[3], bars[3], Decimal("10.00"), limit_reference=Decimal("9.00")) is None
+    assert any(r.reason == "limit_up" for r in p.rejected)
+
+    # 新股上市前 5 个交易日无涨跌幅限制单列（仅晚上市股票）
+    late = "000002.SZ"
+    late_bars = [make_bar(late, days[i], 10.0 + i) for i in range(3, 12)]
+    data2 = make_market(
+        [code, late], {code: bars, late: late_bars},
+        actions={code: [action], late: []}, days=days,
+    )
+    result2 = run_engine(data2, config)
+    late_no_limit = [item for item in result2.no_limit_days if item.code == late]
+    assert len(late_no_limit) == 5
+    assert [item.date for item in late_no_limit] == days[3:8]
+    assert all(item.reason == "ipo_first_5_days" for item in late_no_limit)
+    # 区间开始前已上市的 code 不应被误标为新股无涨跌幅
+    assert not any(item.code == code for item in result2.no_limit_days)
+
+
+def test_engine_clears_odd_lot_residual_without_rejection():
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(10)]
+    a, b = "000001.SZ", "000002.SZ"
+    bars = {a: [], b: []}
+    for i, day in enumerate(days):
+        # A 先强后弱；B 先弱后强，使第 2 次调仓把 A 换出
+        price_a = 10.0 + 0.5 * i if i < 4 else 8.0 - 0.2 * i
+        price_b = 10.0 if i < 4 else 10.0 + 0.5 * (i - 4)
+        bars[a].append(make_bar(a, day, price_a))
+        bars[b].append(make_bar(b, day, price_b))
+    action = transfer_action(a, days[5], 0.3962569)  # 100 股 -> 139 股零股
+    data = make_market(
+        [a, b], bars, actions={a: [action], b: []}, days=days,
+        coverage={a: "covered", b: "no_event"},
+    )
+    config = BacktestConfig(
+        start=days[0], end=days[-1], initial_cash=Decimal("3000"),
+        lookback_days=2, rebalance_every=2, top_n=1,
+    )
+    result = run_engine(data, config)
+    a_sells = [f for f in result.trades if f.code == a and f.side == "sell"]
+    assert a_sells, "换出时 A 应被卖出"
+    # 卖出数量可为 130 这类零股（清仓一次性申报），且不再出现 odd_lot_only 拒单
+    assert any(f.quantity % 100 != 0 for f in a_sells)
+    assert not any(r.reason == "odd_lot_only" for r in result.rejected)
+    assert not any(p.code == a for p in result.open_positions)
+
+
+def test_parser_and_engine_reject_unverifiable_entitlement():
+    # 缺 entitlement 的动作在模型校验层即被拒绝，不进入回测
+    bad = CorporateAction(
+        code="000001.SZ", ex_date=date(2024, 5, 31), action_type=ACTION_CASH_DIVIDEND,
+        cash_dividend_per_share_ex_rights=0.5941625,
+        cash_dividend_per_share_entitlement=None,
+        announcement_id="X", announcement_source="test",
+    )
+    with pytest.raises(Exception):
+        bad.validate()

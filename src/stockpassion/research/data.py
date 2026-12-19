@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 from stockpassion import db
@@ -36,6 +36,7 @@ class MarketData:
     actions: dict[str, tuple[CorporateAction, ...]]
     calendar: TradingCalendar
     input_digest: str
+    risk_status: dict[str, tuple[tuple[date, bool], ...]] = field(default_factory=dict)
 
 
 def load_universe(conn, *, batch: str = "pilot_50") -> list[CoverageEntry]:
@@ -53,6 +54,7 @@ def _digest_market_data(
     entries: list[CoverageEntry],
     bars: dict[str, dict[date, DailyBar]],
     actions: dict[str, tuple[CorporateAction, ...]],
+    risk_status: dict[str, tuple[tuple[date, bool], ...]],
 ) -> str:
     hasher = hashlib.sha256()
     for entry in entries:
@@ -70,14 +72,20 @@ def _digest_market_data(
         for action in actions[code]:
             line = "|".join(repr(value) for value in (
                 action.code, action.ex_date.isoformat(), action.action_type,
-                action.cash_dividend_per_share, action.share_ratio,
+                action.cash_dividend_per_share_ex_rights,
+                action.cash_dividend_per_share_entitlement,
+                action.share_ratio_ex_rights, action.share_ratio_entitlement,
                 action.rights_price, action.rights_ratio,
                 action.announcement_date.isoformat() if action.announcement_date else None,
                 action.announcement_id, action.announcement_source,
                 action.announcement_url, action.total_shares, action.repurchase_shares,
-                action.dividend_base_shares, action.total_cash_dividend, action.note,
+                action.dividend_base_shares, action.total_cash_dividend,
+                action.total_transfer_shares, action.note,
             ))
             hasher.update(f"ACTION|{line}\n".encode())
+    for code in sorted(risk_status):
+        for effective_date, is_st in risk_status[code]:
+            hasher.update(f"RISK|{code}|{effective_date.isoformat()}|{is_st}\n".encode())
     return hasher.hexdigest()
 
 
@@ -126,7 +134,15 @@ def load_market_data(
             raise ValueError(f"{code} 状态为 no_event 但存在公司行为，台账矛盾")
         actions[code] = tuple(sorted(code_actions, key=lambda a: (a.ex_date, a.action_type)))
 
-    digest = _digest_market_data(entries, bars, actions)
+    risk_entries = db.query_risk_status(conn)
+    risk_status: dict[str, tuple[tuple[date, bool], ...]] = {}
+    by_code: dict[str, list[tuple[date, bool]]] = {}
+    for entry in risk_entries:
+        entry.validate()
+        by_code.setdefault(entry.code, []).append((entry.effective_date, entry.is_st))
+    for code, items in by_code.items():
+        risk_status[code] = tuple(sorted(items))
+    digest = _digest_market_data(entries, bars, actions, risk_status)
     return MarketData(
         codes=tuple(codes),
         coverage=coverage,
@@ -135,4 +151,5 @@ def load_market_data(
         actions=actions,
         calendar=calendar,
         input_digest=digest,
+        risk_status=risk_status,
     )

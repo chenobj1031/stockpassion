@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "note": "真实同花顺 00/0.js raw 日线样本（2026-12-19 抓取，来自研究库）",
+ "bars": [
+  {
+   "code": "002560.SZ",
+   "trade_date": "2026-05-11",
+   "open": 15.66,
+   "high": 15.78,
+   "low": 14.88,
+   "close": 15.0,
+   "volume": 88019515,
+   "amount": 1332425540.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002560.SZ",
+   "trade_date": "2026-05-12",
+   "open": 14.89,
+   "high": 16.5,
+   "low": 14.62,
+   "close": 16.5,
+   "volume": 117011772,
+   "amount": 1871557500.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002560.SZ",
+   "trade_date": "2026-05-13",
+   "open": 12.12,
+   "high": 12.9,
+   "low": 12.07,
+   "close": 12.9,
+   "volume": 188819110,
+   "amount": 2379839700.0,
+   "adjust": "raw",
+   "source": "ths"
+  },
+  {
+   "code": "002560.SZ",
+   "trade_date": "2026-05-14",
+   "open": 12.68,
+   "high": 12.89,
+   "low": 11.61,
+   "close": 11.61,
+   "volume": 182479480,
+   "amount": 2195373600.0,
+   "adjust": "raw",
+   "source": "ths"
+  }
+ ]
+}

@@ -116,6 +116,13 @@ def _rejected_rows(result: BacktestResult) -> list[dict]:
     ]
 
 
+def _no_limit_rows(result: BacktestResult) -> list[dict]:
+    return [
+        {"date": item.date.isoformat(), "code": item.code, "reason": item.reason}
+        for item in result.no_limit_days
+    ]
+
+
 def _open_position_rows(result: BacktestResult) -> list[dict]:
     return [
         {
@@ -154,6 +161,7 @@ def build_report(
     corporate_actions = _corporate_action_rows(result)
     rejected = _rejected_rows(result)
     open_positions = _open_position_rows(result)
+    no_limit_days = _no_limit_rows(result)
     rejected_counts = dict(sorted(Counter(item["reason"] for item in rejected).items()))
 
     digest_payload = {
@@ -171,6 +179,7 @@ def build_report(
         "corporate_actions_applied": corporate_actions,
         "rejected": rejected,
         "open_positions": open_positions,
+        "no_limit_days": no_limit_days,
         "metrics": metrics,
         "yearly": yearly,
         "sample_sizes": sample_sizes,
@@ -203,6 +212,7 @@ def build_report(
         "rebalances": rebalances,
         "corporate_actions_applied": corporate_actions,
         "open_positions": open_positions,
+        "no_limit_days": no_limit_days,
         "trades": trades,
         "daily_nav": daily_nav,
         "display_qfq": display_qfq,
