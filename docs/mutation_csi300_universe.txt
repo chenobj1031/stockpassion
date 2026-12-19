@@ -1,0 +1,32 @@
+# 沪深300 point-in-time 成分表变异验证（2026-12-19，全量测试套件）
+
+## M1 成分调整生效日错后一天
+文件: scripts/build_csi300_universe.py
+结果: exit=1 | 275 passed, 7 errors in 6.30s
+
+## M2 忽略临时调整公告
+文件: scripts/build_csi300_universe.py
+结果: exit=1 | 275 passed, 7 errors in 5.42s
+
+## M3 上市前不出现校验失效
+文件: scripts/build_csi300_universe.py
+结果: exit=1 | 1 failed, 281 passed in 7.48s
+  FAILED tests/test_csi300_universe.py::test_builder_validation_rejects_pre_listing_post_delisting_and_st_overlap - Failed: DID NOT RAISE ValueError
+
+## M4 退市后不出现校验失效
+文件: scripts/build_csi300_universe.py
+结果: exit=1 | 1 failed, 281 passed in 7.54s
+  FAILED tests/test_csi300_universe.py::test_builder_validation_rejects_pre_listing_post_delisting_and_st_overlap - Failed: DID NOT RAISE ValueError
+
+## M5 成分内 ST 重叠校验失效
+文件: scripts/build_csi300_universe.py
+结果: exit=1 | 1 failed, 281 passed in 7.86s
+  FAILED tests/test_csi300_universe.py::test_builder_validation_rejects_pre_listing_post_delisting_and_st_overlap - Failed: DID NOT RAISE ValueError
+
+## M6 ST 生效日失效（未来 ST 提前生效）
+文件: src/stockpassion/research/neutral_universe.py
+结果: exit=1 | 1 failed, 274 passed, 7 errors in 6.77s
+  FAILED tests/test_neutral_universe.py::test_st_effective_dates_not_inferred_from_name - assert not True
+
+## 还原后
+结果: exit=0 | 282 passed in 7.26s
