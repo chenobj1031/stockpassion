@@ -235,6 +235,9 @@ class CoverageEntry:
     batch: str = "none"
     checked_on: date | None = None
     note: str | None = None
+    backtest_eligible: bool = True
+    backtest_exclusion_code: str | None = None
+    backtest_exclusion_reason: str | None = None
 
     def validate(self) -> None:
         if not self.code or not isinstance(self.code, str):

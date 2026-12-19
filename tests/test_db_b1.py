@@ -103,7 +103,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     db.init_db(conn)
 
-    assert db.get_schema_version(conn) == "7"
+    assert db.get_schema_version(conn) == "8"
     tables = {
         row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -125,7 +125,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     # 再跑一次幂等：不再新增、legacy 指纹不变
     db.init_db(conn)
-    assert db.get_schema_version(conn) == "7"
+    assert db.get_schema_version(conn) == "8"
     assert db.count_bars(conn) == 0
     assert db.count_legacy_bars(conn) == 1
     assert db.bars_legacy_digest(conn) == legacy_digest
@@ -288,7 +288,7 @@ def test_v4_to_v5_migration_backfills_ex_rights_not_entitlement(tmp_path):
             "announcement_id, announcement_source) VALUES(?,?,?,?,?,?)",
             ("003011.SZ", "2024-05-31", "cash_dividend", 0.5941625, "1220133343", "cninfo"))
     db.init_db(conn)
-    assert db.get_schema_version(conn) == "7"
+    assert db.get_schema_version(conn) == "8"
     cols = {row[1] for row in conn.execute("PRAGMA table_info(corporate_actions)")}
     assert {
         "cash_dividend_per_share_ex_rights", "cash_dividend_per_share_entitlement",

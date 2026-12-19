@@ -179,7 +179,7 @@ def _extract_candidates(c: str) -> dict[str, list]:
     out: dict[str, list] = {
         "total": [], "rep": [], "base": [], "cash10": [], "cash1": [],
         "cash1_adj": [], "cash1_summary": [],
-        "exr_cash": [], "tr10": [], "tr1": [], "exr_tr": [],
+        "exr_cash": [], "virtual_cash": [], "tr10": [], "tr1": [], "exr_tr": [],
         "total_cash": [], "total_transfer": [],
     }
     # 总股本
@@ -453,6 +453,12 @@ def _extract_candidates(c: str) -> dict[str, list]:
             if div10:
                 value = value / 10
             out["exr_cash"].append((m.start(), value))
+    # 公告明示“虚拟分派的现金红利=...=X（元/股）”：差异化分红 ex-rights 口径
+    for m in re.finditer(
+        r"虚拟分派的现金红利[^。；]{0,260}?[≈=]([0-9]+(?:\.[0-9]+)?)[（(]元/股[）)]",
+        c,
+    ):
+        out["virtual_cash"].append((m.start(), _D(m.group(1))))
     # 名义每 10 股送转
     for pat, kind in (
         (r"每10股转增(?:股本)?(?:股份)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)股", "transfer"),
@@ -914,6 +920,21 @@ def _parse_core(text: str) -> dict:
     C_list = _uniq_pairs(cands["total_cash"])
     E_unique = _select_e_unique(cands, compact, impl_start)
     X_unique = _uniq_pairs(cands["exr_cash"])
+    virtual_cash = _uniq_pairs(cands.get("virtual_cash", []))
+    differential_two = "中小股东" in compact and "大股东" in compact
+    small_rate = large_rate = None
+    if differential_two:
+        m_small = re.search(
+            r"中小股东(?:股)?每股(?:应)?(?:派发)?(?:现金红利|现金分红|现金股利)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+            compact)
+        m_large = re.search(
+            r"大股东(?:股)?每股(?:应)?(?:派发)?(?:现金红利|现金分红|现金股利)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+            compact)
+        if m_small:
+            small_rate = _D(m_small.group(1))
+            E_unique = [(0, small_rate)]
+        if m_large:
+            large_rate = _D(m_large.group(1))
 
     TE_cand_by_kind: dict[str, list[tuple[int, Decimal]]] = {"transfer": [], "bonus": []}
     for pos, kind, v in cands["tr10"]:
@@ -945,10 +966,42 @@ def _parse_core(text: str) -> dict:
     }
 
     # ---------- 现金分红 ----------
-    if E_unique:
-        if len(E_unique) > 1 and ("中小股东" in compact and "大股东" in compact):
+    if differential_two and E_unique:
+        if small_rate is None or large_rate is None or not virtual_cash:
             raise ActionParseError(
-                "差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径")
+                "差异化分红：缺少中小股东/大股东每股现金红利或公告虚拟分派现金红利")
+        m_small_total = re.search(
+            r"中小股东[^。；]{0,140}?合计派发现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)元",
+            compact)
+        m_large_total = re.search(
+            r"大股东[^。；]{0,140}?合计派发现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)元",
+            compact)
+        if not (m_small_total and m_large_total):
+            raise ActionParseError("差异化分红：缺少中小股东/大股东合计派发现金红利")
+        small_total = _D(m_small_total.group(1))
+        large_total = _D(m_large_total.group(1))
+        total_two = small_total + large_total
+        explicit = [C for _, C in C_list if abs(C - total_two) <= Decimal("0.02")]
+        chosen_C = explicit[-1] if explicit else total_two
+        C_source = "announcement_small_plus_large" if explicit else "computed_small_plus_large"
+        chosen_E = small_rate
+        chosen_X = virtual_cash[-1][1]
+        X_source = "announcement_virtual_distribution"
+        result.update({
+            "cash_dividend_per_share_ex_rights": float(chosen_X),
+            "cash_dividend_per_share_entitlement": float(chosen_E),
+            "total_cash_dividend": float(chosen_C),
+        })
+        result["sources"].update({
+            "cash_entitlement": "announcement_small_shareholder_per_share",
+            "cash_total": C_source,
+            "cash_ex_rights": X_source,
+        })
+        result["notes"].append(
+            f"差异化分红：ex-rights 用公告虚拟分派 {chosen_X}，entitlement 用中小股东每股 {chosen_E}"
+            f"（大股东 {large_rate}）；现金入账按中小股东每股，不用加权平均")
+        E_unique = []
+    if E_unique:
         chosen_E = chosen_C = None
         C_source = None
         if B and C_list:
@@ -1053,6 +1106,11 @@ def _parse_core(text: str) -> dict:
             else:
                 chosen_X = chosen_E
                 X_source = "same_as_entitlement_no_repurchase_disclosed"
+        if virtual_cash:
+            chosen_X = virtual_cash[-1][1]
+            X_source = "announcement_virtual_distribution"
+            result["notes"].append(
+                f"差异化分红：ex-rights 用公告虚拟分派 {chosen_X}（entitlement {chosen_E}）")
         if chosen_X is None:
             raise ActionParseError("现金分红无法确定除权口径每股现金红利")
         result.update({

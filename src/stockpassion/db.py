@@ -29,7 +29,7 @@ from stockpassion.models import (
     RiskStatusEntry,
 )
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -141,7 +141,10 @@ CREATE TABLE IF NOT EXISTS corporate_action_coverage (
     batch      TEXT NOT NULL DEFAULT 'none' CHECK (
         batch IN ('pilot_50', 'csi300', 'csi500', 'full_market', 'none')),
     checked_on TEXT,
-    note       TEXT
+    note       TEXT,
+    backtest_eligible INTEGER NOT NULL DEFAULT 1 CHECK (backtest_eligible IN (0, 1)),
+    backtest_exclusion_code TEXT,
+    backtest_exclusion_reason TEXT
 )
 """
 
@@ -161,7 +164,10 @@ _LEGACY_COLUMNS = (
     "legacy_reason",
 )
 
-_COVERAGE_COLUMNS = ("code", "status", "batch", "checked_on", "note")
+_COVERAGE_COLUMNS = (
+    "code", "status", "batch", "checked_on", "note",
+    "backtest_eligible", "backtest_exclusion_code", "backtest_exclusion_reason",
+)
 
 # v4 新增（只做加法）：
 # ingest_state 记录每只票 raw 已检查到哪个目标交易日（空数据/停牌也记）；
@@ -376,6 +382,7 @@ def init_db(conn: sqlite3.Connection) -> None:
     migrate_legacy_bars(conn)
     migrate_v5_columns(conn)
     migrate_v7_columns(conn)
+    migrate_v8_columns(conn)
 
 
 def get_schema_version(conn: sqlite3.Connection) -> str | None:
@@ -566,6 +573,20 @@ def migrate_v7_columns(conn: sqlite3.Connection) -> None:
             conn.execute("ALTER TABLE stock_life ADD COLUMN eligibility_reason TEXT")
         if action_columns and "record_date" not in action_columns:
             conn.execute("ALTER TABLE corporate_actions ADD COLUMN record_date TEXT")
+
+
+def migrate_v8_columns(conn: sqlite3.Connection) -> None:
+    """v7 -> v8 只做加法：覆盖台账补回测域标记与排除原因（不回填历史、不重建表）。"""
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(corporate_action_coverage)")}
+    additions = (
+        ("backtest_eligible", "INTEGER NOT NULL DEFAULT 1"),
+        ("backtest_exclusion_code", "TEXT"),
+        ("backtest_exclusion_reason", "TEXT"),
+    )
+    with conn:
+        for name, ddl_type in additions:
+            if columns and name not in columns:
+                conn.execute(f"ALTER TABLE corporate_action_coverage ADD COLUMN {name} {ddl_type}")
 
 
 def upsert_corporate_actions(
@@ -970,6 +991,9 @@ def upsert_coverage(conn: sqlite3.Connection, entries: Iterable[CoverageEntry]) 
                 entry.batch,
                 entry.checked_on.isoformat() if entry.checked_on else None,
                 entry.note,
+                1 if entry.backtest_eligible else 0,
+                entry.backtest_exclusion_code,
+                entry.backtest_exclusion_reason,
             )
         )
     if not rows:
@@ -1033,6 +1057,9 @@ def query_coverage(
             checked_on=(
                 date.fromisoformat(row["checked_on"]) if row["checked_on"] else None),
             note=row["note"],
+            backtest_eligible=bool(row["backtest_eligible"]),
+            backtest_exclusion_code=row["backtest_exclusion_code"],
+            backtest_exclusion_reason=row["backtest_exclusion_reason"],
         )
         for row in conn.execute(sql, params)
     ]

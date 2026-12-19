@@ -42,6 +42,7 @@ DEFAULT_ACTIONS_JSON = ROOT / "pilot" / "csi300_actions_20261218.json"
 DEFAULT_SEARCH_JSON = ROOT / "pilot" / "csi300_action_search_log_20261218.json"
 DEFAULT_SAMPLE_JSON = ROOT / "pilot" / "csi300_actions_sample_20261218.json"
 DEFAULT_REVIEW_JSON = ROOT / "pilot" / "csi300_actions_review_20261219.json"
+DEFAULT_BACKTEST_DOMAIN_JSON = ROOT / "pilot" / "csi300_backtest_domain_20261219.json"
 ANN_DIR = Path("/tmp/csi300_ann_txt")
 DATE_FROM = date(2023, 1, 3)
 DATE_TO = date(2026, 12, 18)
@@ -68,6 +69,44 @@ QFQ_EXCLUSIONS = {
     "600027.SH": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露",
     "601916.SH": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露",
 }
+BACKTEST_EXCLUSION_DELISTED = "excluded_delisted_missing_history"
+BACKTEST_EXCLUSION_SUSPENSION = "excluded_suspension_no_prev_close"
+
+
+def _build_backtest_domain(codes: list[str], delisted: set[str]) -> tuple[list[dict], dict]:
+    """冻结回测域：412 非退市 - 2 停牌排除 = 410；3 只退市另列；总计 415。"""
+    rows = []
+    for code in sorted(codes):
+        if code in delisted:
+            rows.append({
+                "code": code, "backtest_eligible": False,
+                "exclusion_code": BACKTEST_EXCLUSION_DELISTED,
+                "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露",
+            })
+        elif code in QFQ_EXCLUSIONS:
+            rows.append({
+                "code": code, "backtest_eligible": False,
+                "exclusion_code": BACKTEST_EXCLUSION_SUSPENSION,
+                "reason": QFQ_EXCLUSIONS[code],
+            })
+        else:
+            rows.append({
+                "code": code, "backtest_eligible": True,
+                "exclusion_code": None, "reason": None,
+            })
+    non_delisted = len(codes) - len(delisted)
+    eligible = sum(1 for r in rows if r["backtest_eligible"])
+    excluded = [r for r in rows if not r["backtest_eligible"]]
+    summary = {
+        "total": len(codes),
+        "non_delisted": non_delisted,
+        "eligible": eligible,
+        "excluded": len(excluded),
+        "eligible_rate_non_delisted": round(eligible / non_delisted, 6) if non_delisted else None,
+        "eligible_rate_pct": f"{eligible / non_delisted * 100:.2f}%" if non_delisted else None,
+        "excluded_codes": excluded,
+    }
+    return rows, summary
 
 
 def _seed_previous_results(
@@ -99,17 +138,18 @@ def _apply_exactification(
     active_events: list[dict], prev_payload: dict | None, prev_covered_codes: set[str]
 ) -> dict:
     """49 条回购同值按 总额÷总股本 精确化；新增 covered 现金事件同样精确化。"""
+    prev_stats = prev_payload.get("same_value_review") if prev_payload else None
     stats = {
-        "same_value_total": 0,
-        "same_value_exactified": 0,
-        "same_value_kept_rounded": 0,
-        "same_value_value_changed": 0,
-        "new_covered_cash_events": 0,
-        "new_covered_exactified": 0,
-        "new_covered_transfer_exactified": 0,
+        "same_value_total": int(prev_stats.get("same_value_total", 0)) if prev_stats else 0,
+        "same_value_exactified": int(prev_stats.get("same_value_exactified", 0)) if prev_stats else 0,
+        "same_value_kept_rounded": int(prev_stats.get("same_value_kept_rounded", 0)) if prev_stats else 0,
+        "same_value_value_changed": int(prev_stats.get("same_value_value_changed", 0)) if prev_stats else 0,
+        "new_covered_cash_events": int(prev_stats.get("new_covered_cash_events", 0)) if prev_stats else 0,
+        "new_covered_exactified": int(prev_stats.get("new_covered_exactified", 0)) if prev_stats else 0,
+        "new_covered_transfer_exactified": int(prev_stats.get("new_covered_transfer_exactified", 0)) if prev_stats else 0,
     }
     same_keys: set[tuple[str, str, str]] = set()
-    if prev_payload:
+    if prev_payload and not prev_stats:
         for ev in prev_payload.get("events", []):
             if ev["action_type"] != "cash_dividend":
                 continue
@@ -118,7 +158,7 @@ def _apply_exactification(
                     and abs(ev["cash_dividend_per_share_ex_rights"]
                             - ev["cash_dividend_per_share_entitlement"]) <= 1e-12):
                 same_keys.add((ev["code"], ev["ex_date"], ev["action_type"]))
-    stats["same_value_total"] = len(same_keys)
+        stats["same_value_total"] = len(same_keys)
     for ev in active_events:
         if ev["action_type"] in ("transfer_share", "bonus_share"):
             if prev_payload and ev["code"] not in prev_covered_codes:
@@ -140,6 +180,9 @@ def _apply_exactification(
         is_new = bool(prev_payload) and ev["code"] not in prev_covered_codes
         if is_new:
             stats["new_covered_cash_events"] += 1
+        # 600989 等差异化分红：ex-rights 固定用公告虚拟分派，不做“总额÷总股本”精确化覆盖
+        if ev.get("verification", {}).get("sources", {}).get("cash_ex_rights") == "announcement_virtual_distribution":
+            continue
         if not is_same and not is_new:
             continue
         C = ev.get("total_cash_dividend")
@@ -479,6 +522,7 @@ def main() -> int:
     parser.add_argument("--search-json", type=Path, default=DEFAULT_SEARCH_JSON)
     parser.add_argument("--sample-json", type=Path, default=DEFAULT_SAMPLE_JSON)
     parser.add_argument("--review-json", type=Path, default=DEFAULT_REVIEW_JSON)
+    parser.add_argument("--backtest-domain-json", type=Path, default=DEFAULT_BACKTEST_DOMAIN_JSON)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
@@ -562,6 +606,8 @@ def main() -> int:
     # 汇总状态
     active = [c for c in codes if c not in delisted]
     status_by_code = {c: results[c]["status"] for c in codes}
+    domain_rows, domain_summary = _build_backtest_domain(codes, delisted)
+    domain_by_code = {r["code"]: r for r in domain_rows}
     coverage_rows = []
     search_rows = []
     active_events = []
@@ -573,8 +619,12 @@ def main() -> int:
         note = res["note"]
         if code in QFQ_EXCLUSIONS and status == "covered":
             note = f"{note}；{QFQ_EXCLUSIONS[code]}"
+        dom = domain_by_code[code]
         coverage_rows.append(CoverageEntry(
-            code=code, status=status, batch="csi300", checked_on=date(2026, 12, 19), note=note))
+            code=code, status=status, batch="csi300", checked_on=date(2026, 12, 19), note=note,
+            backtest_eligible=dom["backtest_eligible"],
+            backtest_exclusion_code=dom["exclusion_code"],
+            backtest_exclusion_reason=dom["reason"]))
         log = dict(res["search_log"])
         log["status"] = status
         log["note"] = note
@@ -667,8 +717,10 @@ def main() -> int:
         "delisted": sorted(delisted),
         "same_value_review": exact_stats,
         "qfq_excluded_codes": [
-            {"code": code, "reason": reason} for code, reason in sorted(QFQ_EXCLUSIONS.items())
+            {"code": code, "exclusion_code": BACKTEST_EXCLUSION_SUSPENSION, "reason": reason}
+            for code, reason in sorted(QFQ_EXCLUSIONS.items())
         ],
+        "backtest_domain": domain_summary,
         "coverage_before": prev_payload.get("coverage") if prev_payload else None,
         "coverage_after": counts,
         "newly_covered_codes": sorted(
@@ -680,6 +732,10 @@ def main() -> int:
         ),
     }
     args.actions_json.write_text(json.dumps(actions_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.backtest_domain_json.parent.mkdir(parents=True, exist_ok=True)
+    args.backtest_domain_json.write_text(json.dumps({
+        "version": 1, "batch": "csi300", "summary": domain_summary, "rows": domain_rows,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     args.search_json.write_text(json.dumps({
         "version": 1, "batch": "csi300", "keywords": list(KEYWORDS),
         "date_range": DATE_RANGE, "rows": sorted(search_rows, key=lambda x: x["code"]),
@@ -710,13 +766,21 @@ def main() -> int:
             "qfq_missing_eligible_codes": sorted(
                 eligible_codes - qfq_codes - set(QFQ_EXCLUSIONS)),
             "qfq_excluded_codes": [
-                {"code": code, "reason": reason} for code, reason in sorted(QFQ_EXCLUSIONS.items())
+                {"code": code, "exclusion_code": BACKTEST_EXCLUSION_SUSPENSION, "reason": reason}
+                for code, reason in sorted(QFQ_EXCLUSIONS.items())
             ],
             "qfq_rows_600027": conn.execute(
                 "SELECT COUNT(*) FROM bars_qfq WHERE code='600027.SH'"
             ).fetchone()[0],
+            "qfq_rows_601916": conn.execute(
+                "SELECT COUNT(*) FROM bars_qfq WHERE code='601916.SH'"
+            ).fetchone()[0],
             "qfq_summary": {k: v for k, v in qfq_summary.items() if not isinstance(v, list)},
+            "backtest_eligible_count": domain_summary["eligible"],
+            "backtest_excluded_count": domain_summary["excluded"],
+            "backtest_eligible_rate_pct": domain_summary["eligible_rate_pct"],
         },
+        "backtest_domain": domain_summary,
         "coverage_before": prev_payload.get("coverage") if prev_payload else None,
         "coverage_after": counts,
         "newly_covered_codes": sorted(
@@ -742,7 +806,11 @@ def main() -> int:
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    review = _build_review(prev_payload, results, active_events, completeness_events, delisted)
+    existing_review = None
+    if args.review_json.exists():
+        existing_review = json.loads(args.review_json.read_text(encoding="utf-8"))
+    review = _build_review(
+        prev_payload, results, active_events, completeness_events, delisted, existing_review)
     if review is not None:
         args.review_json.parent.mkdir(parents=True, exist_ok=True)
         args.review_json.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -794,6 +862,7 @@ def _review_event_fields(ev: dict) -> dict:
 def _build_review(
     prev_payload: dict | None, results: dict, active_events: list[dict],
     completeness_events: list[dict], delisted: set[str],
+    existing_review: dict | None = None,
 ) -> dict | None:
     """逐只、逐份公告列出 61 只复核前 unverifiable 的复核结论与修正后字段。"""
     if not prev_payload:
@@ -865,6 +934,17 @@ def _build_review(
             "final_events": [_review_event_fields(e) for e in sorted(
                 final_by_code.get(code, []), key=lambda x: (x["ex_date"], x["action_type"]))],
         })
+    if existing_review:
+        merged = {s["code"]: s for s in existing_review.get("stocks", [])}
+        for s in stocks:
+            merged[s["code"]] = s
+        stocks = [merged[c] for c in sorted(merged)]
+        baseline_failed = existing_review.get(
+            "baseline_failed_announcements", announcement_rows)
+        preferred_ignored = existing_review.get(
+            "preferred_share_announcements_ignored", preferred_ignored)
+    else:
+        baseline_failed = announcement_rows
     newly = [s["code"] for s in stocks if s["status_after"] == "covered"]
     remaining = [s["code"] for s in stocks if s["status_after"] == "unverifiable"]
     return {
@@ -874,7 +954,7 @@ def _build_review(
         "newly_covered": len(newly),
         "remaining_unverifiable": len(remaining),
         "remaining_unverifiable_codes": remaining,
-        "baseline_failed_announcements": announcement_rows,
+        "baseline_failed_announcements": baseline_failed,
         "preferred_share_announcements_ignored": preferred_ignored,
         "stocks": stocks,
     }
