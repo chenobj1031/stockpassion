@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_DOWN, ROUND_FLOOR, Decimal
 
 from stockpassion.adjust import (
     aggregate_actions,
@@ -26,6 +26,8 @@ from stockpassion.models import ADJUST_FORWARD, CorporateAction
 from .config import BacktestConfig
 from .data import MarketData
 from .portfolio import (
+    STAR_MIN_BUY,
+    STAR_PREFIXES,
     CorporateActionEntry,
     DailySnapshot,
     Fill,
@@ -119,12 +121,14 @@ def select_targets(
     *,
     signal_mode: str = "raw",
     factors_by_code: dict[str, tuple[tuple[date, Decimal], ...]] | None = None,
+    universe: set[str] | frozenset[str] | None = None,
 ) -> tuple[tuple[str, ...], tuple[tuple[str, Decimal], ...]]:
     """在信号日收盘后按 20 日涨跌幅选前 N（并列按代码升序）。
 
     signal_mode='raw'：用 raw 收盘价（现基线）；
     signal_mode='qfq_pit'：每个信号日 t 用 basis_date=t 的 point-in-time qfq
-    （只含 ex_date ≤ t 的事件），执行仍用 raw。
+    （只含 ex_date ≤ t 的事件），执行仍用 raw；
+    universe 非空时只在当日 point-in-time 成分（且属于回测域）内排名。
     """
     if signal_index < config.lookback_days:
         raise ValueError(f"信号日索引 {signal_index} 不足回看窗口 {config.lookback_days}")
@@ -134,6 +138,8 @@ def select_targets(
     lookback_day = days[signal_index - config.lookback_days]
     scored: list[tuple[Decimal, str]] = []
     for code in data.codes:
+        if universe is not None and code not in universe:
+            continue
         code_bars = data.bars[code]
         bar_t = code_bars.get(signal_day)
         bar_l = code_bars.get(lookback_day)
@@ -262,13 +268,19 @@ def run_engine(
     config: BacktestConfig,
     *,
     signal_mode: str = "raw",
+    membership: dict[date, tuple[str, ...]] | None = None,
 ) -> BacktestResult:
     """按固定基线规则跑完整回测；signal_mode='qfq_pit' 仅改变信号口径。
 
     执行、成本、涨跌停、公司行为入账、估值始终使用 raw 与 entitlement，不读取 bars_qfq。
+    membership 非空时，每个信号日只在该日 point-in-time 成分（且属于 data.codes）内选股。
     """
     if signal_mode not in ("raw", "qfq_pit"):
         raise ValueError(f"未知信号模式: {signal_mode!r}")
+    effective_membership = (
+        membership if membership is not None
+        else (data.membership_eligible or None)
+    )
     days = data.calendar.trading_days(config.start, config.end)
     if len(days) < config.lookback_days + 2:
         raise ValueError(
@@ -327,14 +339,237 @@ def run_engine(
 
         # 收盘后：信号日生成下一交易日目标
         if index in signal_indices:
+            universe = (
+                set(effective_membership[day]) if effective_membership else None
+            )
             targets, returns = select_targets(
                 data, days, index, config, signal_mode=signal_mode,
-                factors_by_code=factors_by_code)
+                factors_by_code=factors_by_code, universe=universe)
             rebalances.append(RebalanceRecord(
                 signal_date=day,
                 exec_date=days[index + 1],
                 targets=targets,
                 returns=returns,
+            ))
+            pending_targets = targets
+
+    return BacktestResult(
+        config=config,
+        codes=data.codes,
+        coverage=dict(data.coverage),
+        trading_days=days,
+        trades=tuple(portfolio.fills),
+        daily=tuple(daily),
+        corporate_actions=tuple(portfolio.action_entries),
+        rejected=tuple(portfolio.rejected),
+        rebalances=tuple(rebalances),
+        open_positions=tuple(portfolio.open_positions()),
+        no_limit_days=tuple(no_limit_records),
+        input_digest=data.input_digest,
+    )
+
+
+def _target_shares(code: str, raw_qty: int, lot_size: int) -> int:
+    """按板块规则把目标股数向下取整为可申报数量（与 Portfolio 约束一致）。"""
+    if raw_qty <= 0:
+        return 0
+    if code[:3] in STAR_PREFIXES:
+        return raw_qty if raw_qty >= STAR_MIN_BUY else 0
+    return (raw_qty // lot_size) * lot_size
+
+
+def _sellable_excess(code: str, excess: int, total_shares: int, lot_size: int) -> int:
+    """可申报的减仓数量：整手/科创板规则；不足一手且非清仓则不减。"""
+    if excess <= 0:
+        return 0
+    if excess >= total_shares:
+        return total_shares
+    if code[:3] in STAR_PREFIXES:
+        return excess if excess >= STAR_MIN_BUY else 0
+    return (excess // lot_size) * lot_size
+
+
+def _execute_equal_weight_rebalance(
+    portfolio: Portfolio,
+    data: MarketData,
+    day: date,
+    targets: tuple[str, ...],
+    config: BacktestConfig,
+    actions_today: dict[str, list[CorporateAction]],
+    no_limit_codes: set[str],
+) -> None:
+    """等权定期再平衡：先卖后买，按开盘价把每个成分调整到总权益/N。"""
+    target_set = set(targets)
+    if not targets:
+        return
+
+    def limit_context(code: str) -> tuple[Decimal | None, bool]:
+        exempt = code in no_limit_codes
+        if exempt:
+            return None, True
+        prev_close = portfolio.last_price.get(code)
+        reference = _ex_date_reference(
+            code, day, prev_close, actions_today.get(code, []))
+        return reference, False
+
+    # 1) 卖出已不在当日成分内的持仓（先卖，释放现金）
+    for code in sorted(list(portfolio.positions)):
+        if code in target_set:
+            continue
+        position = portfolio.positions[code]
+        bar = data.bars[code].get(day)
+        if bar is None:
+            portfolio.reject(day, code, "sell", "suspension", position.shares,
+                             "执行日无日线（停牌/退市），无法卖出")
+            continue
+        sellable = position.shares - position.bought_today
+        if sellable <= 0:
+            portfolio.reject(day, code, "sell", "t_plus_one", position.shares,
+                             "可卖数量为 0（T+1 或当日买入）")
+            continue
+        prev_close = portfolio.last_price.get(code)
+        reference, exempt = limit_context(code)
+        portfolio.sell(
+            code, sellable, day, bar, prev_close, reason="equal_weight_sell",
+            limit_reference=reference, limit_exempt=exempt)
+
+    # 2) 计算调仓时点总权益与每只目标金额（用开盘价；停牌用最后已知价）
+    equity = portfolio.cash
+    for code, position in portfolio.positions.items():
+        bar = data.bars[code].get(day)
+        if bar is not None:
+            price = Decimal(str(bar.open))
+        else:
+            price = portfolio.last_price.get(code)
+        if price is None:
+            portfolio.reject(day, code, "sell", "no_prev_close", position.shares,
+                             "调仓时缺少价格，无法估值")
+            continue
+        equity += Decimal(position.shares) * price
+    target_value = (equity / Decimal(len(targets))).quantize(
+        Decimal("0.01"), rounding=ROUND_DOWN)
+    if target_value <= 0:
+        return
+
+    desired: dict[str, int] = {}
+    for code in targets:
+        bar = data.bars[code].get(day)
+        if bar is None:
+            continue
+        price = Decimal(str(bar.open))
+        if price <= 0:
+            continue
+        raw_qty = int((target_value / price).to_integral_value(rounding=ROUND_FLOOR))
+        desired[code] = _target_shares(code, raw_qty, config.lot_size)
+
+    # 3) 对超配的成分先减仓
+    for code in sorted(list(portfolio.positions)):
+        if code not in target_set:
+            continue
+        position = portfolio.positions[code]
+        bar = data.bars[code].get(day)
+        if bar is None:
+            continue
+        want = desired.get(code, 0)
+        if position.shares <= want:
+            continue
+        qty = _sellable_excess(
+            code, position.shares - want, position.shares, config.lot_size)
+        if qty <= 0:
+            continue
+        prev_close = portfolio.last_price.get(code)
+        reference, exempt = limit_context(code)
+        portfolio.sell(
+            code, qty, day, bar, prev_close, reason="equal_weight_trim",
+            limit_reference=reference, limit_exempt=exempt)
+
+    # 4) 用可用现金补足低配/新进成分
+    for code in targets:
+        bar = data.bars[code].get(day)
+        if bar is None:
+            continue
+        want = desired.get(code, 0)
+        current = portfolio.positions[code].shares if code in portfolio.positions else 0
+        if current >= want:
+            continue
+        current_value = Decimal(current) * Decimal(str(bar.open))
+        budget = target_value - current_value
+        if budget <= 0:
+            continue
+        prev_close = portfolio.last_price.get(code)
+        reference, exempt = limit_context(code)
+        portfolio.buy_max(
+            code, budget, day, bar, prev_close, reason="equal_weight_buy",
+            limit_reference=reference, limit_exempt=exempt)
+
+
+def run_equal_weight_rebalance(
+    data: MarketData,
+    config: BacktestConfig,
+    *,
+    membership: dict[date, tuple[str, ...]] | None = None,
+) -> BacktestResult:
+    """CSI300 等权基准：每个调仓信号日收盘取当日 point-in-time 成分，
+    下一交易日开盘按总权益/N 再平衡（先卖后买，同一成本与 A 股约束）。
+
+    首个信号日为窗口首日收盘（执行在次日开盘），此后每 rebalance_every 个交易日一次。
+    """
+    effective_membership = (
+        membership if membership is not None
+        else (data.membership_eligible or None)
+    )
+    if not effective_membership:
+        raise ValueError("等权基准缺少 point-in-time 成分表")
+    days = data.calendar.trading_days(config.start, config.end)
+    if len(days) < 2:
+        raise ValueError("交易日数不足")
+
+    actions_by_date: dict[date, dict[str, list[CorporateAction]]] = {}
+    for code in data.codes:
+        for action in data.actions.get(code, ()):
+            actions_by_date.setdefault(action.ex_date, {}).setdefault(code, []).append(action)
+
+    first_bar_date = {code: min(data.bars[code]) for code in data.codes if data.bars[code]}
+    no_limit_lookup: dict[date, set[str]] = {}
+    no_limit_records: list[NoLimitRecord] = []
+    day_set = set(days)
+    for code, first_day in first_bar_date.items():
+        if first_day <= config.start:
+            continue
+        for day in data.calendar.trading_days(first_day, days[-1])[:IPO_NO_LIMIT_DAYS]:
+            if day in day_set:
+                no_limit_lookup.setdefault(day, set()).add(code)
+                no_limit_records.append(NoLimitRecord(day, code, "ipo_first_5_days"))
+    no_limit_records.sort(key=lambda item: (item.date, item.code))
+
+    portfolio = Portfolio(config, data.names, risk_status=data.risk_status)
+    daily: list[DailySnapshot] = []
+    rebalances: list[RebalanceRecord] = []
+    signal_indices = set(range(0, len(days) - 1, config.rebalance_every))
+    pending_targets: tuple[str, ...] | None = None
+
+    for index, day in enumerate(days):
+        portfolio.begin_day()
+        actions_today = actions_by_date.get(day, {})
+        for code in sorted(actions_today):
+            portfolio.apply_actions(code, day, actions_today[code])
+        if pending_targets is not None:
+            _execute_equal_weight_rebalance(
+                portfolio, data, day, pending_targets, config,
+                actions_today, no_limit_lookup.get(day, set()))
+            pending_targets = None
+        for code in data.codes:
+            bar = data.bars[code].get(day)
+            if bar is not None:
+                portfolio.update_price(code, bar.close)
+        daily.append(portfolio.snapshot(day))
+        if index in signal_indices:
+            targets = tuple(sorted(effective_membership.get(day, ())))
+            rebalances.append(RebalanceRecord(
+                signal_date=day,
+                exec_date=days[index + 1],
+                targets=targets,
+                returns=(),
             ))
             pending_targets = targets
 

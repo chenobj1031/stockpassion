@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 from datetime import date
+from decimal import Decimal
 
 from stockpassion import db
 from stockpassion.calendar import TradingCalendar
@@ -37,6 +38,11 @@ class MarketData:
     calendar: TradingCalendar
     input_digest: str
     risk_status: dict[str, tuple[tuple[date, bool], ...]] = field(default_factory=dict)
+    # 仅 CSI300 point-in-time 使用：每日 300 只原始成分与 410 只回测域交集
+    membership: dict[date, tuple[str, ...]] = field(default_factory=dict)
+    membership_eligible: dict[date, tuple[str, ...]] = field(default_factory=dict)
+    index_closes: dict[date, Decimal] = field(default_factory=dict)
+    metadata: dict = field(default_factory=dict)
 
 
 def load_universe(conn, *, batch: str = "pilot_50") -> list[CoverageEntry]:
