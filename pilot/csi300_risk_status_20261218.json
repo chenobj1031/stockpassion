@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "window": [
+    "2023-01-03",
+    "2026-12-18"
+  ],
+  "method": "对沪深300并集 415 只逐只检索巨潮资讯网关键词“风险警示”（2022-01-01~2026-12-18，覆盖窗口前状态），解析实施/撤销公告的生效日；不使用当前简称倒推。另保留 600287/600337/002198 作为 ST 抽样核对样本（非沪深300成分）。",
+  "coverage": {
+    "union_queried": 415,
+    "stocks_with_hits": 6,
+    "stocks_without_hits": 409,
+    "hit_announcements": 41,
+    "relevant_status_announcements_parsed": 12,
+    "status_entries_union": 8,
+    "reference_entries": 4,
+    "unverifiable": 0,
+    "note": "415 只并集中无任何股票在属于沪深300成分期间处于 ST 状态，因此 2023-2026 沪深300 每月风险警示剔除事件为 0 条（反推逐日 300 一致）。"
+  },
+  "entries": [
+    {
+      "code": "000877.SZ",
+      "effective_date": "2026-12-04",
+      "is_st": true,
+      "label": "ST天山",
+      "reason": "其他风险警示（收到行政处罚事先告知书）",
+      "announcement_id": "1225705092",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-12-03/1225705092.PDF",
+      "note": "公告明确实施后日涨跌幅限制不变，仍为10%；非沪深300成分（2024-06-17调出）"
+    },
+    {
+      "code": "002198.SZ",
+      "effective_date": "2026-05-06",
+      "is_st": true,
+      "label": "ST嘉应",
+      "reason": "其他风险警示（2025年度内部控制审计报告被出具否定意见）；日涨跌幅限制由 10% 变为 5%",
+      "announcement_id": "1225265919",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225265919.PDF",
+      "note": "2026-04-30 停牌一天，2026-05-06 起实施其他风险警示；2026-04-28 仍按 10%；非沪深300成分，保留为ST抽样核对样本"
+    },
+    {
+      "code": "002602.SZ",
+      "effective_date": "2024-11-08",
+      "is_st": true,
+      "label": "ST华通",
+      "reason": "其他风险警示（年度报告虚假记载行政处罚）",
+      "announcement_id": "1221641951",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-11-07/1221641951.PDF",
+      "note": "ST 区间 2024-11-08~2025-11-11 不在沪深300成分内（2023-06-12调出、2026-06-15调入），期间涨跌幅5%"
+    },
+    {
+      "code": "002602.SZ",
+      "effective_date": "2025-11-12",
+      "is_st": false,
+      "label": "世纪华通",
+      "reason": "撤销其他风险警示（5%→10%）",
+      "announcement_id": "1224797176",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-11-11/1224797176.PDF",
+      "note": "非成分期间；2026-06-15重新调入时已恢复正常10%"
+    },
+    {
+      "code": "600221.SH",
+      "effective_date": "2022-09-30",
+      "is_st": false,
+      "label": "海航控股",
+      "reason": "撤销其他风险警示（5%→10%）",
+      "announcement_id": "1214703805",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2022-09-29/1214703805.PDF",
+      "note": "2023-01-03 前已恢复正常；2026-06-15调入沪深300"
+    },
+    {
+      "code": "600287.SH",
+      "effective_date": "2024-07-09",
+      "is_st": true,
+      "label": "ST舜天",
+      "reason": "其他风险警示（收到行政处罚决定书）；日涨跌幅限制 5%",
+      "announcement_id": "1220540316",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-07-06/1220540316.PDF",
+      "note": "2024-07-08 停牌一天，2024-07-09 起实施其他风险警示；非沪深300成分，保留为ST抽样核对样本"
+    },
+    {
+      "code": "600287.SH",
+      "effective_date": "2025-07-16",
+      "is_st": false,
+      "label": "江苏舜天",
+      "reason": "撤销其他风险警示；日涨跌幅限制由 5% 恢复为 10%",
+      "announcement_id": "1224164831",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-07-15/1224164831.PDF",
+      "note": "2025-07-15 停牌一天，2025-07-16 起撤销其他风险警示；非沪深300成分，保留为ST抽样核对样本"
+    },
+    {
+      "code": "600337.SH",
+      "effective_date": "2026-05-06",
+      "is_st": true,
+      "label": "ST美克",
+      "reason": "其他风险警示（连续三年扣非净利润为负且持续经营存在不确定性）；日涨跌幅限制 5%",
+      "announcement_id": "1225266726",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225266726.PDF",
+      "note": "2026-04-30 停牌一天，2026-05-06 起实施风险警示；非沪深300成分，保留为ST抽样核对样本"
+    },
+    {
+      "code": "600515.SH",
+      "effective_date": "2022-10-14",
+      "is_st": false,
+      "label": "海南机场",
+      "reason": "撤销其他风险警示（5%→10%）",
+      "announcement_id": "1214757500",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2022-10-13/1214757500.PDF",
+      "note": "2023-12-11~2026-12-14 为沪深300成分，期间非ST"
+    },
+    {
+      "code": "600745.SH",
+      "effective_date": "2026-05-06",
+      "is_st": true,
+      "label": "*ST闻泰",
+      "reason": "退市风险警示并叠加其他风险警示（5%）",
+      "announcement_id": "1225266560",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225266560.PDF",
+      "note": "非成分（2025-06-16调出）；ST期间不在沪深300"
+    },
+    {
+      "code": "603268.SH",
+      "effective_date": "2025-04-29",
+      "is_st": true,
+      "label": "*ST松发",
+      "reason": "退市风险警示（5%）",
+      "announcement_id": "1223346940",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-04-28/1223346940.PDF",
+      "note": "ST 区间 2025-04-29~2026-04-19 不在沪深300成分内（2026-12-14调入时已撤销）"
+    },
+    {
+      "code": "603268.SH",
+      "effective_date": "2026-04-20",
+      "is_st": false,
+      "label": "松发股份",
+      "reason": "撤销退市风险警示（5%→10%）",
+      "announcement_id": "1225112905",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-17/1225112905.PDF",
+      "note": "非成分期间；2026-12-14调入时已正常"
+    }
+  ]
+}
