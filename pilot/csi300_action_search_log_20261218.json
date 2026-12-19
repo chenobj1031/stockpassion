@@ -1,0 +1,7482 @@
+{
+  "version": 1,
+  "batch": "csi300",
+  "keywords": [
+    "实施公告",
+    "权益分派",
+    "配股"
+  ],
+  "date_range": "2023-01-03~2026-12-18",
+  "rows": [
+    {
+      "code": "000001.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000002.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "000063.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000069.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 27,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 27,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 27 条",
+      "status": "no_event"
+    },
+    {
+      "code": "000100.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 24,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 24,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000157.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000166.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 6 条；区间外事件跳过 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "000301.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "000333.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "000338.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "000408.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000425.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000538.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000568.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 17,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225481717 2025年度分红派息实施公告: ActionParseError: 现金分红无法核对：参与分配股本 1471941963 与总额候选 ['6501567650.57'] / 比例候选 ['4.4171215'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "000596.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "000617.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 6 条；区间外事件跳过 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "000625.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225416905 2025年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.1158852', '1.158852'] 与 总额/总股本 1139986272.88/9912905548 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "000630.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 23,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 21,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "000651.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000657.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000661.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000708.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "000723.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 2 条",
+      "status": "no_event"
+    },
+    {
+      "code": "000725.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1216944471 2022年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 37657878759 与总额候选 ['2254864672.55'] / 比例候选 ['0.061'] 无一致组合\", \"1225365751 2025年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.0559537', '0.0493218'] 与 总额/总股本 2068175198.09/37044328064 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "000733.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000768.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000776.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000786.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000792.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 4 条",
+      "status": "no_event"
+    },
+    {
+      "code": "000800.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "000807.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000858.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "000876.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "000877.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "000895.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000938.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "000958.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000963.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "000975.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225111389 2025年年度权益分派实施的公告: ActionParseError: 公告数字矛盾：比例候选 ['0.4796827'] 与 总额/股本 1331945729.40/2772564336 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "000977.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000983.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 3,
+        "配股": 2
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "000988.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "000999.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "001248.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 2 条",
+      "status": "no_event"
+    },
+    {
+      "code": "001280.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 1,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 1,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "001289.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "001309.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 10 条",
+      "status": "covered"
+    },
+    {
+      "code": "001391.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "001399.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "001965.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "001979.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1224131542 2024年度利润分配方案实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.19353'] 与 总额/股本 1749929798.50/9016032171 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002001.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002007.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002008.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002027.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 9,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 9 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "002028.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002032.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002049.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "002050.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 31,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 31,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1223544887 2024年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['36.00'] 与 总额/股本 932420453.50/3729681814 不一致\", \"1225575489 2026年中期A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['60.00'] 与 总额/股本 446115071.04/3717625592 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002064.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002074.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "002080.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002120.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002128.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002129.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002142.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 6,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002156.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002179.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002180.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "002202.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002230.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002236.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "002241.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "002252.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002271.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002281.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002294.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002304.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002311.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002352.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002353.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 25,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 25,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002371.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002379.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "002384.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "002410.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 35,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 35,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002414.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002415.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002422.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 26,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 26,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002459.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "002460.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002463.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002466.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "002475.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 14,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225419586 2025年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7341804965 与总额候选 ['1018651796.96', '1018651587.28'] / 比例候选 ['0.1390814'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002493.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002532.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 9,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 9 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "002555.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 14,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 14,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 14 份，事件 14 条",
+      "status": "covered"
+    },
+    {
+      "code": "002558.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "002594.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002600.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 37,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 37,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002601.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "002602.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "002603.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002625.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "002648.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "002709.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 5 条；区间外事件跳过 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "002714.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 11,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002736.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "002756.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220133226 2023年年度权益分派实施公告: ActionParseError: 现金分红无法确定每股比例：候选 ['2.000000', '79.00']\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002812.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220174477 2023年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['1.551'] 与 总额/股本 1499999924.61/972378123 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002821.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002837.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "002841.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: ['1220134422 2023年度权益分派实施公告: ActionParseError: 未识别出现金红利/送股/转增比例']",
+      "status": "unverifiable"
+    },
+    {
+      "code": "002916.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "002920.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "002938.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "003816.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300014.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300015.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 47,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 46,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300033.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "300059.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300122.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300124.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300142.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300207.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300223.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 1,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300251.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1216897226 2022年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2913880857 与总额候选 ['295682806.45'] / 比例候选 ['0.05'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300274.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "300308.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220213405 2023年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 805537788 与总额候选 ['353862113.85', '355082311.35'] / 比例候选 ['0.45'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300316.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300347.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300394.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 22,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 22,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 10 条",
+      "status": "covered"
+    },
+    {
+      "code": "300408.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1223910646 2024年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.3789820'] 与 总额/总股本 728269000.98/1916497371 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300413.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "300418.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "300433.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300442.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: ['1216828616 2022年年度权益分派实施公告: ActionParseError: 未找到除权除息日', \"1224146874 2024年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 1634343573 与总额候选 ['221726836.39'] / 比例候选 ['0.128800'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300450.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 5,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300454.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "300476.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225091227 2025年年度分红派息实施公告: ActionParseError: 现金分红无法核对：参与分配股本 870131870 与总额候选 ['1740263740'] / 比例候选 ['1.9949377'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300496.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300498.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 32,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 32,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300502.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "300529.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 17,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300595.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300601.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300604.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300628.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "300661.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300750.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "300751.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 6 条: [\"1216844142 关于公司2022年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['14.956677'] 与 总额/总股本 260616096.00/174247318 不一致\", \"1220107538 关于公司2023年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['10.980172'] 与 总额/总股本 306564007.20/279197806 不一致\", \"1221235268 关于公司2024年半年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['4.990994'] 与 总额/总股本 139450876.00/279405006 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300759.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300760.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 11,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1223626414 2024年度及2025年第一次中期权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 1212441394 与总额候选 ['678967180.64', '1709542365.54'] / 比例候选 ['1.97'] 无一致组合\", \"1225320390 2025年度及2026年第一次中期权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 1212441394 与总额候选 ['375856832.14', '1515551742.50'] / 比例候选 ['1.56'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300763.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "300769.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "300782.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "300803.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: ['1222742077 2024年年度权益分派实施公告: ActionParseError: 未找到除权除息日']",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300832.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "300857.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300866.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 7,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "300896.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225502170 2026年半年度分红派息实施公告: ActionParseError: 除权口径数字矛盾：明示 ['9.961470'] 与 总额/总股本 301426200.00/302592061 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "300919.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "300957.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 23,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 23,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300979.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "300999.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "301165.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "301200.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "301236.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "301269.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "301308.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 3,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225331662 2025年度、2026年第一次中期权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 423061007 与总额候选 ['272444423.55'] / 比例候选 ['0.9907442'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "301377.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "301526.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "302132.SZ",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600000.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600009.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600010.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "600011.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "600015.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600016.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1224071180 中国民生银行2024年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.192'] 与 总额/股本 2714509947.12/43782418502 不一致\", \"1225388260 中国民生银行2025年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.189'] 与 总额/股本 2320468180.61/43782418502 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600018.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600019.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600023.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600025.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600026.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600027.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600028.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600029.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "600030.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600031.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 5,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225416840 三一重工股份有限公司2025年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 8431402624 与总额候选 ['1647363064.32'] / 比例候选 ['0.18'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600036.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225409111 招商银行股份有限公司2025年年度A股分红派息实施公告: ActionParseError: 公告数字矛盾：比例候选 ['2.016'] 与 总额/股本 25295000000.00/25219845601 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600039.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 25,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 25,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217001895 四川路桥2022年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.819'] 与 总额/股本 5665125807.25/6225412975 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600048.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600050.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600061.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600066.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600085.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600089.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217274138 特变电工股份有限公司2022年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 3890229479 与总额候选 ['4331464560.64'] / 比例候选 ['1.12'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600104.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600111.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600115.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 6 条",
+      "status": "no_event"
+    },
+    {
+      "code": "600118.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600132.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600150.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 17,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600160.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600161.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600176.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600183.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600188.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 17,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600196.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 32,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 29,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1224282793 复星医药2024年年度A股权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.3170'] 与 总额/总股本 844657303.36/2670429325 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600219.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 9,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 9 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "600221.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 44,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 44,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 44 条",
+      "status": "no_event"
+    },
+    {
+      "code": "600233.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600236.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600276.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600309.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600332.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600346.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600362.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1224163682 江西铜业股份有限公司2024年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.6965'] 与 总额/总股本 1452673183.50/2075247405 不一致\", \"1224816852 江西铜业股份有限公司2025年半年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.3980'] 与 总额/总股本 830098962.00/2075247405 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600372.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 25,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 23,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600377.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600383.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600406.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600415.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600426.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600436.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600438.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600460.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "600482.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600489.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600515.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600519.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 30,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 29,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600522.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600547.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600549.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220224082 厦门钨业2023年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.39995'] 与 总额/总股本 567314080.00/1418285200 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600570.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600584.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600585.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 35,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 30,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225577206 2026年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 3940580244 与总额候选 ['679589981.72'] / 比例候选 ['0.13'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600588.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "600600.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217228358 青岛啤酒股份有限公司2022年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['1.30'] 与 总额/股本 2455619022/1364232790 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600606.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "600660.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600674.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 28,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 28,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600690.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225474603 海尔智家股份有限公司2025年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.8867'] 与 总额/股本 5463480605.78/6128344725 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600732.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600741.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600745.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 38,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 38,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "600754.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600760.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600763.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "600795.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600803.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220731024 新奥股份2023年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.9054'] 与 总额/总股本 2805034225.63/3097615107 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600809.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600837.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "退市股按约定整只剔除；公司行为仅完整性核对，不进回测；完整性核对解析失败 2 条: [\"1220767505 海通证券股份有限公司2023年年度权益分派实施公告（修订版）: ActionParseError: 除权口径数字矛盾：明示 ['0.0992'] 与 总额/总股本 965463118.00/9654631180 不一致\", \"1221358806 海通证券股份有限公司2024年半年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.02976'] 与 总额/总股本 289638935.40/9654631180 不一致\"]",
+      "status": "uncollected"
+    },
+    {
+      "code": "600845.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600875.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600884.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600886.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600887.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600893.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600900.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217309077 长江电力2022年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.8211'] 与 总额/总股本 20878730177.06/24468217716 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600905.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "600918.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "600919.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 32,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 31,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600926.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 36,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 36,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "600930.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "600938.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600941.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "600958.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "600989.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 3 条: [\"1220664181 宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7333360000 与总额候选 ['686198642.10', '1367524566.70', '2053723208.80'] / 比例候选 ['0.3158', '0.2650'] 无一致组合\", \"1223476469 宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7333360000 与总额候选 ['996454986.05', '2010172805.16', '3006627791.21'] / 比例候选 ['0.4598', '0.3891'] 无一致组合\", \"1225136155 宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7272766600 与总额候选 ['1036635877.89', '2017922122.06', '3054557999.96'] / 比例候选 ['0.4921', '0.3906'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "600999.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601006.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 33,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 32,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601009.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 42,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 42,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601012.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 4,
+        "配股": 2
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "601018.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601021.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601058.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 22,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601059.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "退市股按约定整只剔除；公司行为仅完整性核对，不进回测",
+      "status": "uncollected"
+    },
+    {
+      "code": "601066.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601077.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1223933942 重庆农村商业银行股份有限公司2024年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.1944', '0.3046'] 与 总额/股本 1251541400/11357000000 不一致\", \"1225357379 重庆农村商业银行股份有限公司2025年年度A股权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.20336', '0.32091'] 与 总额/股本 1335015350/11357000000 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601088.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601100.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601111.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "601117.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601127.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 32,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 32,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601136.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601138.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601155.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "601166.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601168.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601169.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601186.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601211.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 30,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 29,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601216.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601225.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "601229.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 14,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1223787113 上海银行2024年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.28'] 与 总额/股本 3125477073.18/14206713969 不一致\", '1225343745 上海银行2025年年度权益分派实施公告: ActionParseError: 未识别出现金红利/送股/转增比例']",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601236.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225317028 红塔证券股份有限公司2025年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.21'] 与 总额/股本 750917392.96/4716787742 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601238.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601288.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601298.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601318.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 23,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 23,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1218060015 中国平安2023年半年度分红派息实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.9211'] 与 总额/总股本 10009271656.35/10762657695 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601319.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601328.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601336.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601360.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601377.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 7,
+        "配股": 2
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601390.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 17,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1224878669 中国中铁2025年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 20468394129 与总额候选 ['2023409075.18'] / 比例候选 ['0.082'] 无一致组合\", \"1225439154 中国中铁2025年年度末期权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.082'] 与 总额/股本 2109692688.29/24531310329 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601398.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601456.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "601600.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601601.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601607.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 5 条: [\"1217291690 上海医药集团股份有限公司2022年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2784193039 与总额候选 ['2258992103.23'] / 比例候选 ['0.61'] 无一致组合\", \"1220646439 上海医药集团股份有限公司2023 年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2784554249 与总额候选 ['1518487050.73'] / 比例候选 ['0.41'] 无一致组合\", \"1221222531 上海医药集团股份有限公司2024年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2785116091 与总额候选 ['296335103.60'] / 比例候选 ['0.08'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601615.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601618.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601628.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601633.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 30,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 30,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601658.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601668.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601669.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601688.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217459255 华泰证券股份有限公司2022年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.4477'] 与 总额/总股本 4084015062.15/9075589027 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601689.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 21,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601698.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "601699.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601727.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 3,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 3,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "601728.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "601766.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601788.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601799.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601800.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1225428382 中国交建2025年年度末期权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.07745'] 与 总额/总股本 919208530.04/11795310279 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601808.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601816.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601818.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 10,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 21,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 6 条: ['1216345527 中国光大银行股份有限公司2022年度光大优3股息发放实施公告: ActionParseError: 未识别出现金红利/送股/转增比例', '1219567568 中国光大银行股份有限公司2023年度光大优3股息发放实施公告: ActionParseError: 未识别出现金红利/送股/转增比例', '1222258653 中国光大银行股份有限公司2024年度光大优3股息发放实施公告: ActionParseError: 未识别出现金红利/送股/转增比例']",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601825.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601838.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 33,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 31,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601857.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "601865.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 21,
+        "权益分派": 14,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "601868.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601869.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217542067 长飞光纤光缆股份有限公司2022年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 406338314 与总额候选 ['350152160'] / 比例候选 ['0.462'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601872.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601877.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "601878.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 21,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601881.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601888.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601898.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601899.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 33,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 33,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 3 条: [\"1218655413 紫金矿业集团股份有限公司2023年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 20547431240 与总额候选 ['1314218562'] / 比例候选 ['0.05'] 无一致组合\", \"1223766854 紫金矿业集团股份有限公司2024年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 20588733940 与总额候选 ['7423703655.2'] / 比例候选 ['0.28'] 无一致组合\", \"1224676690 紫金矿业集团股份有限公司2025年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 20588733940 与总额候选 ['5847059534.80'] / 比例候选 ['0.22'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601901.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "601916.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 4,
+      "rights_hits": 9,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 16
+      },
+      "checked_on": "2026-12-19",
+      "note": "存在配股公告 9 条，当前解析未覆盖配股，需人工核对: 浙商银行股份有限公司向原A股股东配售股份配股说明书; 浙商银行股份有限公司A股配股发行公告",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601919.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "601939.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 4 条: ['1223409543 建设银行2024年年度A股分红派息实施公告: ActionParseError: 未识别出现金红利/送股/转增比例', '1224850662 建设银行2025年半年度A股分红派息实施公告: ActionParseError: 未识别出现金红利/送股/转增比例', '1225411863 建设银行2025年年度A股分红派息实施公告: ActionParseError: 未识别出现金红利/送股/转增比例']",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601966.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 18,
+      "implementation_hits": 9,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1220288229 山东玲珑轮胎股份有限公司2023年年度及2024年一季度权益分派实施公告: ActionParseError: 现金分红无法确定每股比例：候选 ['0.286', '0.091', '0.377']\", \"1224067624 山东玲珑轮胎股份有限公司2024年第四季度、2025年一季度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.014', '0.07'] 与 总额/股本 122934225.37/1463502683 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "601985.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601988.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 19,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "601989.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "退市股按约定整只剔除；公司行为仅完整性核对，不进回测",
+      "status": "uncollected"
+    },
+    {
+      "code": "601995.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 6,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "601998.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 24,
+      "implementation_hits": 7,
+      "rights_hits": 1,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 0,
+        "配股": 9
+      },
+      "checked_on": "2026-12-19",
+      "note": "存在配股公告 1 条，当前解析未覆盖配股，需人工核对: 中信银行股份有限公司向原A股股东配售股份配股说明书（申报稿）",
+      "status": "unverifiable"
+    },
+    {
+      "code": "603019.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "603185.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "603195.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 23,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 20,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "603228.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 45,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 42,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "603256.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "603259.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 14,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1223543249 2024年度及2025年回报股东特别分红A股权益分派实施公告: ActionParseError: 现金分红无法确定每股比例：候选 ['1.33169', '0.98169', '0.35000']\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "603260.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "603268.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 13 条",
+      "status": "no_event"
+    },
+    {
+      "code": "603288.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 1
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "603290.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "603296.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 16,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220246583 华勤技术2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7258018052896773321013870663 与总额候选 ['869031997.20'] / 比例候选 ['1.20'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "603369.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "603392.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 6,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "603486.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 28,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 28,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "603501.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 33,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 33,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "603659.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 20,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "603799.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 40,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 38,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "603806.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "603833.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 21,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 18,
+        "权益分派": 15,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1217323789 欧派家居2022年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 609152423 与总额候选 ['1075372393.36'] / 比例候选 ['1.77066'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "603882.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "603893.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "603899.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "603986.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 17,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 3 份，事件 3 条",
+      "status": "covered"
+    },
+    {
+      "code": "603993.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 3 条: [\"1217194971 洛阳钼业2022年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.08409'] 与 总额/总股本 1820227909.77/21599240583 不一致\", \"1220512255 洛阳钼业2023年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.15246'] 与 总额/总股本 3300072344.65/21599240583 不一致\", \"1223955022 洛阳钼业2024年年度权益分派实施公告: ActionParseError: 除权口径数字矛盾：明示 ['0.2535'] 与 总额/总股本 5455549094.88/21499240619 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "605117.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 22,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 22,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1224766728 2025年半年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 907766493 与总额候选 ['1003692096.64'] / 比例候选 ['1.108'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "605499.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 10,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "688005.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 15,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 15,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "688008.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 13,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "688009.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 4,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "688012.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 7,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "688036.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 8,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 8 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "688041.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 5 条",
+      "status": "covered"
+    },
+    {
+      "code": "688047.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 4 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688065.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220663799 2023年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.19001', '0.190006864'] 与 总额/股本 110449952.60/581315540 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688072.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "688082.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 11,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 2 条: [\"1224300234 2024年年度权益分派实施公告: ActionParseError: 现金分红无法确定每股比例：候选 ['0.657', '0.65386']\", \"1225441669 2025年年度权益分派实施公告: ActionParseError: 现金分红无法确定每股比例：候选 ['0.6233', '0.62016']\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688111.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 6,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220436932 金山办公2023年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.87957'] 与 总额/股本 406291755.76/462057980 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688120.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 11,
+        "权益分派": 8,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "688126.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "688169.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 19,
+      "implementation_hits": 5,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 16,
+        "权益分派": 11,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 5 份，事件 8 条",
+      "status": "covered"
+    },
+    {
+      "code": "688183.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "688187.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "688223.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220225985 晶科能源2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 10005199567 与总额候选 ['2234507139.87'] / 比例候选 ['0.224'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688249.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "688256.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 2,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "688271.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 12,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 10,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 7 条",
+      "status": "covered"
+    },
+    {
+      "code": "688303.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220197067 大全能源2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2144937715 与总额候选 ['893308291.57', '893306029.02'] / 比例候选 ['0.418', '0.41804'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688347.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "688361.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 4,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 4,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "688363.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 9,
+      "implementation_hits": 4,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 9,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 4 份，事件 4 条",
+      "status": "covered"
+    },
+    {
+      "code": "688396.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 6,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 6,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 6 份，事件 6 条",
+      "status": "covered"
+    },
+    {
+      "code": "688472.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 13,
+      "implementation_hits": 3,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 10,
+        "权益分派": 9,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220675863 阿特斯阳光电力集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 公告数字矛盾：比例候选 ['0.11824'] 与 总额/股本 435512974.78/3641717324 不一致\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688498.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 14,
+      "implementation_hits": 7,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 12,
+        "权益分派": 12,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 7 份，事件 9 条",
+      "status": "covered"
+    },
+    {
+      "code": "688506.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 5,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 5,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 5 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688521.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 2 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688525.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 7,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 7,
+        "权益分派": 3,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 2 份，事件 2 条",
+      "status": "covered"
+    },
+    {
+      "code": "688561.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 1,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 1,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 1 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688599.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 8,
+      "implementation_hits": 2,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 8,
+        "权益分派": 5,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "解析/去重失败 1 条: [\"1220348973 天合光能股份有限公司2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 2179364604 与总额候选 ['1370997588.11'] / 比例候选 ['0.633'] 无一致组合\"]",
+      "status": "unverifiable"
+    },
+    {
+      "code": "688702.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688729.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 1,
+      "implementation_hits": 1,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 1,
+        "权益分派": 1,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "实施公告 1 份，事件 1 条",
+      "status": "covered"
+    },
+    {
+      "code": "688783.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 0,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 0,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 0 条",
+      "status": "no_event"
+    },
+    {
+      "code": "688981.SH",
+      "batch": "csi300",
+      "keywords": "实施公告,权益分派,配股",
+      "date_from": "2023-01-03",
+      "date_to": "2026-12-18",
+      "raw_hits": 2,
+      "implementation_hits": 0,
+      "rights_hits": 0,
+      "keyword_hits": {
+        "实施公告": 2,
+        "权益分派": 0,
+        "配股": 0
+      },
+      "checked_on": "2026-12-19",
+      "note": "检索 3 个关键词、区间 2023-01-03~2026-12-18，无实施公告；原始公告 2 条",
+      "status": "no_event"
+    }
+  ]
+}
