@@ -1,0 +1,31 @@
+# 三张对照表变异验证（2026-12-19，全量测试套件）
+
+## M1 point-in-time qfq 偷看信号日之后的未来除权事件
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 2 failed, 265 passed in 4.84s
+  FAILED tests/test_research_compare.py::test_003011_qfq_signal_2024_01_02_uses_2150_not_future_dividend - AssertionError: assert Decimal('1.076900893112898579456468754') == Decimal('0.9853345554537121906507791017')
+  FAILED tests/test_research_compare.py::test_qfq_signal_differs_from_raw_and_is_reproducible - AssertionError: assert Decimal('0.114197530864197530864197531') == Decimal('0.055555555555555555555555556')
+
+## M2 qfq 动量退化成 raw 信号（忽略除权因子）
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 2 failed, 265 passed in 5.38s
+  FAILED tests/test_research_compare.py::test_qfq_signal_differs_from_raw_and_is_reproducible - AssertionError: assert ('000002.SZ',) == ('000001.SZ',)
+  FAILED tests/test_research_compare.py::test_comparison_reproducible_and_baseline_digest_unchanged - assert 0 == 1
+
+## M3 指数 fixture 缺失日期不报错
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 1 failed, 266 passed in 4.77s
+  FAILED tests/test_research_compare.py::test_index_fixture_alignment_and_metrics - KeyError: datetime.date(2026, 12, 18)
+
+## M4 等权基准不做公司行为入账
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 1 failed, 266 passed in 5.00s
+  FAILED tests/test_research_compare.py::test_equal_weight_benchmark_corporate_actions_and_late_listing - IndexError: tuple index out of range
+
+## M5 相对指标超额收益符号错误
+文件: src/stockpassion/research/compare.py
+结果: exit=1 | 1 failed, 266 passed in 4.88s
+  FAILED tests/test_research_compare.py::test_relative_metrics_formula - assert 0.3 == 0.1 ± 1.0e-07
+
+## 还原后
+结果: exit=0 | 267 passed in 4.86s
