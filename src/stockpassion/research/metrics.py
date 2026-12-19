@@ -141,7 +141,13 @@ def compute_metrics(result: BacktestResult, config: BacktestConfig) -> dict:
     }
 
 
-def compute_yearly(result: BacktestResult, config: BacktestConfig) -> list[dict]:
+def compute_yearly(
+    result: BacktestResult,
+    config: BacktestConfig,
+    *,
+    initial_nav: Decimal | None = None,
+    initial_date: date | None = None,
+) -> list[dict]:
     by_year: dict[int, list] = defaultdict(list)
     for row in result.daily:
         by_year[row.date.year].append(row)
@@ -150,8 +156,8 @@ def compute_yearly(result: BacktestResult, config: BacktestConfig) -> list[dict]
         fills_by_year[fill.date.year].append(fill)
 
     years: list[dict] = []
-    prev_nav = config.initial_cash
-    prev_date: date | None = None
+    prev_nav = config.initial_cash if initial_nav is None else initial_nav
+    prev_date: date | None = initial_date
     for year in sorted(by_year):
         rows = by_year[year]
         start_nav = prev_nav

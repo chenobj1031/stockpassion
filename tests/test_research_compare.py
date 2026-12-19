@@ -21,10 +21,14 @@ from stockpassion.models import (
 from stockpassion.research import DEFAULT_CONFIG, MarketData, build_report, run_engine
 from stockpassion.research.compare import (
     load_index_fixture,
+    metrics_959_from_daily,
     relative_metrics,
     run_comparison,
     run_equal_weight_benchmark,
 )
+from stockpassion.research.metrics import compute_metrics
+from stockpassion.research.portfolio import DailySnapshot
+from stockpassion.research.engine import BacktestResult
 from stockpassion.research.engine import (
     build_qfq_factors,
     point_in_time_qfq_ratio,
@@ -312,7 +316,6 @@ def test_relative_metrics_formula():
 
 def test_comparison_reproducible_and_baseline_digest_unchanged():
     data, config, a, b, days = _two_stock_market_with_dividend()
-    # 合成两条指数（与交易日对齐）
     idx_closes = {}
     for code, base in (("000300.SH", Decimal("1000")), ("000905.SH", Decimal("2000"))):
         idx_closes[code] = {
@@ -324,11 +327,15 @@ def test_comparison_reproducible_and_baseline_digest_unchanged():
     assert out1["result_digest"] == out2["result_digest"]
     assert out1["input_digest"] == out2["input_digest"]
     assert out1["rows"] == out2["rows"]
-    # 表 1 结果与独立 build_report(raw) 一致（不改变原基线口径）
+    # 表 1 原基线报告指纹保持 46a79ea9 口径（build_report 960 约定）；比较表两套视图另算
     raw_result = run_engine(data, config, signal_mode="raw")
     raw_report = build_report(raw_result, config)
-    assert out1["rows"]["raw_momentum"]["result_digest"] == raw_report["result_digest"]
-    assert out1["rows"]["raw_momentum"]["metrics"] == raw_report["metrics"]
+    raw_row = out1["rows"]["raw_momentum"]
+    assert raw_row["result_digest"] == raw_report["result_digest"]
+    assert raw_row["actual_view"]["metrics"]["total_return"] == raw_report["metrics"]["total_return"]
+    assert raw_row["actual_view"]["metrics"]["sharpe"] == raw_report["metrics"]["sharpe"]
+    assert raw_row["unified_view"]["metrics"]["total_return"] == raw_report["metrics"]["total_return"]
+    assert raw_row["unified_view"]["metrics"]["daily_returns"] == len(days) - 1
     # 诊断：1 次调仓变化，换入 A 有除权事件、换出 B 无事件
     diag = out1["raw_vs_qfq"]
     assert diag["rebalances"] == 1
@@ -342,3 +349,87 @@ def test_comparison_reproducible_and_baseline_digest_unchanged():
     assert by_code[a]["had_ex_rights_in_window"] is True
     assert by_code[b]["had_ex_rights_in_window"] is False
     assert by_code[a]["qfq_return_20d"] > by_code[a]["raw_return_20d"]
+
+
+# ---------- 起点统一：实际建仓视图 vs 统一比较视图 ----------
+
+def test_two_start_views_return_difference_and_chain():
+    days = [date(2024, 1, 1) + timedelta(days=i) for i in range(6)]
+    a, b = "000001.SZ", "000002.SZ"
+    bars = {
+        # 首日开盘 10、收盘 12（首日 +20%），之后横盘 12；等权实际建仓视图含首日涨幅，统一视图不含
+        a: [make_bar(a, days[0], 10.0, 12.0)] + [make_bar(a, d, 12.0) for d in days[1:]],
+        b: [make_bar(b, days[0], 10.0, 12.0)] + [make_bar(b, d, 12.0) for d in days[1:]],
+    }
+    data = make_market([a, b], bars, days=days)
+    config = DEFAULT_CONFIG.__class__(
+        start=days[0], end=days[-1], initial_cash=Decimal("100000"),
+        lookback_days=2, rebalance_every=2, top_n=1)
+    ew_result, listed, _ = run_equal_weight_benchmark(
+        data, config, initial_cash=Decimal("100000"))
+    actual_total = float(ew_result.daily[-1].nav / config.initial_cash - 1)
+    unified_total = float(ew_result.daily[-1].nav / ew_result.daily[0].nav - 1)
+    # 统一视图从首日收盘起算，之后横盘 → 统一收益约 0；实际建仓视图含首日 +20% → 明显更高
+    assert unified_total == pytest.approx(0.0, abs=1e-9)
+    assert actual_total > 0.18
+    assert actual_total - unified_total > 0.18
+    # 同输入两次一致
+    ew2, _, _ = run_equal_weight_benchmark(data, config, initial_cash=Decimal("100000"))
+    assert ew_result.daily[-1].nav == ew2.daily[-1].nav
+
+    # 策略 raw/qfq 首日空仓（nav=初始资金），两套视图总收益相同
+    out = run_comparison(
+        data, config,
+        {code: {d: Decimal("1000") + i for i, d in enumerate(days)}
+         for code in ("000300.SH", "000905.SH")},
+        index_digest="test-index-digest", equal_weight_initial_cash=Decimal("100000"))
+    for key in ("raw_momentum", "qfq_momentum"):
+        row = out["rows"][key]
+        assert row["actual_view"]["metrics"]["total_return"] == \
+            row["unified_view"]["metrics"]["total_return"]
+    # 等权：实际视图 != 统一视图；统一视图 36.5503% 类逻辑来自首日收盘基数
+    ew_row = out["rows"]["equal_weight_50"]
+    assert ew_row["actual_view"]["metrics"]["total_return"] == pytest.approx(actual_total, abs=1e-6)
+    assert ew_row["unified_view"]["metrics"]["total_return"] == pytest.approx(unified_total, abs=1e-6)
+    # 统一视图分年收益链式相乘 = 1 + 统一视图总收益（所有行）
+    for key in ("raw_momentum", "qfq_momentum", "equal_weight_50", "csi300", "csi500"):
+        view = out["rows"][key]["unified_view"]
+        product = 1.0
+        for item in view["yearly"]:
+            product *= 1.0 + item["return"]
+        assert product == pytest.approx(1.0 + view["metrics"]["total_return"], abs=1e-6), key
+
+
+def test_index_959_returns_sharpe_and_960_difference():
+    calendar = TradingCalendar.from_json(CALENDAR_FIXTURE)
+    config = DEFAULT_CONFIG
+    closes, _ = load_index_fixture(INDEX_FIXTURE, calendar, config.start, config.end)
+    expected_959 = {"000300.SH": 0.126100, "000905.SH": 0.211544}
+    expected_960 = {"000300.SH": 0.126034, "000905.SH": 0.211434}
+    days = tuple(calendar.trading_days(config.start, config.end))
+    for code in ("000300.SH", "000905.SH"):
+        daily = tuple(
+            DailySnapshot(d, Decimal("0"), closes[code][d], closes[code][d], 0)
+            for d in days
+        )
+        result = BacktestResult(
+            config=config.__class__(
+                start=config.start, end=config.end,
+                initial_cash=closes[code][days[0]]),
+            codes=(code,), coverage={code: "index"}, trading_days=days,
+            trades=(), daily=daily, corporate_actions=(), rejected=(),
+            rebalances=(), open_positions=(), no_limit_days=(), input_digest="idx",
+        )
+        m959 = metrics_959_from_daily(daily, result.config)
+        m960 = compute_metrics(result, result.config)
+        assert m959["daily_returns"] == 959
+        assert m959["total_return"] == pytest.approx(m960["total_return"], abs=1e-9)
+        assert m959["sharpe"] == pytest.approx(expected_959[code], abs=1e-6)
+        assert m960["sharpe"] == pytest.approx(expected_960[code], abs=1e-6)
+        assert m959["sharpe"] != m960["sharpe"]
+        assert m959["annualized_return"] != m960["annualized_return"]
+        assert m959["annualized_return"] == pytest.approx(
+            (1 + m959["total_return"]) ** (252 / 959) - 1, abs=1e-6)
+    # 四舍五入到 4 位与用户给出的 0.1261 / 0.2115 一致
+    assert round(expected_959["000300.SH"], 4) == 0.1261
+    assert round(expected_959["000905.SH"], 4) == 0.2115

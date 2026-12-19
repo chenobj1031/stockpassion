@@ -12,6 +12,8 @@
 from __future__ import annotations
 
 import json
+import math
+import statistics
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal, ROUND_DOWN
@@ -347,23 +349,105 @@ def raw_vs_qfq_diagnostics(
     }
 
 
+def metrics_959_from_daily(daily, config: BacktestConfig) -> dict:
+    """统一比较视图：以首日收盘净值为基准，959 个收盘到收盘收益。"""
+    navs = [item.nav for item in daily]
+    base = navs[0]
+    last = navs[-1]
+    n_returns = len(navs) - 1
+    total_return = float(last / base - Decimal("1")) if base > 0 else None
+    annualized = None
+    if base > 0 and last > 0 and n_returns > 0:
+        annualized = (float(last / base) ** (config.annualization_days / n_returns)) - 1.0
+    returns = [float(navs[i] / navs[i - 1] - Decimal("1"))
+               for i in range(1, len(navs)) if navs[i - 1] > 0]
+    sharpe = None
+    if len(returns) >= 2:
+        std = statistics.stdev(returns)
+        if std > 0:
+            sharpe = statistics.fmean(returns) / std * math.sqrt(config.annualization_days)
+    peak = base
+    peak_date = daily[0].date
+    worst = Decimal("0")
+    worst_peak_date = None
+    worst_trough_date = None
+    for item in daily:
+        if item.nav > peak:
+            peak = item.nav
+            peak_date = item.date
+        if peak > 0:
+            dd = item.nav / peak - Decimal("1")
+            if dd < worst:
+                worst = dd
+                worst_peak_date = peak_date
+                worst_trough_date = item.date
+    return {
+        "initial_nav": _round(base, 2),
+        "final_nav": _round(last, 2),
+        "total_return": _round(total_return),
+        "annualized_return": _round(annualized),
+        "max_drawdown": _round(abs(worst)),
+        "max_drawdown_peak_date": worst_peak_date.isoformat() if worst_peak_date else None,
+        "max_drawdown_trough_date": worst_trough_date.isoformat() if worst_trough_date else None,
+        "sharpe": _round(sharpe),
+        "trading_days": len(daily),
+        "daily_returns": n_returns,
+    }
+
+
+_PATH_FIELDS = (
+    "win_rate", "profit_loss_ratio", "sell_count", "win_count", "loss_count",
+    "turnover", "total_traded_gross", "total_fees", "total_slippage_cost",
+    "total_cost", "cost_ratio_of_turnover", "cost_ratio_of_avg_nav",
+)
+
+
+def _unified_metrics(result: BacktestResult, config: BacktestConfig, actual_metrics: dict) -> dict:
+    metrics = metrics_959_from_daily(result.daily, config)
+    for field in _PATH_FIELDS:
+        metrics[field] = actual_metrics.get(field)
+    return metrics
+
+
+def _relative_for(row_daily, row_metrics, index_daily, index_reports):
+    return {
+        code: relative_metrics(
+            row_daily, row_metrics, index_daily[code], index_reports[code]["metrics_unified"])
+        for code in sorted(index_reports)
+    }
+
+
 def _row_payload(
     row_id: str,
     name: str,
     kind: str,
-    report: dict,
-    relative: dict,
+    result_digest: str,
+    actual_metrics: dict,
+    actual_yearly: list,
+    actual_relative: dict,
+    unified_metrics: dict,
+    unified_yearly: list,
+    unified_relative: dict,
+    sample_sizes: dict | None,
+    sample_warnings: list | None,
 ) -> dict:
     return {
         "id": row_id,
         "name": name,
         "kind": kind,
-        "result_digest": report["result_digest"],
-        "metrics": report["metrics"],
-        "yearly": report["yearly"],
-        "sample_sizes": report.get("sample_sizes"),
-        "sample_warnings": report.get("sample_warnings"),
-        "relative": relative,
+        "result_digest": result_digest,
+        "actual_view": {
+            "metrics": actual_metrics,
+            "yearly": actual_yearly,
+            "relative": actual_relative,
+        },
+        "unified_view": {
+            "metrics": unified_metrics,
+            "yearly": unified_yearly,
+            "relative": unified_relative,
+        },
+        "sample_sizes": sample_sizes,
+        "sample_warnings": sample_warnings,
     }
 
 
@@ -375,7 +459,7 @@ def run_comparison(
     index_digest: str,
     equal_weight_initial_cash: Decimal = EQUAL_WEIGHT_INITIAL_CASH,
 ) -> dict:
-    """跑三张对照表并返回可复现报告（含输入/结果指纹）。"""
+    """跑三张对照表并返回可复现报告（含两套起点视图与输入/结果指纹）。"""
     # 1) 现基线（raw 动量）；沿用原基线结果指纹
     raw_result = run_engine(data, config, signal_mode="raw")
     raw_report = build_report(raw_result, config)
@@ -394,7 +478,8 @@ def run_comparison(
             "excluded_late_codes": list(excluded),
             "equal_weight_initial_cash": str(equal_weight_initial_cash),
         })
-    # 3b) 指数买入持有
+    # 3b) 指数买入持有：实际建仓视图/统一比较视图都以首日收盘起算，用 959 收益；
+    #     另保留 960 首日补零口径用于说明差异。
     index_results: dict[str, BacktestResult] = {}
     index_reports: dict[str, dict] = {}
     index_daily: dict[str, list[tuple[date, Decimal]]] = {}
@@ -402,26 +487,34 @@ def run_comparison(
         closes = index_closes[code]
         idx_result = _index_result(code, closes, data.calendar, config, index_digest)
         index_results[code] = idx_result
-        idx_metrics = compute_metrics(idx_result, idx_result.config)
-        idx_yearly = compute_yearly(idx_result, idx_result.config)
+        metrics_960 = compute_metrics(idx_result, idx_result.config)
+        metrics_959 = metrics_959_from_daily(idx_result.daily, idx_result.config)
+        for field in _PATH_FIELDS:
+            metrics_959[field] = metrics_960.get(field)
+        metrics_959["sharpe_960_zero_padded"] = metrics_960.get("sharpe")
+        metrics_959["annualized_960_zero_padded"] = metrics_960.get("annualized_return")
+        metrics_959["total_return_960_zero_padded"] = metrics_960.get("total_return")
+        yearly = compute_yearly(idx_result, idx_result.config)
         idx_digest = sha256_text(canonical_json({
             "benchmark": "index_buy_and_hold",
             "code": code,
             "window": [config.start.isoformat(), config.end.isoformat()],
-            "metrics": idx_metrics,
-            "yearly": idx_yearly,
+            "metrics_959": metrics_959,
+            "metrics_960": metrics_960,
+            "yearly": yearly,
             "daily": [[d.isoformat(), str(closes[d])]
                       for d in data.calendar.trading_days(config.start, config.end)],
         }))
         index_reports[code] = {
             "result_digest": idx_digest,
-            "metrics": idx_metrics,
-            "yearly": idx_yearly,
+            "metrics_unified": metrics_959,
+            "metrics_960": metrics_960,
+            "yearly": yearly,
             "sample_sizes": {
                 "universe_stocks": 0,
-                "trading_days": idx_metrics["trading_days"],
+                "trading_days": metrics_959["trading_days"],
                 "daily_obs": len(idx_result.daily),
-                "daily_returns": len(idx_result.daily),
+                "daily_returns": metrics_959["daily_returns"],
                 "fills": 0,
             },
             "sample_warnings": [],
@@ -429,42 +522,56 @@ def run_comparison(
         index_daily[code] = [(day, closes[day])
                              for day in data.calendar.trading_days(config.start, config.end)]
 
-    # 相对指标
-    def rel_for(row_daily, row_metrics):
-        return {
-            code: relative_metrics(
-                row_daily, row_metrics,
-                index_daily[code], index_reports[code]["metrics"])
-            for code in sorted(index_reports)
-        }
+    rows: dict[str, dict] = {}
 
-    rows = {
-        "raw_momentum": _row_payload(
-            "raw_momentum", "现基线：raw 20 日动量前 5（50 只）", "strategy",
-            raw_report, rel_for(raw_result.daily, raw_report["metrics"])),
-        "qfq_momentum": _row_payload(
-            "qfq_momentum", "对照：point-in-time qfq 20 日动量前 5（50 只）", "strategy",
-            qfq_report, rel_for(qfq_result.daily, qfq_report["metrics"])),
-        "equal_weight_50": _row_payload(
-            "equal_weight_50", "基准：同 50 只首日已上市等权买入持有（47 只）", "benchmark",
-            ew_report, rel_for(ew_result.daily, ew_report["metrics"])),
-        "csi300": {
-            "id": "csi300", "name": "基准：沪深 300（000300.SH）买入持有", "kind": "index",
-            **index_reports.get("000300.SH", {}),
-            "relative": rel_for(index_daily.get("000300.SH", []),
-                                index_reports.get("000300.SH", {}).get("metrics", {})),
-        },
-        "csi500": {
-            "id": "csi500", "name": "基准：中证 500（000905.SH）买入持有", "kind": "index",
-            **index_reports.get("000905.SH", {}),
-            "relative": rel_for(index_daily.get("000905.SH", []),
-                                index_reports.get("000905.SH", {}).get("metrics", {})),
-        },
-    }
+    def add_strategy_row(key, name, result, report):
+        actual_metrics = dict(report["metrics"])
+        actual_metrics["daily_returns"] = actual_metrics["trading_days"]
+        actual_metrics["start_point"] = "2023-01-03 开盘（初始资金）"
+        unified_metrics = _unified_metrics(result, config, actual_metrics)
+        unified_metrics["start_point"] = "2023-01-03 收盘"
+        unified_yearly = compute_yearly(
+            result, config,
+            initial_nav=result.daily[0].nav,
+            initial_date=result.daily[0].date)
+        rows[key] = _row_payload(
+            key, name, "strategy", report["result_digest"],
+            actual_metrics, report["yearly"],
+            _relative_for(result.daily, actual_metrics, index_daily, index_reports),
+            unified_metrics, unified_yearly,
+            _relative_for(result.daily, unified_metrics, index_daily, index_reports),
+            report.get("sample_sizes"), report.get("sample_warnings"))
+
+    add_strategy_row(
+        "raw_momentum", "现基线：raw 20 日动量前 5（50 只）", raw_result, raw_report)
+    add_strategy_row(
+        "qfq_momentum", "对照：point-in-time qfq 20 日动量前 5（50 只）", qfq_result, qfq_report)
+    add_strategy_row(
+        "equal_weight_50", "基准：同 50 只首日已上市等权买入持有（47 只）",
+        ew_result, ew_report)
+
+    for key, code in (("csi300", "000300.SH"), ("csi500", "000905.SH")):
+        report = index_reports.get(code)
+        if report is None:
+            continue
+        unified_metrics = dict(report["metrics_unified"])
+        unified_metrics["start_point"] = "2023-01-03 收盘"
+        actual_metrics = dict(unified_metrics)
+        actual_metrics["start_point"] = "2023-01-03 收盘"
+        rows[key] = _row_payload(
+            key, f"基准：{'沪深 300' if key == 'csi300' else '中证 500'}（{code}）买入持有",
+            "index", report["result_digest"],
+            actual_metrics, report["yearly"],
+            _relative_for(index_daily[code], actual_metrics, index_daily, index_reports),
+            unified_metrics, report["yearly"],
+            _relative_for(index_daily[code], unified_metrics, index_daily, index_reports),
+            report["sample_sizes"], report["sample_warnings"])
+
     diagnostics = raw_vs_qfq_diagnostics(
         data, config, raw_result, qfq_result,
         raw_report["metrics"], qfq_report["metrics"])
     input_digest = sha256_text(canonical_json({
+        "comparison_spec_version": 2,
         "data_input_digest": data.input_digest,
         "index_digest": index_digest,
         "config": config.to_dict(),
@@ -473,8 +580,13 @@ def run_comparison(
         "equal_weight_excluded_late_codes": list(excluded),
     }))
     result_payload = {
-        "version": 1,
+        "version": 2,
         "window": [config.start.isoformat(), config.end.isoformat()],
+        "views": {
+            "actual_view": "实际建仓视图：策略/等权首日开盘建仓（初始资金起算）；指数首日收盘起算（959 收益）",
+            "unified_view": "统一比较视图：全部从 2023-01-03 收盘起算，959 个收盘到收盘收益",
+            "momentum_increment_rule": "动量增量只在统一比较视图下计算：策略统一视图收益 − 同50等权统一视图收益",
+        },
         "config": config.to_dict(),
         "input_digest": input_digest,
         "data_input_digest": data.input_digest,
@@ -500,4 +612,5 @@ def run_comparison(
         "raw_report": raw_report,
         "qfq_report": qfq_report,
         "equal_weight_report": ew_report,
+        "index_reports": index_reports,
     }

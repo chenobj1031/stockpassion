@@ -77,7 +77,7 @@ def main() -> int:
         key: value for key, value in result.items()
         if key not in {
             "raw_result", "qfq_result", "equal_weight_result", "index_results",
-            "raw_report", "qfq_report", "equal_weight_report",
+            "raw_report", "qfq_report", "equal_weight_report", "index_reports",
         }
     }
     args.out.mkdir(parents=True, exist_ok=True)
@@ -92,32 +92,49 @@ def main() -> int:
     print(f"基线结果指纹={baseline_digest}"
           + ("（与 46a79ea9… 一致）" if baseline_digest == BASELINE_EXPECTED_DIGEST
              else "（与 46a79ea9… 不一致！）"))
-    for key in ("raw_momentum", "qfq_momentum", "equal_weight_50", "csi300", "csi500"):
+
+    def print_row(key: str):
         row = result["rows"][key]
-        m = row["metrics"]
-        yearly = {item["year"]: item["return"] for item in row["yearly"]}
-        rel300 = row["relative"].get("000300.SH", {})
-        rel500 = row["relative"].get("000905.SH", {})
-        fills = (row.get("sample_sizes") or {}).get("total_fills")
-        if fills is None:
-            fills = (row.get("sample_sizes") or {}).get("fills", 0)
         print(f"\n[{row['name']}]")
-        print(f"  总收益={_fmt_pct(m['total_return'])} 年化={_fmt_pct(m['annualized_return'])} "
-              f"最大回撤={_fmt_pct(m['max_drawdown'])} 夏普={_fmt_num(m['sharpe'], 6)}")
-        print(f"  分年：" + "，".join(
-            f"{y}={_fmt_pct(v)}" for y, v in sorted(yearly.items())))
-        print(f"  N：日收益={(row.get('sample_sizes') or {}).get('daily_returns', m['trading_days'])}"
-              f" / 成交={fills}")
-        print(f"  超额收益：vs沪深300={_fmt_pct(rel300.get('excess_return'))} "
-              f"vs中证500={_fmt_pct(rel500.get('excess_return'))}")
-        print(f"  相对回撤：vs沪深300={_fmt_pct(rel300.get('relative_drawdown'))} "
-              f"vs中证500={_fmt_pct(rel500.get('relative_drawdown'))}")
-        print(f"  超额夏普：vs沪深300={_fmt_num(rel300.get('excess_sharpe'), 6)} "
-              f"vs中证500={_fmt_num(rel500.get('excess_sharpe'), 6)}")
-        if row["kind"] == "strategy":
-            print(f"  胜率={_fmt_pct(m.get('win_rate'))} 盈亏比={_fmt_num(m.get('profit_loss_ratio'), 6)} "
-                  f"换手={_fmt_num(m.get('turnover'))} 成本={m.get('total_cost')} 元 "
-                  f"（占成交额 {_fmt_pct(m.get('cost_ratio_of_turnover'))}）")
+        for view_key, view_label in (("actual_view", "实际建仓视图"),
+                                     ("unified_view", "统一比较视图")):
+            view = row[view_key]
+            m = view["metrics"]
+            yearly = {item["year"]: item["return"] for item in view["yearly"]}
+            rel300 = view["relative"].get("000300.SH", {})
+            rel500 = view["relative"].get("000905.SH", {})
+            fills = (row.get("sample_sizes") or {}).get("total_fills")
+            if fills is None:
+                fills = (row.get("sample_sizes") or {}).get("fills", 0)
+            print(f"  {view_label}: 总收益={_fmt_pct(m['total_return'])} "
+                  f"年化={_fmt_pct(m['annualized_return'])} "
+                  f"最大回撤={_fmt_pct(m['max_drawdown'])} 夏普={_fmt_num(m['sharpe'], 6)} "
+                  f"N日收益={m.get('daily_returns')}/成交={fills}")
+            print("    分年：" + "，".join(
+                f"{y}={_fmt_pct(v)}" for y, v in sorted(yearly.items())))
+            print(f"    超额收益 vs300/500={_fmt_pct(rel300.get('excess_return'))}/"
+                  f"{_fmt_pct(rel500.get('excess_return'))}；"
+                  f"相对回撤={_fmt_pct(rel300.get('relative_drawdown'))}/"
+                  f"{_fmt_pct(rel500.get('relative_drawdown'))}；"
+                  f"超额夏普={_fmt_num(rel300.get('excess_sharpe'), 6)}/"
+                  f"{_fmt_num(rel500.get('excess_sharpe'), 6)}")
+            if row["kind"] == "strategy":
+                print(f"    胜率={_fmt_pct(m.get('win_rate'))} "
+                      f"盈亏比={_fmt_num(m.get('profit_loss_ratio'), 6)} "
+                      f"换手={_fmt_num(m.get('turnover'))} 成本={m.get('total_cost')} 元 "
+                      f"（占成交额 {_fmt_pct(m.get('cost_ratio_of_turnover'))}）")
+            if row["kind"] == "index":
+                print(f"    参考：960 首日补零口径 夏普={_fmt_num(m.get('sharpe_960_zero_padded'), 6)} "
+                      f"年化={_fmt_pct(m.get('annualized_960_zero_padded'))}")
+
+    for key in ("raw_momentum", "qfq_momentum", "equal_weight_50", "csi300", "csi500"):
+        print_row(key)
+    raw_u = result["rows"]["raw_momentum"]["unified_view"]["metrics"]["total_return"]
+    qfq_u = result["rows"]["qfq_momentum"]["unified_view"]["metrics"]["total_return"]
+    ew_u = result["rows"]["equal_weight_50"]["unified_view"]["metrics"]["total_return"]
+    print("\n[统一比较视图下的动量增量（唯一口径）]")
+    print(f"  同50等权={_fmt_pct(ew_u)}；raw−等权={(raw_u - ew_u) * 100:+.4f}pp；"
+          f"qfq−等权={(qfq_u - ew_u) * 100:+.4f}pp")
     diag = result["raw_vs_qfq"]
     print("\n[raw vs qfq 差异]")
     print(f"  目标名单：同名单 {diag['same_target_set_rebalances']}/{diag['rebalances']} 次，"
