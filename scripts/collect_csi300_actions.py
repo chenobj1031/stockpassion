@@ -22,13 +22,16 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from stockpassion import db  # noqa: E402
-from stockpassion.actions_parse import ActionParseError, parse_announcement_text  # noqa: E402
+from stockpassion.actions_parse import (  # noqa: E402
+    ActionParseError, parse_announcement_text, parse_rights_announcement_text,
+)
 from stockpassion.models import CoverageEntry  # noqa: E402
 from stockpassion.recompute import refresh_all_qfq  # noqa: E402
 
@@ -38,6 +41,7 @@ DEFAULT_REPORT = ROOT / "data" / "reports" / "csi300_actions_v1" / "report.json"
 DEFAULT_ACTIONS_JSON = ROOT / "pilot" / "csi300_actions_20261218.json"
 DEFAULT_SEARCH_JSON = ROOT / "pilot" / "csi300_action_search_log_20261218.json"
 DEFAULT_SAMPLE_JSON = ROOT / "pilot" / "csi300_actions_sample_20261218.json"
+DEFAULT_REVIEW_JSON = ROOT / "pilot" / "csi300_actions_review_20261219.json"
 ANN_DIR = Path("/tmp/csi300_ann_txt")
 DATE_FROM = date(2023, 1, 3)
 DATE_TO = date(2026, 12, 18)
@@ -60,10 +64,114 @@ HEADERS = {
     "Referer": "https://www.cninfo.com.cn/",
 }
 BATCH = 10
+QFQ_EXCLUSIONS = {
+    "600027.SH": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露",
+    "601916.SH": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露",
+}
+
+
+def _seed_previous_results(
+    prev_payload: dict, prev_search_rows: list[dict], codes: list[str], delisted: set[str]
+) -> dict[str, dict]:
+    """保留此前 covered/no_event/uncollected 结果，只重做此前 unverifiable 的股票。"""
+    events_by: dict[str, list[dict]] = {}
+    for ev in prev_payload.get("events", []):
+        events_by.setdefault(ev["code"], []).append(ev)
+    comp_by: dict[str, list[dict]] = {}
+    for ev in prev_payload.get("delisted_completeness_events", []):
+        comp_by.setdefault(ev["code"], []).append(ev)
+    seeded: dict[str, dict] = {}
+    for row in prev_search_rows:
+        code = row["code"]
+        if code not in codes or row.get("status") == "unverifiable":
+            continue
+        evs = comp_by.get(code, []) if code in delisted else events_by.get(code, [])
+        seeded[code] = {
+            "code": code, "status": row["status"], "events": evs,
+            "search_log": dict(row), "errors": [], "rights_items": [],
+            "skipped_out": [], "delisted_completeness": code in delisted,
+            "note": row.get("note"),
+        }
+    return seeded
+
+
+def _apply_exactification(
+    active_events: list[dict], prev_payload: dict | None, prev_covered_codes: set[str]
+) -> dict:
+    """49 条回购同值按 总额÷总股本 精确化；新增 covered 现金事件同样精确化。"""
+    stats = {
+        "same_value_total": 0,
+        "same_value_exactified": 0,
+        "same_value_kept_rounded": 0,
+        "same_value_value_changed": 0,
+        "new_covered_cash_events": 0,
+        "new_covered_exactified": 0,
+        "new_covered_transfer_exactified": 0,
+    }
+    same_keys: set[tuple[str, str, str]] = set()
+    if prev_payload:
+        for ev in prev_payload.get("events", []):
+            if ev["action_type"] != "cash_dividend":
+                continue
+            if (ev.get("total_shares") and ev.get("dividend_base_shares")
+                    and ev["dividend_base_shares"] < ev["total_shares"]
+                    and abs(ev["cash_dividend_per_share_ex_rights"]
+                            - ev["cash_dividend_per_share_entitlement"]) <= 1e-12):
+                same_keys.add((ev["code"], ev["ex_date"], ev["action_type"]))
+    stats["same_value_total"] = len(same_keys)
+    for ev in active_events:
+        if ev["action_type"] in ("transfer_share", "bonus_share"):
+            if prev_payload and ev["code"] not in prev_covered_codes:
+                TT = ev.get("total_transfer_shares")
+                T = ev.get("total_shares")
+                x = ev.get("share_ratio_ex_rights")
+                if TT and T and x is not None:
+                    exact = (Decimal(TT) / Decimal(T)).quantize(
+                        Decimal("0.0000001"), rounding=ROUND_HALF_UP)
+                    if abs(Decimal(str(x)) - exact) > Decimal("0.00000005"):
+                        ev["share_ratio_ex_rights"] = float(exact)
+                        ev["ex_rights_note"] = "exactified_total_transfer_div_total_shares"
+                        stats["new_covered_transfer_exactified"] += 1
+            continue
+        if ev["action_type"] != "cash_dividend":
+            continue
+        key = (ev["code"], ev["ex_date"], ev["action_type"])
+        is_same = key in same_keys
+        is_new = bool(prev_payload) and ev["code"] not in prev_covered_codes
+        if is_new:
+            stats["new_covered_cash_events"] += 1
+        if not is_same and not is_new:
+            continue
+        C = ev.get("total_cash_dividend")
+        T = ev.get("total_shares")
+        ex = ev.get("cash_dividend_per_share_ex_rights")
+        ent = ev.get("cash_dividend_per_share_entitlement")
+        if C and T and ex is not None and ent is not None:
+            exact = (Decimal(str(C)) / Decimal(T)).quantize(
+                Decimal("0.0000001"), rounding=ROUND_HALF_UP)
+            changed = abs(Decimal(str(ex)) - exact) > Decimal("0.00000005")
+            if changed:
+                ev["cash_dividend_per_share_ex_rights"] = float(exact)
+                ev["ex_rights_note"] = "exactified_total_div_total_shares"
+                if "exactified_total_div_total_shares" not in (ev.get("note") or ""):
+                    ev["note"] = f"{ev.get('note', '')}; ex_rights_note=exactified_total_div_total_shares"
+                if is_same:
+                    stats["same_value_value_changed"] += 1
+                if is_new:
+                    stats["new_covered_exactified"] += 1
+            if is_same:
+                stats["same_value_exactified"] += 1
+        elif abs(ex - ent) <= 1e-12:
+            ev["ex_rights_note"] = "rounded_same_as_entitlement"
+            if is_same:
+                stats["same_value_kept_rounded"] += 1
+    return stats
 
 
 def is_implementation_title(title: str) -> bool:
     if "实施公告" not in title and "实施的公告" not in title:
+        return False
+    if re.search(r"优\d", title) or "优先股" in title:
         return False
     if any(word in title for word in TITLE_EXCLUDE):
         return False
@@ -251,7 +359,7 @@ def process_stock(code: str, org_id: str, *, delisted: bool) -> dict:
     for item in impl_items:
         try:
             text = fetch_announcement_text(item["announcement_id"], item["url"])
-            parsed = parse_announcement_text(text)
+            parsed = parse_announcement_text(text, prefer_a_share=True)
             evs = events_from_parsed(code, parsed, item)
             kept = []
             for ev in evs:
@@ -263,6 +371,57 @@ def process_stock(code: str, org_id: str, *, delisted: bool) -> dict:
             events.extend(kept)
         except Exception as exc:
             errors.append(f"{item['announcement_id']} {item['title']}: {type(exc).__name__}: {exc}")
+
+    # 配股：只处理已实施的发行公告/股份变动公告；说明书、申报稿不当作已实施事件
+    actual_rights = [
+        item for item in rights_items
+        if not any(w in item["title"] for w in ("申报稿", "说明书摘要"))
+        and any(w in item["title"] for w in (
+            "配股发行公告", "配股股份变动", "获配股票上市", "配股结果", "配股上市",
+        ))
+    ]
+    rights_event = None
+    if actual_rights:
+        # 优先“配股发行公告”，其次“股份变动/上市公告书”
+        chosen = sorted(
+            actual_rights,
+            key=lambda x: (
+                0 if "配股发行公告" in x["title"] else 1,
+                x["date"] or "", x["announcement_id"],
+            ),
+        )[0]
+        try:
+            rtext = fetch_announcement_text(chosen["announcement_id"], chosen["url"])
+            rparsed = parse_rights_announcement_text(rtext)
+            if DATE_FROM <= date.fromisoformat(rparsed["ex_date"]) <= DATE_TO:
+                rights_event = {
+                    "code": code,
+                    "ex_date": rparsed["ex_date"],
+                    "record_date": rparsed.get("record_date"),
+                    "announcement_date": chosen["date"],
+                    "announcement_id": chosen["announcement_id"],
+                    "announcement_source": "cninfo",
+                    "announcement_url": chosen["url"],
+                    "total_shares": None,
+                    "repurchase_shares": None,
+                    "dividend_base_shares": None,
+                    "total_cash_dividend": None,
+                    "total_transfer_shares": None,
+                    "note": chosen["title"],
+                    "verification": {"sources": {"rights": "announcement"}, "notes": []},
+                    "action_type": "rights_issue",
+                    "cash_dividend_per_share_ex_rights": None,
+                    "cash_dividend_per_share_entitlement": None,
+                    "share_ratio_ex_rights": None,
+                    "share_ratio_entitlement": None,
+                    "rights_price": rparsed["rights_price"],
+                    "rights_ratio": rparsed["rights_ratio"],
+                }
+                events.append(rights_event)
+            else:
+                skipped_out.append({"ex_date": rparsed["ex_date"], "announcement_id": chosen["announcement_id"]})
+        except Exception as exc:
+            errors.append(f"{chosen['announcement_id']} {chosen['title']}: {type(exc).__name__}: {exc}")
     # 去重（code+ex_date+action_type）；同键冲突视为 unverifiable
     dedup: dict[tuple[str, str, str], dict] = {}
     for ev in events:
@@ -287,12 +446,11 @@ def process_stock(code: str, org_id: str, *, delisted: bool) -> dict:
     elif errors:
         status = "unverifiable"
         note = f"解析/去重失败 {len(errors)} 条: {errors[:3]}"
-    elif rights_items:
-        status = "unverifiable"
-        note = f"存在配股公告 {len(rights_items)} 条，当前解析未覆盖配股，需人工核对: " + "; ".join(x["title"] for x in rights_items[:2])
     elif events:
         status = "covered"
         note = f"实施公告 {len(impl_items)} 份，事件 {len(events)} 条"
+        if rights_event:
+            note += f"；含配股事件 {rights_event['ex_date']}（配股价 {rights_event['rights_price']}，比例 {rights_event['rights_ratio']}）"
         if skipped_out:
             note += f"；区间外事件跳过 {len(skipped_out)} 条"
     elif impl_items:
@@ -320,6 +478,7 @@ def main() -> int:
     parser.add_argument("--actions-json", type=Path, default=DEFAULT_ACTIONS_JSON)
     parser.add_argument("--search-json", type=Path, default=DEFAULT_SEARCH_JSON)
     parser.add_argument("--sample-json", type=Path, default=DEFAULT_SAMPLE_JSON)
+    parser.add_argument("--review-json", type=Path, default=DEFAULT_REVIEW_JSON)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
@@ -339,10 +498,21 @@ def main() -> int:
         print(f"[拒绝] 缺少巨潮 orgId: {missing_org[:10]}")
         return 2
 
+    prev_payload = None
+    prev_search_rows = []
+    seeded = None
+    if not args.fresh and args.actions_json.exists() and args.search_json.exists():
+        prev_payload = json.loads(args.actions_json.read_text(encoding="utf-8"))
+        prev_search_rows = json.loads(args.search_json.read_text(encoding="utf-8"))["rows"]
+        seeded = _seed_previous_results(prev_payload, prev_search_rows, codes, delisted)
+
     checkpoint = {"version": 1, "results": {}}
-    if args.checkpoint.exists() and not args.fresh:
-        checkpoint = json.loads(args.checkpoint.read_text(encoding="utf-8"))
-    results: dict[str, dict] = checkpoint.get("results", {})
+    if seeded is not None:
+        results: dict[str, dict] = dict(seeded)
+    else:
+        if args.checkpoint.exists() and not args.fresh:
+            checkpoint = json.loads(args.checkpoint.read_text(encoding="utf-8"))
+        results = checkpoint.get("results", {})
     todo = [c for c in codes if c not in results]
     if args.limit is not None:
         todo = todo[: args.limit]
@@ -401,6 +571,8 @@ def main() -> int:
         res = results[code]
         status = res["status"]
         note = res["note"]
+        if code in QFQ_EXCLUSIONS and status == "covered":
+            note = f"{note}；{QFQ_EXCLUSIONS[code]}"
         coverage_rows.append(CoverageEntry(
             code=code, status=status, batch="csi300", checked_on=date(2026, 12, 19), note=note))
         log = dict(res["search_log"])
@@ -414,6 +586,12 @@ def main() -> int:
         if status == "unverifiable":
             unverifiable.append({"code": code, "note": note, "errors": res.get("errors", []),
                                  "rights_items": res.get("rights_items", [])})
+
+    # 49 条回购同值精确化 + 新增 covered 事件精确化
+    prev_covered_codes = {
+        row["code"] for row in prev_search_rows if row.get("status") == "covered"
+    } if prev_payload else set()
+    exact_stats = _apply_exactification(active_events, prev_payload, prev_covered_codes)
 
     # 写库：先清空 415 只旧事件，再写 covered 事件；写 coverage/search log
     with conn:
@@ -456,6 +634,7 @@ def main() -> int:
         "cash_dividend": sum(1 for e in csi_events if e["action_type"] == "cash_dividend"),
         "transfer_share": sum(1 for e in csi_events if e["action_type"] == "transfer_share"),
         "bonus_share": sum(1 for e in csi_events if e["action_type"] == "bonus_share"),
+        "rights_issue": sum(1 for e in csi_events if e["action_type"] == "rights_issue"),
     }
     duplicates = len(csi_events) - len({(e["code"], e["ex_date"], e["action_type"]) for e in csi_events})
     out_of_window = [e for e in csi_events if not (DATE_FROM <= date.fromisoformat(e["ex_date"]) <= DATE_TO)]
@@ -486,6 +665,19 @@ def main() -> int:
         "delisted_completeness_events": sorted(completeness_events, key=lambda e: (e["code"], e["ex_date"], e["action_type"])),
         "unverifiable": unverifiable,
         "delisted": sorted(delisted),
+        "same_value_review": exact_stats,
+        "qfq_excluded_codes": [
+            {"code": code, "reason": reason} for code, reason in sorted(QFQ_EXCLUSIONS.items())
+        ],
+        "coverage_before": prev_payload.get("coverage") if prev_payload else None,
+        "coverage_after": counts,
+        "newly_covered_codes": sorted(
+            c for c in codes if c not in delisted and status_by_code[c] == "covered"
+            and prev_payload and c in {x["code"] for x in prev_payload.get("unverifiable", [])}
+        ),
+        "remaining_unverifiable_codes": sorted(
+            c for c in codes if status_by_code[c] == "unverifiable"
+        ),
     }
     args.actions_json.write_text(json.dumps(actions_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     args.search_json.write_text(json.dumps({
@@ -515,9 +707,26 @@ def main() -> int:
             "qfq_003011_2024_01_02": float(qfq_003011[0]) if qfq_003011 else None,
             "raw_003011_2024_01_02": float(qfq_003011_basis[0]) if qfq_003011_basis else None,
             "qfq_ineligible_codes": ineligible_qfq,
-            "qfq_missing_eligible_codes": sorted(eligible_codes - qfq_codes),
+            "qfq_missing_eligible_codes": sorted(
+                eligible_codes - qfq_codes - set(QFQ_EXCLUSIONS)),
+            "qfq_excluded_codes": [
+                {"code": code, "reason": reason} for code, reason in sorted(QFQ_EXCLUSIONS.items())
+            ],
+            "qfq_rows_600027": conn.execute(
+                "SELECT COUNT(*) FROM bars_qfq WHERE code='600027.SH'"
+            ).fetchone()[0],
             "qfq_summary": {k: v for k, v in qfq_summary.items() if not isinstance(v, list)},
         },
+        "coverage_before": prev_payload.get("coverage") if prev_payload else None,
+        "coverage_after": counts,
+        "newly_covered_codes": sorted(
+            c for c in codes if c not in delisted and status_by_code[c] == "covered"
+            and prev_payload and c in {x["code"] for x in prev_payload.get("unverifiable", [])}
+        ),
+        "remaining_unverifiable_codes": sorted(
+            c for c in codes if status_by_code[c] == "unverifiable"
+        ),
+        "same_value_review": exact_stats,
         "digests": {
             "corporate_actions": db.corporate_actions_digest(conn),
             "coverage": db.coverage_digest(conn),
@@ -533,11 +742,16 @@ def main() -> int:
     }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    review = _build_review(prev_payload, results, active_events, completeness_events, delisted)
+    if review is not None:
+        args.review_json.parent.mkdir(parents=True, exist_ok=True)
+        args.review_json.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("=== 沪深300公司行为采集（Stage N2） ===")
     print(f"覆盖：covered={counts['covered']} no_event={counts['no_event']} "
           f"uncollected={counts['uncollected']} unverifiable={counts['unverifiable']}（总 {len(codes)}）")
-    print(f"事件：total={len(csi_events)}（现金 {event_types['cash_dividend']}、转增 {event_types['transfer_share']}、送股 {event_types['bonus_share']}）；"
+    print(f"事件：total={len(csi_events)}（现金 {event_types['cash_dividend']}、转增 {event_types['transfer_share']}、送股 {event_types['bonus_share']}、配股 {event_types['rights_issue']}）；"
           f"退市完整性事件 {len(completeness_events)}")
+    print(f"同值精确化：{exact_stats}")
     print(f"校验：duplicates={duplicates} out_of_window={len(out_of_window)} "
           f"missing_record_date={len(missing_record_date)} repurchase={len(repurchase_events)} "
           f"repurchase_equal={len(repurchase_equal)} qfq_ineligible={len(ineligible_qfq)}")
@@ -553,6 +767,117 @@ def main() -> int:
 def _actions_from_event_dicts(events: list[dict]):
     from stockpassion.adjust import actions_from_records
     return actions_from_records(events)
+
+
+def _review_event_fields(ev: dict) -> dict:
+    return {
+        "action_type": ev["action_type"],
+        "ex_date": ev["ex_date"],
+        "record_date": ev.get("record_date"),
+        "announcement_id": ev.get("announcement_id"),
+        "announcement_url": ev.get("announcement_url"),
+        "cash_dividend_per_share_ex_rights": ev.get("cash_dividend_per_share_ex_rights"),
+        "cash_dividend_per_share_entitlement": ev.get("cash_dividend_per_share_entitlement"),
+        "share_ratio_ex_rights": ev.get("share_ratio_ex_rights"),
+        "share_ratio_entitlement": ev.get("share_ratio_entitlement"),
+        "total_shares": ev.get("total_shares"),
+        "repurchase_shares": ev.get("repurchase_shares"),
+        "dividend_base_shares": ev.get("dividend_base_shares"),
+        "total_cash_dividend": ev.get("total_cash_dividend"),
+        "total_transfer_shares": ev.get("total_transfer_shares"),
+        "rights_price": ev.get("rights_price"),
+        "rights_ratio": ev.get("rights_ratio"),
+        "ex_rights_note": ev.get("ex_rights_note"),
+    }
+
+
+def _build_review(
+    prev_payload: dict | None, results: dict, active_events: list[dict],
+    completeness_events: list[dict], delisted: set[str],
+) -> dict | None:
+    """逐只、逐份公告列出 61 只复核前 unverifiable 的复核结论与修正后字段。"""
+    if not prev_payload:
+        return None
+    final_by_code: dict[str, list[dict]] = {}
+    for ev in active_events + completeness_events:
+        final_by_code.setdefault(ev["code"], []).append(ev)
+    stocks = []
+    announcement_rows = 0
+    preferred_ignored = 0
+    for u in prev_payload.get("unverifiable", []):
+        code = u["code"]
+        status_after = results[code]["status"]
+        anns = []
+        for err in u.get("errors", []):
+            announcement_rows += 1
+            head, sep, msg = err.partition(": ActionParseError: ")
+            if not sep:
+                head, _, msg = err.partition(": ")
+            parts = head.split(" ", 1)
+            aid = parts[0]
+            title = parts[1] if len(parts) > 1 else ""
+            matched = [e for e in final_by_code.get(code, []) if e.get("announcement_id") == aid]
+            if "优先股" in title or re.search(r"优\d", title):
+                conclusion = "ignored_preferred_share"
+                preferred_ignored += 1
+            elif status_after == "covered" and matched:
+                conclusion = "covered"
+            elif status_after == "unverifiable":
+                conclusion = "unverifiable"
+            else:
+                conclusion = "covered_no_event"
+            anns.append({
+                "announcement_id": aid,
+                "title": title,
+                "error_before": msg,
+                "conclusion": conclusion,
+                "corrected_events": [_review_event_fields(e) for e in matched],
+            })
+        rights_review = []
+        for item in u.get("rights_items", []):
+            matched = [e for e in final_by_code.get(code, [])
+                       if e.get("action_type") == "rights_issue"
+                       and e.get("announcement_id") == item["announcement_id"]]
+            if matched:
+                conclusion = "covered_rights_issue"
+            elif any(w in item["title"] for w in ("申报稿", "说明书")):
+                conclusion = "ignored_non_implementation"
+            elif status_after == "covered" and any(
+                    e.get("action_type") == "rights_issue" for e in final_by_code.get(code, [])):
+                conclusion = "supporting_rights_announcement"
+            else:
+                conclusion = "unverifiable_rights"
+            rights_review.append({
+                "announcement_id": item["announcement_id"],
+                "title": item["title"],
+                "date": item.get("date"),
+                "url": item.get("url"),
+                "conclusion": conclusion,
+                "corrected_events": [_review_event_fields(e) for e in matched],
+            })
+        stocks.append({
+            "code": code,
+            "status_before": "unverifiable",
+            "status_after": status_after,
+            "errors_before": u.get("errors", []),
+            "announcements": anns,
+            "rights_review": rights_review,
+            "final_events": [_review_event_fields(e) for e in sorted(
+                final_by_code.get(code, []), key=lambda x: (x["ex_date"], x["action_type"]))],
+        })
+    newly = [s["code"] for s in stocks if s["status_after"] == "covered"]
+    remaining = [s["code"] for s in stocks if s["status_after"] == "unverifiable"]
+    return {
+        "version": 1,
+        "batch": "csi300",
+        "reviewed_stocks": len(stocks),
+        "newly_covered": len(newly),
+        "remaining_unverifiable": len(remaining),
+        "remaining_unverifiable_codes": remaining,
+        "baseline_failed_announcements": announcement_rows,
+        "preferred_share_announcements_ignored": preferred_ignored,
+        "stocks": stocks,
+    }
 
 
 def _build_sample(csi_events: list[dict], completeness_events: list[dict], results: dict) -> list[dict]:
