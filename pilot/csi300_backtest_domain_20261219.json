@@ -1,0 +1,2536 @@
+{
+  "version": 1,
+  "batch": "csi300",
+  "summary": {
+    "total": 415,
+    "non_delisted": 412,
+    "eligible": 410,
+    "excluded": 5,
+    "eligible_rate_non_delisted": 0.995146,
+    "eligible_rate_pct": "99.51%",
+    "excluded_codes": [
+      {
+        "code": "600027.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_suspension_no_prev_close",
+        "reason": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露"
+      },
+      {
+        "code": "600837.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      },
+      {
+        "code": "601059.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      },
+      {
+        "code": "601916.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_suspension_no_prev_close",
+        "reason": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露"
+      },
+      {
+        "code": "601989.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "code": "000001.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000002.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000063.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000069.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000100.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000157.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000166.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000301.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000333.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000338.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000408.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000425.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000538.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000568.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000596.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000617.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000625.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000630.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000651.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000657.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000661.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000708.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000723.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000725.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000733.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000768.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000776.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000786.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000792.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000800.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000807.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000858.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000876.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000877.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000895.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000938.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000958.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000963.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000975.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000977.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000983.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000988.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "000999.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001248.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001280.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001289.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001309.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001391.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001399.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001965.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "001979.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002001.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002007.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002008.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002027.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002028.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002032.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002049.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002050.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002064.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002074.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002080.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002120.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002128.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002129.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002142.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002156.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002179.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002180.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002202.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002230.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002236.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002241.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002252.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002271.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002281.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002294.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002304.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002311.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002352.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002353.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002371.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002379.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002384.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002410.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002414.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002415.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002422.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002459.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002460.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002463.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002466.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002475.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002493.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002532.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002555.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002558.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002594.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002600.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002601.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002602.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002603.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002625.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002648.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002709.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002714.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002736.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002756.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002812.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002821.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002837.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002841.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002916.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002920.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "002938.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "003816.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300014.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300015.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300033.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300059.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300122.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300124.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300142.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300207.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300223.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300251.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300274.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300308.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300316.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300347.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300394.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300408.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300413.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300418.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300433.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300442.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300450.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300454.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300476.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300496.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300498.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300502.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300529.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300595.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300601.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300604.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300628.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300661.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300750.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300751.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300759.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300760.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300763.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300769.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300782.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300803.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300832.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300857.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300866.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300896.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300919.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300957.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300979.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "300999.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301165.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301200.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301236.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301269.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301308.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301377.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "301526.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "302132.SZ",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600000.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600009.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600010.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600011.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600015.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600016.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600018.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600019.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600023.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600025.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600026.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600027.SH",
+      "backtest_eligible": false,
+      "exclusion_code": "excluded_suspension_no_prev_close",
+      "reason": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露"
+    },
+    {
+      "code": "600028.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600029.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600030.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600031.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600036.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600039.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600048.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600050.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600061.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600066.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600085.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600089.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600104.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600111.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600115.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600118.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600132.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600150.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600160.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600161.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600176.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600183.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600188.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600196.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600219.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600221.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600233.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600236.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600276.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600309.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600332.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600346.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600362.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600372.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600377.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600383.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600406.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600415.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600426.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600436.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600438.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600460.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600482.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600489.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600515.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600519.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600522.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600547.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600549.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600570.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600584.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600585.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600588.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600600.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600606.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600660.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600674.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600690.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600732.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600741.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600745.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600754.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600760.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600763.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600795.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600803.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600809.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600837.SH",
+      "backtest_eligible": false,
+      "exclusion_code": "excluded_delisted_missing_history",
+      "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+    },
+    {
+      "code": "600845.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600875.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600884.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600886.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600887.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600893.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600900.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600905.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600918.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600919.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600926.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600930.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600938.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600941.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600958.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600989.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "600999.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601006.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601009.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601012.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601018.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601021.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601058.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601059.SH",
+      "backtest_eligible": false,
+      "exclusion_code": "excluded_delisted_missing_history",
+      "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+    },
+    {
+      "code": "601066.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601077.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601088.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601100.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601111.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601117.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601127.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601136.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601138.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601155.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601166.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601168.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601169.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601186.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601211.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601216.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601225.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601229.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601236.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601238.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601288.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601298.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601318.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601319.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601328.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601336.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601360.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601377.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601390.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601398.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601456.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601600.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601601.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601607.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601615.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601618.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601628.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601633.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601658.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601668.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601669.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601688.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601689.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601698.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601699.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601727.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601728.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601766.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601788.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601799.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601800.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601808.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601816.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601818.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601825.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601838.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601857.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601865.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601868.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601869.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601872.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601877.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601878.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601881.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601888.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601898.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601899.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601901.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601916.SH",
+      "backtest_eligible": false,
+      "exclusion_code": "excluded_suspension_no_prev_close",
+      "reason": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露"
+    },
+    {
+      "code": "601919.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601939.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601966.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601985.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601988.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601989.SH",
+      "backtest_eligible": false,
+      "exclusion_code": "excluded_delisted_missing_history",
+      "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+    },
+    {
+      "code": "601995.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "601998.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603019.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603185.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603195.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603228.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603256.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603259.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603260.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603268.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603288.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603290.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603296.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603369.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603392.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603486.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603501.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603659.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603799.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603806.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603833.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603882.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603893.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603899.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603986.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "603993.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "605117.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "605499.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688005.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688008.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688009.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688012.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688036.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688041.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688047.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688065.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688072.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688082.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688111.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688120.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688126.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688169.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688183.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688187.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688223.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688249.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688256.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688271.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688303.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688347.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688361.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688363.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688396.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688472.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688498.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688506.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688521.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688525.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688561.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688599.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688702.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688729.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688783.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    },
+    {
+      "code": "688981.SH",
+      "backtest_eligible": true,
+      "exclusion_code": null,
+      "reason": null
+    }
+  ]
+}

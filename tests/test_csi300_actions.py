@@ -102,16 +102,16 @@ def test_preferred_share_announcements_excluded_by_title_filter():
 def test_committed_actions_coverage_and_dedupe():
     payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
     summary = payload["coverage"]
-    assert summary == {"covered": 393, "no_event": 18, "uncollected": 3, "unverifiable": 1}
+    assert summary == {"covered": 394, "no_event": 18, "uncollected": 3, "unverifiable": 0}
     assert sum(summary.values()) == 415
     assert sorted(payload["delisted"]) == ["600837.SH", "601059.SH", "601989.SH"]
     assert payload["event_counts"] == {
-        "cash_dividend": 1973, "transfer_share": 94, "bonus_share": 1,
-        "rights_issue": 1, "total": 2069}
+        "cash_dividend": 1979, "transfer_share": 94, "bonus_share": 1,
+        "rights_issue": 1, "total": 2075}
 
     events = payload["events"]
     keys = [(e["code"], e["ex_date"], e["action_type"]) for e in events]
-    assert len(keys) == len(set(keys)) == 2069  # 无重复
+    assert len(keys) == len(set(keys)) == 2075  # 无重复
     for e in events:
         assert date(2023, 1, 3) <= date.fromisoformat(e["ex_date"]) <= date(2026, 12, 18)
         assert e["announcement_id"] and e["announcement_url"] and e["announcement_date"]
@@ -132,16 +132,15 @@ def test_committed_actions_coverage_and_dedupe():
     assert completeness and all(e["code"] in payload["delisted"] for e in completeness)
     assert not (set(e["code"] for e in events) & set(payload["delisted"]))
     unverifiable_codes = {x["code"] for x in payload["unverifiable"]}
-    assert unverifiable_codes == {"600989.SH"}
-    assert "差异化分红" in payload["unverifiable"][0]["note"]
-    assert not (set(e["code"] for e in events) & unverifiable_codes)
+    assert unverifiable_codes == set()
+    assert payload["unverifiable"] == []
 
-    # 复核后 49 条同值已全部按 总额÷总股本 精确化，有回购样本 ex-rights 与 entitlement 全部不同
+    # 复核后 49 条同值已全部按 总额÷总股本 精确化；600989 差异化分红按公告口径单列
     review = payload["same_value_review"]
     assert review == {
         "same_value_total": 49, "same_value_exactified": 49,
         "same_value_kept_rounded": 0, "same_value_value_changed": 49,
-        "new_covered_cash_events": 323, "new_covered_exactified": 41,
+        "new_covered_cash_events": 329, "new_covered_exactified": 41,
         "new_covered_transfer_exactified": 1,
     }
     repurchase = [
@@ -151,8 +150,12 @@ def test_committed_actions_coverage_and_dedupe():
     ]
     differing = [e for e in repurchase if abs(e["cash_dividend_per_share_ex_rights"] - e["cash_dividend_per_share_entitlement"]) > 1e-12]
     equal = [e for e in repurchase if abs(e["cash_dividend_per_share_ex_rights"] - e["cash_dividend_per_share_entitlement"]) <= 1e-12]
-    assert len(repurchase) == 568
-    assert len(differing) == 568 and len(equal) == 0
+    assert len(repurchase) == 572
+    assert len(differing) == 569 and len(equal) == 3
+    # 仅 600989 三份单一口径（虚拟分派四舍五入后=中小股东每股）出现同值
+    assert {(e["code"], e["ex_date"]) for e in equal} == {
+        ("600989.SH", "2023-05-30"), ("600989.SH", "2025-09-08"),
+        ("600989.SH", "2026-09-01")}
     assert all(
         e.get("ex_rights_note") in (
             None, "exactified_total_div_total_shares",
@@ -250,8 +253,16 @@ def test_db_write_idempotent_and_coverage_gate():
         status_map[x["code"]] = COVERAGE_COVERED
     for row in search["rows"]:
         status_map[row["code"]] = row["status"]
+    excluded_map = {
+        x["code"]: x for x in payload["backtest_domain"]["excluded_codes"]
+    }
     coverage = [
-        CoverageEntry(code=code, status=status, batch="csi300", checked_on=date(2026, 12, 19))
+        CoverageEntry(
+            code=code, status=status, batch="csi300", checked_on=date(2026, 12, 19),
+            backtest_eligible=code not in excluded_map,
+            backtest_exclusion_code=excluded_map.get(code, {}).get("exclusion_code"),
+            backtest_exclusion_reason=excluded_map.get(code, {}).get("reason"),
+        )
         for code, status in sorted(status_map.items())
     ]
     db.upsert_corporate_actions(conn, actions)
@@ -271,14 +282,38 @@ def test_db_write_idempotent_and_coverage_gate():
     assert len(db.query_action_search_log(conn)) == 415
     # 门禁：只有 covered/no_event 可 qfq；uncollected/unverifiable 不可
     eligible = {c for c, s in status_map.items() if s in (COVERAGE_COVERED, COVERAGE_NO_EVENT)}
-    assert len(eligible) == 411  # 393 covered + 18 no_event
+    assert len(eligible) == 412  # 394 covered + 18 no_event
     assert sum(1 for s in status_map.values() if s == COVERAGE_UNCOLLECTED) == 3
-    assert sum(1 for s in status_map.values() if s == COVERAGE_UNVERIFIABLE) == 1
+    assert sum(1 for s in status_map.values() if s == COVERAGE_UNVERIFIABLE) == 0
     assert "600837.SH" not in eligible and "601059.SH" not in eligible
-    assert "600989.SH" not in eligible
+    assert "600989.SH" in eligible
     assert "600027.SH" in eligible and "601916.SH" in eligible
-    # 601916 有配股事件，但 qfq 因停牌缺前收按约定剔除并披露（不是覆盖状态回退）
+    # 600027/601916 覆盖状态仍 covered，但 qfq 与回测域按约定排除并披露
     assert {x["code"] for x in payload["qfq_excluded_codes"]} == {"600027.SH", "601916.SH"}
+    assert all(
+        x["exclusion_code"] == "excluded_suspension_no_prev_close"
+        for x in payload["qfq_excluded_codes"])
+    # 回测域：412 非退市 - 2 停牌排除 = 410；排除清单 5（3 退市 + 2 停牌）
+    assert payload["backtest_domain"]["total"] == 415
+    assert payload["backtest_domain"]["non_delisted"] == 412
+    assert payload["backtest_domain"]["eligible"] == 410
+    assert payload["backtest_domain"]["excluded"] == 5
+    assert payload["backtest_domain"]["eligible_rate_pct"] == "99.51%"
+    excluded = {x["code"]: x for x in payload["backtest_domain"]["excluded_codes"]}
+    assert set(excluded) == {"600027.SH", "601916.SH", "600837.SH", "601059.SH", "601989.SH"}
+    assert excluded["600027.SH"]["exclusion_code"] == "excluded_suspension_no_prev_close"
+    assert excluded["601916.SH"]["exclusion_code"] == "excluded_suspension_no_prev_close"
+    assert excluded["600837.SH"]["exclusion_code"] == "excluded_delisted_missing_history"
+    # 库表 coverage 回测标记与回测域一致
+    flags = {
+        row["code"]: (row["backtest_eligible"], row["backtest_exclusion_code"])
+        for row in conn.execute(
+            "SELECT code, backtest_eligible, backtest_exclusion_code FROM corporate_action_coverage")
+    }
+    assert sum(1 for v in flags.values() if v[0] == 1) == 410
+    assert flags["600027.SH"] == (0, "excluded_suspension_no_prev_close")
+    assert flags["601916.SH"] == (0, "excluded_suspension_no_prev_close")
+    assert flags["600989.SH"] == (1, None)
     conn.close()
 
 
@@ -302,27 +337,25 @@ def test_003011_qfq_2024_01_02_no_lookahead():
 def test_review_61_split_and_remaining_unverifiable():
     payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
     assert payload["coverage_before"] == {
-        "covered": 333, "no_event": 18, "uncollected": 3, "unverifiable": 61}
-    assert payload["coverage_after"] == {
         "covered": 393, "no_event": 18, "uncollected": 3, "unverifiable": 1}
-    assert len(payload["newly_covered_codes"]) == 60
-    assert "601916.SH" in payload["newly_covered_codes"]
-    assert "601998.SH" in payload["newly_covered_codes"]
-    assert "601818.SH" in payload["newly_covered_codes"]
-    assert "600989.SH" not in payload["newly_covered_codes"]
-    assert payload["remaining_unverifiable_codes"] == ["600989.SH"]
-    assert len(payload["unverifiable"]) == 1
+    assert payload["coverage_after"] == {
+        "covered": 394, "no_event": 18, "uncollected": 3, "unverifiable": 0}
+    assert payload["newly_covered_codes"] == ["600989.SH"]
+    assert payload["remaining_unverifiable_codes"] == []
+    assert len(payload["unverifiable"]) == 0
 
     review = json.loads((ROOT / "pilot" / "csi300_actions_review_20261219.json").read_text(encoding="utf-8"))
     assert review["reviewed_stocks"] == 61
-    assert review["newly_covered"] == 60
-    assert review["remaining_unverifiable"] == 1
-    assert review["remaining_unverifiable_codes"] == ["600989.SH"]
+    assert review["newly_covered"] == 61
+    assert review["remaining_unverifiable"] == 0
+    assert review["remaining_unverifiable_codes"] == []
     assert review["baseline_failed_announcements"] == 93
     assert review["preferred_share_announcements_ignored"] == 4
     by_code = {s["code"]: s for s in review["stocks"]}
-    assert by_code["600989.SH"]["status_after"] == "unverifiable"
+    assert by_code["600989.SH"]["status_after"] == "covered"
     assert len(by_code["600989.SH"]["errors_before"]) == 3
+    assert len(by_code["600989.SH"]["final_events"]) == 6
+    assert all(a["conclusion"] == "covered" for a in by_code["600989.SH"]["announcements"])
     assert by_code["601916.SH"]["status_after"] == "covered"
     assert any(r["conclusion"] == "covered_rights_issue" for r in by_code["601916.SH"]["rights_review"])
     assert by_code["601998.SH"]["status_after"] == "covered"
@@ -459,7 +492,81 @@ def test_real_announcement_fixtures_review_cases():
         "rights_price": 2.02, "rights_ratio": 0.3,
     }
 
-    with pytest.raises(ActionParseError, match="差异化分红"):
-        parse_announcement_text(
-            (FIXTURES / "600989_2023_annual_1220664181.txt").read_text(encoding="utf-8"),
-            prefer_a_share=True)
+    # 600989 差异化分红：ex-rights 用公告虚拟分派，entitlement 用中小股东每股
+    expected_600989 = {
+        "600989_2022_annual_1216886494.txt": ("2023-05-30", "2023-05-29", 0.14, 0.14, 1216886494),
+        "600989_2023_annual_1220664181.txt": ("2024-07-24", "2024-07-23", 0.28, 0.3158, 1220664181),
+        "600989_2024_annual_1223476469.txt": ("2025-05-13", "2025-05-12", 0.41, 0.4598, 1223476469),
+        "600989_2025_half_1224631685.txt": ("2025-09-08", "2025-09-05", 0.28, 0.28, 1224631685),
+        "600989_2025_annual_1225136155.txt": ("2026-04-28", "2026-04-27", 0.42, 0.4921, 1225136155),
+        "600989_2026_half_1225506148.txt": ("2026-09-01", "2026-08-31", 0.42, 0.42, 1225506148),
+    }
+    for filename, (ex_date, record_date, exr, ent, aid) in expected_600989.items():
+        p = parse_announcement_text(
+            (FIXTURES / filename).read_text(encoding="utf-8"), prefer_a_share=True)
+        assert p["ex_date"] == ex_date
+        assert p["record_date"] == record_date
+        assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(exr, abs=1e-9)
+        assert p["cash_dividend_per_share_entitlement"] == pytest.approx(ent, abs=1e-9)
+        assert p["sources"]["cash_ex_rights"] == "announcement_virtual_distribution"
+
+
+def test_600989_six_events_in_committed_data():
+    payload = json.loads(ACTIONS_JSON.read_text(encoding="utf-8"))
+    events = sorted(
+        [e for e in payload["events"] if e["code"] == "600989.SH"],
+        key=lambda e: e["ex_date"])
+    expected = [
+        ("2023-05-30", "2023-05-29", 0.14, 0.14, "1216886494"),
+        ("2024-07-24", "2024-07-23", 0.28, 0.3158, "1220664181"),
+        ("2025-05-13", "2025-05-12", 0.41, 0.4598, "1223476469"),
+        ("2025-09-08", "2025-09-05", 0.28, 0.28, "1224631685"),
+        ("2026-04-28", "2026-04-27", 0.42, 0.4921, "1225136155"),
+        ("2026-09-01", "2026-08-31", 0.42, 0.42, "1225506148"),
+    ]
+    assert len(events) == 6
+    for ev, (ex_date, rec, exr, ent, aid) in zip(events, expected):
+        assert ev["action_type"] == "cash_dividend"
+        assert ev["ex_date"] == ex_date and ev["record_date"] == rec
+        assert ev["announcement_id"] == aid
+        assert ev["announcement_url"].endswith(f"/{aid}.PDF")
+        assert ev["cash_dividend_per_share_ex_rights"] == pytest.approx(exr, abs=1e-9)
+        assert ev["cash_dividend_per_share_entitlement"] == pytest.approx(ent, abs=1e-9)
+        assert ev["verification"]["sources"]["cash_ex_rights"] == "announcement_virtual_distribution"
+    # 两份两分类公告：entitlement 必须是中小股东每股，不是加权平均
+    by_date = {e["ex_date"]: e for e in events}
+    assert by_date["2024-07-24"]["cash_dividend_per_share_entitlement"] == pytest.approx(0.3158)
+    assert by_date["2025-05-13"]["cash_dividend_per_share_entitlement"] == pytest.approx(0.4598)
+    assert by_date["2026-04-28"]["cash_dividend_per_share_entitlement"] == pytest.approx(0.4921)
+    # 加权平均（总额/股本）分别为 0.28/0.41/0.42，不得作为现金入账
+    for d, weighted in (("2024-07-24", 0.28), ("2025-05-13", 0.41), ("2026-04-28", 0.42)):
+        assert by_date[d]["cash_dividend_per_share_entitlement"] != pytest.approx(weighted)
+
+
+def test_backtest_domain_helper_and_file():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "collect_csi300_actions", ROOT / "scripts" / "collect_csi300_actions.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    codes = sorted(
+        r["code"] for r in json.loads(
+            (ROOT / "pilot" / "csi300_stock_life_20261218.json").read_text(encoding="utf-8")
+        )["stocks"]
+    )
+    assert len(codes) == 415
+    rows, summary = mod._build_backtest_domain(codes, {"600837.SH", "601059.SH", "601989.SH"})
+    assert summary["total"] == 415 and summary["non_delisted"] == 412
+    assert summary["eligible"] == 410 and summary["excluded"] == 5
+    assert summary["eligible_rate_pct"] == "99.51%"
+    excluded = {r["code"]: r for r in rows if not r["backtest_eligible"]}
+    assert set(excluded) == {"600027.SH", "601916.SH", "600837.SH", "601059.SH", "601989.SH"}
+    assert excluded["600027.SH"]["exclusion_code"] == "excluded_suspension_no_prev_close"
+    assert excluded["601916.SH"]["exclusion_code"] == "excluded_suspension_no_prev_close"
+    assert all(excluded[c]["exclusion_code"] == "excluded_delisted_missing_history"
+               for c in ("600837.SH", "601059.SH", "601989.SH"))
+    domain_file = json.loads(
+        (ROOT / "pilot" / "csi300_backtest_domain_20261219.json").read_text(encoding="utf-8"))
+    assert domain_file["summary"]["eligible"] == 410
+    assert domain_file["summary"]["excluded"] == 5
+    assert len(domain_file["rows"]) == 415

@@ -8,17 +8,17 @@
   "scope": "沪深300并集415只；3只退市股按约定整只剔除，事件仅完整性核对不进回测",
   "method": "巨潮逐只检索 6 个关键词；以“实施公告”为准；双口径解析；unverifiable 不入账不猜",
   "coverage": {
-    "covered": 393,
+    "covered": 394,
     "no_event": 18,
     "uncollected": 3,
-    "unverifiable": 1
+    "unverifiable": 0
   },
   "event_counts": {
-    "cash_dividend": 1973,
+    "cash_dividend": 1979,
     "transfer_share": 94,
     "bonus_share": 1,
     "rights_issue": 1,
-    "total": 2069
+    "total": 2075
   },
   "events": [
     {
@@ -40491,6 +40491,198 @@
       "ex_rights_note": "exactified_total_div_total_shares"
     },
     {
+      "code": "600989.SH",
+      "ex_date": "2023-05-30",
+      "record_date": "2023-05-29",
+      "announcement_date": "2023-05-24",
+      "announcement_id": "1216886494",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2023-05-24/1216886494.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 19543506,
+      "dividend_base_shares": 7313816494,
+      "total_cash_dividend": 1023934309.16,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2022年年度末期权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.14（entitlement 0.14）",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement",
+          "cash_total": "announcement",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.14（entitlement 0.14）"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.14,
+      "cash_dividend_per_share_entitlement": 0.14,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
+      "code": "600989.SH",
+      "ex_date": "2024-07-24",
+      "record_date": "2024-07-23",
+      "announcement_date": "2024-07-18",
+      "announcement_id": "1220664181",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-07-18/1220664181.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 0,
+      "dividend_base_shares": 7333360000,
+      "total_cash_dividend": 2053723208.8,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.28，entitlement 用中小股东每股 0.3158（大股东 0.2650）；现金入账按中小股东每股，不用加权平均",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement_small_shareholder_per_share",
+          "cash_total": "announcement_small_plus_large",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.28，entitlement 用中小股东每股 0.3158（大股东 0.2650）；现金入账按中小股东每股，不用加权平均"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.28,
+      "cash_dividend_per_share_entitlement": 0.3158,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
+      "code": "600989.SH",
+      "ex_date": "2025-05-13",
+      "record_date": "2025-05-12",
+      "announcement_date": "2025-05-07",
+      "announcement_id": "1223476469",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-05-07/1223476469.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 0,
+      "dividend_base_shares": 7333360000,
+      "total_cash_dividend": 3006627791.21,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.41，entitlement 用中小股东每股 0.4598（大股东 0.3891）；现金入账按中小股东每股，不用加权平均",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement_small_shareholder_per_share",
+          "cash_total": "announcement_small_plus_large",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.41，entitlement 用中小股东每股 0.4598（大股东 0.3891）；现金入账按中小股东每股，不用加权平均"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.41,
+      "cash_dividend_per_share_entitlement": 0.4598,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
+      "code": "600989.SH",
+      "ex_date": "2025-09-08",
+      "record_date": "2025-09-05",
+      "announcement_date": "2025-09-02",
+      "announcement_id": "1224631685",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-09-02/1224631685.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 60593400,
+      "dividend_base_shares": 7272766600,
+      "total_cash_dividend": 2036374648.0,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2025年半年度权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.28（entitlement 0.28）",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement",
+          "cash_total": "announcement",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.28（entitlement 0.28）"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.28,
+      "cash_dividend_per_share_entitlement": 0.28,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
+      "code": "600989.SH",
+      "ex_date": "2026-04-28",
+      "record_date": "2026-04-27",
+      "announcement_date": "2026-04-22",
+      "announcement_id": "1225136155",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-22/1225136155.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 60593400,
+      "dividend_base_shares": 7272766600,
+      "total_cash_dividend": 3054557999.96,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.42，entitlement 用中小股东每股 0.4921（大股东 0.3906）；现金入账按中小股东每股，不用加权平均",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement_small_shareholder_per_share",
+          "cash_total": "announcement_small_plus_large",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.42，entitlement 用中小股东每股 0.4921（大股东 0.3906）；现金入账按中小股东每股，不用加权平均"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.42,
+      "cash_dividend_per_share_entitlement": 0.4921,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
+      "code": "600989.SH",
+      "ex_date": "2026-09-01",
+      "record_date": "2026-08-31",
+      "announcement_date": "2026-08-26",
+      "announcement_id": "1225506148",
+      "announcement_source": "cninfo",
+      "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506148.PDF",
+      "total_shares": 7333360000,
+      "repurchase_shares": 60597200,
+      "dividend_base_shares": 7272762800,
+      "total_cash_dividend": 3054560376.0,
+      "total_transfer_shares": null,
+      "note": "宁夏宝丰能源集团股份有限公司2026年半年度权益分派实施公告; 差异化分红：ex-rights 用公告虚拟分派 0.42（entitlement 0.42）",
+      "verification": {
+        "sources": {
+          "cash_entitlement": "announcement",
+          "cash_total": "announcement",
+          "cash_ex_rights": "announcement_virtual_distribution"
+        },
+        "notes": [
+          "差异化分红：ex-rights 用公告虚拟分派 0.42（entitlement 0.42）"
+        ]
+      },
+      "action_type": "cash_dividend",
+      "cash_dividend_per_share_ex_rights": 0.42,
+      "cash_dividend_per_share_entitlement": 0.42,
+      "share_ratio_ex_rights": null,
+      "share_ratio_entitlement": null,
+      "rights_price": null,
+      "rights_ratio": null
+    },
+    {
       "code": "600999.SH",
       "ex_date": "2023-07-25",
       "record_date": "2023-07-24",
@@ -63123,18 +63315,7 @@
       "rights_ratio": null
     }
   ],
-  "unverifiable": [
-    {
-      "code": "600989.SH",
-      "note": "解析/去重失败 3 条: ['1220664181 宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径', '1223476469 宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径', '1225136155 宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径']",
-      "errors": [
-        "1220664181 宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
-        "1223476469 宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
-        "1225136155 宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径"
-      ],
-      "rights_items": []
-    }
-  ],
+  "unverifiable": [],
   "delisted": [
     "600837.SH",
     "601059.SH",
@@ -63145,95 +63326,76 @@
     "same_value_exactified": 49,
     "same_value_kept_rounded": 0,
     "same_value_value_changed": 49,
-    "new_covered_cash_events": 323,
+    "new_covered_cash_events": 329,
     "new_covered_exactified": 41,
     "new_covered_transfer_exactified": 1
   },
   "qfq_excluded_codes": [
     {
       "code": "600027.SH",
+      "exclusion_code": "excluded_suspension_no_prev_close",
       "reason": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露"
     },
     {
       "code": "601916.SH",
+      "exclusion_code": "excluded_suspension_no_prev_close",
       "reason": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露"
     }
   ],
-  "coverage_before": {
-    "covered": 333,
-    "no_event": 18,
-    "uncollected": 3,
-    "unverifiable": 61
+  "backtest_domain": {
+    "total": 415,
+    "non_delisted": 412,
+    "eligible": 410,
+    "excluded": 5,
+    "eligible_rate_non_delisted": 0.995146,
+    "eligible_rate_pct": "99.51%",
+    "excluded_codes": [
+      {
+        "code": "600027.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_suspension_no_prev_close",
+        "reason": "2024-07-24 停牌无 raw（同花顺/腾讯/新浪均无），按约定剔除 qfq/回测并披露"
+      },
+      {
+        "code": "600837.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      },
+      {
+        "code": "601059.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      },
+      {
+        "code": "601916.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_suspension_no_prev_close",
+        "reason": "配股除权日 2023-06-27 前一交易日 2023-06-26 停牌无 raw（2023-06-15~06-26 停牌），严格前收校验失败，按约定剔除 qfq/回测并披露"
+      },
+      {
+        "code": "601989.SH",
+        "backtest_eligible": false,
+        "exclusion_code": "excluded_delisted_missing_history",
+        "reason": "退市股同花顺历史行情缺失，按约定整只剔除并披露"
+      }
+    ]
   },
-  "coverage_after": {
+  "coverage_before": {
     "covered": 393,
     "no_event": 18,
     "uncollected": 3,
     "unverifiable": 1
   },
+  "coverage_after": {
+    "covered": 394,
+    "no_event": 18,
+    "uncollected": 3,
+    "unverifiable": 0
+  },
   "newly_covered_codes": [
-    "000568.SZ",
-    "000625.SZ",
-    "000725.SZ",
-    "000975.SZ",
-    "001979.SZ",
-    "002050.SZ",
-    "002475.SZ",
-    "002756.SZ",
-    "002812.SZ",
-    "002841.SZ",
-    "300251.SZ",
-    "300308.SZ",
-    "300408.SZ",
-    "300442.SZ",
-    "300476.SZ",
-    "300751.SZ",
-    "300760.SZ",
-    "300803.SZ",
-    "300896.SZ",
-    "301308.SZ",
-    "600016.SH",
-    "600031.SH",
-    "600036.SH",
-    "600039.SH",
-    "600089.SH",
-    "600196.SH",
-    "600362.SH",
-    "600549.SH",
-    "600585.SH",
-    "600600.SH",
-    "600690.SH",
-    "600803.SH",
-    "600900.SH",
-    "601077.SH",
-    "601229.SH",
-    "601236.SH",
-    "601318.SH",
-    "601390.SH",
-    "601607.SH",
-    "601688.SH",
-    "601800.SH",
-    "601818.SH",
-    "601869.SH",
-    "601899.SH",
-    "601916.SH",
-    "601939.SH",
-    "601966.SH",
-    "601998.SH",
-    "603259.SH",
-    "603296.SH",
-    "603833.SH",
-    "603993.SH",
-    "605117.SH",
-    "688065.SH",
-    "688082.SH",
-    "688111.SH",
-    "688223.SH",
-    "688303.SH",
-    "688472.SH",
-    "688599.SH"
-  ],
-  "remaining_unverifiable_codes": [
     "600989.SH"
-  ]
+  ],
+  "remaining_unverifiable_codes": []
 }

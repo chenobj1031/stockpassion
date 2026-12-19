@@ -2,11 +2,9 @@
   "version": 1,
   "batch": "csi300",
   "reviewed_stocks": 61,
-  "newly_covered": 60,
-  "remaining_unverifiable": 1,
-  "remaining_unverifiable_codes": [
-    "600989.SH"
-  ],
+  "newly_covered": 61,
+  "remaining_unverifiable": 0,
+  "remaining_unverifiable_codes": [],
   "baseline_failed_announcements": 93,
   "preferred_share_announcements_ignored": 4,
   "stocks": [
@@ -5232,37 +5230,212 @@
     {
       "code": "600989.SH",
       "status_before": "unverifiable",
-      "status_after": "unverifiable",
+      "status_after": "covered",
       "errors_before": [
-        "1220664181 宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7333360000 与总额候选 ['686198642.10', '1367524566.70', '2053723208.80'] / 比例候选 ['0.3158', '0.2650'] 无一致组合",
-        "1223476469 宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7333360000 与总额候选 ['996454986.05', '2010172805.16', '3006627791.21'] / 比例候选 ['0.4598', '0.3891'] 无一致组合",
-        "1225136155 宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告: ActionParseError: 现金分红无法核对：参与分配股本 7272766600 与总额候选 ['1036635877.89', '2017922122.06', '3054557999.96'] / 比例候选 ['0.4921', '0.3906'] 无一致组合"
+        "1220664181 宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
+        "1223476469 宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
+        "1225136155 宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告: ActionParseError: 差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径"
       ],
       "announcements": [
         {
           "announcement_id": "1220664181",
           "title": "宁夏宝丰能源集团股份有限公司2023年年度权益分派实施公告",
-          "error_before": "现金分红无法核对：参与分配股本 7333360000 与总额候选 ['686198642.10', '1367524566.70', '2053723208.80'] / 比例候选 ['0.3158', '0.2650'] 无一致组合",
-          "conclusion": "unverifiable",
-          "corrected_events": []
+          "error_before": "差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
+          "conclusion": "covered",
+          "corrected_events": [
+            {
+              "action_type": "cash_dividend",
+              "ex_date": "2024-07-24",
+              "record_date": "2024-07-23",
+              "announcement_id": "1220664181",
+              "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-07-18/1220664181.PDF",
+              "cash_dividend_per_share_ex_rights": 0.28,
+              "cash_dividend_per_share_entitlement": 0.3158,
+              "share_ratio_ex_rights": null,
+              "share_ratio_entitlement": null,
+              "total_shares": 7333360000,
+              "repurchase_shares": 0,
+              "dividend_base_shares": 7333360000,
+              "total_cash_dividend": 2053723208.8,
+              "total_transfer_shares": null,
+              "rights_price": null,
+              "rights_ratio": null,
+              "ex_rights_note": null
+            }
+          ]
         },
         {
           "announcement_id": "1223476469",
           "title": "宁夏宝丰能源集团股份有限公司2024年度权益分派实施公告",
-          "error_before": "现金分红无法核对：参与分配股本 7333360000 与总额候选 ['996454986.05', '2010172805.16', '3006627791.21'] / 比例候选 ['0.4598', '0.3891'] 无一致组合",
-          "conclusion": "unverifiable",
-          "corrected_events": []
+          "error_before": "差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
+          "conclusion": "covered",
+          "corrected_events": [
+            {
+              "action_type": "cash_dividend",
+              "ex_date": "2025-05-13",
+              "record_date": "2025-05-12",
+              "announcement_id": "1223476469",
+              "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-05-07/1223476469.PDF",
+              "cash_dividend_per_share_ex_rights": 0.41,
+              "cash_dividend_per_share_entitlement": 0.4598,
+              "share_ratio_ex_rights": null,
+              "share_ratio_entitlement": null,
+              "total_shares": 7333360000,
+              "repurchase_shares": 0,
+              "dividend_base_shares": 7333360000,
+              "total_cash_dividend": 3006627791.21,
+              "total_transfer_shares": null,
+              "rights_price": null,
+              "rights_ratio": null,
+              "ex_rights_note": null
+            }
+          ]
         },
         {
           "announcement_id": "1225136155",
           "title": "宁夏宝丰能源集团股份有限公司2025年度末期权益分派实施公告",
-          "error_before": "现金分红无法核对：参与分配股本 7272766600 与总额候选 ['1036635877.89', '2017922122.06', '3054557999.96'] / 比例候选 ['0.4921', '0.3906'] 无一致组合",
-          "conclusion": "unverifiable",
-          "corrected_events": []
+          "error_before": "差异化分红：中小股东与大股东每股现金红利不同，无单一 entitlement 口径",
+          "conclusion": "covered",
+          "corrected_events": [
+            {
+              "action_type": "cash_dividend",
+              "ex_date": "2026-04-28",
+              "record_date": "2026-04-27",
+              "announcement_id": "1225136155",
+              "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-22/1225136155.PDF",
+              "cash_dividend_per_share_ex_rights": 0.42,
+              "cash_dividend_per_share_entitlement": 0.4921,
+              "share_ratio_ex_rights": null,
+              "share_ratio_entitlement": null,
+              "total_shares": 7333360000,
+              "repurchase_shares": 60593400,
+              "dividend_base_shares": 7272766600,
+              "total_cash_dividend": 3054557999.96,
+              "total_transfer_shares": null,
+              "rights_price": null,
+              "rights_ratio": null,
+              "ex_rights_note": null
+            }
+          ]
         }
       ],
       "rights_review": [],
-      "final_events": []
+      "final_events": [
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2023-05-30",
+          "record_date": "2023-05-29",
+          "announcement_id": "1216886494",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2023-05-24/1216886494.PDF",
+          "cash_dividend_per_share_ex_rights": 0.14,
+          "cash_dividend_per_share_entitlement": 0.14,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 19543506,
+          "dividend_base_shares": 7313816494,
+          "total_cash_dividend": 1023934309.16,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        },
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2024-07-24",
+          "record_date": "2024-07-23",
+          "announcement_id": "1220664181",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2024-07-18/1220664181.PDF",
+          "cash_dividend_per_share_ex_rights": 0.28,
+          "cash_dividend_per_share_entitlement": 0.3158,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 0,
+          "dividend_base_shares": 7333360000,
+          "total_cash_dividend": 2053723208.8,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        },
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2025-05-13",
+          "record_date": "2025-05-12",
+          "announcement_id": "1223476469",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-05-07/1223476469.PDF",
+          "cash_dividend_per_share_ex_rights": 0.41,
+          "cash_dividend_per_share_entitlement": 0.4598,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 0,
+          "dividend_base_shares": 7333360000,
+          "total_cash_dividend": 3006627791.21,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        },
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2025-09-08",
+          "record_date": "2025-09-05",
+          "announcement_id": "1224631685",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2025-09-02/1224631685.PDF",
+          "cash_dividend_per_share_ex_rights": 0.28,
+          "cash_dividend_per_share_entitlement": 0.28,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 60593400,
+          "dividend_base_shares": 7272766600,
+          "total_cash_dividend": 2036374648.0,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        },
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2026-04-28",
+          "record_date": "2026-04-27",
+          "announcement_id": "1225136155",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-04-22/1225136155.PDF",
+          "cash_dividend_per_share_ex_rights": 0.42,
+          "cash_dividend_per_share_entitlement": 0.4921,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 60593400,
+          "dividend_base_shares": 7272766600,
+          "total_cash_dividend": 3054557999.96,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        },
+        {
+          "action_type": "cash_dividend",
+          "ex_date": "2026-09-01",
+          "record_date": "2026-08-31",
+          "announcement_id": "1225506148",
+          "announcement_url": "https://static.cninfo.com.cn/finalpage/2026-08-26/1225506148.PDF",
+          "cash_dividend_per_share_ex_rights": 0.42,
+          "cash_dividend_per_share_entitlement": 0.42,
+          "share_ratio_ex_rights": null,
+          "share_ratio_entitlement": null,
+          "total_shares": 7333360000,
+          "repurchase_shares": 60597200,
+          "dividend_base_shares": 7272762800,
+          "total_cash_dividend": 3054560376.0,
+          "total_transfer_shares": null,
+          "rights_price": null,
+          "rights_ratio": null,
+          "ex_rights_note": null
+        }
+      ]
     },
     {
       "code": "601077.SH",
