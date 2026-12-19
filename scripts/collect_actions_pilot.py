@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from stockpassion import db  # noqa: E402
+from stockpassion.actions_parse import ActionParseError, parse_announcement_text  # noqa: E402
 from stockpassion.models import (  # noqa: E402
     ACTION_BONUS_SHARE,
     ACTION_CASH_DIVIDEND,
@@ -276,8 +277,8 @@ def extract_last_amount(compact: str, patterns: list[str]) -> float | None:
     return values[-1][1]
 
 
-def parse_announcement_text(text: str) -> dict:
-    """从权益分派实施公告原文抽取关键字段；必需字段缺失抛 ParseError。"""
+def _legacy_parse_announcement_text(text: str) -> dict:
+    """（旧版解析器，仅保留历史参考；当前使用 actions_parse.parse_announcement_text）"""
     compact = re.sub(r"\s+", "", text)
     spaced = re.sub(r"\s+", " ", text)
     notes: list[str] = []
@@ -547,25 +548,29 @@ def collect_stock(code: str, name: str, org_id: str, cache_dir: Path) -> dict:
             repurchase_shares=parsed["repurchase_shares"],
             dividend_base_shares=parsed["dividend_base_shares"],
             total_cash_dividend=parsed["total_cash_dividend"],
+            total_transfer_shares=parsed["total_transfer_shares"],
             note="; ".join([title, *parsed["notes"]]) if parsed["notes"] else title,
         )
         try:
-            if parsed["cash_dividend_per_share"] is not None:
+            if parsed["cash_dividend_per_share_entitlement"] is not None:
                 parsed_events.append((CorporateAction(
                     action_type=ACTION_CASH_DIVIDEND,
-                    cash_dividend_per_share=parsed["cash_dividend_per_share"],
+                    cash_dividend_per_share_ex_rights=parsed["cash_dividend_per_share_ex_rights"],
+                    cash_dividend_per_share_entitlement=parsed["cash_dividend_per_share_entitlement"],
                     **base_fields,
                 ), parsed))
-            if parsed["bonus_share_ratio"] is not None:
+            if parsed["bonus_share_ratio_entitlement"] is not None:
                 parsed_events.append((CorporateAction(
                     action_type=ACTION_BONUS_SHARE,
-                    share_ratio=parsed["bonus_share_ratio"],
+                    share_ratio_ex_rights=parsed["bonus_share_ratio_ex_rights"],
+                    share_ratio_entitlement=parsed["bonus_share_ratio_entitlement"],
                     **base_fields,
                 ), parsed))
-            if parsed["transfer_share_ratio"] is not None:
+            if parsed["transfer_share_ratio_entitlement"] is not None:
                 parsed_events.append((CorporateAction(
                     action_type=ACTION_TRANSFER_SHARE,
-                    share_ratio=parsed["transfer_share_ratio"],
+                    share_ratio_ex_rights=parsed["transfer_share_ratio_ex_rights"],
+                    share_ratio_entitlement=parsed["transfer_share_ratio_entitlement"],
                     **base_fields,
                 ), parsed))
         except Exception as exc:
@@ -592,8 +597,10 @@ def collect_stock(code: str, name: str, org_id: str, cache_dir: Path) -> dict:
             "code": action.code,
             "ex_date": action.ex_date.isoformat(),
             "action_type": action.action_type,
-            "cash_dividend_per_share": action.cash_dividend_per_share,
-            "share_ratio": action.share_ratio,
+            "cash_dividend_per_share_ex_rights": action.cash_dividend_per_share_ex_rights,
+            "cash_dividend_per_share_entitlement": action.cash_dividend_per_share_entitlement,
+            "share_ratio_ex_rights": action.share_ratio_ex_rights,
+            "share_ratio_entitlement": action.share_ratio_entitlement,
             "rights_price": action.rights_price,
             "rights_ratio": action.rights_ratio,
             "announcement_date": action.announcement_date.isoformat() if action.announcement_date else None,
@@ -604,9 +611,14 @@ def collect_stock(code: str, name: str, org_id: str, cache_dir: Path) -> dict:
             "repurchase_shares": action.repurchase_shares,
             "dividend_base_shares": action.dividend_base_shares,
             "total_cash_dividend": action.total_cash_dividend,
+            "total_transfer_shares": action.total_transfer_shares,
             "note": action.note,
+            "verification": {
+                "sources": parsed.get("sources", {}),
+                "notes": parsed.get("notes", []),
+            },
         }
-        for action in actions
+        for action, parsed in unique.values()
     ]
     if not actions:
         record["status"] = COVERAGE_NO_EVENT
@@ -619,7 +631,7 @@ def collect_stock(code: str, name: str, org_id: str, cache_dir: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pilot", type=Path, default=ROOT / "pilot" / "pilot_50.json")
-    parser.add_argument("--out", type=Path, default=ROOT / "pilot" / "actions_pilot50_20261219.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "pilot" / "actions_pilot50_20261219_v2.json")
     parser.add_argument("--db", type=Path, default=ROOT / "data" / "stockpassion.db")
     parser.add_argument("--cache-dir", type=Path, default=Path("/tmp/cninfo_cache"))
     parser.add_argument("--codes", nargs="*", default=None, help="只跑指定代码（调试）")
@@ -687,8 +699,10 @@ def main() -> int:
                     code=event["code"],
                     ex_date=date.fromisoformat(event["ex_date"]),
                     action_type=event["action_type"],
-                    cash_dividend_per_share=event["cash_dividend_per_share"],
-                    share_ratio=event["share_ratio"],
+                    cash_dividend_per_share_ex_rights=event["cash_dividend_per_share_ex_rights"],
+                    cash_dividend_per_share_entitlement=event["cash_dividend_per_share_entitlement"],
+                    share_ratio_ex_rights=event["share_ratio_ex_rights"],
+                    share_ratio_entitlement=event["share_ratio_entitlement"],
                     rights_price=event["rights_price"],
                     rights_ratio=event["rights_ratio"],
                     announcement_date=(
@@ -701,6 +715,7 @@ def main() -> int:
                     repurchase_shares=event["repurchase_shares"],
                     dividend_base_shares=event["dividend_base_shares"],
                     total_cash_dividend=event["total_cash_dividend"],
+                    total_transfer_shares=event.get("total_transfer_shares"),
                     note=event["note"],
                 ))
         note = f"batch={args.batch}; announcements={','.join(record['announcement_ids'][:8])}"
@@ -726,7 +741,7 @@ def main() -> int:
         "elapsed_s": round(time.perf_counter() - started, 1),
     }
     output = {
-        "version": 1,
+        "version": 2,
         "batch": args.batch,
         "collected_on": AS_OF.isoformat(),
         "source": "巨潮资讯网 cninfo 公告检索 + PDF 原文抽取（pdftotext）",
