@@ -17,6 +17,7 @@ from stockpassion.models import (
     CorporateAction,
     CorporateActionValidationError,
     DailyBar,
+    RiskStatusEntry,
 )
 
 CODE = "003011.SZ"
@@ -53,11 +54,21 @@ def make_v1_db(path):
 
 
 def action(day="2024-05-31", *, action_type=ACTION_CASH_DIVIDEND, **kwargs):
+    if "cash_dividend_per_share" in kwargs:
+        kwargs["cash_dividend_per_share_ex_rights"] = kwargs.pop("cash_dividend_per_share")
+        kwargs.setdefault("cash_dividend_per_share_entitlement", kwargs.get("cash_dividend_per_share_ex_rights"))
+    if "share_ratio" in kwargs:
+        ratio = kwargs.pop("share_ratio")
+        kwargs.setdefault("share_ratio_ex_rights", ratio)
+        kwargs.setdefault("share_ratio_entitlement", ratio)
     base = dict(
         code=CODE,
         ex_date=dt.date.fromisoformat(day),
         action_type=action_type,
-        cash_dividend_per_share=0.5941625,
+        cash_dividend_per_share_ex_rights=0.5941625,
+        cash_dividend_per_share_entitlement=0.60,
+        share_ratio_ex_rights=None,
+        share_ratio_entitlement=None,
         announcement_date=dt.date(2024, 5, 23),
         announcement_id="1220133343",
         announcement_source="cninfo",
@@ -92,7 +103,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     db.init_db(conn)
 
-    assert db.get_schema_version(conn) == "4"
+    assert db.get_schema_version(conn) == "5"
     tables = {
         row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -100,7 +111,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
     assert {
         "bars", "trading_days", "schema_meta", "corporate_actions",
         "bars_qfq", "bars_legacy", "corporate_action_coverage",
-        "ingest_state", "qfq_state",
+        "ingest_state", "qfq_state", "risk_status",
     } <= tables
     # 旧 forward 行移入 bars_legacy：bars 只剩 raw（此时为空），旧行仍可查
     assert db.count_bars(conn) == 0
@@ -113,7 +124,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     # 再跑一次幂等：不再新增、legacy 指纹不变
     db.init_db(conn)
-    assert db.get_schema_version(conn) == "4"
+    assert db.get_schema_version(conn) == "5"
     assert db.count_bars(conn) == 0
     assert db.count_legacy_bars(conn) == 1
     assert db.bars_legacy_digest(conn) == legacy_digest
@@ -146,7 +157,7 @@ def test_corporate_actions_upsert_is_idempotent(tmp_path):
     assert db.corporate_actions_digest(conn) != digest
     fetched = db.query_corporate_actions(conn, code=CODE)
     target = [item for item in fetched if item.ex_date == dt.date(2024, 5, 31)][0]
-    assert target.cash_dividend_per_share == 0.5941625
+    assert target.cash_dividend_per_share_ex_rights == 0.5941625
     assert target.note == "覆盖测试"
     conn.close()
 
@@ -154,7 +165,7 @@ def test_corporate_actions_upsert_is_idempotent(tmp_path):
 def test_corporate_actions_requires_cash_value(tmp_path):
     conn = db.connect(tmp_path / "a.db")
     db.init_db(conn)
-    bad = action(cash_dividend_per_share=None)
+    bad = action(cash_dividend_per_share_ex_rights=None, cash_dividend_per_share_entitlement=None)
     with pytest.raises(CorporateActionValidationError):
         db.upsert_corporate_actions(conn, [bad])
     assert db.count_corporate_actions(conn) == 0
@@ -236,4 +247,57 @@ def test_forward_rejected_and_raw_stored(tmp_path):
     got = db.query_bars(conn, code=CODE, adjust=ADJUST_RAW)
     assert got[0].close == 21.50
     assert db.count_legacy_bars(conn) == 0
+    conn.close()
+
+
+def test_risk_status_roundtrip_and_digest(tmp_path):
+    conn = db.connect(tmp_path / "risk.db")
+    db.init_db(conn)
+    entries = [
+        RiskStatusEntry("600287.SH", dt.date(2024, 7, 9), True, label="ST舜天",
+                        reason="其他风险警示", announcement_id="1220540316"),
+        RiskStatusEntry("600287.SH", dt.date(2025, 7, 16), False, label="江苏舜天",
+                        reason="撤销其他风险警示", announcement_id="1224164831"),
+        RiskStatusEntry("002198.SZ", dt.date(2026, 5, 6), True, label="ST嘉应",
+                        reason="其他风险警示", announcement_id="1225265919"),
+    ]
+    assert db.upsert_risk_status(conn, entries) == 3
+    digest = db.risk_status_digest(conn)
+    fetched = db.query_risk_status(conn, code="600287.SH")
+    assert [(e.effective_date.isoformat(), e.is_st) for e in fetched] == [
+        ("2024-07-09", True), ("2025-07-16", False)]
+    # 幂等
+    assert db.upsert_risk_status(conn, entries) == 3
+    assert db.risk_status_digest(conn) == digest
+    conn.close()
+
+
+def test_v4_to_v5_migration_backfills_ex_rights_not_entitlement(tmp_path):
+    """旧库只补 ex-rights；entitlement 旧库没有，保持 NULL（不猜）。"""
+    conn = db.connect(tmp_path / "v4.db")
+    with conn:
+        conn.execute(db._CORPORATE_ACTIONS_DDL.replace(
+            "cash_dividend_per_share_ex_rights   REAL,\n"
+            "    cash_dividend_per_share_entitlement REAL,\n"
+            "    share_ratio_ex_rights               REAL,\n"
+            "    share_ratio_entitlement             REAL,\n", "").replace(
+            "total_transfer_shares   INTEGER,\n", ""))
+        conn.execute(
+            "INSERT INTO corporate_actions(code, ex_date, action_type, cash_dividend_per_share, "
+            "announcement_id, announcement_source) VALUES(?,?,?,?,?,?)",
+            ("003011.SZ", "2024-05-31", "cash_dividend", 0.5941625, "1220133343", "cninfo"))
+    db.init_db(conn)
+    assert db.get_schema_version(conn) == "5"
+    cols = {row[1] for row in conn.execute("PRAGMA table_info(corporate_actions)")}
+    assert {
+        "cash_dividend_per_share_ex_rights", "cash_dividend_per_share_entitlement",
+        "share_ratio_ex_rights", "share_ratio_entitlement", "total_transfer_shares",
+    } <= cols
+    actions = db.query_corporate_actions(conn, code="003011.SZ")
+    assert len(actions) == 1
+    assert actions[0].cash_dividend_per_share_ex_rights == 0.5941625
+    assert actions[0].cash_dividend_per_share_entitlement is None
+    # 旧库行 entitlement 为空，校验必须报错（不静默当正确）
+    with pytest.raises(CorporateActionValidationError):
+        actions[0].validate()
     conn.close()

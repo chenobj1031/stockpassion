@@ -110,8 +110,10 @@ def actions_from_records(records: list[dict]) -> list[CorporateAction]:
                 code=record["code"],
                 ex_date=date.fromisoformat(record["ex_date"]),
                 action_type=record["action_type"],
-                cash_dividend_per_share=record.get("cash_dividend_per_share"),
-                share_ratio=record.get("share_ratio"),
+                cash_dividend_per_share_ex_rights=record.get("cash_dividend_per_share_ex_rights"),
+                cash_dividend_per_share_entitlement=record.get("cash_dividend_per_share_entitlement"),
+                share_ratio_ex_rights=record.get("share_ratio_ex_rights"),
+                share_ratio_entitlement=record.get("share_ratio_entitlement"),
                 rights_price=record.get("rights_price"),
                 rights_ratio=record.get("rights_ratio"),
                 announcement_date=(
@@ -125,6 +127,7 @@ def actions_from_records(records: list[dict]) -> list[CorporateAction]:
                 repurchase_shares=record.get("repurchase_shares"),
                 dividend_base_shares=record.get("dividend_base_shares"),
                 total_cash_dividend=record.get("total_cash_dividend"),
+                total_transfer_shares=record.get("total_transfer_shares"),
                 note=record.get("note"),
             )
         except KeyError as exc:
@@ -174,9 +177,10 @@ def aggregate_actions(actions: list[CorporateAction]) -> list[AggregatedEvent]:
              "rights_cost": Decimal("0")},
         )
         if action.action_type == ACTION_CASH_DIVIDEND:
-            bucket["cash"] += _to_decimal(action.cash_dividend_per_share)
+            # qfq 只用 ex-rights（按总股本折算）口径，绝不用 entitlement
+            bucket["cash"] += _to_decimal(action.cash_dividend_per_share_ex_rights)
         elif action.action_type in (ACTION_BONUS_SHARE, ACTION_TRANSFER_SHARE):
-            bucket["share"] += _to_decimal(action.share_ratio)
+            bucket["share"] += _to_decimal(action.share_ratio_ex_rights)
         elif action.action_type == ACTION_RIGHTS_ISSUE:
             ratio = _to_decimal(action.rights_ratio)
             bucket["rights_ratio"] += ratio

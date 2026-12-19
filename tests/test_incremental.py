@@ -232,7 +232,7 @@ def test_actions_correction_refreshes_qfq_on_non_trading_day(tmp_path):
     def action(cash):
         return CorporateAction(
             code=A, ex_date=dt.date(2024, 1, 4), action_type=ACTION_CASH_DIVIDEND,
-            cash_dividend_per_share=cash, announcement_id="A1", announcement_source="test",
+            cash_dividend_per_share_ex_rights=cash, cash_dividend_per_share_entitlement=cash, announcement_id="A1", announcement_source="test",
         )
 
     db.upsert_corporate_actions(conn, [action(0.50)])

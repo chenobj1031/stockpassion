@@ -65,17 +65,24 @@ def make_action(day: date, **kwargs) -> CorporateAction:
     )
 
 
-def cash(day: date, amount: float, **kwargs) -> CorporateAction:
+def cash(day: date, amount: float, *, entitlement: float | None = None, **kwargs) -> CorporateAction:
     return make_action(
-        day, action_type=ACTION_CASH_DIVIDEND, cash_dividend_per_share=amount, **kwargs)
+        day, action_type=ACTION_CASH_DIVIDEND,
+        cash_dividend_per_share_ex_rights=amount,
+        cash_dividend_per_share_entitlement=amount if entitlement is None else entitlement,
+        **kwargs)
 
 
 def bonus(day: date, ratio: float, **kwargs) -> CorporateAction:
-    return make_action(day, action_type=ACTION_BONUS_SHARE, share_ratio=ratio, **kwargs)
+    return make_action(
+        day, action_type=ACTION_BONUS_SHARE,
+        share_ratio_ex_rights=ratio, share_ratio_entitlement=ratio, **kwargs)
 
 
 def transfer(day: date, ratio: float, **kwargs) -> CorporateAction:
-    return make_action(day, action_type=ACTION_TRANSFER_SHARE, share_ratio=ratio, **kwargs)
+    return make_action(
+        day, action_type=ACTION_TRANSFER_SHARE,
+        share_ratio_ex_rights=ratio, share_ratio_entitlement=ratio, **kwargs)
 
 
 def rights(day: date, price: float, ratio: float, **kwargs) -> CorporateAction:

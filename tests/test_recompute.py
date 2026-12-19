@@ -56,7 +56,7 @@ def raw_bars(code=COVERED, dates=DATES, closes=CLOSES):
 def action(day, cash, code=COVERED, action_id="A1"):
     return CorporateAction(
         code=code, ex_date=day, action_type=ACTION_CASH_DIVIDEND,
-        cash_dividend_per_share=cash, announcement_id=action_id,
+        cash_dividend_per_share_ex_rights=cash, cash_dividend_per_share_entitlement=cash, announcement_id=action_id,
         announcement_source="test",
     )
 

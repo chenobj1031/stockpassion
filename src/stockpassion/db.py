@@ -25,9 +25,10 @@ from stockpassion.models import (
     CorporateAction,
     CoverageEntry,
     DailyBar,
+    RiskStatusEntry,
 )
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -71,6 +72,10 @@ CREATE TABLE IF NOT EXISTS corporate_actions (
         action_type IN ('cash_dividend', 'bonus_share', 'transfer_share', 'rights_issue')),
     cash_dividend_per_share REAL,
     share_ratio             REAL,
+    cash_dividend_per_share_ex_rights   REAL,
+    cash_dividend_per_share_entitlement REAL,
+    share_ratio_ex_rights               REAL,
+    share_ratio_entitlement             REAL,
     rights_price            REAL,
     rights_ratio            REAL,
     announcement_date       TEXT,
@@ -81,6 +86,7 @@ CREATE TABLE IF NOT EXISTS corporate_actions (
     repurchase_shares       INTEGER,
     dividend_base_shares    INTEGER,
     total_cash_dividend     REAL,
+    total_transfer_shares   INTEGER,
     note                    TEXT,
     PRIMARY KEY (code, ex_date, action_type),
     CHECK (
@@ -175,12 +181,30 @@ CREATE TABLE IF NOT EXISTS qfq_state (
 )
 """
 
+# v5 新增（只做加法）：公司行为双口径列（旧列保留为兼容镜像）与带生效日期的风险警示表。
+_RISK_STATUS_DDL = """
+CREATE TABLE IF NOT EXISTS risk_status (
+    code            TEXT NOT NULL,
+    effective_date  TEXT NOT NULL,
+    is_st           INTEGER NOT NULL CHECK (is_st IN (0, 1)),
+    label           TEXT,
+    reason          TEXT,
+    announcement_id TEXT,
+    announcement_url TEXT,
+    note            TEXT,
+    PRIMARY KEY (code, effective_date)
+)
+"""
+
+# 规范列（模型/指纹使用）：ex-rights 与 entitlement 双口径
 _ACTION_COLUMNS = (
     "code",
     "ex_date",
     "action_type",
-    "cash_dividend_per_share",
-    "share_ratio",
+    "cash_dividend_per_share_ex_rights",
+    "cash_dividend_per_share_entitlement",
+    "share_ratio_ex_rights",
+    "share_ratio_entitlement",
     "rights_price",
     "rights_ratio",
     "announcement_date",
@@ -191,7 +215,38 @@ _ACTION_COLUMNS = (
     "repurchase_shares",
     "dividend_base_shares",
     "total_cash_dividend",
+    "total_transfer_shares",
     "note",
+)
+
+# 数据库实际列（含旧列镜像，满足旧表 CHECK 约束，只做加法）
+_ACTION_DB_COLUMNS = (
+    "code",
+    "ex_date",
+    "action_type",
+    "cash_dividend_per_share",
+    "share_ratio",
+    "cash_dividend_per_share_ex_rights",
+    "cash_dividend_per_share_entitlement",
+    "share_ratio_ex_rights",
+    "share_ratio_entitlement",
+    "rights_price",
+    "rights_ratio",
+    "announcement_date",
+    "announcement_id",
+    "announcement_source",
+    "announcement_url",
+    "total_shares",
+    "repurchase_shares",
+    "dividend_base_shares",
+    "total_cash_dividend",
+    "total_transfer_shares",
+    "note",
+)
+
+_RISK_COLUMNS = (
+    "code", "effective_date", "is_st", "label", "reason",
+    "announcement_id", "announcement_url", "note",
 )
 
 _QFQ_COLUMNS = (
@@ -243,18 +298,46 @@ def init_db(conn: sqlite3.Connection) -> None:
         conn.execute(_COVERAGE_DDL)
         conn.execute(_INGEST_STATE_DDL)
         conn.execute(_QFQ_STATE_DDL)
+        conn.execute(_RISK_STATUS_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
             (str(SCHEMA_VERSION),),
         )
     migrate_legacy_bars(conn)
+    migrate_v5_columns(conn)
 
 
 def get_schema_version(conn: sqlite3.Connection) -> str | None:
     row = conn.execute(
         "SELECT value FROM schema_meta WHERE key = 'schema_version'").fetchone()
     return row[0] if row else None
+
+
+def migrate_v5_columns(conn: sqlite3.Connection) -> None:
+    """v4 -> v5 只做加法：补双口径列/转增总数列，旧列回填 ex-rights；entitlement 留空不猜。"""
+    columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(corporate_actions)")
+    }
+    additions = (
+        ("cash_dividend_per_share_ex_rights", "REAL"),
+        ("cash_dividend_per_share_entitlement", "REAL"),
+        ("share_ratio_ex_rights", "REAL"),
+        ("share_ratio_entitlement", "REAL"),
+        ("total_transfer_shares", "INTEGER"),
+    )
+    with conn:
+        for name, ddl_type in additions:
+            if name not in columns:
+                conn.execute(f"ALTER TABLE corporate_actions ADD COLUMN {name} {ddl_type}")
+        # 旧库旧列的值是 ex-rights 口径；entitlement 旧库没有，保持 NULL（不猜）
+        conn.execute(
+            "UPDATE corporate_actions SET cash_dividend_per_share_ex_rights = "
+            "cash_dividend_per_share WHERE cash_dividend_per_share_ex_rights IS NULL "
+            "AND cash_dividend_per_share IS NOT NULL")
+        conn.execute(
+            "UPDATE corporate_actions SET share_ratio_ex_rights = share_ratio "
+            "WHERE share_ratio_ex_rights IS NULL AND share_ratio IS NOT NULL")
 
 
 def upsert_bars(conn: sqlite3.Connection, bars: Iterable[DailyBar]) -> int:
@@ -406,17 +489,33 @@ def load_trading_days(conn: sqlite3.Connection) -> TradingCalendar:
 
 def upsert_corporate_actions(
     conn: sqlite3.Connection, actions: Iterable[CorporateAction]) -> int:
-    """幂等写入公司行为，唯一键 (code, ex_date, action_type)。"""
+    """幂等写入公司行为，唯一键 (code, ex_date, action_type)。
+
+    新行同时写双口径列；旧列 cash_dividend_per_share / share_ratio 作为兼容镜像
+    写入 ex-rights 值（满足旧表 CHECK 约束）。
+    """
     rows = []
     for action in actions:
         action.validate()
+        legacy_cash = (
+            action.cash_dividend_per_share_ex_rights
+            if action.action_type == "cash_dividend" else None
+        )
+        legacy_share = (
+            action.share_ratio_ex_rights
+            if action.action_type in ("bonus_share", "transfer_share") else None
+        )
         rows.append(
             (
                 action.code,
                 action.ex_date.isoformat(),
                 action.action_type,
-                action.cash_dividend_per_share,
-                action.share_ratio,
+                legacy_cash,
+                legacy_share,
+                action.cash_dividend_per_share_ex_rights,
+                action.cash_dividend_per_share_entitlement,
+                action.share_ratio_ex_rights,
+                action.share_ratio_entitlement,
                 action.rights_price,
                 action.rights_ratio,
                 action.announcement_date.isoformat() if action.announcement_date else None,
@@ -427,17 +526,18 @@ def upsert_corporate_actions(
                 action.repurchase_shares,
                 action.dividend_base_shares,
                 action.total_cash_dividend,
+                action.total_transfer_shares,
                 action.note,
             )
         )
     if not rows:
         return 0
-    placeholders = ", ".join("?" for _ in _ACTION_COLUMNS)
+    placeholders = ", ".join("?" for _ in _ACTION_DB_COLUMNS)
     sql = (
-        f"INSERT INTO corporate_actions ({', '.join(_ACTION_COLUMNS)}) "
+        f"INSERT INTO corporate_actions ({', '.join(_ACTION_DB_COLUMNS)}) "
         f"VALUES ({placeholders}) "
         "ON CONFLICT(code, ex_date, action_type) DO UPDATE SET "
-        + ", ".join(f"{col} = excluded.{col}" for col in _ACTION_COLUMNS[3:])
+        + ", ".join(f"{col} = excluded.{col}" for col in _ACTION_DB_COLUMNS[3:])
     )
     with conn:
         conn.executemany(sql, rows)
@@ -481,8 +581,10 @@ def query_corporate_actions(
             code=row["code"],
             ex_date=date.fromisoformat(row["ex_date"]),
             action_type=row["action_type"],
-            cash_dividend_per_share=row["cash_dividend_per_share"],
-            share_ratio=row["share_ratio"],
+            cash_dividend_per_share_ex_rights=row["cash_dividend_per_share_ex_rights"],
+            cash_dividend_per_share_entitlement=row["cash_dividend_per_share_entitlement"],
+            share_ratio_ex_rights=row["share_ratio_ex_rights"],
+            share_ratio_entitlement=row["share_ratio_entitlement"],
             rights_price=row["rights_price"],
             rights_ratio=row["rights_ratio"],
             announcement_date=(
@@ -496,6 +598,7 @@ def query_corporate_actions(
             repurchase_shares=row["repurchase_shares"],
             dividend_base_shares=row["dividend_base_shares"],
             total_cash_dividend=row["total_cash_dividend"],
+            total_transfer_shares=row["total_transfer_shares"],
             note=row["note"],
         )
         for row in conn.execute(sql, params)
@@ -517,6 +620,71 @@ def corporate_actions_digest(conn: sqlite3.Connection, *, code: str | None = Non
     hasher = hashlib.sha256()
     for row in conn.execute(sql, params):
         line = "|".join(repr(row[col]) for col in _ACTION_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+# ---------- v5：风险警示状态（带生效日期） ----------
+
+def upsert_risk_status(conn: sqlite3.Connection, entries: Iterable[RiskStatusEntry]) -> int:
+    rows = []
+    for entry in entries:
+        entry.validate()
+        rows.append((
+            entry.code,
+            entry.effective_date.isoformat(),
+            1 if entry.is_st else 0,
+            entry.label,
+            entry.reason,
+            entry.announcement_id,
+            entry.announcement_url,
+            entry.note,
+        ))
+    if not rows:
+        return 0
+    placeholders = ", ".join("?" for _ in _RISK_COLUMNS)
+    sql = (
+        f"INSERT INTO risk_status ({', '.join(_RISK_COLUMNS)}) VALUES ({placeholders}) "
+        "ON CONFLICT(code, effective_date) DO UPDATE SET "
+        + ", ".join(f"{col} = excluded.{col}" for col in _RISK_COLUMNS[2:])
+    )
+    with conn:
+        conn.executemany(sql, rows)
+    return len(rows)
+
+
+def query_risk_status(
+    conn: sqlite3.Connection, *, code: str | None = None
+) -> list[RiskStatusEntry]:
+    where = " WHERE code = ?" if code is not None else ""
+    params = [code] if code is not None else []
+    sql = (
+        f"SELECT {', '.join(_RISK_COLUMNS)} FROM risk_status{where} "
+        "ORDER BY code, effective_date"
+    )
+    return [
+        RiskStatusEntry(
+            code=row["code"],
+            effective_date=date.fromisoformat(row["effective_date"]),
+            is_st=bool(row["is_st"]),
+            label=row["label"],
+            reason=row["reason"],
+            announcement_id=row["announcement_id"],
+            announcement_url=row["announcement_url"],
+            note=row["note"],
+        )
+        for row in conn.execute(sql, params)
+    ]
+
+
+def risk_status_digest(conn: sqlite3.Connection) -> str:
+    sql = (
+        f"SELECT {', '.join(_RISK_COLUMNS)} FROM risk_status "
+        "ORDER BY code, effective_date"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql):
+        line = "|".join(repr(row[col]) for col in _RISK_COLUMNS) + "\n"
         hasher.update(line.encode("utf-8"))
     return hasher.hexdigest()
 

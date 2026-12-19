@@ -110,18 +110,21 @@ class DailyBar:
 class CorporateAction:
     """一次除权除息事件（按 (code, ex_date, action_type) 唯一）。
 
-    * ``cash_dividend_per_share``：每股现金红利（元/股，税前，**按总股本折算**）。
-      回购专户不参与分红时，公告会给出 分红总额 ÷ 总股本 的折算值（如 003011）。
-    * ``share_ratio``：送股或转增比例（每股送/转股数，**按总股本折算**）。
-    * ``rights_price`` / ``rights_ratio``：配股价格（元/股）与每股配股比例。
-    * 公告未披露的字段一律为 None，不估算。
+    双口径字段（第二轮复查修复）：
+    * ``cash_dividend_per_share_ex_rights`` / ``share_ratio_ex_rights``：
+      按总股本（含回购股份）折算的口径，**只用于**除权参考价与 qfq；
+    * ``cash_dividend_per_share_entitlement`` / ``share_ratio_entitlement``：
+      实际参与分配股东实际拿到的含税每股现金/送转比例，**只用于**回测入账。
+    公告无法核对时不得写入（由调用方标 unverifiable）。
     """
 
     code: str
     ex_date: date
     action_type: str
-    cash_dividend_per_share: float | None = None
-    share_ratio: float | None = None
+    cash_dividend_per_share_ex_rights: float | None = None
+    cash_dividend_per_share_entitlement: float | None = None
+    share_ratio_ex_rights: float | None = None
+    share_ratio_entitlement: float | None = None
     rights_price: float | None = None
     rights_ratio: float | None = None
     announcement_date: date | None = None
@@ -132,6 +135,7 @@ class CorporateAction:
     repurchase_shares: int | None = None
     dividend_base_shares: int | None = None
     total_cash_dividend: float | None = None
+    total_transfer_shares: int | None = None
     note: str | None = None
 
     def validate(self) -> None:
@@ -145,20 +149,28 @@ class CorporateAction:
             raise CorporateActionValidationError(
                 f"{self.code} {self.ex_date} 缺少公告来源/ID")
 
+        cash_fields = (
+            self.cash_dividend_per_share_ex_rights,
+            self.cash_dividend_per_share_entitlement,
+        )
+        share_fields = (self.share_ratio_ex_rights, self.share_ratio_entitlement)
         if self.action_type == ACTION_CASH_DIVIDEND:
-            if self.cash_dividend_per_share is None:
-                raise CorporateActionValidationError("现金分红缺少每股现金红利")
-            if self.share_ratio is not None or self.rights_price is not None or self.rights_ratio is not None:
-                raise CorporateActionValidationError("现金分红行不应携带送转/配股字段")
-            if self.cash_dividend_per_share < 0:
+            if any(value is None for value in cash_fields):
+                raise CorporateActionValidationError(
+                    "现金分红必须同时有 ex_rights 与 entitlement 两个每股现金红利")
+            if any(value < 0 for value in cash_fields):
                 raise CorporateActionValidationError("每股现金红利为负")
+            if any(value is not None for value in share_fields) or self.rights_price is not None or self.rights_ratio is not None:
+                raise CorporateActionValidationError("现金分红行不应携带送转/配股字段")
         elif self.action_type in (ACTION_BONUS_SHARE, ACTION_TRANSFER_SHARE):
-            if self.share_ratio is None:
-                raise CorporateActionValidationError("送转缺少送转比例")
-            if self.share_ratio <= 0:
+            if any(value is None for value in share_fields):
+                raise CorporateActionValidationError(
+                    "送转必须同时有 ex_rights 与 entitlement 两个比例")
+            if any(value <= 0 for value in share_fields):
                 raise CorporateActionValidationError("送转比例必须为正")
             if (
-                self.cash_dividend_per_share is not None
+                self.cash_dividend_per_share_ex_rights is not None
+                or self.cash_dividend_per_share_entitlement is not None
                 or self.rights_price is not None
                 or self.rights_ratio is not None
             ):
@@ -168,7 +180,10 @@ class CorporateAction:
                 raise CorporateActionValidationError("配股缺少配股价格或配股比例")
             if self.rights_price < 0 or self.rights_ratio <= 0:
                 raise CorporateActionValidationError("配股价格/比例非法")
-            if self.cash_dividend_per_share is not None or self.share_ratio is not None:
+            if (
+                any(value is not None for value in cash_fields)
+                or any(value is not None for value in share_fields)
+            ):
                 raise CorporateActionValidationError("配股行不应携带现金/送转字段")
 
         if self.total_shares is not None and self.total_shares <= 0:
@@ -185,6 +200,29 @@ class CorporateAction:
                 raise CorporateActionValidationError("参与分配股本大于总股本")
         if self.total_cash_dividend is not None and self.total_cash_dividend < 0:
             raise CorporateActionValidationError("分红总额为负")
+        if self.total_transfer_shares is not None and self.total_transfer_shares < 0:
+            raise CorporateActionValidationError("转增总数为负")
+
+
+@dataclass(frozen=True, slots=True)
+class RiskStatusEntry:
+    """带生效日期的风险警示状态（ST/*ST 等）；只按公告生效日切换，不用当前名称倒推。"""
+
+    code: str
+    effective_date: date
+    is_st: bool
+    label: str | None = None
+    reason: str | None = None
+    announcement_id: str | None = None
+    announcement_url: str | None = None
+    note: str | None = None
+
+    def validate(self) -> None:
+        if not self.code or not isinstance(self.code, str):
+            raise CorporateActionValidationError(f"风险警示代码非法: {self.code!r}")
+        if not isinstance(self.effective_date, date):
+            raise CorporateActionValidationError(
+                f"风险警示生效日非法: {self.effective_date!r}")
 
 
 @dataclass(frozen=True, slots=True)

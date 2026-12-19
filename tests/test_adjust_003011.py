@@ -92,15 +92,18 @@ def test_actions_cover_2023_2026_and_dilution(actions, corporate_actions_003011_
     assert event.dividend_base_shares == 101_677_050
     assert event.total_cash_dividend == 61_006_230.0
     # 回购专户不参与分红：每股现金红利 = 分红总额 / 总股本，不是 每10股派6元 / 10 = 0.60
-    assert event.cash_dividend_per_share == pytest.approx(0.5941625, abs=1e-9)
-    assert event.cash_dividend_per_share < 0.60
-    assert event.cash_dividend_per_share == pytest.approx(
+    assert event.cash_dividend_per_share_ex_rights == pytest.approx(0.5941625, abs=1e-9)
+    assert event.cash_dividend_per_share_entitlement == pytest.approx(0.60, abs=1e-9)
+    assert event.cash_dividend_per_share_ex_rights < 0.60
+    assert event.cash_dividend_per_share_ex_rights == pytest.approx(
         61_006_230.0 / 102_676_000, abs=1e-7)
 
     # 6 次分红的公告每股现金红利都等于 分红总额 ÷ 总股本（公告披露值）
     for action in actions:
         derived = action.total_cash_dividend / action.total_shares
-        assert action.cash_dividend_per_share == pytest.approx(derived, abs=1e-7)
+        assert action.cash_dividend_per_share_ex_rights == pytest.approx(derived, abs=1e-7)
+        expected_entitlement = 0.60 if action.ex_date == date(2024, 5, 31) else 0.30
+        assert action.cash_dividend_per_share_entitlement == pytest.approx(expected_entitlement, abs=1e-9)
 
 
 def test_ex_rights_reference_matches_announcement(raw_bars, actions, calendar):
@@ -191,7 +194,9 @@ def test_repurchase_dilution_changes_result(raw_bars, actions, calendar):
 
     alt_actions = [
         action if action.ex_date != date(2024, 5, 31)
-        else dataclasses.replace(action, cash_dividend_per_share=0.60)
+        else dataclasses.replace(
+            action, cash_dividend_per_share_ex_rights=0.60,
+            cash_dividend_per_share_entitlement=0.60)
         for action in actions
     ]
     alt = compute_qfq(raw_bars, alt_actions, basis_date=BASIS, calendar=calendar)
