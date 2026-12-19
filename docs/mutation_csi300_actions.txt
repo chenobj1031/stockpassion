@@ -1,35 +1,52 @@
-# Stage N2 沪深300公司行为采集变异验证（2026-12-19，全量测试套件）
+# Stage N2 沪深300公司行为采集变异验证（2026-12-19，全量测试套件 295 用例）
 
 ## M1 解析器把 ex-rights 误写成 entitlement
 文件: src/stockpassion/actions_parse.py
-结果: exit=1 | 14 failed, 279 passed in 7.88s
-  FAILED tests/test_actions_collector.py::test_parse_003011_2023_annual - assert 0.6 == 0.5941625 ± 1.0e-09
-  FAILED tests/test_actions_collector.py::test_parse_003011_2024_annual - assert 0.3 == 0.2970812 ± 1.0e-09
-  FAILED tests/test_actions_collector.py::test_parse_003011_2025_half_uses_final_adjusted_values - assert 0.3 == 0.2970014 ± 1.0e-09
-  FAILED tests/test_actions_collector.py::test_parse_003011_2025_annual_uses_final_adjusted_values - assert 0.3 == 0.29737 ± 1.0e-09
+结果: exit=1 | 1 failed, 294 passed in 8.38s
+  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_review_cases - assert 0.3158 == 0.28 ± 1.0e-09
 
 ## M2 股权登记日解析失效
 文件: src/stockpassion/actions_parse.py
-结果: exit=1 | 2 failed, 291 passed in 7.61s
-  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_dual_fields_and_record_date - AssertionError: assert ('2023-06-07' == '2023-06-07'
-  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_review_cases - AssertionError: assert ('2026-08-21' == '2026-08-21'
+结果: exit=1 | 2 failed, 293 passed in 8.52s
+  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_dual_fields_and_record_date
+  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_review_cases
 
 ## M3 qfq 门禁允许 unverifiable
 文件: src/stockpassion/models.py
-结果: exit=1 | 3 failed, 290 passed in 8.35s
+结果: exit=1 | 3 failed, 292 passed in 8.58s
   FAILED tests/test_recompute.py::test_coverage_gate_only_eligible_computed - assert 3 == 2
-  FAILED tests/test_recompute.py::test_stale_qfq_cleaned_when_coverage_revoked - AssertionError: assert 'computed' == 'skipped_uncovered'
+  FAILED tests/test_recompute.py::test_stale_qfq_cleaned_when_coverage_revoked - assert 'computed' == 'skipped_uncovered'
   FAILED tests/test_recompute.py::test_purge_ineligible_qfq - assert 18 == 12
 
 ## M4 标题过滤未排除优先股股息公告
 文件: scripts/collect_csi300_actions.py
-结果: exit=1 | 1 failed, 292 passed in 23.44s
+结果: exit=1 | 1 failed, 294 passed in 8.08s
   FAILED tests/test_csi300_actions.py::test_preferred_share_announcements_excluded_by_title_filter - AssertionError: assert True is False
 
 ## M5 49 条同值精确化失效
 文件: scripts/collect_csi300_actions.py
-结果: exit=1 | 1 failed, 292 passed in 8.04s
+结果: exit=1 | 1 failed, 294 passed in 7.79s
   FAILED tests/test_csi300_actions.py::test_exactification_helper_behavior - assert 0.3 == 0.27 ± 2.7e-07
 
+## M6 600989 用 entitlement 算 qfq（ex-rights 错用中小股东每股）
+文件: src/stockpassion/actions_parse.py
+结果: exit=1 | 1 failed, 294 passed in 7.80s
+  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_review_cases - assert 0.3158 == 0.28 ± 1.0e-09
+
+## M7 600989 用加权平均入账（entitlement 错用总额/股本）
+文件: src/stockpassion/actions_parse.py
+结果: exit=1 | 1 failed, 294 passed in 7.89s
+  FAILED tests/test_csi300_actions.py::test_real_announcement_fixtures_review_cases - assert 0.2801 == 0.3158 ± 1.0e-09
+
+## M8 600027/601916 被误纳入回测域
+文件: scripts/collect_csi300_actions.py
+结果: exit=1 | 1 failed, 294 passed in 8.14s
+  FAILED tests/test_csi300_actions.py::test_backtest_domain_helper_and_file - assert 412 == 410
+
+## M9 回测域 410 只计数错（误按 412 只计）
+文件: scripts/collect_csi300_actions.py
+结果: exit=1 | 1 failed, 294 passed in 7.95s
+  FAILED tests/test_csi300_actions.py::test_backtest_domain_helper_and_file - assert 412 == 410
+
 ## 还原后
-结果: exit=0 | 293 passed in 8.28s
+结果: exit=0 | 295 passed in 7.70s
