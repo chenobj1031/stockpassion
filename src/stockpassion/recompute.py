@@ -54,6 +54,7 @@ def refresh_qfq_for_code(
     entries = db.query_coverage(conn, code=code)
     if not entries:
         deleted = purge_qfq_for_code(conn, code)
+        db.delete_qfq_state(conn, code)
         return {
             "code": code,
             "status": COVERAGE_UNCOLLECTED,
@@ -65,6 +66,7 @@ def refresh_qfq_for_code(
     entry: CoverageEntry = entries[0]
     if entry.status not in QFQ_ELIGIBLE_STATUSES:
         deleted = purge_qfq_for_code(conn, code)
+        db.delete_qfq_state(conn, code)
         return {
             "code": code,
             "status": entry.status,
@@ -77,6 +79,7 @@ def refresh_qfq_for_code(
     raw_bars = db.query_bars(conn, code=code, adjust="raw", end=basis_date)
     if not raw_bars:
         deleted = purge_qfq_for_code(conn, code)
+        db.delete_qfq_state(conn, code)
         return {
             "code": code,
             "status": entry.status,
@@ -88,6 +91,7 @@ def refresh_qfq_for_code(
     actions = db.query_corporate_actions(conn, code=code)
     if entry.status == COVERAGE_COVERED and not actions:
         deleted = purge_qfq_for_code(conn, code)
+        db.delete_qfq_state(conn, code)
         return {
             "code": code,
             "status": entry.status,
@@ -105,6 +109,7 @@ def refresh_qfq_for_code(
             formula_version=formula_version)
     except Exception as exc:  # 计算失败：清掉旧 qfq，避免陈旧结果继续被使用
         deleted = purge_qfq_for_code(conn, code)
+        db.delete_qfq_state(conn, code)
         return {
             "code": code,
             "status": entry.status,
@@ -116,6 +121,14 @@ def refresh_qfq_for_code(
 
     deleted = purge_qfq_for_code(conn, code)
     db.upsert_bars_qfq(conn, bars)
+    db.upsert_qfq_state(
+        conn,
+        code,
+        basis_date=basis_date,
+        raw_digest=db.bars_code_digest(conn, code),
+        actions_digest=db.actions_code_digest(conn, code),
+        formula_version=formula_version,
+    )
     return {
         "code": code,
         "status": entry.status,
@@ -124,6 +137,72 @@ def refresh_qfq_for_code(
         "deleted": deleted,
         "error": None,
         "digest": db.bars_qfq_digest(conn, code=code, basis_date=basis_date),
+    }
+
+
+def qfq_needs_refresh(
+    conn,
+    code: str,
+    *,
+    basis_date: date,
+    formula_version: str = FORMULA_VERSION,
+) -> bool:
+    """独立判断某只票 qfq 是否需要重算（基准日/raw/公司行为/公式版本任一变化）。"""
+    state = db.get_qfq_state(conn, code)
+    if state is None:
+        return True
+    if state["basis_date"] != basis_date.isoformat():
+        return True
+    if state["formula_version"] != formula_version:
+        return True
+    if state["raw_digest"] != db.bars_code_digest(conn, code):
+        return True
+    if state["actions_digest"] != db.actions_code_digest(conn, code):
+        return True
+    if db.count_bars_qfq(conn, code=code, basis_date=basis_date) == 0:
+        return True
+    return False
+
+
+def refresh_qfq_changed(
+    conn,
+    *,
+    basis_date: date,
+    calendar: TradingCalendar,
+    formula_version: str = FORMULA_VERSION,
+) -> dict:
+    """增量 qfq 判断：只重算输入有变化的 eligible 票；与 raw 抓取是否 no-op 无关。"""
+    purged = purge_ineligible_qfq(conn)
+    entries = db.query_coverage(conn)
+    eligible = [e for e in entries if e.status in QFQ_ELIGIBLE_STATUSES]
+    eligible_codes = {e.code for e in eligible}
+    state_deleted = db.delete_qfq_state_not_in(conn, eligible_codes)
+
+    results = []
+    skipped = 0
+    for entry in eligible:
+        if not qfq_needs_refresh(
+                conn, entry.code, basis_date=basis_date, formula_version=formula_version):
+            skipped += 1
+            continue
+        results.append(
+            refresh_qfq_for_code(
+                conn, entry.code, basis_date=basis_date, calendar=calendar,
+                formula_version=formula_version))
+    counts = Counter(item["action"] for item in results)
+    failures = [item for item in results if item["action"] == "failed"]
+    return {
+        "basis_date": basis_date.isoformat(),
+        "formula_version": formula_version,
+        "purged_ineligible_rows": purged,
+        "state_deleted": state_deleted,
+        "attempted": len(eligible),
+        "computed": counts.get("computed", 0),
+        "skipped_unchanged": skipped,
+        "failed": counts.get("failed", 0),
+        "rows_written": sum(item["rows"] for item in results),
+        "rows_deleted": sum(item["deleted"] for item in results) + purged,
+        "failure_details": failures,
     }
 
 
@@ -144,6 +223,10 @@ def refresh_all_qfq(
     else:
         eligible = [e for e in db.query_coverage(conn) if e.code in set(codes)]
         codes = [e.code for e in eligible if e.status in QFQ_ELIGIBLE_STATUSES]
+    all_eligible = {
+        e.code for e in db.query_coverage(conn) if e.status in QFQ_ELIGIBLE_STATUSES
+    }
+    db.delete_qfq_state_not_in(conn, all_eligible)
 
     results = []
     for code in codes:

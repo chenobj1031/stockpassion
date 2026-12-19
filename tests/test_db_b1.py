@@ -92,7 +92,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     db.init_db(conn)
 
-    assert db.get_schema_version(conn) == "3"
+    assert db.get_schema_version(conn) == "4"
     tables = {
         row[0] for row in conn.execute(
             "SELECT name FROM sqlite_master WHERE type = 'table'")
@@ -100,6 +100,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
     assert {
         "bars", "trading_days", "schema_meta", "corporate_actions",
         "bars_qfq", "bars_legacy", "corporate_action_coverage",
+        "ingest_state", "qfq_state",
     } <= tables
     # 旧 forward 行移入 bars_legacy：bars 只剩 raw（此时为空），旧行仍可查
     assert db.count_bars(conn) == 0
@@ -112,7 +113,7 @@ def test_migration_v1_to_v3_moves_legacy_forward_and_is_idempotent(tmp_path):
 
     # 再跑一次幂等：不再新增、legacy 指纹不变
     db.init_db(conn)
-    assert db.get_schema_version(conn) == "3"
+    assert db.get_schema_version(conn) == "4"
     assert db.count_bars(conn) == 0
     assert db.count_legacy_bars(conn) == 1
     assert db.bars_legacy_digest(conn) == legacy_digest

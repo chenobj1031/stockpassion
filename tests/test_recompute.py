@@ -275,28 +275,6 @@ def test_latest_trading_day_handles_non_trading_day():
     assert latest_trading_day(calendar, dt.date(2024, 6, 12)) == dt.date(2024, 6, 11)
 
 
-def test_incremental_noop_reason(calendar_path):
-    """P0 增量：非交易日且已覆盖最新交易日 -> no-op；有新交易日 -> 需要更新。"""
-    import importlib.util
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[1]
-    spec = importlib.util.spec_from_file_location(
-        "full_raw_ingest", root / "scripts" / "full_raw_ingest.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    calendar = TradingCalendar.from_json(calendar_path)
-    latest = calendar.coverage[1]  # 2026-12-18
-    assert latest == dt.date(2026, 12, 18)
-
-    reason = module.incremental_noop_reason(calendar, dt.date(2026, 12, 19), latest)
-    assert reason is not None and "非交易日" in reason
-    reason = module.incremental_noop_reason(calendar, latest, latest)
-    assert reason is not None and "已覆盖" in reason
-    assert module.incremental_noop_reason(
-        calendar, dt.date(2026, 12, 19), dt.date(2026, 12, 17)) is None
-
-
 def test_coverage_ledger_helpers(tmp_path):
     conn = db.connect(tmp_path / "cov.db")
     db.init_db(conn)

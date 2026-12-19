@@ -27,7 +27,7 @@ from stockpassion.models import (
     DailyBar,
 )
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _BARS_DDL = """
 CREATE TABLE IF NOT EXISTS bars (
@@ -155,6 +155,26 @@ _LEGACY_COLUMNS = (
 
 _COVERAGE_COLUMNS = ("code", "status", "batch", "checked_on", "note")
 
+# v4 新增（只做加法）：
+# ingest_state 记录每只票 raw 已检查到哪个目标交易日（空数据/停牌也记）；
+# qfq_state 记录每只票 qfq 上次计算时的输入指纹，供增量独立判断是否需要重算。
+_INGEST_STATE_DDL = """
+CREATE TABLE IF NOT EXISTS ingest_state (
+    code                TEXT PRIMARY KEY,
+    raw_checked_through TEXT
+)
+"""
+
+_QFQ_STATE_DDL = """
+CREATE TABLE IF NOT EXISTS qfq_state (
+    code            TEXT PRIMARY KEY,
+    basis_date      TEXT NOT NULL,
+    raw_digest      TEXT NOT NULL,
+    actions_digest  TEXT NOT NULL,
+    formula_version TEXT NOT NULL
+)
+"""
+
 _ACTION_COLUMNS = (
     "code",
     "ex_date",
@@ -221,6 +241,8 @@ def init_db(conn: sqlite3.Connection) -> None:
         conn.execute(_BARS_QFQ_DDL)
         conn.execute(_BARS_LEGACY_DDL)
         conn.execute(_COVERAGE_DDL)
+        conn.execute(_INGEST_STATE_DDL)
+        conn.execute(_QFQ_STATE_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -794,3 +816,104 @@ def coverage_digest(conn: sqlite3.Connection) -> str:
         line = "|".join(repr(row[col]) for col in _COVERAGE_COLUMNS) + "\n"
         hasher.update(line.encode("utf-8"))
     return hasher.hexdigest()
+
+
+# ---------- v4：增量状态（ingest_state / qfq_state） ----------
+
+def upsert_ingest_state(conn: sqlite3.Connection, pairs: Iterable[tuple[str, date]]) -> int:
+    """记录每只票 raw 已检查到的目标交易日（空数据/停牌也记）。"""
+    rows = [(code, day.isoformat()) for code, day in pairs]
+    if not rows:
+        return 0
+    with conn:
+        conn.executemany(
+            "INSERT INTO ingest_state(code, raw_checked_through) VALUES(?, ?) "
+            "ON CONFLICT(code) DO UPDATE SET raw_checked_through = excluded.raw_checked_through",
+            rows,
+        )
+    return len(rows)
+
+
+def query_ingest_state(conn: sqlite3.Connection) -> dict[str, date]:
+    return {
+        row[0]: date.fromisoformat(row[1])
+        for row in conn.execute(
+            "SELECT code, raw_checked_through FROM ingest_state "
+            "WHERE raw_checked_through IS NOT NULL")
+    }
+
+
+def bars_code_digest(conn: sqlite3.Connection, code: str, *, adjust: str = ADJUST_RAW) -> str:
+    """单只票 raw 日线内容指纹（用于判断 qfq 输入是否变化）。"""
+    sql = (
+        f"SELECT {', '.join(_BAR_COLUMNS)} FROM bars "
+        "WHERE code = ? AND adjust = ? ORDER BY trade_date"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql, (code, adjust)):
+        line = "|".join(repr(row[col]) for col in _BAR_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+def actions_code_digest(conn: sqlite3.Connection, code: str) -> str:
+    """单只票公司行为内容指纹（用于判断 qfq 是否需要因事件修正而重算）。"""
+    sql = (
+        f"SELECT {', '.join(_ACTION_COLUMNS)} FROM corporate_actions "
+        "WHERE code = ? ORDER BY ex_date, action_type"
+    )
+    hasher = hashlib.sha256()
+    for row in conn.execute(sql, (code,)):
+        line = "|".join(repr(row[col]) for col in _ACTION_COLUMNS) + "\n"
+        hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+def upsert_qfq_state(
+    conn: sqlite3.Connection,
+    code: str,
+    *,
+    basis_date: date,
+    raw_digest: str,
+    actions_digest: str,
+    formula_version: str,
+) -> None:
+    with conn:
+        conn.execute(
+            "INSERT INTO qfq_state(code, basis_date, raw_digest, actions_digest, formula_version) "
+            "VALUES(?, ?, ?, ?, ?) "
+            "ON CONFLICT(code) DO UPDATE SET basis_date = excluded.basis_date, "
+            "raw_digest = excluded.raw_digest, actions_digest = excluded.actions_digest, "
+            "formula_version = excluded.formula_version",
+            (code, basis_date.isoformat(), raw_digest, actions_digest, formula_version),
+        )
+
+
+def get_qfq_state(conn: sqlite3.Connection, code: str) -> dict | None:
+    row = conn.execute(
+        "SELECT code, basis_date, raw_digest, actions_digest, formula_version "
+        "FROM qfq_state WHERE code = ?", (code,)).fetchone()
+    if row is None:
+        return None
+    return {
+        "code": row["code"],
+        "basis_date": row["basis_date"],
+        "raw_digest": row["raw_digest"],
+        "actions_digest": row["actions_digest"],
+        "formula_version": row["formula_version"],
+    }
+
+
+def delete_qfq_state(conn: sqlite3.Connection, code: str) -> None:
+    with conn:
+        conn.execute("DELETE FROM qfq_state WHERE code = ?", (code,))
+
+
+def delete_qfq_state_not_in(conn: sqlite3.Connection, codes: set[str]) -> int:
+    existing = [row[0] for row in conn.execute("SELECT code FROM qfq_state")]
+    stale = [code for code in existing if code not in codes]
+    if not stale:
+        return 0
+    with conn:
+        conn.executemany("DELETE FROM qfq_state WHERE code = ?", [(c,) for c in stale])
+    return len(stale)
