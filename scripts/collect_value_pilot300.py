@@ -350,12 +350,13 @@ def _print_validation(conn: sqlite3.Connection, sample: dict[str, Any], cninfo_m
         + (f"（{'、'.join(missing_action_stocks[:20])}）" if missing_action_stocks else ""))
     life_count = conn.execute("SELECT COUNT(*) FROM stock_life").fetchone()[0]
     risk_count = conn.execute("SELECT COUNT(*) FROM risk_status").fetchone()[0]
-    log(f"PIT：stock_life N={life_count}/300，risk_status 区间 N={risk_count}")
+    n_stocks = len(sample["stocks"])
+    log(f"PIT：stock_life N={life_count}/{n_stocks}，risk_status 区间 N={risk_count}")
     bench = conn.execute("SELECT COUNT(*), MIN(trade_date), MAX(trade_date) FROM benchmark_h00985").fetchone()
     log(f"基准 H00985：N={bench[0]}，{bench[1]} ~ {bench[2]}")
     store.upsert_validation(conn, [{
         "check_name": "coverage_summary",
-        "n": 300,
+        "n": n_stocks,
         "summary_json": {
             "financial_by_period": [list(r) for r in fin_counts],
             "financial_notice_missing": fin_notice_missing,
@@ -386,7 +387,7 @@ def main() -> int:
     args = parser.parse_args()
 
     sample = json.loads(args.sample.read_text(encoding="utf-8"))
-    assert len(sample["stocks"]) == 300, "样本必须是 300 只"
+    assert sample["stocks"], "样本为空"
     collect.enrich_sample_with_life(sample, PIT_DB)
 
     if args.fresh and args.db.exists():
