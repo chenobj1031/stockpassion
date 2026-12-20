@@ -1,0 +1,4920 @@
+{
+  "version": 1,
+  "created_on": "2026-12-20",
+  "frozen_before_fetch": true,
+  "purpose": "300 只价投端到端小回测样本（规则卡 v1.3）；抓数前冻结，名单不按数据好坏替换。",
+  "as_of": "2026-12-18",
+  "rule_card": "rules/value_investing_v1.md",
+  "inputs": {
+    "pit_db": "data/pit.db",
+    "pit_stock_life_sha256": "555fe31163c2bbbc36187cd929d4b69118a540fbcc291fd82b837e84e77cb216",
+    "snapshot": "data/universe_snapshot_20261220.csv",
+    "snapshot_sha256": "98b4bbcec552f72a3115336065f61ff612a4d9a81382ad219a967fd8e62fbe61"
+  },
+  "selection": {
+    "delisted": "退市 30：2021-2026 每年 5 只，按板块轮转；2025 预指定 600837",
+    "st": "ST 20：5 只取自退市层风险警示股 + 15 只非退市风险警示股（当前/历史交替，板块轮转）",
+    "financial": "金融 20：当前分类静态名单近似（8 银行 + 6 券商 + 6 保险）；预指定 601916、600837",
+    "ipo_after_2021": "2021 后上市 30：2021-2026 每年 5 只，按板块轮转",
+    "core": "核心层：补足去重后 300；按板块配额（最大余数法）+ 市值五等分位等距抽取；预指定 300274",
+    "overlap_rule": "允许分层重叠；重叠后核心层补足到总数 300，逐只说明"
+  },
+  "prespecified": {
+    "601916": "金融层预指定：2023 配股样本",
+    "300274": "核心层预指定：2024 转增样本",
+    "600837": "退市层/金融层预指定：2025 退市券商（重叠样本）"
+  },
+  "counts": {
+    "total_unique": 300,
+    "strata_memberships": {
+      "金融": 20,
+      "退市": 30,
+      "ST": 20,
+      "核心": 206,
+      "2021后上市": 30
+    },
+    "board": {
+      "深主板": 91,
+      "创业板": 62,
+      "沪主板": 124,
+      "科创板": 23
+    },
+    "status": {
+      "listed": 269,
+      "delisted": 31
+    },
+    "overlap_count": 6,
+    "core_target_nominal": 200,
+    "core_backfill_for_overlap": 6
+  },
+  "overlaps": [
+    {
+      "code": "600070.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "explanation": "退市层：2025-04-30 退市，按退市年份/板块轮转抽中；ST 层（与退市层重叠）：风险警示区间 2 段"
+    },
+    {
+      "code": "600077.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "explanation": "退市层：2023-07-25 退市，按退市年份/板块轮转抽中；ST 层（与退市层重叠）：风险警示区间 1 段"
+    },
+    {
+      "code": "600083.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "explanation": "退市层：2025-03-05 退市，按退市年份/板块轮转抽中；ST 层（与退市层重叠）：风险警示区间 2 段"
+    },
+    {
+      "code": "600086.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "explanation": "退市层：2021-03-17 退市，按退市年份/板块轮转抽中；ST 层（与退市层重叠）：风险警示区间 1 段"
+    },
+    {
+      "code": "600090.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "explanation": "退市层：2022-07-07 退市，按退市年份/板块轮转抽中；ST 层（与退市层重叠）：风险警示区间 1 段"
+    },
+    {
+      "code": "600837.SH",
+      "name": null,
+      "strata": [
+        "退市",
+        "金融"
+      ],
+      "explanation": "退市层：2025-03-04 退市，按退市年份/板块轮转抽中；预指定（2025 退市券商）；金融层：静态名单近似（券商）；退市层/金融层预指定：2025 退市券商（重叠样本）"
+    }
+  ],
+  "stocks": [
+    {
+      "code": "000001.SZ",
+      "name": "平安银行",
+      "board": "深主板",
+      "list_date": "1991-04-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 22704924.29166,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "000004.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1990-12-01",
+      "delist_date": "2026-07-14",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2026-07-14 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000005.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1990-12-10",
+      "delist_date": "2024-04-26",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2024-04-26 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000010.SZ",
+      "name": "*ST美丽",
+      "board": "深主板",
+      "list_date": "1995-10-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 136808.622748,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "000023.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1993-04-29",
+      "delist_date": "2024-09-02",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2024-09-02 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000037.SZ",
+      "name": "深南电A",
+      "board": "深主板",
+      "list_date": "1994-07-01",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 473771.400456,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000038.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-08-08",
+      "delist_date": "2023-07-12",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2023-07-12 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000040.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-08-08",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2025-04-30 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000056.SZ",
+      "name": "*ST皇庭",
+      "board": "深主板",
+      "list_date": "1996-07-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 260156.2084,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "000078.SZ",
+      "name": "ST海王",
+      "board": "深主板",
+      "list_date": "1998-12-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 221014.353588,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "000421.SZ",
+      "name": "南京公用",
+      "board": "深主板",
+      "list_date": "1996-08-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 276293.968054,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000425.SZ",
+      "name": "徐工机械",
+      "board": "深主板",
+      "list_date": "1996-08-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 7260950.47838,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "000488.SZ",
+      "name": "ST晨鸣",
+      "board": "深主板",
+      "list_date": "2000-11-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 485340.273,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "000502.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1992-11-23",
+      "delist_date": "2022-06-27",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2022-06-27 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000554.SZ",
+      "name": "泰山石油",
+      "board": "深主板",
+      "list_date": "1993-12-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 264981.92949,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000585.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1995-12-13",
+      "delist_date": "2022-05-24",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2022-05-24 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000627.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-11-12",
+      "delist_date": "2025-09-30",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "000662.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-12-16",
+      "delist_date": "2021-04-12",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2021-04-12 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000678.SZ",
+      "name": "襄阳轴承",
+      "board": "深主板",
+      "list_date": "1997-01-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 858554.836796,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "000713.SZ",
+      "name": "国投丰乐",
+      "board": "深主板",
+      "list_date": "1997-04-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 415872.345954,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000716.SZ",
+      "name": "黑芝麻",
+      "board": "深主板",
+      "list_date": "1997-04-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 436271.3031,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000726.SZ",
+      "name": "鲁 泰Ａ",
+      "board": "深主板",
+      "list_date": "2000-12-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 496238.043449,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000758.SZ",
+      "name": "中色股份",
+      "board": "深主板",
+      "list_date": "1997-04-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1020739.732371,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000760.SZ",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-06-27",
+      "delist_date": "2021-07-23",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2021-07-23 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "000776.SZ",
+      "name": "广发证券",
+      "board": "深主板",
+      "list_date": "1997-06-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 14906330.698455,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（券商）"
+      ]
+    },
+    {
+      "code": "000863.SZ",
+      "name": "三湘印象",
+      "board": "深主板",
+      "list_date": "1997-09-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 383727.357,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000895.SZ",
+      "name": "双汇发展",
+      "board": "深主板",
+      "list_date": "1998-12-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 9295686.034479,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "000898.SZ",
+      "name": "鞍钢股份",
+      "board": "深主板",
+      "list_date": "1997-12-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1564659.950086,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "000955.SZ",
+      "name": "欣龙控股",
+      "board": "深主板",
+      "list_date": "1999-12-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 183054.3,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "001201.SZ",
+      "name": "东瑞股份",
+      "board": "深主板",
+      "list_date": "2021-04-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 539799.698094,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2021-04-28 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "001220.SZ",
+      "name": "世盟股份",
+      "board": "深主板",
+      "list_date": "2026-02-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 252043.99,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2026-02-03 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "001221.SZ",
+      "name": "悍高集团",
+      "board": "深主板",
+      "list_date": "2025-07-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1762444.06,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2025-07-30 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "001222.SZ",
+      "name": "源飞宠物",
+      "board": "深主板",
+      "list_date": "2022-08-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 240195.3813,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2022-08-18 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "001225.SZ",
+      "name": "和泰机电",
+      "board": "深主板",
+      "list_date": "2023-02-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 256578.5404,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2023-02-22 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "001277.SZ",
+      "name": "速达股份",
+      "board": "深主板",
+      "list_date": "2024-09-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 187340.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2024-09-03 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "002006.SZ",
+      "name": "精工科技",
+      "board": "深主板",
+      "list_date": "2004-06-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 565415.602304,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002020.SZ",
+      "name": "京新药业",
+      "board": "深主板",
+      "list_date": "2004-07-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 967577.35764,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002032.SZ",
+      "name": "苏 泊 尔",
+      "board": "深主板",
+      "list_date": "2004-08-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 4632394.222092,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002060.SZ",
+      "name": "广东建工",
+      "board": "深主板",
+      "list_date": "2006-08-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1156353.118536,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002074.SZ",
+      "name": "国轩高科",
+      "board": "深主板",
+      "list_date": "2006-10-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3943398.168166,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002075.SZ",
+      "name": "沙钢股份",
+      "board": "深主板",
+      "list_date": "2006-10-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 675698.23706,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002080.SZ",
+      "name": "中材科技",
+      "board": "深主板",
+      "list_date": "2006-11-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 5701936.68425,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002131.SZ",
+      "name": "利欧股份",
+      "board": "深主板",
+      "list_date": "2007-04-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2674852.587685,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002142.SZ",
+      "name": "宁波银行",
+      "board": "深主板",
+      "list_date": "2007-07-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 22584280.50864,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002164.SZ",
+      "name": "宁波东力",
+      "board": "深主板",
+      "list_date": "2007-08-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1277749.027289,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002180.SZ",
+      "name": "奔图科技",
+      "board": "深主板",
+      "list_date": "2007-11-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2168365.357575,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002183.SZ",
+      "name": "怡 亚 通",
+      "board": "深主板",
+      "list_date": "2007-11-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 924535.236396,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002228.SZ",
+      "name": "合兴包装",
+      "board": "深主板",
+      "list_date": "2008-05-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 330040.891088,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002229.SZ",
+      "name": "鸿博股份",
+      "board": "深主板",
+      "list_date": "2008-05-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 400962.423669,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002262.SZ",
+      "name": "恩华药业",
+      "board": "深主板",
+      "list_date": "2008-07-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2357184.501321,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002293.SZ",
+      "name": "罗莱生活",
+      "board": "深主板",
+      "list_date": "2009-09-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1118933.241016,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002294.SZ",
+      "name": "信立泰",
+      "board": "深主板",
+      "list_date": "2009-09-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2949804.55161,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002300.SZ",
+      "name": "太阳电缆",
+      "board": "深主板",
+      "list_date": "2009-10-21",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 486130.5801,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002324.SZ",
+      "name": "普利特",
+      "board": "深主板",
+      "list_date": "2009-12-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 888756.662152,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002329.SZ",
+      "name": "皇氏集团",
+      "board": "深主板",
+      "list_date": "2010-01-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 297168.222645,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002342.SZ",
+      "name": "巨力索具",
+      "board": "深主板",
+      "list_date": "2010-01-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 556800.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002345.SZ",
+      "name": "潮宏基",
+      "board": "深主板",
+      "list_date": "2010-01-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 828093.842924,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002357.SZ",
+      "name": "富临运业",
+      "board": "深主板",
+      "list_date": "2010-02-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 340449.093096,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002403.SZ",
+      "name": "爱仕达",
+      "board": "深主板",
+      "list_date": "2010-05-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 358011.146529,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002443.SZ",
+      "name": "金洲管道",
+      "board": "深主板",
+      "list_date": "2010-07-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 520014.98448,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002467.SZ",
+      "name": "二六三",
+      "board": "深主板",
+      "list_date": "2010-09-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1070892.457829,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002492.SZ",
+      "name": "恒基达鑫",
+      "board": "深主板",
+      "list_date": "2010-11-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 171315.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002500.SZ",
+      "name": "山西证券",
+      "board": "深主板",
+      "list_date": "2010-11-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1737449.428748,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002518.SZ",
+      "name": "科士达",
+      "board": "深主板",
+      "list_date": "2010-12-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1460802.760846,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002550.SZ",
+      "name": "千红制药",
+      "board": "深主板",
+      "list_date": "2011-02-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 801154.8,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002583.SZ",
+      "name": "海能达",
+      "board": "深主板",
+      "list_date": "2011-05-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1876020.990525,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002601.SZ",
+      "name": "龙佰集团",
+      "board": "深主板",
+      "list_date": "2011-07-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3345100.022568,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002654.SZ",
+      "name": "万润科技",
+      "board": "深主板",
+      "list_date": "2012-02-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 754009.869248,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002662.SZ",
+      "name": "峰璟股份",
+      "board": "深主板",
+      "list_date": "2012-03-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 373500.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002664.SZ",
+      "name": "信质集团",
+      "board": "深主板",
+      "list_date": "2012-03-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 541681.4,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002718.SZ",
+      "name": "友邦吊顶",
+      "board": "深主板",
+      "list_date": "2014-01-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1221987.50576,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002763.SZ",
+      "name": "汇洁股份",
+      "board": "深主板",
+      "list_date": "2015-06-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 287356.724,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002795.SZ",
+      "name": "永和智控",
+      "board": "深主板",
+      "list_date": "2016-04-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 241603.022569,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002801.SZ",
+      "name": "微光股份",
+      "board": "深主板",
+      "list_date": "2016-06-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 591072.768,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002809.SZ",
+      "name": "红墙股份",
+      "board": "深主板",
+      "list_date": "2016-08-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 155928.878237,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002815.SZ",
+      "name": "崇达技术",
+      "board": "深主板",
+      "list_date": "2016-10-12",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1960043.222016,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第5/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002827.SZ",
+      "name": "高争民爆",
+      "board": "深主板",
+      "list_date": "2016-12-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1363066.32,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002830.SZ",
+      "name": "名雕股份",
+      "board": "深主板",
+      "list_date": "2016-12-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 209690.688,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002842.SZ",
+      "name": "翔鹭钨业",
+      "board": "深主板",
+      "list_date": "2017-01-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 739165.497174,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002849.SZ",
+      "name": "威星智能",
+      "board": "深主板",
+      "list_date": "2017-02-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 305578.11216,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002884.SZ",
+      "name": "凌霄泵业",
+      "board": "深主板",
+      "list_date": "2017-07-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 609848.677845,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002890.SZ",
+      "name": "弘宇股份",
+      "board": "深主板",
+      "list_date": "2017-08-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 199093.68752,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002911.SZ",
+      "name": "佛燃能源",
+      "board": "深主板",
+      "list_date": "2017-11-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1643490.60078,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第4/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002933.SZ",
+      "name": "新兴装备",
+      "board": "深主板",
+      "list_date": "2018-08-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 252654.55,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002941.SZ",
+      "name": "新疆交建",
+      "board": "深主板",
+      "list_date": "2018-11-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 699831.373948,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "002973.SZ",
+      "name": "侨银股份",
+      "board": "深主板",
+      "list_date": "2020-01-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 347730.14905,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "002998.SZ",
+      "name": "优彩资源",
+      "board": "深主板",
+      "list_date": "2020-09-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 229204.528712,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "003009.SZ",
+      "name": "中天火箭",
+      "board": "深主板",
+      "list_date": "2020-09-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 640256.603766,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第3/5 分位（分层 N=229）等距抽中"
+      ]
+    },
+    {
+      "code": "003012.SZ",
+      "name": "东鹏控股",
+      "board": "深主板",
+      "list_date": "2020-10-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 463949.444358,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "003019.SZ",
+      "name": "宸展光电",
+      "board": "深主板",
+      "list_date": "2020-11-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 444656.475412,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第2/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "003025.SZ",
+      "name": "思进智能",
+      "board": "深主板",
+      "list_date": "2020-12-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 317176.124286,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：深主板 市值第1/5 分位（分层 N=230）等距抽中"
+      ]
+    },
+    {
+      "code": "300010.SZ",
+      "name": "ST豆神",
+      "board": "创业板",
+      "list_date": "2009-10-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 673715.726834,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "300020.SZ",
+      "name": "ST银江",
+      "board": "创业板",
+      "list_date": "2009-10-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 193106.747682,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "300023.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2009-10-30",
+      "delist_date": "2022-06-29",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2022-06-29 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300027.SZ",
+      "name": "ST华谊",
+      "board": "创业板",
+      "list_date": "2009-10-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 252480.038629,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "300029.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2009-12-25",
+      "delist_date": "2026-07-10",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2026-07-10 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300032.SZ",
+      "name": "金龙机电",
+      "board": "创业板",
+      "list_date": "2009-12-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 259423.783384,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300044.SZ",
+      "name": "*ST赛为",
+      "board": "创业板",
+      "list_date": "2010-01-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 61109.53824,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 3 段"
+      ]
+    },
+    {
+      "code": "300050.SZ",
+      "name": "世纪鼎利",
+      "board": "创业板",
+      "list_date": "2010-01-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 328542.570954,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300089.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-06-25",
+      "delist_date": "2023-07-13",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2023-07-13 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300105.SZ",
+      "name": "龙源技术",
+      "board": "创业板",
+      "list_date": "2010-08-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 300719.80686,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300108.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-08-25",
+      "delist_date": "2025-05-29",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2025-05-29 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300116.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-09-02",
+      "delist_date": "2024-07-25",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2024-07-25 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300118.SZ",
+      "name": "东方日升",
+      "board": "创业板",
+      "list_date": "2010-09-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 809409.84273,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300153.SZ",
+      "name": "科泰电源",
+      "board": "创业板",
+      "list_date": "2010-12-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 656000.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300169.SZ",
+      "name": "天晟新材",
+      "board": "创业板",
+      "list_date": "2011-01-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 139532.17374,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300240.SZ",
+      "name": "飞力达",
+      "board": "创业板",
+      "list_date": "2011-07-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 180579.5937,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300252.SZ",
+      "name": "金信诺",
+      "board": "创业板",
+      "list_date": "2011-08-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 587739.785627,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300264.SZ",
+      "name": "佳创视讯",
+      "board": "创业板",
+      "list_date": "2011-09-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 216290.474036,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300265.SZ",
+      "name": "通光线缆",
+      "board": "创业板",
+      "list_date": "2011-09-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 402137.1481,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300274.SZ",
+      "name": "阳光电源",
+      "board": "创业板",
+      "list_date": "2011-11-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 13726732.838304,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中；预指定（2024 转增样本）"
+      ]
+    },
+    {
+      "code": "300334.SZ",
+      "name": "津膜科技",
+      "board": "创业板",
+      "list_date": "2012-07-05",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 205102.376724,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300348.SZ",
+      "name": "长亮科技",
+      "board": "创业板",
+      "list_date": "2012-08-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 701949.12336,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300353.SZ",
+      "name": "东土科技",
+      "board": "创业板",
+      "list_date": "2012-09-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 937096.750644,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300354.SZ",
+      "name": "东华测试",
+      "board": "创业板",
+      "list_date": "2012-09-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 412609.159583,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300362.SZ",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-01-21",
+      "delist_date": "2021-08-30",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2021-08-30 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300369.SZ",
+      "name": "绿盟科技",
+      "board": "创业板",
+      "list_date": "2014-01-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1167619.567387,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300404.SZ",
+      "name": "博济医药",
+      "board": "创业板",
+      "list_date": "2015-04-24",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 377648.210302,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300410.SZ",
+      "name": "正业科技",
+      "board": "创业板",
+      "list_date": "2014-12-31",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 249638.06196,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300456.SZ",
+      "name": "赛微电子",
+      "board": "创业板",
+      "list_date": "2015-05-14",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1946205.548832,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300467.SZ",
+      "name": "迅游科技",
+      "board": "创业板",
+      "list_date": "2015-05-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 554139.754119,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300493.SZ",
+      "name": "润欣科技",
+      "board": "创业板",
+      "list_date": "2015-12-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 619125.424776,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300494.SZ",
+      "name": "盛天网络",
+      "board": "创业板",
+      "list_date": "2015-12-31",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 426253.256044,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300514.SZ",
+      "name": "友讯达",
+      "board": "创业板",
+      "list_date": "2017-04-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 169000.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300550.SZ",
+      "name": "和仁科技",
+      "board": "创业板",
+      "list_date": "2016-10-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 274900.467627,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300567.SZ",
+      "name": "精测电子",
+      "board": "创业板",
+      "list_date": "2016-11-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3627763.686672,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300572.SZ",
+      "name": "安车检测",
+      "board": "创业板",
+      "list_date": "2016-12-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 463931.333112,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300606.SZ",
+      "name": "金太阳",
+      "board": "创业板",
+      "list_date": "2017-02-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 366621.7389,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300608.SZ",
+      "name": "思特奇",
+      "board": "创业板",
+      "list_date": "2017-02-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 441996.97224,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300614.SZ",
+      "name": "百川畅银",
+      "board": "创业板",
+      "list_date": "2021-05-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 119849.223816,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2021-05-25 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300615.SZ",
+      "name": "欣天科技",
+      "board": "创业板",
+      "list_date": "2017-02-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 190094.362,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300620.SZ",
+      "name": "光库科技",
+      "board": "创业板",
+      "list_date": "2017-03-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 5398935.132896,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300622.SZ",
+      "name": "博士眼镜",
+      "board": "创业板",
+      "list_date": "2017-03-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 487106.98362,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300654.SZ",
+      "name": "世纪天鸿",
+      "board": "创业板",
+      "list_date": "2017-09-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 339763.862656,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300676.SZ",
+      "name": "华大基因",
+      "board": "创业板",
+      "list_date": "2017-07-14",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1470802.8357,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300679.SZ",
+      "name": "电连技术",
+      "board": "创业板",
+      "list_date": "2017-07-31",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1283806.04,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300684.SZ",
+      "name": "中石科技",
+      "board": "创业板",
+      "list_date": "2017-12-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1696120.729849,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300715.SZ",
+      "name": "凯伦股份",
+      "board": "创业板",
+      "list_date": "2017-10-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 534570.37802,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300721.SZ",
+      "name": "怡达股份",
+      "board": "创业板",
+      "list_date": "2017-11-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 289306.026945,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300722.SZ",
+      "name": "新余国科",
+      "board": "创业板",
+      "list_date": "2017-11-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 507017.87136,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第3/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300770.SZ",
+      "name": "新媒股份",
+      "board": "创业板",
+      "list_date": "2019-04-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 890393.213628,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300771.SZ",
+      "name": "智莱科技",
+      "board": "创业板",
+      "list_date": "2019-04-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 236160.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300782.SZ",
+      "name": "卓胜微",
+      "board": "创业板",
+      "list_date": "2019-06-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2807086.465652,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第5/5 分位（分层 N=155）等距抽中"
+      ]
+    },
+    {
+      "code": "300784.SZ",
+      "name": "利安科技",
+      "board": "创业板",
+      "list_date": "2024-06-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 201330.608,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2024-06-07 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300804.SZ",
+      "name": "广康生化",
+      "board": "创业板",
+      "list_date": "2023-06-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 298812.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2023-06-27 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300824.SZ",
+      "name": "北鼎股份",
+      "board": "创业板",
+      "list_date": "2020-06-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 315572.406494,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300829.SZ",
+      "name": "金丹科技",
+      "board": "创业板",
+      "list_date": "2020-04-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 743644.150104,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300834.SZ",
+      "name": "星辉环材",
+      "board": "创业板",
+      "list_date": "2022-01-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 564477.796642,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2022-01-13 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "300855.SZ",
+      "name": "图南股份",
+      "board": "创业板",
+      "list_date": "2020-07-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1063979.735,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第4/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300858.SZ",
+      "name": "科拓生物",
+      "board": "创业板",
+      "list_date": "2020-07-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 355191.419064,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第2/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "300898.SZ",
+      "name": "熊猫乳品",
+      "board": "创业板",
+      "list_date": "2020-10-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 227788.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：创业板 市值第1/5 分位（分层 N=156）等距抽中"
+      ]
+    },
+    {
+      "code": "301173.SZ",
+      "name": "毓恬冠佳",
+      "board": "创业板",
+      "list_date": "2025-03-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 220113.938632,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2025-03-03 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "301513.SZ",
+      "name": "尚水智能",
+      "board": "创业板",
+      "list_date": "2026-04-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 584000.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2026-04-17 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600000.SH",
+      "name": "浦发银行",
+      "board": "沪主板",
+      "list_date": "1999-11-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 34671377.6703,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "600012.SH",
+      "name": "皖通高速",
+      "board": "沪主板",
+      "list_date": "2003-01-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3061796.665088,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600016.SH",
+      "name": "民生银行",
+      "board": "沪主板",
+      "list_date": "2000-12-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 15017369.546186,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "600018.SH",
+      "name": "上港集团",
+      "board": "沪主板",
+      "list_date": "2006-10-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 13921400.339444,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600030.SH",
+      "name": "中信证券",
+      "board": "沪主板",
+      "list_date": "2003-01-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 39295044.61318,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（券商）"
+      ]
+    },
+    {
+      "code": "600032.SH",
+      "name": "浙江新能",
+      "board": "沪主板",
+      "list_date": "2021-05-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1514945.45412,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2021-05-25 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600036.SH",
+      "name": "招商银行",
+      "board": "沪主板",
+      "list_date": "2002-04-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 107890499.48108,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "600038.SH",
+      "name": "中直股份",
+      "board": "沪主板",
+      "list_date": "2000-12-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1946426.487662,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600048.SH",
+      "name": "保利发展",
+      "board": "沪主板",
+      "list_date": "2006-07-31",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 6476009.889138,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600053.SH",
+      "name": "*ST九鼎",
+      "board": "沪主板",
+      "list_date": "1997-04-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 260991.5616,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "600068.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-05-26",
+      "delist_date": "2021-09-13",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2021-09-13 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600070.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-04",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2025-04-30 退市，按退市年份/板块轮转抽中",
+        "ST 层（与退市层重叠）：风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "600077.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-05-20",
+      "delist_date": "2023-07-25",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2023-07-25 退市，按退市年份/板块轮转抽中",
+        "ST 层（与退市层重叠）：风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "600078.SH",
+      "name": "澄星股份",
+      "board": "沪主板",
+      "list_date": "1997-06-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 562760.848908,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：历史 ST（as_of 非 ST），风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "600079.SH",
+      "name": "ST人福",
+      "board": "沪主板",
+      "list_date": "1997-06-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3687198.454935,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "600083.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-06",
+      "delist_date": "2025-03-05",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2025-03-05 退市，按退市年份/板块轮转抽中",
+        "ST 层（与退市层重叠）：风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "600086.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-06",
+      "delist_date": "2021-03-17",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2021-03-17 退市，按退市年份/板块轮转抽中",
+        "ST 层（与退市层重叠）：风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "600089.SH",
+      "name": "特变电工",
+      "board": "沪主板",
+      "list_date": "1997-06-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 9111751.45221,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600090.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-16",
+      "delist_date": "2022-07-07",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2022-07-07 退市，按退市年份/板块轮转抽中",
+        "ST 层（与退市层重叠）：风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "600091.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-07-04",
+      "delist_date": "2022-06-21",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2022-06-21 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600112.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-11-27",
+      "delist_date": "2024-08-15",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2024-08-15 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600117.SH",
+      "name": "西宁特钢",
+      "board": "沪主板",
+      "list_date": "1997-10-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 537093.951405,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：历史 ST（as_of 非 ST），风险警示区间 2 段"
+      ]
+    },
+    {
+      "code": "600122.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1998-04-20",
+      "delist_date": "2023-06-26",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2023-06-26 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600132.SH",
+      "name": "XD重庆啤",
+      "board": "沪主板",
+      "list_date": "1997-10-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2089303.661766,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600168.SH",
+      "name": "武汉控股",
+      "board": "沪主板",
+      "list_date": "1998-04-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 394378.834893,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600192.SH",
+      "name": "长城电工",
+      "board": "沪主板",
+      "list_date": "1998-12-24",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 269024.532,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "600193.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-05-27",
+      "delist_date": "2026-07-06",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2026-07-06 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600197.SH",
+      "name": "伊力特",
+      "board": "沪主板",
+      "list_date": "1999-09-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 431535.341904,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600213.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-08-31",
+      "delist_date": "2024-10-17",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2024-10-17 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600236.SH",
+      "name": "桂冠电力",
+      "board": "沪主板",
+      "list_date": "2000-03-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 7748377.379366,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600246.SH",
+      "name": "万通发展",
+      "board": "沪主板",
+      "list_date": "2000-09-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1689728.451264,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600271.SH",
+      "name": "航天信息",
+      "board": "沪主板",
+      "list_date": "2003-07-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1256255.784564,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600279.SH",
+      "name": "重庆港",
+      "board": "沪主板",
+      "list_date": "2000-07-31",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 464064.716653,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600355.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2002-06-13",
+      "delist_date": "2026-04-27",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2026-04-27 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600496.SH",
+      "name": "精工钢构",
+      "board": "沪主板",
+      "list_date": "2002-06-05",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 591067.367649,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600509.SH",
+      "name": "天富能源",
+      "board": "沪主板",
+      "list_date": "2002-02-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 812268.867537,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600529.SH",
+      "name": "山东药玻",
+      "board": "沪主板",
+      "list_date": "2002-06-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1493330.836926,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600556.SH",
+      "name": "天下秀",
+      "board": "沪主板",
+      "list_date": "2001-08-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 710444.823306,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600598.SH",
+      "name": "北大荒",
+      "board": "沪主板",
+      "list_date": "2002-03-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2360758.919152,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600628.SH",
+      "name": "新世界",
+      "board": "沪主板",
+      "list_date": "1993-01-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 383597.102712,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600683.SH",
+      "name": "京投发展",
+      "board": "沪主板",
+      "list_date": "1993-10-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 478542.327662,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600691.SH",
+      "name": "潞化科技",
+      "board": "沪主板",
+      "list_date": "1993-11-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 510836.11968,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600776.SH",
+      "name": "东方通信",
+      "board": "沪主板",
+      "list_date": "1996-11-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1562464.079616,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600794.SH",
+      "name": "保税科技",
+      "board": "沪主板",
+      "list_date": "1997-03-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 326441.386704,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "600810.SH",
+      "name": "神马股份",
+      "board": "沪主板",
+      "list_date": "1994-01-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 567740.379456,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600837.SH",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-02-24",
+      "delist_date": "2025-03-04",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市",
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2025-03-04 退市，按退市年份/板块轮转抽中；预指定（2025 退市券商）",
+        "金融层：静态名单近似（券商）；退市层/金融层预指定：2025 退市券商（重叠样本）"
+      ]
+    },
+    {
+      "code": "600894.SH",
+      "name": "广日股份",
+      "board": "沪主板",
+      "list_date": "1996-03-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 637099.084208,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600901.SH",
+      "name": "江苏金租",
+      "board": "沪主板",
+      "list_date": "2018-03-01",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 4587158.213352,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600903.SH",
+      "name": "贵州燃气",
+      "board": "沪主板",
+      "list_date": "2017-11-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 744958.12416,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600905.SH",
+      "name": "三峡能源",
+      "board": "沪主板",
+      "list_date": "2021-06-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 8833583.893878,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2021-06-10 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600909.SH",
+      "name": "华安证券",
+      "board": "沪主板",
+      "list_date": "2016-12-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3295881.286368,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600918.SH",
+      "name": "中泰证券",
+      "board": "沪主板",
+      "list_date": "2020-06-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 4019074.71252,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600925.SH",
+      "name": "苏能股份",
+      "board": "沪主板",
+      "list_date": "2023-03-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2686666.66671,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2023-03-29 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600930.SH",
+      "name": "华电新能",
+      "board": "沪主板",
+      "list_date": "2025-07-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 17186285.714168,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2025-07-16 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600938.SH",
+      "name": "中国海油",
+      "board": "沪主板",
+      "list_date": "2022-04-21",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 141591732.91834,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2022-04-21 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600941.SH",
+      "name": "中国移动",
+      "board": "沪主板",
+      "list_date": "2022-01-05",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 224718302.05693,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2022-01-05 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "600969.SH",
+      "name": "郴电国际",
+      "board": "沪主板",
+      "list_date": "2004-04-08",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 281608.418324,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "600979.SH",
+      "name": "广安爱众",
+      "board": "沪主板",
+      "list_date": "2004-09-06",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 404201.86085,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600980.SH",
+      "name": "北矿科技",
+      "board": "沪主板",
+      "list_date": "2004-05-12",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 339757.278708,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "600986.SH",
+      "name": "浙文互联",
+      "board": "沪主板",
+      "list_date": "2004-04-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 893911.811262,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "600999.SH",
+      "name": "招商证券",
+      "board": "沪主板",
+      "list_date": "2009-11-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 13253506.852344,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（券商）"
+      ]
+    },
+    {
+      "code": "601011.SH",
+      "name": "宝泰隆",
+      "board": "沪主板",
+      "list_date": "2011-03-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 421446.19858,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601016.SH",
+      "name": "节能风电",
+      "board": "沪主板",
+      "list_date": "2014-09-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1832458.96316,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601026.SH",
+      "name": "道生天合",
+      "board": "沪主板",
+      "list_date": "2025-10-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 709514.4,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2025-10-17 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "601033.SH",
+      "name": "永兴股份",
+      "board": "沪主板",
+      "list_date": "2024-01-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1485000.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2024-01-18 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "601061.SH",
+      "name": "中信金属",
+      "board": "沪主板",
+      "list_date": "2023-04-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 4174800.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2023-04-10 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "601091.SH",
+      "name": "沈鼓集团",
+      "board": "沪主板",
+      "list_date": "2026-09-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 5013324.173468,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2026-09-17 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "601112.SH",
+      "name": "振石股份",
+      "board": "沪主板",
+      "list_date": "2026-01-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2250293.712531,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2026-01-29 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "601208.SH",
+      "name": "东材科技",
+      "board": "沪主板",
+      "list_date": "2011-05-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2865889.009291,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601211.SH",
+      "name": "国泰海通",
+      "board": "沪主板",
+      "list_date": "2015-06-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 26213357.400468,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（券商）"
+      ]
+    },
+    {
+      "code": "601288.SH",
+      "name": "农业银行",
+      "board": "沪主板",
+      "list_date": "2010-07-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 258287478.99827,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "601311.SH",
+      "name": "骆驼股份",
+      "board": "沪主板",
+      "list_date": "2011-06-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 838799.47437,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601318.SH",
+      "name": "中国平安",
+      "board": "沪主板",
+      "list_date": "2007-03-01",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 97219929.871155,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "601319.SH",
+      "name": "中国人保",
+      "board": "沪主板",
+      "list_date": "2018-11-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 30647225.474019,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "601336.SH",
+      "name": "新华保险",
+      "board": "沪主板",
+      "list_date": "2011-12-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 16265315.9724,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "601375.SH",
+      "name": "中原证券",
+      "board": "沪主板",
+      "list_date": "2017-01-03",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1629652.5297,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601398.SH",
+      "name": "工商银行",
+      "board": "沪主板",
+      "list_date": "2006-10-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 311142662.4387,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "601601.SH",
+      "name": "中国太保",
+      "board": "沪主板",
+      "list_date": "2007-12-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 29851919.534865,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "601628.SH",
+      "name": "中国人寿",
+      "board": "沪主板",
+      "list_date": "2007-01-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 97513232.25,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（保险）"
+      ]
+    },
+    {
+      "code": "601658.SH",
+      "name": "邮储银行",
+      "board": "沪主板",
+      "list_date": "2019-12-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 67013039.848536,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601688.SH",
+      "name": "华泰证券",
+      "board": "沪主板",
+      "list_date": "2010-02-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 15210265.47941,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（券商）"
+      ]
+    },
+    {
+      "code": "601700.SH",
+      "name": "风范股份",
+      "board": "沪主板",
+      "list_date": "2011-01-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 554574.8051,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601778.SH",
+      "name": "晶科科技",
+      "board": "沪主板",
+      "list_date": "2020-05-19",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1042453.45988,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601888.SH",
+      "name": "中国中免",
+      "board": "沪主板",
+      "list_date": "2009-10-15",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 10860643.058188,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601916.SH",
+      "name": "浙商银行",
+      "board": "沪主板",
+      "list_date": "2019-11-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 8156996.881011,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）；金融层预指定：2023 配股样本"
+      ]
+    },
+    {
+      "code": "601958.SH",
+      "name": "金钼股份",
+      "board": "沪主板",
+      "list_date": "2008-04-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 5275498.194,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "601988.SH",
+      "name": "中国银行",
+      "board": "沪主板",
+      "list_date": "2006-07-05",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 220393289.68078,
+      "strata": [
+        "金融"
+      ],
+      "tags": [],
+      "notes": [
+        "金融层：静态名单近似（银行）"
+      ]
+    },
+    {
+      "code": "601995.SH",
+      "name": "中金公司",
+      "board": "沪主板",
+      "list_date": "2020-11-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 20248808.102931,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603066.SH",
+      "name": "音飞储存",
+      "board": "沪主板",
+      "list_date": "2015-06-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 236520.779496,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603079.SH",
+      "name": "圣达生物",
+      "board": "沪主板",
+      "list_date": "2017-08-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 194133.423848,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603082.SH",
+      "name": "北自科技",
+      "board": "沪主板",
+      "list_date": "2024-01-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 583505.600827,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2024-01-30 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "603085.SH",
+      "name": "天成自控",
+      "board": "沪主板",
+      "list_date": "2015-06-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 305767.0,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603100.SH",
+      "name": "川仪股份",
+      "board": "沪主板",
+      "list_date": "2014-08-05",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 967832.102072,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603108.SH",
+      "name": "润达医疗",
+      "board": "沪主板",
+      "list_date": "2015-05-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 442569.999168,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603165.SH",
+      "name": "荣晟环保",
+      "board": "沪主板",
+      "list_date": "2017-01-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 349630.326604,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603169.SH",
+      "name": "兰石重装",
+      "board": "沪主板",
+      "list_date": "2014-10-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 858233.711286,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603208.SH",
+      "name": "江山欧派",
+      "board": "沪主板",
+      "list_date": "2017-02-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 145452.219969,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603225.SH",
+      "name": "新凤鸣",
+      "board": "沪主板",
+      "list_date": "2017-04-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2672225.28954,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603286.SH",
+      "name": "日盈电子",
+      "board": "沪主板",
+      "list_date": "2017-06-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 676103.73483,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603306.SH",
+      "name": "华懋科技",
+      "board": "沪主板",
+      "list_date": "2014-09-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1431673.62426,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603332.SH",
+      "name": "苏州龙杰",
+      "board": "沪主板",
+      "list_date": "2019-01-17",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 245554.05384,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603355.SH",
+      "name": "莱克电气",
+      "board": "沪主板",
+      "list_date": "2015-05-13",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2193243.192225,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603386.SH",
+      "name": "骏亚科技",
+      "board": "沪主板",
+      "list_date": "2017-09-12",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 496010.2912,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603488.SH",
+      "name": "展鹏科技",
+      "board": "沪主板",
+      "list_date": "2017-05-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 165266.58904,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603496.SH",
+      "name": "恒为科技",
+      "board": "沪主板",
+      "list_date": "2017-06-07",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 658990.622094,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603508.SH",
+      "name": "XD思维列",
+      "board": "沪主板",
+      "list_date": "2015-12-24",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 774368.259687,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603556.SH",
+      "name": "海兴电力",
+      "board": "沪主板",
+      "list_date": "2016-11-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1006566.8319,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603596.SH",
+      "name": "伯特利",
+      "board": "沪主板",
+      "list_date": "2018-04-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2502899.84517,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603657.SH",
+      "name": "春光科技",
+      "board": "沪主板",
+      "list_date": "2018-07-30",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 371367.06735,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603678.SH",
+      "name": "火炬电子",
+      "board": "沪主板",
+      "list_date": "2015-01-26",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1338720.066265,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603685.SH",
+      "name": "晨丰科技",
+      "board": "沪主板",
+      "list_date": "2017-11-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 528697.884848,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603733.SH",
+      "name": "仙鹤股份",
+      "board": "沪主板",
+      "list_date": "2018-04-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1188286.19642,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603766.SH",
+      "name": "隆鑫通用",
+      "board": "沪主板",
+      "list_date": "2012-08-10",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 3622447.8234,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第5/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603819.SH",
+      "name": "神力股份",
+      "board": "沪主板",
+      "list_date": "2016-11-25",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 261711.684774,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603826.SH",
+      "name": "坤彩科技",
+      "board": "沪主板",
+      "list_date": "2017-04-14",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 928418.4,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603839.SH",
+      "name": "安正时尚",
+      "board": "沪主板",
+      "list_date": "2017-02-14",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 207440.6832,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603876.SH",
+      "name": "鼎胜新材",
+      "board": "沪主板",
+      "list_date": "2018-04-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1089101.173636,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603909.SH",
+      "name": "建发合诚",
+      "board": "沪主板",
+      "list_date": "2016-06-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 220008.13016,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603927.SH",
+      "name": "中科软",
+      "board": "沪主板",
+      "list_date": "2019-09-09",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1132707.52,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第4/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "603968.SH",
+      "name": "醋化股份",
+      "board": "沪主板",
+      "list_date": "2015-05-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 186485.76,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "603987.SH",
+      "name": "康德莱",
+      "board": "沪主板",
+      "list_date": "2016-11-21",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 294397.05312,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "605108.SH",
+      "name": "同庆楼",
+      "board": "沪主板",
+      "list_date": "2020-07-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 314944.015808,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第1/5 分位（分层 N=264）等距抽中"
+      ]
+    },
+    {
+      "code": "605288.SH",
+      "name": "凯迪股份",
+      "board": "沪主板",
+      "list_date": "2020-06-01",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 611708.201227,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第3/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "605369.SH",
+      "name": "拱东医疗",
+      "board": "沪主板",
+      "list_date": "2020-09-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 357179.922125,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：沪主板 市值第2/5 分位（分层 N=263）等距抽中"
+      ]
+    },
+    {
+      "code": "688002.SH",
+      "name": "睿创微纳",
+      "board": "科创板",
+      "list_date": "2019-07-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 5827285.857757,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第5/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688004.SH",
+      "name": "博汇科技",
+      "board": "科创板",
+      "list_date": "2020-06-12",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 210631.44,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第1/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688013.SH",
+      "name": "天臣医疗",
+      "board": "科创板",
+      "list_date": "2020-09-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 151923.2832,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第1/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688022.SH",
+      "name": "ST瀚川",
+      "board": "科创板",
+      "list_date": "2019-07-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 132787.54542,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "688031.SH",
+      "name": "星环科技",
+      "board": "科创板",
+      "list_date": "2022-10-18",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 758713.663624,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2022-10-18 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688032.SH",
+      "name": "禾迈股份",
+      "board": "科创板",
+      "list_date": "2021-12-20",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 697293.3229,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2021-12-20 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688033.SH",
+      "name": "*ST天宜",
+      "board": "科创板",
+      "list_date": "2019-07-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 192834.118428,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "688066.SH",
+      "name": "*ST航图",
+      "board": "科创板",
+      "list_date": "2019-07-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 36208.717838,
+      "strata": [
+        "ST"
+      ],
+      "tags": [],
+      "notes": [
+        "ST 层：当前 ST，风险警示区间 1 段"
+      ]
+    },
+    {
+      "code": "688086.SH",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2020-02-26",
+      "delist_date": "2023-07-07",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2023-07-07 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688121.SH",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2021-09-06",
+      "delist_date": "2026-12-04",
+      "status": "delisted",
+      "mktcap_wan": null,
+      "strata": [
+        "退市"
+      ],
+      "tags": [],
+      "notes": [
+        "退市层：2026-12-04 退市，按退市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688123.SH",
+      "name": "聚辰股份",
+      "board": "科创板",
+      "list_date": "2019-12-23",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1269246.8673,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第4/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688146.SH",
+      "name": "中船特气",
+      "board": "科创板",
+      "list_date": "2023-04-21",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 7079294.12158,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2023-04-21 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688160.SH",
+      "name": "步科股份",
+      "board": "科创板",
+      "list_date": "2020-11-12",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 969074.49316,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第4/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688186.SH",
+      "name": "广大特材",
+      "board": "科创板",
+      "list_date": "2020-02-11",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 308538.2916,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第2/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688215.SH",
+      "name": "瑞晟智能",
+      "board": "科创板",
+      "list_date": "2020-08-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 361133.990217,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第2/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688221.SH",
+      "name": "前沿生物",
+      "board": "科创板",
+      "list_date": "2020-10-28",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 420651.827319,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第2/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688336.SH",
+      "name": "三生国健",
+      "board": "科创板",
+      "list_date": "2020-07-22",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2661008.274792,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第5/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688357.SH",
+      "name": "建龙微纳",
+      "board": "科创板",
+      "list_date": "2019-12-04",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 256953.866856,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第1/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688411.SH",
+      "name": "海博思创",
+      "board": "科创板",
+      "list_date": "2025-01-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 2488683.96304,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2025-01-27 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688449.SH",
+      "name": "联芸科技",
+      "board": "科创板",
+      "list_date": "2024-11-29",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1729600.0,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2024-11-29 上市，按上市年份/板块轮转抽中"
+      ]
+    },
+    {
+      "code": "688550.SH",
+      "name": "瑞联新材",
+      "board": "科创板",
+      "list_date": "2020-09-02",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 496336.019004,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第3/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688577.SH",
+      "name": "浙海德曼",
+      "board": "科创板",
+      "list_date": "2020-09-16",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 685483.128,
+      "strata": [
+        "核心"
+      ],
+      "tags": [],
+      "notes": [
+        "核心层：科创板 市值第3/5 分位（分层 N=41）等距抽中"
+      ]
+    },
+    {
+      "code": "688635.SH",
+      "name": "长进光子",
+      "board": "科创板",
+      "list_date": "2026-05-27",
+      "delist_date": null,
+      "status": "listed",
+      "mktcap_wan": 1512770.5,
+      "strata": [
+        "2021后上市"
+      ],
+      "tags": [],
+      "notes": [
+        "2021 后上市层：2026-05-27 上市，按上市年份/板块轮转抽中"
+      ]
+    }
+  ]
+}
