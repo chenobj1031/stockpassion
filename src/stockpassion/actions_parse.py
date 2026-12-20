@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from decimal import ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -110,15 +111,110 @@ def _sentence_text(c: str, pos: int) -> str:
     return c[start:end]
 
 
+def _parse_date_tuple(item: tuple[str, str, str]) -> str:
+    y, m, d = (int(x) for x in item)
+    return f"{y:04d}-{m:02d}-{d:02d}"
+
+
+def _extract_table_ex_date(spaced: str, record_date: str | None) -> str | None:
+    """从“相关日期”表格里取 A 股除权（息）日，避免列顺序错位（如 600848）。"""
+    for marker in ("除权（息）日", "除权(息)日", "除权除息日", "除权日"):
+        index = spaced.find(marker)
+        if index < 0:
+            continue
+        tail = spaced[index:index + 900]
+        rows: list[str] = []
+        m = re.search(r"(?:Ａ股|A股)\s+", tail)
+        if m:
+            rows.append(tail[m.end():m.end() + 220])
+        rows.append(tail[:450])
+        for row in rows:
+            dates = re.findall(_DATE_SLASH, row) or re.findall(_DATE_CN, row)
+            parsed = [_parse_date_tuple(item) for item in dates]
+            if not parsed:
+                continue
+            if record_date:
+                cands = [
+                    d for d in parsed
+                    if d > record_date
+                    and (date.fromisoformat(d) - date.fromisoformat(record_date)).days <= 30
+                ]
+                if cands:
+                    return min(cands)
+            if len(parsed) >= 2:
+                first = parsed[0]
+                cands = [
+                    d for d in parsed[1:]
+                    if d > first and (date.fromisoformat(d) - date.fromisoformat(first)).days <= 30
+                ]
+                if cands:
+                    return min(cands)
+    return None
+
+
+def _repair_ex_date(ex_date: str, record_date: str | None) -> str:
+    """公告正文偶有年份笔误（如 2023 年公告写成 2022 年）；仅在晚于登记日 30 天内时按登记日年份纠正。"""
+    if not record_date:
+        return ex_date
+    rd = date.fromisoformat(record_date)
+    ed = date.fromisoformat(ex_date)
+    if ed > rd:
+        return ex_date
+    for year in (rd.year, rd.year + 1):
+        try:
+            cand = date(year, ed.month, ed.day)
+        except ValueError:
+            continue
+        if cand > rd and (cand - rd).days <= 30:
+            return cand.isoformat()
+    return ex_date
+
+
+def _repair_ex_record(
+    ex_date: str, record_date: str | None, announcement_date: str | None
+) -> tuple[str, str | None]:
+    """公告日期用于识别年份笔误：登记日/除权日不能早于公告日。"""
+    if announcement_date:
+        ad = date.fromisoformat(announcement_date)
+        if record_date:
+            rd = date.fromisoformat(record_date)
+            if rd < ad:
+                for year in (ad.year, ad.year + 1):
+                    try:
+                        cand = date(year, rd.month, rd.day)
+                    except ValueError:
+                        continue
+                    if cand >= ad and (cand - ad).days <= 30:
+                        record_date = cand.isoformat()
+                        break
+        ed = date.fromisoformat(ex_date)
+        if ed < ad:
+            for year in (ad.year, ad.year + 1):
+                try:
+                    cand = date(year, ed.month, ed.day)
+                except ValueError:
+                    continue
+                if cand < ad:
+                    continue
+                if record_date:
+                    rd = date.fromisoformat(record_date)
+                    if cand <= rd or (cand - rd).days > 30:
+                        continue
+                ex_date = cand.isoformat()
+                break
+    if record_date:
+        ex_date = _repair_ex_date(ex_date, record_date)
+    return ex_date, record_date
+
+
 def extract_ex_date(compact: str, spaced: str) -> str:
+    record_date = extract_record_date(compact, spaced)
     matches = re.findall(r"除权除息日[为：:]*" + _DATE_CN, compact)
     if matches:
-        year, month, day = (int(x) for x in matches[0])
-        return f"{year:04d}-{month:02d}-{day:02d}"
+        return _repair_ex_date(_parse_date_tuple(matches[0]), record_date)
     matches = re.findall(r"除权[（(]息[）)]日[为：:]*" + _DATE_CN, compact)
     if matches:
-        year, month, day = (int(x) for x in matches[0])
-        return f"{year:04d}-{month:02d}-{day:02d}"
+        return _repair_ex_date(_parse_date_tuple(matches[0]), record_date)
     for pat in (
         r"除息日及现金红利发放日[为：:]*" + _DATE_CN,
         r"除权[（(]息[）)]日及现金红利发放日[为：:]*" + _DATE_CN,
@@ -132,18 +228,20 @@ def extract_ex_date(compact: str, spaced: str) -> str:
     ):
         m = re.search(pat, compact)
         if m:
-            year, month, day = (int(x) for x in m.groups())
-            return f"{year:04d}-{month:02d}-{day:02d}"
+            return _repair_ex_date(_parse_date_tuple(m.groups()), record_date)
+    table_date = _extract_table_ex_date(spaced, record_date)
+    if table_date:
+        return table_date
     for marker in ("除权（息）日", "除权(息)日", "除权（息）", "除权(息)"):
         index = spaced.find(marker)
         if index >= 0:
             window = spaced[index:index + 220]
             dates = re.findall(_DATE_SLASH, window) or re.findall(_DATE_CN, window)
-            parsed = [f"{int(y):04d}-{int(m):02d}-{int(d):02d}" for y, m, d in dates]
+            parsed = [_parse_date_tuple(item) for item in dates]
             if len(parsed) >= 2:
-                return parsed[1]
+                return _repair_ex_date(parsed[1], record_date)
             if len(parsed) == 1:
-                return parsed[0]
+                return _repair_ex_date(parsed[0], record_date)
     raise ActionParseError("未找到除权除息日")
 
 
@@ -474,6 +572,7 @@ def _extract_candidates(c: str) -> dict[str, list]:
     for pat, kind in (
         (r"每股转增(?:股份|股本)?(?:数量|比例)?(?:为|是|[=＝:：])?([0-9]+(?:\.[0-9]+)?)股", "transfer"),
         (r"每股送股(?:比例)?(?:为|是|[=＝:：])?([0-9]+(?:\.[0-9]+)?)股", "bonus"),
+        (r"每股(?:派送|派发|送)(?:红股|股票)(?:比例)?(?:为|是|[=＝:：])?([0-9]+(?:\.[0-9]+)?)股", "bonus"),
     ):
         for m in re.finditer(pat, c):
             pre = _sentence_prefix(c, m.start())
@@ -482,6 +581,16 @@ def _extract_candidates(c: str) -> dict[str, list]:
             value = _D(m.group(1))
             if value > 0:
                 out["tr1"].append((m.start(), kind, value))
+    # “每 10 股派现金……，送红股 X 股”：送红股省略“每10股”前缀，沿用同句每10股口径
+    for m in re.finditer(r"送红股([0-9]+(?:\.[0-9]+)?)股", c):
+        pre = _sentence_prefix(c, m.start())
+        if "每10股" not in pre or pre.rstrip().endswith("每10股送") or "每股" in pre[-8:]:
+            continue
+        if any(w in pre for w in _EXR_WORDS):
+            continue
+        value = _D(m.group(1))
+        if value > 0:
+            out["tr10"].append((m.start(), "bonus", value))
     # ex-rights 明示送转比例
     for pat, div10 in (
         (r"每10股转增股份(?:数|数量)?[^。；]{0,120}?[=＝]([0-9]+(?:\.[0-9]+)?)股", True),
@@ -537,7 +646,8 @@ def _extract_candidates(c: str) -> dict[str, list]:
             if "每股" in pre or "每10股" in pre or "每1股" in pre:
                 continue
             sentence = _sentence_text(c, m.start())
-            if any(w in sentence for w in _BAD_TOTAL_WORDS) or any(w in sentence for w in _CUMULATIVE_WORDS):
+            local = c[max(0, m.start() - 24):m.end() + 12]
+            if any(w in local for w in _BAD_TOTAL_WORDS) or any(w in local for w in _CUMULATIVE_WORDS):
                 continue
             if "视同现金分红" in sentence or "视同分红" in sentence or "回购" in sentence and "视同" in sentence:
                 continue
@@ -574,7 +684,11 @@ def _matches_precision(candidate: Decimal, exact: Decimal) -> bool:
     quant = Decimal(1).scaleb(-places)
     rounded = exact.quantize(quant, rounding=ROUND_HALF_UP)
     truncated = exact.quantize(quant, rounding=ROUND_DOWN)
-    return candidate == rounded or candidate == truncated
+    if candidate == rounded or candidate == truncated:
+        return True
+    # 公告用“≈”四舍五入，且正文数字可能被列表序号粘连（如 0.2988 + “3、”≈0.29883）；
+    # 只接受极小的近似误差（<=0.00008），避免把 0.21047 误认成 0.21 这类真实差异。
+    return abs(candidate - exact) <= Decimal("0.00008")
 
 
 def _pick_consistent(
@@ -628,6 +742,7 @@ def _choose_shares(cands: dict[str, list], a_only: bool) -> tuple[int | None, in
                     1 if R in rep_values else 0,
                     1 if R in rep_opts else 0,
                     tpos,
+                    1 if (T is not None and R is not None and R > 0 and B == T - R) else 0,
                     -B,
                     bpos,
                     rpos,
@@ -897,15 +1012,21 @@ def _apply_a_share_override(result: dict, compact: str, e_values: list[Decimal],
     return result
 
 
-def _parse_core(text: str) -> dict:
+def _parse_core(text: str, announcement_date: str | None = None) -> dict:
     """解析一份权益分派实施公告并做双口径核验；核不出抛 ActionParseError。"""
-    compact = compact_announcement_text(text)
+    compact_full = compact_announcement_text(text)
     spaced = re.sub(r"\s+", " ", "\n".join(
         line for line in text.splitlines()
         if not re.fullmatch(r"\s*\d{1,3}\s*", line)
     ))
-    ex_date = extract_ex_date(compact, spaced)
-    record_date = extract_record_date(compact, spaced)
+    ex_date = extract_ex_date(compact_full, spaced)
+    record_date = extract_record_date(compact_full, spaced)
+    ex_date, record_date = _repair_ex_record(ex_date, record_date, announcement_date)
+    compact = compact_full
+    # “调整相关参数/相关参数调整情况”后置章节会引用往年分配方案，不能当作本次方案候选
+    cut_match = re.search(r"[一二三四五六七八九十]+、(?:调整相关参数|相关参数调整情况)", compact)
+    if cut_match and cut_match.start() > 0:
+        compact = compact[:cut_match.start()]
     cands = _extract_candidates(compact)
 
     a_only = (
@@ -917,6 +1038,17 @@ def _parse_core(text: str) -> dict:
     if base_pref:
         cands = {**cands, "base": base_pref}
     T, R, B, share_notes = _choose_shares(cands, a_only)
+    # 部分公告只披露“转增后总股本”；若 T 恰等于实施前总股本 + 转增总数，则回推实施前总股本
+    if T is not None and B is not None:
+        tt_candidates = [tt for _, tt in _uniq_pairs(cands["total_transfer"]) if tt > 0]
+        tr_ratios = [v / 10 for _, kind, v in cands["tr10"] if kind == "transfer"]
+        tr_ratios += [v for _, kind, v in cands["tr1"] if kind == "transfer"]
+        for te in sorted(set(tr_ratios)):
+            tt_candidates.append(int((Decimal(B) * te).to_integral_value(rounding=ROUND_HALF_UP)))
+        for tt in tt_candidates:
+            if tt > 0 and abs((T - tt) - (B + R)) <= 1:
+                T = T - tt
+                break
     C_list = _uniq_pairs(cands["total_cash"])
     E_unique = _select_e_unique(cands, compact, impl_start)
     X_unique = _uniq_pairs(cands["exr_cash"])
@@ -1322,10 +1454,12 @@ def parse_rights_announcement_text(text: str) -> dict:
     }
 
 
-def parse_announcement_text(text: str, *, prefer_a_share: bool = False) -> dict:
+def parse_announcement_text(
+    text: str, *, prefer_a_share: bool = False, announcement_date: str | None = None
+) -> dict:
     """解析公告；失败时尝试 A 股口径；prefer_a_share=True 时对成功结果也按 A 股口径覆盖。"""
     try:
-        result = _parse_core(text)
+        result = _parse_core(text, announcement_date=announcement_date)
     except ActionParseError:
         fallback = _parse_a_share_fallback(text)
         if fallback is not None:

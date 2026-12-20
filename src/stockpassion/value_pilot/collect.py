@@ -468,11 +468,22 @@ def _events_from_parsed(code: str, parsed: Mapping[str, Any], meta: Mapping[str,
             "rights_price": None, "rights_ratio": None,
         })
     if parsed.get("transfer_share_ratio_entitlement") is not None:
+        title = str(meta.get("title") or "")
+        is_restructure_transfer = ("重整" in title and "转增" in title)
+        verification = dict(base["verification_json"])
+        share_ratio = parsed["transfer_share_ratio_entitlement"]
+        if is_restructure_transfer:
+            verification["non_applicable"] = "restructuring_transfer_not_to_existing_shareholders"
+            verification["announced_share_ratio"] = share_ratio
+            if isinstance(verification.get("ex_rights"), dict):
+                verification["ex_rights"]["transfer_ratio"] = None
+            share_ratio = None
         events.append({
             **base, "action_type": "transfer_share",
             "cash_per_share": None,
-            "share_ratio": parsed["transfer_share_ratio_entitlement"],
+            "share_ratio": share_ratio,
             "rights_price": None, "rights_ratio": None,
+            "verification_json": verification,
         })
     return events
 
@@ -518,7 +529,8 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
             continue
         try:
             text = fetch_announcement_text(item["announcement_id"], item["url"], cache_dir)
-            parsed = parse_announcement_text(text, prefer_a_share=True)
+            parsed = parse_announcement_text(
+                text, prefer_a_share=True, announcement_date=item["date"])
             for ev in _events_from_parsed(code, parsed, item):
                 exd = date.fromisoformat(ev["ex_date"])
                 if date.fromisoformat(ACTIONS_START) <= exd <= date.fromisoformat(ACTIONS_END):
@@ -703,8 +715,8 @@ def validate_valuation_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
 
 def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
     rows = list(conn.execute(
-        "SELECT code, ex_date, action_type, cash_per_share, share_ratio, rights_price, rights_ratio "
-        "FROM corporate_actions ORDER BY code, ex_date, action_type"))
+        "SELECT code, ex_date, action_type, cash_per_share, share_ratio, rights_price, rights_ratio, "
+        "verification_json FROM corporate_actions ORDER BY code, ex_date, action_type"))
     grouped: dict[tuple[str, str], list[sqlite3.Row]] = defaultdict(list)
     for row in rows:
         grouped[(row["code"], row["ex_date"])].append(row)
@@ -732,8 +744,23 @@ def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
         if prev_close is None or prev_close <= 0:
             prev_missing_raw += len(actions)
             continue
-        cash = sum(float(a["cash_per_share"] or 0.0) for a in actions if a["action_type"] == "cash_dividend")
-        share_ratio = sum(float(a["share_ratio"] or 0.0) for a in actions if a["action_type"] in ("bonus_share", "transfer_share"))
+        def _ex_rights(a: sqlite3.Row) -> dict[str, Any]:
+            try:
+                return (json.loads(a["verification_json"] or "{}").get("ex_rights") or {})
+            except (TypeError, ValueError):
+                return {}
+
+        cash = 0.0
+        share_ratio = 0.0
+        for a in actions:
+            exr = _ex_rights(a)
+            if a["action_type"] == "cash_dividend":
+                value = exr.get("cash_per_share")
+                cash += float(value if value is not None else (a["cash_per_share"] or 0.0))
+            elif a["action_type"] in ("bonus_share", "transfer_share"):
+                key = "bonus_ratio" if a["action_type"] == "bonus_share" else "transfer_ratio"
+                value = exr.get(key)
+                share_ratio += float(value if value is not None else (a["share_ratio"] or 0.0))
         rights = [a for a in actions if a["action_type"] == "rights_issue"]
         rights_ratio = sum(float(a["rights_ratio"] or 0.0) for a in rights)
         rights_cost = sum(float(a["rights_ratio"] or 0.0) * float(a["rights_price"] or 0.0) for a in rights)
@@ -755,15 +782,18 @@ def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
         if abs(gap) > 0.2 and len(examples) < 10:
             examples.append(
                 f"{code} {ex_date} 前收={prev_close} 理论参考={reference:.4f} raw开={raw_open} 偏离={gap:.2%}")
-    gaps_sorted = sorted(gaps)
+    abs_sorted = sorted(abs(g) for g in gaps)
+    signed_sorted = sorted(gaps)
     mean_abs_gap = (sum(abs(g) for g in gaps) / len(gaps)) if gaps else None
-    median_abs_gap = gaps_sorted[len(gaps_sorted) // 2] if gaps_sorted else None
+    median_abs_gap = abs_sorted[len(abs_sorted) // 2] if abs_sorted else None
+    median_signed_gap = signed_sorted[len(signed_sorted) // 2] if signed_sorted else None
     return {
         "events": total_events, "ex_dates": len(grouped), "checked": checked,
         "ex_date_missing_raw": ex_missing_raw, "prev_close_missing_raw": prev_missing_raw,
         "reference_unavailable": reference_unavailable,
         "mean_abs_gap": mean_abs_gap,
         "median_abs_gap": median_abs_gap,
+        "median_signed_gap": median_signed_gap,
         "max_abs_gap": max((abs(g) for g in gaps), default=None),
         "examples": examples,
     }
