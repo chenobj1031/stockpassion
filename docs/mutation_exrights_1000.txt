@@ -1,0 +1,12 @@
+1,000 只除权修复变异验证日志（2026-12-20）
+方法：每次只改坏一处生产逻辑 -> 跑定向测试（必须变红）-> 立即还原。
+
+M1 去掉除权日年份纠正（_repair_ex_date 直接返回）: RED(通过变异验证) rc=1 | 1 failed in 0.13s
+M2 去掉“送红股X股”沿用每10股口径解析: RED(通过变异验证) rc=1 | 1 failed in 0.12s
+M3 去掉“每股派送红股”模式: RED(通过变异验证) rc=1 | 1 failed in 0.12s
+M4 关闭日期表格 A 股行解析: RED(通过变异验证) rc=1 | 1 failed in 0.12s
+M5 恢复整句 _BAD_TOTAL_WORDS 过滤: RED(通过变异验证) rc=1 | 1 failed in 0.12s
+M6 去掉优先选 T-R 参与分配股本（603776）: RED(通过变异验证) rc=1 | 1 failed in 0.13s
+M7 关闭重整转增不适用标记: RED(通过变异验证) rc=1 | 1 failed in 0.13s
+M8 关闭调整相关参数章节截断: RED(通过变异验证) rc=1 | 1 failed in 0.12s
+还原后新增 fixture 测试: 10 passed in 0.19s rc=0；全量 384 passed / 5 skipped / exit=0
