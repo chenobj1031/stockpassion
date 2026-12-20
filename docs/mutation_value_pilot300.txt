@@ -1,0 +1,17 @@
+价投规则卡 v1.3 300 只小回测：变异验证原始日志（2026-12-20）
+方法：每次只改坏一处生产逻辑 -> 跑定向测试（必须变红）-> 立即还原；全部还原后再跑全量。
+
+M1 PIT公告日当天提前生效: RED(通过变异验证) rc=1 | 1 failed in 0.11s
+M2 PE/PB分位“或”改成“且”: RED(通过变异验证) rc=1 | 1 failed in 0.10s
+M3 等权目标权重忽略腿位/只数: RED(通过变异验证) rc=1 | 1 failed in 3.12s
+M4 现金分红不入账: RED(通过变异验证) rc=1 | 1 failed in 0.27s
+M5 送转不调股数: RED(通过变异验证) rc=1 | 1 failed in 0.26s
+M6 退市不清仓: RED(通过变异验证) rc=1 | 1 failed in 0.17s
+M7 满5年不清仓: RED(通过变异验证) rc=1 | 1 failed in 0.39s
+M8 满3年复核失败不清仓: RED(通过变异验证) rc=1 | 1 failed in 0.27s
+M9 估值修复不减半锁定: RED(通过变异验证) rc=1 | 1 failed in 3.20s
+M10 ST事件不卖出: RED(通过变异验证) rc=1 | 1 failed in 0.15s
+M11 基本面恶化不清仓: RED(通过变异验证) rc=1 | 1 failed in 0.30s
+M12 5年清仓冷却失效: RED(通过变异验证) rc=1 | 1 failed in 0.29s
+
+还原后全量测试: 363 passed, 5 skipped in 18.74s rc=0
