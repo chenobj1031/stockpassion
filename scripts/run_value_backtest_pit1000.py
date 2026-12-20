@@ -157,7 +157,8 @@ def main() -> int:
     add("- 公告日过滤修复：`pick_equity_row` 只接受 `END_DATE<=2021-01-04` 且 `NOTICE_DATE<=2021-01-04` 的股本行；公告日晚于基准日的行不使用。")
     add(f"- 分层：板块配额 + 板块内 2021-01-04 总市值五等分位配额（最大余数法）；`random.Random(20210104)` 无放回抽 1,000；"
         f"板块配额 {sample['counts']['board_quotas']}；市值五等分位 {sample['counts']['market_cap_bucket']}。")
-    add(f"- 与旧 300 只 PIT 样本重叠 **{len(overlap)} 只**；旧 300 只不含 fallback 股本股，故旧样本代码未受本次 fallback 修复影响。")
+    add(f"- 与旧 300 只 PIT 样本重叠 **{len(overlap)} 只**；旧 300 只含 **15 只 fallback 股本股**（均为后来退市股），"
+        f"本次 NOTICE_DATE 过滤未改变这 15 只的 2021-01-04 股本，故旧样本代码未受本次 fallback 修复影响。")
     add("- 未另跑退市压力样本；本轮主样本自然包含后来退市/ST 股票，压力样本如需要另跑并标“压力样本”。")
     add("")
     add("---")
@@ -187,7 +188,7 @@ def main() -> int:
     add(f"- 估值 vs raw：**N={val.get('n', 0):,} 对**，一致 {val_s.get('match', 0):,}，不一致 {val_s.get('mismatch', 0)}；"
         f"剔除停牌填充 {val_s.get('suspension_removed', 0):,} 条 / {val_s.get('suspension_removed_stocks', 0)} 只；估值有但 raw 无 {val_s.get('missing_raw', 0)}。")
     add(f"- 分红除权 vs raw：可核对 **N={div.get('n', 0):,}**；除权日 raw 缺行情 {div_s.get('ex_date_missing_raw', 0)} 条；"
-        f"平均绝对偏离 {pct(div_s.get('mean_abs_gap'))}、中位 {pct(div_s.get('median_abs_gap'))}。")
+        f"平均绝对偏离 {pct(div_s.get('mean_abs_gap'))}、绝对中位偏离 {pct(div_s.get('median_abs_gap'))}（原 0.20% 为带符号中位数，已更正）。")
     add(f"- 估值整只查不到 N={len(coverage.get('valuation_missing_stocks', []))}：" + "、".join(coverage.get("valuation_missing_stocks", [])) + "。")
     missing_actions = [(c, st) for c, st in sorted(action_status.items()) if st["status"] not in ("covered", "no_event")]
     add(f"- 公司行为缺失/部分缺失 N={len(missing_actions)}：" + "、".join(f"{c}({st['status']})" for c, st in missing_actions) + "。")
