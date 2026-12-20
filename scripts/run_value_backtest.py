@@ -117,6 +117,86 @@ def analyze_result(res: BacktestResult, data: engine.MarketData) -> dict[str, An
     }
 
 
+def annual_availability(db_path: Path, calendar: list[str], rebs: list[str]) -> list[dict[str, Any]]:
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    out = []
+    for d in rebs:
+        sig = calendar[calendar.index(d) - 1]
+        row: dict[str, Any] = {"trade_date": d, "signal_date": sig, "years": {}}
+        for rd in ("2018-12-31", "2019-12-31", "2020-12-31"):
+            avail = list(conn.execute(
+                "SELECT notice_date, effective_date FROM financial_reports "
+                "WHERE report_date=? AND effective_date<=?", (rd, sig)))
+            total = conn.execute(
+                "SELECT COUNT(*) FROM financial_reports WHERE report_date=?", (rd,)).fetchone()[0]
+            notices = [r["notice_date"] for r in avail if r["notice_date"]]
+            effs = [r["effective_date"] for r in avail if r["effective_date"]]
+            row["years"][rd] = {
+                "available": len(avail), "total": total,
+                "notice_min": min(notices) if notices else None,
+                "notice_max": max(notices) if notices else None,
+                "eff_min": min(effs) if effs else None,
+                "eff_max": max(effs) if effs else None,
+            }
+        if d == "2021-05-06":
+            row["boundary_2020"] = {
+                "notice_le_0429": conn.execute(
+                    "SELECT COUNT(*) FROM financial_reports WHERE report_date='2020-12-31' "
+                    "AND notice_date<='2021-04-29'").fetchone()[0],
+                "notice_eq_0430": conn.execute(
+                    "SELECT COUNT(*) FROM financial_reports WHERE report_date='2020-12-31' "
+                    "AND notice_date='2021-04-30'").fetchone()[0],
+                "notice_gt_0430": conn.execute(
+                    "SELECT COUNT(*) FROM financial_reports WHERE report_date='2020-12-31' "
+                    "AND notice_date>'2021-04-30'").fetchone()[0],
+            }
+        out.append(row)
+    conn.close()
+    return out
+
+
+def delisted_stats(
+    data: engine.MarketData, sample: dict[str, Any], base_res: BacktestResult, cfg: BacktestConfig,
+) -> dict[str, Any]:
+    del30 = [s["code"] for s in sample["stocks"] if "退市" in s["strata"]]
+    del31 = [s["code"] for s in sample["stocks"] if s.get("status") == "delisted"]
+    val_codes = {c for c, rows in data.valuation.items() if rows}
+    bought = {t["code"] for t in base_res.trades if t["side"] == "buy"}
+    eng = engine.BacktestEngine(data, cfg)
+    eval_codes: set[str] = set()
+    pass_codes: set[str] = set()
+    eval_counts: Counter[str] = Counter()
+    pass_counts: Counter[str] = Counter()
+    for stat in base_res.rebalance_stats:
+        d = stat["trade_date"]
+        sig = data.calendar[data.calendar.index(d) - 1]
+        for c in del30:
+            ok, _, _ = eng._universe_check(c, sig, d)
+            if not ok:
+                continue
+            eval_codes.add(c)
+            eval_counts[c] += 1
+            if eng._entry_eval(c, sig)["joint_pass"]:
+                pass_codes.add(c)
+                pass_counts[c] += 1
+    return {
+        "del30": del30, "del31": del31,
+        "del30_with_val": sorted(c for c in del30 if c in val_codes),
+        "del30_without_val": sorted(c for c in del30 if c not in val_codes),
+        "del31_with_val": sorted(c for c in del31 if c in val_codes),
+        "del31_without_val": sorted(c for c in del31 if c not in val_codes),
+        "evaluated": sorted(eval_codes), "passed": sorted(pass_codes),
+        "bought": sorted(c for c in del30 if c in bought),
+        "eval_stock_rebalance": sum(eval_counts.values()),
+        "pass_stock_rebalance": sum(pass_counts.values()),
+        "details": [
+            {"code": c, "evaluated": eval_counts[c], "passed": pass_counts[c], "bought": c in bought}
+            for c in sorted(val_codes & set(del30))
+        ],
+    }
+
+
 def sensitivity_row(name: str, res: BacktestResult, base: BacktestResult) -> dict[str, Any]:
     m = res.metrics
     b = base.metrics
@@ -174,6 +254,9 @@ def main() -> int:
     info = analyze_result(base, data)
     m = base.metrics
     cond = base.condition_summary
+    first3 = [s["trade_date"] for s in base.rebalance_stats[:3]]
+    ann_audit = annual_availability(args.db, data.calendar, first3)
+    del_stats = delisted_stats(data, sample, base, base_cfg)
 
     lines: list[str] = []
     add = lines.append
@@ -202,7 +285,11 @@ def main() -> int:
         f"{validation.get('valuation_vs_raw', {}).get('summary', {}).get('suspension_removed_stocks', 0)} 只；"
         f"分红除权 vs raw 可核对 {validation.get('dividend_vs_raw', {}).get('n', 0):,} 条，"
         f"raw 开盘相对理论参考价平均绝对偏离 {pct(validation.get('dividend_vs_raw', {}).get('summary', {}).get('mean_abs_gap'))}、"
-        f"中位绝对偏离 {pct(validation.get('dividend_vs_raw', {}).get('summary', {}).get('median_abs_gap'))}。")
+        f"中位绝对偏离 {pct(validation.get('dividend_vs_raw', {}).get('summary', {}).get('median_abs_gap'))}。"
+        f"PIT 核对：2021 年前三个复核日 2020 年报可用只数分别为 "
+        f"{ann_audit[0]['years']['2020-12-31']['available']}/{ann_audit[1]['years']['2020-12-31']['available']}/"
+        f"{ann_audit[2]['years']['2020-12-31']['available']}；2020 年报最早公告 2021-02-02、最早生效 2021-02-03，"
+        "2021-01-04 未使用任何 2020 年报。")
     add(f"4. **回测结果（基准口径）**：6 年（{m['start_date']}~{m['end_date']}，{m['trading_days']} 个交易日）"
         f"总收益 **{pct(m['total_return'])}**（年化 {pct(m['annual_return'])}），最大回撤 **{pct(m['max_drawdown'])}**，"
         f"夏普 {m['sharpe']:.2f}；同期 H00985 基准总收益 {pct(m['benchmark_total_return'])}（年化 {pct(m['benchmark_annual_return'])}），"
@@ -215,9 +302,12 @@ def main() -> int:
         f"（{cond['joint_pass'] / cond['evaluated'] * 100:.2f}%）；因此组合大部分时间只有个位数持仓、现金拖累明显。"
         f"这是规则严格叠加的结果，不是代码漏买。")
     add(f"7. **主要缺口**：估值源 2016-2017 查不到（东财从 2018-01-02 才有），早期复核日用 3~5 年可得窗口"
-        f"（{cond['valuation_truncated']:,}/{cond['evaluated']:,} 次评估标注 truncated）；26 只退市/样本股估值整只查不到；"
+        f"（{cond['valuation_truncated']:,}/{cond['evaluated']:,} 次评估标注 truncated）；"
+        f"30 只退市层中 25 只、31 只退市状态中 26 只估值整只查不到；"
         f"公司行为 19 只 partial、3 只 unverifiable；审计非标/违规担保占款与逻辑破坏未建模；H00985 含北交所、组合不含。")
-    add(f"8. **敏感性**：不含退市与基准完全相同（回测中从未买入退市股）；"
+    add(f"8. **敏感性**：不含退市与基准完全相同，但**不能据此说对退市稳健**：30 只退市层中仅 {len(del_stats['evaluated'])} 只被评估、"
+        f"{len(del_stats['passed'])} 只七条通过、{len(del_stats['bought'])} 只买入，"
+        f"{len(del_stats['del30_without_val'])} 只无估值；"
         f"剔除公司行为缺失/不可核对（unavailable/unverifiable，3 只）后总收益 {pct(sens_results[2][1].metrics['total_return'])}"
         f"（较基准 {pp(sens_results[2][1].metrics['total_return'] - m['total_return'])}，这 3 只未入选）；"
         f"再剔除 partial（19 只）后总收益 {pct(sens_results[3][1].metrics['total_return'])}"
@@ -262,7 +352,7 @@ def main() -> int:
     add("| 数据 | 来源 | 覆盖 | 落库 | 缺口 |")
     add("| --- | --- | --- | ---: | --- |")
     fin_by = coverage.get("financial_by_period", [])
-    add(f"| 财务 2018-2026（年报+中报） | 东财 F10 主要指标 + 三表 NOTICE_DATE（不用 DMSK） | 300/300 只有记录 | {sum(r[2] for r in fin_by):,} 行 | 2018-2020 年报公告日早于日历起点，生效日按 2021-01-04 记；2026 年报尚未披露 |")
+    add(f"| 财务 2018-2026（年报+中报） | 东财 F10 主要指标 + 三表 NOTICE_DATE（不用 DMSK） | 300/300 只有记录 | {sum(r[2] for r in fin_by):,} 行 | 2018、2019 年报公告日早于日历起点（2021-01-04），生效日按 2021-01-04 记；2020 年报公告日全在 2021 年，按公告日 T+1 正常生效；2026 年报尚未披露 |")
     add(f"| 估值 2016-2026 | 东财 RPT_VALUEANALYSIS_DET | 274/300 | {coverage.get('valuation_range', [None, None, 0])[2]:,} 行 | 26 只整只查不到；2016-2017 源返回空 |")
     add(f"| raw 日线（对照/成交） | raw 库（2021-2026）+ 腾讯备用入口（2016-2020、退市股） | 300/300 | {sum(r[1] for r in coverage.get('raw_counts', [])):,} 行 | 退市股 raw 库无，改用腾讯备用入口 |")
     add(f"| 分红/送转/配股 2018-2026 | 巨潮实施公告 PDF 原文解析 | 完全覆盖 278/300（covered 251 + no_event 27） | {sum(coverage.get('action_type_counts', {}).values()):,} 条事件 | partial 19 部分可用、unverifiable 3（逐只列于 4.4） |")
@@ -308,6 +398,28 @@ def main() -> int:
     add("| --- | --- | ---: | --- |")
     for code, st in missing_actions:
         add(f"| {code} | {st['status']} | {st['events_n']} | {(st['detail'] or '').replace('|', '/')[:180]} |")
+    add("")
+    add("### 4.5 2021 年前三个复核日可用年报核对（PIT）")
+    add("")
+    add("说明：2018、2019 年报的公告日在 2019/2020 年，早于交易日历起点 2021-01-04，生效日按 2021-01-04 记；"
+        "**2020 年报公告日全部在 2021 年（最早 2021-02-02），按公告日 T+1 正常生效，2021-01-04 当天没有任何 2020 年报被当成可用**。")
+    add("")
+    add("| 复核日 T | 信号日 T-1 | 年报 | 可用股票数 / 有记录 | 可用公告日范围 | 可用生效日范围 |")
+    add("| --- | --- | --- | ---: | --- | --- |")
+    for row in ann_audit:
+        for rd, label in (("2018-12-31", "2018 年报"), ("2019-12-31", "2019 年报"), ("2020-12-31", "2020 年报")):
+            y = row["years"][rd]
+            add(f"| {row['trade_date']} | {row['signal_date']} | {label} | {y['available']}/{y['total']} | "
+                f"{y['notice_min']}~{y['notice_max']} | {y['eff_min']}~{y['eff_max']} |")
+    b = ann_audit[0].get("boundary_2020", {})
+    add("")
+    add(f"2021-04-30 信号日边界：2020 年报公告日 <=2021-04-29 的 {b.get('notice_le_0429', 0)} 只可用；"
+        f"公告日=2021-04-30 的 {b.get('notice_eq_0430', 0)} 只生效日为 2021-05-06（节后首个交易日），在 2021-04-30 信号日不可用；"
+        f"公告日>2021-04-30 的 {b.get('notice_gt_0430', 0)} 只更晚。")
+    add("样例：000001.SZ 的 2018/2019 年报公告日 2019-03-07、2020-02-14（生效日按 2021-01-04 记），"
+        "2020 年报公告日 2021-02-02、生效日 2021-02-03；300274.SZ 的 2018/2019 年报公告日 2019-03-30、2020-04-25（生效日按 2021-01-04 记），"
+        "2020 年报公告日 2021-04-27、生效日 2021-04-28。边界样例：000040.SZ 的 2020 年报公告日 2021-04-30、生效日 2021-05-06，"
+        "在 2021-05-06 复核日的 T-1（2021-04-30）不可用。")
     add("")
     add("---")
     add("")
@@ -425,8 +537,15 @@ def main() -> int:
     add(f"- 事件计数：{ev}。卖出原因（调仓日）：{info['sell_reasons']}。")
     add(f"- 现金分红入账 {ev.get('cash_dividend', 0)} 次；送转调股数 {ev.get('transfer_share_shares', 0) + ev.get('bonus_share_shares', 0)} 次；"
         f"配股调股数 {ev.get('rights_issue', 0)} 次；估值修复减半锁定 {ev.get('valuation_repair_lock', 0)} 次。")
-    add(f"- 退市处理：样本中退市状态股票 31 只（其中 26 只估值整只查不到），回测中实际买入过的退市股 N={len(info['traded_delisted'])}"
-        + (f"（{'、'.join(info['traded_delisted'])}）" if info["traded_delisted"] else "（未买入退市股，故退市清仓路径在真实样本未触发；引擎已单测覆盖最后交易日有量/无量/跌停三种路径）") + "。")
+    add(f"- 退市处理：样本中退市状态股票 31 只（其中 26 只估值整只查不到）；按任务口径的 **30 只退市层**逐项统计："
+        f"有估值 **{len(del_stats['del30_with_val'])} 只**（{'、'.join(del_stats['del30_with_val'])}），"
+        f"无估值 **{len(del_stats['del30_without_val'])} 只**；"
+        f"被评估（至少一次进入七条评估池）**{len(del_stats['evaluated'])} 只**"
+        f"（{'、'.join(del_stats['evaluated'])}；合计 {del_stats['eval_stock_rebalance']} 个股票×复核日）；"
+        f"七条通过 **{len(del_stats['passed'])} 只**；买入 **{len(del_stats['bought'])} 只**。"
+        "有估值但未被评估的 2 只：300029.SZ（全程 ST 或已退市）、600355.SH（全程 ST 或 PE/PB 非正/已退市）。")
+    add("- 退市敏感性解读：不含退市与基准相同**不能算“对退市稳健”**：30 只退市层中 25 只无估值，只有 3 只真正进入过评估、0 只通过、0 只买入；"
+        "该敏感性检验几乎没有区分力。退市清仓路径仅由单测覆盖（最后交易日有量/无量/跌停三种路径）。")
     add(f"- ST 事件：回测事件计数 {ev.get('st_event', 0)} 次；ST 持仓清仓 {ev.get('st_cleared', 0)} 次（引擎单测覆盖 30 个交易日内清仓与停牌顺延）。")
     add(f"- 基本面恶化清仓 {info['sell_reasons'].get('fundamental_deterioration', 0)} 次；3 年复核未过清仓 {info['sell_reasons'].get('time_stop_3y_review_fail', 0)} 次；"
         f"5 年到期清仓 {info['sell_reasons'].get('time_stop_5y', 0)} 次；逻辑破坏 0 次（未建模）。")
@@ -442,6 +561,8 @@ def main() -> int:
             f"{row['max_holdings']} | {pct(row['avg_cash_weight'])} | {pct(row['avg_leg_weight'])} | "
             f"{row['joint_pass']} | {pp(row['delta_return'])} |")
     add("")
+    add("注：不含退市与基准相同，不等于对退市稳健；30 只退市层仅 3 只被评估、0 只通过、0 只买入，25 只无估值（31 只退市状态中 26 只无估值）。")
+    add("")
     add("### 6.6 基准差异说明")
     add("")
     add("- 基准为 **H00985 中证全指全收益指数**（含现金分红再投资口径），来源中证指数官网/raw 库，1445 个交易日全覆盖。")
@@ -456,12 +577,12 @@ def main() -> int:
     add("2. **26 只估值整只查不到**（多为退市股）：" + "、".join(coverage.get("valuation_missing_stocks", [])) + "。")
     add("3. **公司行为缺口**：19 只 partial、3 只 unverifiable（清单见 4.4）；partial 使用已解析事件并标注，unverifiable 按缺失处理、不静默当无事件；"
         "2018 年 10 条除权日 raw 无行情（腾讯备用入口缺该日）。")
-    add("4. **财务口径**：2018-2020 年报公告日早于交易日历起点，生效日按 2021-01-04 记；2026 年报截至 2026-12-18 未披露；"
-        "2018-2020 中报未采集；三表/指标公告日不一致 15 行取最晚并标注。")
+    add("4. **财务口径**：2018、2019 年报公告日早于交易日历起点，生效日按 2021-01-04 记；2020 年报公告日全在 2021 年，按公告日 T+1 正常生效；"
+        "2026 年报截至 2026-12-18 未披露；2018-2020 中报未采集；三表/指标公告日不一致 15 行取最晚并标注。")
     add("5. **审计非标、违规担保占款未建模**：免费源未采集审计意见与担保占款字段；基本面恶化仅按 ROE/OCF 数值判定。")
     add("6. **逻辑破坏未建模**：按规则卡“回测不建模”，未用价格代理，事件计数 0。")
     add("7. **ST/退市整理期**：来自 pit.db 风险警示区间与退市日；退市整理期无单独字段，按风险警示区间与退市日近似；"
-        "回测中未买入退市股，退市路径仅由单测覆盖。")
+        "30 只退市层中 25 只无估值、仅 3 只被评估、0 只通过、0 只买入，退市路径仅由单测覆盖，不能把“不含退市结果相同”当作退市稳健证据。")
     add("8. **行业口径**：只有当前分类（非 PIT），行业上限与低于行业中位数分支 disabled；负债率只用 60% 单阈值。")
     add("9. **TTM 净利润**：估值表无单独 TTM 净利润字段，池子排除用 PE_TTM<=0 近似。")
     add("10. **配股假设**：假设全额认购并按配股价扣现金；实际是否认购需另行规则。")

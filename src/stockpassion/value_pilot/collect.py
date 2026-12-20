@@ -208,7 +208,8 @@ def fetch_financial_for_stock(code: str, calendar_days: list[str]) -> dict[str, 
         rows = sources.build_financial_reports(
             code, zyzb_rows=zyzb_rows, statements=statements,
             calendar_days=calendar_days, report_dates=REPORT_DATES)
-        # 公告日早于日历起点（2021-01-04）时，按窗口首交易日可得处理并标注
+        # 公告日早于日历起点（2021-01-04）时，按窗口首交易日可得处理并标注；
+        # 实测仅 2018/2019 年报触发；2020 年报公告日全在 2021 年，按 T+1 正常生效
         for row in rows:
             notice = row.get("notice_date")
             if notice and not row.get("effective_date"):
