@@ -387,6 +387,7 @@ def main() -> int:
 
     sample = json.loads(args.sample.read_text(encoding="utf-8"))
     assert len(sample["stocks"]) == 300, "样本必须是 300 只"
+    collect.enrich_sample_with_life(sample, PIT_DB)
 
     if args.fresh and args.db.exists():
         args.db.unlink()

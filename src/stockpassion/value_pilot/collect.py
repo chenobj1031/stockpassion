@@ -66,6 +66,31 @@ CNINFO_HEADERS = {
 CN_ZONE = timezone(timedelta(hours=8))
 
 
+def enrich_sample_with_life(sample: dict[str, Any], pit_db: Path) -> dict[str, Any]:
+    """为选样 JSON 补齐采集/回测所需的上市/退市/状态元数据（只读 pit.db）。
+
+    选样脚本本身不读 pit.db；这里是数据采集阶段补齐股票生命周期，不影响已冻结名单。
+    """
+    codes = [s["code"].split(".")[0] for s in sample["stocks"]]
+    conn = sqlite3.connect(f"file:{pit_db}?mode=ro", uri=True)
+    placeholders = ",".join("?" for _ in codes)
+    life = {
+        r[0]: {"list_date": r[1], "delist_date": r[2], "board": r[3], "status": r[4]}
+        for r in conn.execute(
+            f"SELECT code, list_date, delist_date, board, status FROM stock_life WHERE code IN ({placeholders})",
+            codes)
+    }
+    conn.close()
+    for item in sample["stocks"]:
+        info = life.get(item["code"].split(".")[0])
+        if not info:
+            continue
+        for key in ("list_date", "delist_date", "board", "status"):
+            if not item.get(key):
+                item[key] = info[key]
+    return sample
+
+
 def load_calendar(raw_db: Path) -> list[str]:
     conn = sqlite3.connect(f"file:{raw_db}?mode=ro", uri=True)
     days = [row[0] for row in conn.execute("SELECT day FROM trading_days ORDER BY day")]
