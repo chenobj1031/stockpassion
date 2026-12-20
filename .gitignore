@@ -9,3 +9,6 @@ data/*.db-wal
 data/*.db-shm
 data/reports/
 data/*.json
+data/pit_cache/
+data/*.zst
+data/*.sha256
