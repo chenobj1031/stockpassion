@@ -1,0 +1,5154 @@
+{
+  "version": 1,
+  "created_on": "2026-12-20",
+  "frozen_before_fetch": true,
+  "purpose": "2021-01-04 PIT 分层随机样本（300只）；仅用 2021-01-04 当天可用清单与 2021 市值/板块，不用 2026 市值/退市/ST/未来收益；后来退市/ST 自然留在样本。",
+  "as_of": "2021-01-04",
+  "seed": 20210104,
+  "rule_card": "rules/value_investing_v1.md",
+  "selection_input": {
+    "file": "pilot/universe_20210104.csv",
+    "sha256": "a3d87d6c1a36366c63065e2caa215b632b707af69e3aad28043d17e017a8db61",
+    "universe_n": 4140,
+    "fields": [
+      "code",
+      "board",
+      "trade_date",
+      "close_20210104",
+      "total_shares_20210104",
+      "mktcap_20210104",
+      "mktcap_source"
+    ],
+    "trade_date_max": "2021-01-04"
+  },
+  "selection": {
+    "universe": "2021-01-04 当天存在（pit.db stock_life list_date<=2021-01-04 且 delist_date is null 或 >2021-01-04）",
+    "stratify": "板块配额（最大余数法）+ 板块内 2021-01-04 总市值五等分位配额（最大余数法）",
+    "random": "random.Random(20210104) 在每个板块×市值分层内按代码升序无放回抽样",
+    "future_fields_used": []
+  },
+  "counts": {
+    "total_unique": 300,
+    "board": {
+      "创业板": 65,
+      "沪主板": 114,
+      "深主板": 105,
+      "科创板": 16
+    },
+    "market_cap_bucket": {
+      "1": 61,
+      "2": 60,
+      "3": 60,
+      "4": 60,
+      "5": 59
+    },
+    "universe_board": {
+      "深主板": 1455,
+      "创业板": 891,
+      "沪主板": 1580,
+      "科创板": 214
+    }
+  },
+  "stocks": [
+    {
+      "code": "000035.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 10347486917.7,
+      "close_20210104": 4.1,
+      "total_shares_20210104": 2523777297.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000089.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 16570217632.72,
+      "close_20210104": 8.08,
+      "total_shares_20210104": 2050769509.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000090.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 11024418060.6,
+      "close_20210104": 5.9,
+      "total_shares_20210104": 1868545434.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000413.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 14841347805.619999,
+      "close_20210104": 2.59,
+      "total_shares_20210104": 5730250118.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000421.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3905452089.88,
+      "close_20210104": 6.82,
+      "total_shares_20210104": 572646934.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000517.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 9201535981.65,
+      "close_20210104": 2.89,
+      "total_shares_20210104": 3183922485.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000518.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 5322805667.74,
+      "close_20210104": 5.17,
+      "total_shares_20210104": 1029556222.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000526.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4877091924.9,
+      "close_20210104": 50.7,
+      "total_shares_20210104": 96195107.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000532.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4105476329.4,
+      "close_20210104": 11.91,
+      "total_shares_20210104": 344708340.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000536.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 8491720705.21,
+      "close_20210104": 3.07,
+      "total_shares_20210104": 2766032803.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000548.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2016831876.44,
+      "close_20210104": 4.04,
+      "total_shares_20210104": 499215811.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000554.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2134722340.8,
+      "close_20210104": 4.44,
+      "total_shares_20210104": 480793320.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000555.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 15309812895.63,
+      "close_20210104": 15.69,
+      "total_shares_20210104": 975768827.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000559.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 17642245776.96,
+      "close_20210104": 5.34,
+      "total_shares_20210104": 3303791344.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000582.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 17093622734.84,
+      "close_20210104": 10.46,
+      "total_shares_20210104": 1634189554.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000596.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 140836776000.0,
+      "close_20210104": 279.66,
+      "total_shares_20210104": 503600000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000597.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6794033454.28,
+      "close_20210104": 5.03,
+      "total_shares_20210104": 1350702476.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000606.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2442899936.07,
+      "close_20210104": 3.19,
+      "total_shares_20210104": 765799353.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000610.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1950802704.24,
+      "close_20210104": 8.24,
+      "total_shares_20210104": 236747901.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000615.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6530667466.84,
+      "close_20210104": 8.36,
+      "total_shares_20210104": 781180319.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000651.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 378389472226.2,
+      "close_20210104": 62.9,
+      "total_shares_20210104": 6015730878.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000701.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2110313802.24,
+      "close_20210104": 5.04,
+      "total_shares_20210104": 418713056.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000702.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1602473801.76,
+      "close_20210104": 6.01,
+      "total_shares_20210104": 266634576.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000755.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1633040881.08,
+      "close_20210104": 3.48,
+      "total_shares_20210104": 469264621.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000762.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7161264550.0,
+      "close_20210104": 13.75,
+      "total_shares_20210104": 520819240.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000782.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1690046793.6,
+      "close_20210104": 3.2,
+      "total_shares_20210104": 528139623.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000792.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 48026629780.48,
+      "close_20210104": 8.84,
+      "total_shares_20210104": 5432876672.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000807.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 24274882874.56,
+      "close_20210104": 7.76,
+      "total_shares_20210104": 3128206556.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000868.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2925983380.32,
+      "close_20210104": 3.99,
+      "total_shares_20210104": 733329168.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000877.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 15930101747.21,
+      "close_20210104": 15.19,
+      "total_shares_20210104": 1048722959.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000885.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7480211670.75,
+      "close_20210104": 11.65,
+      "total_shares_20210104": 642078255.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000899.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7620043305.6,
+      "close_20210104": 7.81,
+      "total_shares_20210104": 975677760.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000937.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 14840896770.0,
+      "close_20210104": 4.2,
+      "total_shares_20210104": 3533546850.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000962.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4042435345.48,
+      "close_20210104": 9.17,
+      "total_shares_20210104": 440832644.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000966.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4444219160.8,
+      "close_20210104": 4.01,
+      "total_shares_20210104": 1108284080.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "000977.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 39686591763.0,
+      "close_20210104": 27.3,
+      "total_shares_20210104": 1453721310.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002031.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4420785296.7,
+      "close_20210104": 2.01,
+      "total_shares_20210104": 2199395670.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002035.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7579688425.28,
+      "close_20210104": 8.72,
+      "total_shares_20210104": 869230324.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002048.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 10526881148.34,
+      "close_20210104": 16.81,
+      "total_shares_20210104": 626227314.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002071.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 478141188.98,
+      "close_20210104": 0.91,
+      "total_shares_20210104": 525429878.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002081.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 24525898417.46,
+      "close_20210104": 9.14,
+      "total_shares_20210104": 2683358689.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002100.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 12525495834.05,
+      "close_20210104": 11.65,
+      "total_shares_20210104": 1075149857.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002112.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1661184000.0,
+      "close_20210104": 8.24,
+      "total_shares_20210104": 201600000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002117.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4769124519.54,
+      "close_20210104": 8.74,
+      "total_shares_20210104": 545666421.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002124.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 21098166845.14,
+      "close_20210104": 16.06,
+      "total_shares_20210104": 1313709019.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002167.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4348627360.0,
+      "close_20210104": 6.16,
+      "total_shares_20210104": 705946000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002172.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2228501508.94,
+      "close_20210104": 2.87,
+      "total_shares_20210104": 776481362.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002174.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 12455196703.2,
+      "close_20210104": 13.6,
+      "total_shares_20210104": 915823287.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002201.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4059427808.7,
+      "close_20210104": 12.21,
+      "total_shares_20210104": 332467470.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002234.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4938462433.2,
+      "close_20210104": 16.35,
+      "total_shares_20210104": 302046632.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002281.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 20544760465.92,
+      "close_20210104": 29.44,
+      "total_shares_20210104": 697851918.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002286.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4250136560.0,
+      "close_20210104": 11.51,
+      "total_shares_20210104": 369256000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002290.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1432002747.0,
+      "close_20210104": 5.9,
+      "total_shares_20210104": 242712330.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002340.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 36785286156.33,
+      "close_20210104": 7.69,
+      "total_shares_20210104": 4783522257.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002359.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1326373947.2,
+      "close_20210104": 1.22,
+      "total_shares_20210104": 1087191760.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002389.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 33755516600.8,
+      "close_20210104": 35.68,
+      "total_shares_20210104": 946062685.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002403.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2781547159.94,
+      "close_20210104": 7.94,
+      "total_shares_20210104": 350320801.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002423.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 22810645192.5,
+      "close_20210104": 9.9,
+      "total_shares_20210104": 2304105575.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002425.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6566917566.24,
+      "close_20210104": 8.07,
+      "total_shares_20210104": 813744432.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002451.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3122712000.0,
+      "close_20210104": 7.11,
+      "total_shares_20210104": 439200000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002468.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 15399869789.96,
+      "close_20210104": 10.06,
+      "total_shares_20210104": 1530802166.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002486.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2629120000.0,
+      "close_20210104": 3.16,
+      "total_shares_20210104": 832000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002496.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3904657263.43,
+      "close_20210104": 2.59,
+      "total_shares_20210104": 1507589677.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002505.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 17720445824.64,
+      "close_20210104": 2.78,
+      "total_shares_20210104": 6374261088.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002512.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4430024340.84,
+      "close_20210104": 3.87,
+      "total_shares_20210104": 1144709132.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002518.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7513545582.6,
+      "close_20210104": 12.9,
+      "total_shares_20210104": 582445394.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002532.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 36238187382.85,
+      "close_20210104": 7.79,
+      "total_shares_20210104": 4651885415.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002546.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3536368167.04,
+      "close_20210104": 4.24,
+      "total_shares_20210104": 834049096.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002556.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 7468757890.86,
+      "close_20210104": 8.27,
+      "total_shares_20210104": 903114618.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002582.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6910167744.0,
+      "close_20210104": 13.4,
+      "total_shares_20210104": 515684160.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002585.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 12002166522.3,
+      "close_20210104": 10.38,
+      "total_shares_20210104": 1156278085.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002586.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2311331902.28,
+      "close_20210104": 2.02,
+      "total_shares_20210104": 1144223714.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002591.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1738582421.64,
+      "close_20210104": 5.71,
+      "total_shares_20210104": 304480284.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002596.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6128079966.12,
+      "close_20210104": 5.34,
+      "total_shares_20210104": 1147580518.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002599.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2131408041.45,
+      "close_20210104": 3.89,
+      "total_shares_20210104": 547919805.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002616.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 5690318259.21,
+      "close_20210104": 7.67,
+      "total_shares_20210104": 741892863.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002619.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3247017366.56,
+      "close_20210104": 1.76,
+      "total_shares_20210104": 1844896231.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002628.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2843066481.95,
+      "close_20210104": 3.73,
+      "total_shares_20210104": 762216215.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002635.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 11954709208.0,
+      "close_20210104": 18.85,
+      "total_shares_20210104": 634202080.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002637.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 5341158400.0,
+      "close_20210104": 12.64,
+      "total_shares_20210104": 422560000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002639.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4428658079.19,
+      "close_20210104": 6.57,
+      "total_shares_20210104": 674072767.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002641.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 8116471999.62,
+      "close_20210104": 6.57,
+      "total_shares_20210104": 1235383866.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002670.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 25659222498.78,
+      "close_20210104": 13.26,
+      "total_shares_20210104": 1935084653.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002684.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1730491886.4499998,
+      "close_20210104": 3.05,
+      "total_shares_20210104": 567374389.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002686.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4173182410.21,
+      "close_20210104": 7.37,
+      "total_shares_20210104": 566239133.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002729.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3175301600.0,
+      "close_20210104": 47.62,
+      "total_shares_20210104": 66680000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002733.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 8535196943.56,
+      "close_20210104": 22.12,
+      "total_shares_20210104": 385858813.0,
+      "market_cap_bucket": 4,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002742.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2799360000.0,
+      "close_20210104": 6.48,
+      "total_shares_20210104": 432000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002746.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6849888270.9,
+      "close_20210104": 11.94,
+      "total_shares_20210104": 573692485.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002750.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3444300000.0,
+      "close_20210104": 8.6,
+      "total_shares_20210104": 400500000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002757.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4511797352.55,
+      "close_20210104": 15.27,
+      "total_shares_20210104": 295468065.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002759.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 6840615164.67,
+      "close_20210104": 17.01,
+      "total_shares_20210104": 402152567.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002765.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3399285963.9,
+      "close_20210104": 5.91,
+      "total_shares_20210104": 575175290.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002785.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3264000000.0,
+      "close_20210104": 16.32,
+      "total_shares_20210104": 200000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002787.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 1981164127.8,
+      "close_20210104": 6.27,
+      "total_shares_20210104": 315975140.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002811.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2349166657.2,
+      "close_20210104": 8.7,
+      "total_shares_20210104": 270019156.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002851.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 18018480470.6,
+      "close_20210104": 35.9,
+      "total_shares_20210104": 501907534.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002865.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2297897416.56,
+      "close_20210104": 17.84,
+      "total_shares_20210104": 128805909.0,
+      "market_cap_bucket": 1,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002879.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2890821370.8,
+      "close_20210104": 14.97,
+      "total_shares_20210104": 193107640.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002901.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 30232042728.0,
+      "close_20210104": 75.16,
+      "total_shares_20210104": 402235800.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002909.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2798440554.0,
+      "close_20210104": 10.5,
+      "total_shares_20210104": 266518148.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002940.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 3967400965.65,
+      "close_20210104": 41.35,
+      "total_shares_20210104": 95946819.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002965.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 4896243000.0,
+      "close_20210104": 32.49,
+      "total_shares_20210104": 150700000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002971.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 2872000000.0,
+      "close_20210104": 17.95,
+      "total_shares_20210104": 160000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "002975.SZ",
+      "board": "深主板",
+      "mktcap_20210104": 16759536042.0,
+      "close_20210104": 120.63,
+      "total_shares_20210104": 138933400.0,
+      "market_cap_bucket": 5,
+      "board_quota": 105,
+      "bucket_n": 291,
+      "bucket_quota": 21,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，深主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300024.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 19393778439.31,
+      "close_20210104": 12.43,
+      "total_shares_20210104": 1560239617.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300054.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 17736751736.85,
+      "close_20210104": 19.01,
+      "total_shares_20210104": 933022185.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300061.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3222075782.25,
+      "close_20210104": 4.81,
+      "total_shares_20210104": 669870225.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300079.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 6630601119.68,
+      "close_20210104": 4.64,
+      "total_shares_20210104": 1429008862.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300094.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4919639660.25,
+      "close_20210104": 5.35,
+      "total_shares_20210104": 919558815.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300101.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 9179389800.0,
+      "close_20210104": 16.47,
+      "total_shares_20210104": 557340000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300103.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3461850900.0,
+      "close_20210104": 10.9,
+      "total_shares_20210104": 317601000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300105.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2247886080.0,
+      "close_20210104": 4.38,
+      "total_shares_20210104": 513216000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300120.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5202156892.8,
+      "close_20210104": 11.2,
+      "total_shares_20210104": 464478294.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300147.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5973131305.05,
+      "close_20210104": 9.03,
+      "total_shares_20210104": 661476335.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300153.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2115200000.0,
+      "close_20210104": 6.61,
+      "total_shares_20210104": 320000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300178.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2540014167.16,
+      "close_20210104": 4.12,
+      "total_shares_20210104": 616508293.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300193.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3685172523.7,
+      "close_20210104": 7.27,
+      "total_shares_20210104": 506901310.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300195.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2561493503.8,
+      "close_20210104": 6.05,
+      "total_shares_20210104": 423387356.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300203.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5335180146.0,
+      "close_20210104": 11.79,
+      "total_shares_20210104": 452517400.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300212.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 19591101265.5,
+      "close_20210104": 30.15,
+      "total_shares_20210104": 649787770.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300245.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2927692984.62,
+      "close_20210104": 9.34,
+      "total_shares_20210104": 313457493.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300248.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4257668580.75,
+      "close_20210104": 8.85,
+      "total_shares_20210104": 481092495.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300253.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 36980216455.91,
+      "close_20210104": 17.29,
+      "total_shares_20210104": 2138821079.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300270.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 1786555565.2,
+      "close_20210104": 5.9,
+      "total_shares_20210104": 302806028.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300280.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 7994703151.5199995,
+      "close_20210104": 49.33,
+      "total_shares_20210104": 162065744.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300290.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2963738532.8,
+      "close_20210104": 4.96,
+      "total_shares_20210104": 597527930.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300298.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 20481352812.82,
+      "close_20210104": 36.23,
+      "total_shares_20210104": 565314734.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300300.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3477835993.8,
+      "close_20210104": 5.18,
+      "total_shares_20210104": 671396910.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300304.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4633292696.3,
+      "close_20210104": 5.35,
+      "total_shares_20210104": 866036018.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300307.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4097844324.0,
+      "close_20210104": 5.25,
+      "total_shares_20210104": 780541776.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300332.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4304182200.51,
+      "close_20210104": 4.89,
+      "total_shares_20210104": 880200859.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300343.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3438030319.02,
+      "close_20210104": 2.97,
+      "total_shares_20210104": 1157585966.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300396.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 6602637600.0,
+      "close_20210104": 23.92,
+      "total_shares_20210104": 276030000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300404.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2533605462.18,
+      "close_20210104": 11.18,
+      "total_shares_20210104": 226619451.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300428.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 8554081251.87,
+      "close_20210104": 14.79,
+      "total_shares_20210104": 578369253.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300432.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 8114574083.04,
+      "close_20210104": 10.98,
+      "total_shares_20210104": 739032248.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300451.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 16267174538.56,
+      "close_20210104": 13.64,
+      "total_shares_20210104": 1192608104.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300458.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 10827502291.75,
+      "close_20210104": 32.75,
+      "total_shares_20210104": 330610757.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300501.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2891105406.0,
+      "close_20210104": 18.47,
+      "total_shares_20210104": 156529800.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300539.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 1673828788.32,
+      "close_20210104": 7.54,
+      "total_shares_20210104": 221993208.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300581.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 7821950400.0,
+      "close_20210104": 45.54,
+      "total_shares_20210104": 171760000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300588.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 1593110480.0,
+      "close_20210104": 9.62,
+      "total_shares_20210104": 165604000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300599.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3739200000.0,
+      "close_20210104": 12.3,
+      "total_shares_20210104": 304000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300604.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 9934607293.32,
+      "close_20210104": 31.66,
+      "total_shares_20210104": 313790502.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300605.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2201802247.08,
+      "close_20210104": 13.32,
+      "total_shares_20210104": 165300469.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300615.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2523456000.0,
+      "close_20210104": 13.48,
+      "total_shares_20210104": 187200000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300629.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3276321154.31,
+      "close_20210104": 24.91,
+      "total_shares_20210104": 131526341.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300643.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2576000000.0,
+      "close_20210104": 12.88,
+      "total_shares_20210104": 200000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300647.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4472089968.36,
+      "close_20210104": 12.53,
+      "total_shares_20210104": 356910612.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300668.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 1559920000.0,
+      "close_20210104": 14.8,
+      "total_shares_20210104": 105400000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300674.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 13879916148.0,
+      "close_20210104": 33.69,
+      "total_shares_20210104": 411989200.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300684.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 6532127187.75,
+      "close_20210104": 23.25,
+      "total_shares_20210104": 280951707.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300702.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 17220126420.0,
+      "close_20210104": 94.5,
+      "total_shares_20210104": 182223560.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300712.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4760198560.0,
+      "close_20210104": 26.14,
+      "total_shares_20210104": 182104000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300727.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4095686400.0,
+      "close_20210104": 32.28,
+      "total_shares_20210104": 126880000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300740.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 7744379386.68,
+      "close_20210104": 18.84,
+      "total_shares_20210104": 411060477.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300748.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 15998465766.54,
+      "close_20210104": 38.46,
+      "total_shares_20210104": 415976749.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300751.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 34799834064.6,
+      "close_20210104": 667.89,
+      "total_shares_20210104": 52104140.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300771.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 4579200000.0,
+      "close_20210104": 28.62,
+      "total_shares_20210104": 160000000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300805.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 8096389900.0,
+      "close_20210104": 19.13,
+      "total_shares_20210104": 423230000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300830.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5312043750.0,
+      "close_20210104": 12.35,
+      "total_shares_20210104": 430125000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300836.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2414022837.2,
+      "close_20210104": 49.01,
+      "total_shares_20210104": 49255720.0,
+      "market_cap_bucket": 1,
+      "board_quota": 65,
+      "bucket_n": 179,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300841.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 29940600000.0,
+      "close_20210104": 499.01,
+      "total_shares_20210104": 60000000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300858.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5080614296.44,
+      "close_20210104": 61.57,
+      "total_shares_20210104": 82517692.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300862.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 5645351703.3,
+      "close_20210104": 42.81,
+      "total_shares_20210104": 131869930.0,
+      "market_cap_bucket": 3,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300865.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 3795625600.0,
+      "close_20210104": 39.67,
+      "total_shares_20210104": 95680000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300870.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 7137636000.0,
+      "close_20210104": 70.53,
+      "total_shares_20210104": 101200000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300896.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 84892452000.0,
+      "close_20210104": 706.26,
+      "total_shares_20210104": 120200000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "300899.SZ",
+      "board": "创业板",
+      "mktcap_20210104": 2959552822.4,
+      "close_20210104": 46.4,
+      "total_shares_20210104": 63783466.0,
+      "market_cap_bucket": 2,
+      "board_quota": 65,
+      "bucket_n": 178,
+      "bucket_quota": 13,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，创业板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600019.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 135620936188.5,
+      "close_20210104": 6.09,
+      "total_shares_20210104": 22269447650.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600038.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 39294517888.56,
+      "close_20210104": 66.66,
+      "total_shares_20210104": 589476716.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600057.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 13052597214.25,
+      "close_20210104": 6.05,
+      "total_shares_20210104": 2157454085.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600077.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4073971871.04,
+      "close_20210104": 3.04,
+      "total_shares_20210104": 1340122326.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600106.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3588367667.4,
+      "close_20210104": 2.7,
+      "total_shares_20210104": 1329025062.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600109.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 49085351601.3,
+      "close_20210104": 16.23,
+      "total_shares_20210104": 3024359310.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600114.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4924951282.03,
+      "close_20210104": 7.99,
+      "total_shares_20210104": 616389397.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600185.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 12366548580.0,
+      "close_20210104": 6.0,
+      "total_shares_20210104": 2061091430.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600187.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4085219766.16,
+      "close_20210104": 2.47,
+      "total_shares_20210104": 1653935128.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600190.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6667630695.0,
+      "close_20210104": 3.33,
+      "total_shares_20210104": 2002291500.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600203.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4500568603.2,
+      "close_20210104": 9.86,
+      "total_shares_20210104": 456447120.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600207.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5868100623.2,
+      "close_20210104": 6.8,
+      "total_shares_20210104": 862955974.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600211.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 16926716541.61,
+      "close_20210104": 68.27,
+      "total_shares_20210104": 247937843.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600229.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4718085187.2,
+      "close_20210104": 6.72,
+      "total_shares_20210104": 702096010.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600241.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 962367916.05,
+      "close_20210104": 3.27,
+      "total_shares_20210104": 294302115.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600242.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1114262897.68,
+      "close_20210104": 2.44,
+      "total_shares_20210104": 456665122.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600246.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 14501305672.12,
+      "close_20210104": 7.06,
+      "total_shares_20210104": 2054009302.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600258.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 21354408288.44,
+      "close_20210104": 21.62,
+      "total_shares_20210104": 987715462.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600265.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2485670000.0,
+      "close_20210104": 19.15,
+      "total_shares_20210104": 129800000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600271.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 23827650639.92,
+      "close_20210104": 12.86,
+      "total_shares_20210104": 1852849972.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600328.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6425929412.32,
+      "close_20210104": 6.71,
+      "total_shares_20210104": 957664592.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600330.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 10543665423.4,
+      "close_20210104": 10.58,
+      "total_shares_20210104": 996565730.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600351.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3842300114.77,
+      "close_20210104": 4.99,
+      "total_shares_20210104": 770000023.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600376.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 14729317531.82,
+      "close_20210104": 5.71,
+      "total_shares_20210104": 2579565242.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600391.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 8956409726.71,
+      "close_20210104": 27.13,
+      "total_shares_20210104": 330129367.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600408.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2587476000.0,
+      "close_20210104": 2.57,
+      "total_shares_20210104": 1006800000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600418.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 23003742221.55,
+      "close_20210104": 12.15,
+      "total_shares_20210104": 1893312117.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600422.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6574077517.23,
+      "close_20210104": 8.67,
+      "total_shares_20210104": 758255769.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600460.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 34480979215.92,
+      "close_20210104": 26.28,
+      "total_shares_20210104": 1312061614.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600480.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 7309000571.7,
+      "close_20210104": 9.55,
+      "total_shares_20210104": 765340374.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600481.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6251692944.64,
+      "close_20210104": 3.83,
+      "total_shares_20210104": 1632295808.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600482.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 40642421253.39,
+      "close_20210104": 18.81,
+      "total_shares_20210104": 2160681619.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600535.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 22160560254.85,
+      "close_20210104": 14.65,
+      "total_shares_20210104": 1512666229.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600548.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 19147163462.28,
+      "close_20210104": 8.78,
+      "total_shares_20210104": 2180770326.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600555.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2020425000.0,
+      "close_20210104": 1.55,
+      "total_shares_20210104": 1303500000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600587.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5779407454.02,
+      "close_20210104": 14.22,
+      "total_shares_20210104": 406428091.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600590.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5006700855.64,
+      "close_20210104": 5.83,
+      "total_shares_20210104": 858782308.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600601.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 8691769167.84,
+      "close_20210104": 3.96,
+      "total_shares_20210104": 2194891204.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600637.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 30798791813.02,
+      "close_20210104": 9.02,
+      "total_shares_20210104": 3414500201.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600653.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3484020767.43,
+      "close_20210104": 1.79,
+      "total_shares_20210104": 1946380317.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600655.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 37980614977.92,
+      "close_20210104": 9.78,
+      "total_shares_20210104": 3883498464.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600660.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 127814063255.4,
+      "close_20210104": 50.95,
+      "total_shares_20210104": 2508617532.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600673.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 15039347322.41,
+      "close_20210104": 4.99,
+      "total_shares_20210104": 3013897259.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600698.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2692957380.96,
+      "close_20210104": 2.53,
+      "total_shares_20210104": 1064410032.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600790.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4939715427.36,
+      "close_20210104": 3.37,
+      "total_shares_20210104": 1465790928.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600819.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5833876270.56,
+      "close_20210104": 6.24,
+      "total_shares_20210104": 934916069.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600821.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5557815959.15,
+      "close_20210104": 4.55,
+      "total_shares_20210104": 1221498013.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600874.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 9590975049.6,
+      "close_20210104": 6.72,
+      "total_shares_20210104": 1427228430.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600883.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1827321120.0,
+      "close_20210104": 7.74,
+      "total_shares_20210104": 236088000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600885.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 43397255635.04,
+      "close_20210104": 58.27,
+      "total_shares_20210104": 744761552.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600892.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1678392564.0,
+      "close_20210104": 3.0,
+      "total_shares_20210104": 559464188.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600898.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1499991490.8000002,
+      "close_20210104": 5.94,
+      "total_shares_20210104": 252523820.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600959.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 16452361186.94,
+      "close_20210104": 3.29,
+      "total_shares_20210104": 5000717686.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600962.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2451663500.0,
+      "close_20210104": 9.35,
+      "total_shares_20210104": 262210000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600963.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 7653425182.16,
+      "close_20210104": 4.24,
+      "total_shares_20210104": 1805053109.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "600982.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4325762976.57,
+      "close_20210104": 3.87,
+      "total_shares_20210104": 1117768211.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601003.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 13275268776.0,
+      "close_20210104": 5.18,
+      "total_shares_20210104": 2562793200.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601021.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 52494984200.64,
+      "close_20210104": 57.28,
+      "total_shares_20210104": 916462713.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601069.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 8700480000.0,
+      "close_20210104": 13.68,
+      "total_shares_20210104": 636000000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601211.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 156877772995.71,
+      "close_20210104": 17.61,
+      "total_shares_20210104": 8908448211.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601216.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 40924384341.5,
+      "close_20210104": 4.85,
+      "total_shares_20210104": 8438017390.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601288.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1095446896022.49,
+      "close_20210104": 3.13,
+      "total_shares_20210104": 349983033873.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601311.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 10880522087.6,
+      "close_20210104": 9.7,
+      "total_shares_20210104": 1121703308.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601598.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 31971472740.0,
+      "close_20210104": 4.32,
+      "total_shares_20210104": 7400803875.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601607.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 54255485156.98,
+      "close_20210104": 19.09,
+      "total_shares_20210104": 2842089322.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601678.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 8747731684.44,
+      "close_20210104": 5.32,
+      "total_shares_20210104": 1644310467.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601828.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 33309650000.0,
+      "close_20210104": 8.53,
+      "total_shares_20210104": 3905000000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601857.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 766857897057.42,
+      "close_20210104": 4.19,
+      "total_shares_20210104": 183020977818.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601866.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 36101268750.0,
+      "close_20210104": 3.11,
+      "total_shares_20210104": 11608125000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "601956.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 4934238000.0,
+      "close_20210104": 9.65,
+      "total_shares_20210104": 511320000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603009.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2215043284.01,
+      "close_20210104": 6.17,
+      "total_shares_20210104": 359002153.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603018.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6095594349.38,
+      "close_20210104": 10.94,
+      "total_shares_20210104": 557184127.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603023.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2478771948.87,
+      "close_20210104": 4.41,
+      "total_shares_20210104": 562079807.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603025.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 27783051330.0,
+      "close_20210104": 30.0,
+      "total_shares_20210104": 926101711.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603030.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2615302303.56,
+      "close_20210104": 4.86,
+      "total_shares_20210104": 538128046.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603037.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1698352856.5,
+      "close_20210104": 16.19,
+      "total_shares_20210104": 104901350.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603066.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2564995737.0,
+      "close_20210104": 8.53,
+      "total_shares_20210104": 300702900.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603076.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3626660000.0,
+      "close_20210104": 48.68,
+      "total_shares_20210104": 74500000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603079.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3844903996.68,
+      "close_20210104": 22.46,
+      "total_shares_20210104": 171188958.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603090.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1503000000.0,
+      "close_20210104": 15.03,
+      "total_shares_20210104": 100000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603127.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 22699981954.2,
+      "close_20210104": 99.8,
+      "total_shares_20210104": 227454729.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603166.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3558032447.1,
+      "close_20210104": 6.01,
+      "total_shares_20210104": 592018710.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603227.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3313261000.0,
+      "close_20210104": 5.03,
+      "total_shares_20210104": 658700000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603256.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 7847532000.0,
+      "close_20210104": 8.94,
+      "total_shares_20210104": 877800000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603315.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3582996500.88,
+      "close_20210104": 11.67,
+      "total_shares_20210104": 307026264.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603339.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3533818218.5,
+      "close_20210104": 11.42,
+      "total_shares_20210104": 309441175.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603351.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3013174839.92,
+      "close_20210104": 23.06,
+      "total_shares_20210104": 130666732.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603355.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 12767911850.0,
+      "close_20210104": 31.06,
+      "total_shares_20210104": 411072500.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603383.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5202305954.72,
+      "close_20210104": 30.92,
+      "total_shares_20210104": 168250516.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603556.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 6792708156.0,
+      "close_20210104": 13.9,
+      "total_shares_20210104": 488684040.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603608.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2770664716.82,
+      "close_20210104": 6.46,
+      "total_shares_20210104": 428895467.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603611.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3879522337.68,
+      "close_20210104": 14.52,
+      "total_shares_20210104": 267184734.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603663.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2954292007.0,
+      "close_20210104": 15.35,
+      "total_shares_20210104": 192462020.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603666.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 13819509403.84,
+      "close_20210104": 99.68,
+      "total_shares_20210104": 138638738.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603679.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3239387891.86,
+      "close_20210104": 22.67,
+      "total_shares_20210104": 142893158.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603700.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5928569140.0,
+      "close_20210104": 29.17,
+      "total_shares_20210104": 203242000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603701.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2309068059.48,
+      "close_20210104": 8.79,
+      "total_shares_20210104": 262692612.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603712.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 33543400000.0,
+      "close_20210104": 43.45,
+      "total_shares_20210104": 772000000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603725.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1466213280.0,
+      "close_20210104": 7.14,
+      "total_shares_20210104": 205352000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603729.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 1292731300.0,
+      "close_20210104": 13.85,
+      "total_shares_20210104": 93338000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603730.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 17316428231.52,
+      "close_20210104": 29.88,
+      "total_shares_20210104": 579532404.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603799.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 99403878914.6,
+      "close_20210104": 87.1,
+      "total_shares_20210104": 1141261526.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603800.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2025920000.0,
+      "close_20210104": 9.74,
+      "total_shares_20210104": 208000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603882.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 60045836562.36,
+      "close_20210104": 130.68,
+      "total_shares_20210104": 459487577.0,
+      "market_cap_bucket": 5,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 22,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603885.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 21942168792.12,
+      "close_20210104": 11.16,
+      "total_shares_20210104": 1966144157.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603900.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2400340572.0,
+      "close_20210104": 7.05,
+      "total_shares_20210104": 340473840.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603912.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3158812384.0,
+      "close_20210104": 14.56,
+      "total_shares_20210104": 216951400.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603918.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 2425657072.8,
+      "close_20210104": 10.32,
+      "total_shares_20210104": 235044290.0,
+      "market_cap_bucket": 1,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603920.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 11785271856.0,
+      "close_20210104": 28.78,
+      "total_shares_20210104": 409495200.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "603985.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 7226128000.0,
+      "close_20210104": 35.45,
+      "total_shares_20210104": 203840000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "605066.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5281170000.0,
+      "close_20210104": 13.17,
+      "total_shares_20210104": 401000000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "605168.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 12951709464.0,
+      "close_20210104": 185.88,
+      "total_shares_20210104": 69677800.0,
+      "market_cap_bucket": 4,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "605258.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 3221680000.0,
+      "close_20210104": 36.61,
+      "total_shares_20210104": 88000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "605299.SH",
+      "board": "沪主板",
+      "mktcap_20210104": 5164312450.0,
+      "close_20210104": 12.55,
+      "total_shares_20210104": 411499000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 114,
+      "bucket_n": 316,
+      "bucket_quota": 23,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，沪主板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688004.SH",
+      "board": "科创板",
+      "mktcap_20210104": 2707088000.0,
+      "close_20210104": 47.66,
+      "total_shares_20210104": 56800000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 4,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688015.SH",
+      "board": "科创板",
+      "mktcap_20210104": 5948800000.0,
+      "close_20210104": 37.18,
+      "total_shares_20210104": 160000000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688026.SH",
+      "board": "科创板",
+      "mktcap_20210104": 4919000000.0,
+      "close_20210104": 49.19,
+      "total_shares_20210104": 100000000.0,
+      "market_cap_bucket": 2,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688063.SH",
+      "board": "科创板",
+      "mktcap_20210104": 46609752878.33,
+      "close_20210104": 301.01,
+      "total_shares_20210104": 154844533.0,
+      "market_cap_bucket": 5,
+      "board_quota": 16,
+      "bucket_n": 42,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688155.SH",
+      "board": "科创板",
+      "mktcap_20210104": 5558807646.0,
+      "close_20210104": 73.5,
+      "total_shares_20210104": 75630036.0,
+      "market_cap_bucket": 2,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688219.SH",
+      "board": "科创板",
+      "mktcap_20210104": 8891731115.52,
+      "close_20210104": 19.36,
+      "total_shares_20210104": 459283632.0,
+      "market_cap_bucket": 3,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688266.SH",
+      "board": "科创板",
+      "mktcap_20210104": 15602400000.0,
+      "close_20210104": 65.01,
+      "total_shares_20210104": 240000000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688336.SH",
+      "board": "科创板",
+      "mktcap_20210104": 15158800759.8,
+      "close_20210104": 24.6,
+      "total_shares_20210104": 616211413.0,
+      "market_cap_bucket": 4,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688388.SH",
+      "board": "科创板",
+      "mktcap_20210104": 22831327640.0,
+      "close_20210104": 98.89,
+      "total_shares_20210104": 230876000.0,
+      "market_cap_bucket": 5,
+      "board_quota": 16,
+      "bucket_n": 42,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688558.SH",
+      "board": "科创板",
+      "mktcap_20210104": 3597000000.0,
+      "close_20210104": 27.25,
+      "total_shares_20210104": 132000000.0,
+      "market_cap_bucket": 1,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 4,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688566.SH",
+      "board": "科创板",
+      "mktcap_20210104": 4953952400.0,
+      "close_20210104": 26.5,
+      "total_shares_20210104": 186941600.0,
+      "market_cap_bucket": 2,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第2/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688568.SH",
+      "board": "科创板",
+      "mktcap_20210104": 11745800000.0,
+      "close_20210104": 53.39,
+      "total_shares_20210104": 220000000.0,
+      "market_cap_bucket": 4,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第4/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688590.SH",
+      "board": "科创板",
+      "mktcap_20210104": 3558535574.0,
+      "close_20210104": 19.55,
+      "total_shares_20210104": 182022280.0,
+      "market_cap_bucket": 1,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 4,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688595.SH",
+      "board": "科创板",
+      "mktcap_20210104": 6499000000.0,
+      "close_20210104": 64.99,
+      "total_shares_20210104": 100000000.0,
+      "market_cap_bucket": 3,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第3/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688679.SH",
+      "board": "科创板",
+      "mktcap_20210104": 2016168924.25,
+      "close_20210104": 15.31,
+      "total_shares_20210104": 131689675.0,
+      "market_cap_bucket": 1,
+      "board_quota": 16,
+      "bucket_n": 43,
+      "bucket_quota": 4,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第1/5分位，随机种子 20210104 无放回抽中"
+      ]
+    },
+    {
+      "code": "688686.SH",
+      "board": "科创板",
+      "mktcap_20210104": 21262227726.0,
+      "close_20210104": 257.8,
+      "total_shares_20210104": 82475670.0,
+      "market_cap_bucket": 5,
+      "board_quota": 16,
+      "bucket_n": 42,
+      "bucket_quota": 3,
+      "strata": [
+        "PIT2021随机分层"
+      ],
+      "notes": [
+        "PIT2021选样：2021-01-04 可用清单，科创板 2021市值第5/5分位，随机种子 20210104 无放回抽中"
+      ]
+    }
+  ]
+}
