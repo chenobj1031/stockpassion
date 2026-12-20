@@ -265,6 +265,16 @@ CREATE TABLE IF NOT EXISTS action_search_log (
 )
 """
 
+# 基准指数日线（只做加法，沿用价投 PoC 的 benchmark_h00985 表结构）：
+_BENCHMARK_H00985_DDL = """
+CREATE TABLE IF NOT EXISTS benchmark_h00985 (
+    trade_date TEXT PRIMARY KEY,
+    close      REAL NOT NULL,
+    change_pct REAL,
+    source     TEXT NOT NULL
+)
+"""
+
 # 规范列（模型/指纹使用）：ex-rights 与 entitlement 双口径
 _ACTION_COLUMNS = (
     "code",
@@ -374,6 +384,7 @@ def init_db(conn: sqlite3.Connection) -> None:
         conn.execute(_INDEX_ADJUSTMENTS_DDL)
         conn.execute(_STOCK_LIFE_DDL)
         conn.execute(_ACTION_SEARCH_LOG_DDL)
+        conn.execute(_BENCHMARK_H00985_DDL)
         conn.execute(
             "INSERT INTO schema_meta(key, value) VALUES('schema_version', ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -537,6 +548,49 @@ def bars_digest(conn: sqlite3.Connection, *, adjust: str | None = None) -> str:
     for row in conn.execute(sql, params):
         line = "|".join(repr(row[col]) for col in _BAR_COLUMNS) + "\n"
         hasher.update(line.encode("utf-8"))
+    return hasher.hexdigest()
+
+
+def upsert_benchmark(conn: sqlite3.Connection, rows: Iterable[dict]) -> int:
+    """幂等写入基准 H00985（按 trade_date 去重）。"""
+    payload = []
+    for row in rows:
+        payload.append((
+            str(row["trade_date"])[:10],
+            float(row["close"]),
+            float(row["change_pct"]) if row.get("change_pct") is not None else None,
+            str(row.get("source") or "csindex"),
+        ))
+    if not payload:
+        return 0
+    with conn:
+        conn.executemany(
+            "INSERT INTO benchmark_h00985(trade_date, close, change_pct, source) "
+            "VALUES(?, ?, ?, ?) ON CONFLICT(trade_date) DO UPDATE SET "
+            "close=excluded.close, change_pct=excluded.change_pct, source=excluded.source",
+            payload,
+        )
+    return len(payload)
+
+
+def query_benchmark(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        "SELECT trade_date, close, change_pct, source FROM benchmark_h00985 ORDER BY trade_date"
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def count_benchmark(conn: sqlite3.Connection) -> int:
+    return int(conn.execute("SELECT COUNT(*) FROM benchmark_h00985").fetchone()[0])
+
+
+def benchmark_digest(conn: sqlite3.Connection) -> str:
+    hasher = hashlib.sha256()
+    for row in conn.execute(
+        "SELECT trade_date, close, change_pct, source FROM benchmark_h00985 ORDER BY trade_date"
+    ):
+        line = "|".join(repr(row[col]) for col in ("trade_date", "close", "change_pct", "source"))
+        hasher.update((line + "\n").encode("utf-8"))
     return hasher.hexdigest()
 
 
