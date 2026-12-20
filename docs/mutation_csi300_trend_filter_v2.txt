@@ -1,0 +1,33 @@
+# CSI300 趋势过滤 v2 变异验证（2026-12-20，全量测试套件 316 用例）
+
+## M1 调仓频率错（60 日改 30 日）
+文件: src/stockpassion/research/trend_filter.py
+结果: exit=1 | 1 failed, 315 passed
+  FAILED tests/test_csi300_trend_filter_v2.py::test_real_trend_filter_v2_suite_and_pass_criteria - assert 32 == 16
+
+## M2 MA 偷看未来（当日状态用下一日收盘判断）
+文件: src/stockpassion/research/trend_filter.py
+结果: exit=1 | 4 failed, 312 passed
+  FAILED tests/test_csi300_trend_filter.py::test_ma_states_prewarm_and_no_lookahead - assert False == True
+  FAILED tests/test_csi300_trend_filter.py::test_real_trend_filter_suite_and_pass_criteria - assert 535 == 537
+  FAILED tests/test_csi300_trend_filter_v2.py::test_v2_ma_no_future_and_cost_identity_synthetic - assert False == True
+  FAILED tests/test_csi300_trend_filter_v2.py::test_real_trend_filter_v2_suite_and_pass_criteria - assert 12 == 11
+
+## M3 成本漏计（成本按 0）
+文件: src/stockpassion/research/breakdown.py
+结果: exit=1 | 5 failed, 311 passed
+  FAILED tests/test_csi300_breakdown.py::test_real_breakdown_integration_and_identities - assert 0.13862016541206668 == 0.133645
+  FAILED tests/test_csi300_trend_filter.py::test_filter_off_is_cash_and_switches_on_off - assert 0.0 == 235.54
+  FAILED tests/test_csi300_trend_filter.py::test_real_trend_filter_suite_and_pass_criteria - assert 1.144457 == 1.224918
+  FAILED tests/test_csi300_trend_filter_v2.py::test_v2_ma_no_future_and_cost_identity_synthetic - assert 0.0 == 100.83
+
+## M4 过滤日错位（信号日用了次日状态）
+文件: src/stockpassion/research/engine.py
+结果: exit=1 | 5 failed, 311 passed
+  FAILED tests/test_csi300_trend_filter.py::test_filter_off_is_cash_and_switches_on_off - assert False is True
+  FAILED tests/test_csi300_trend_filter.py::test_filter_day_alignment_uses_signal_day_only - assert True is False
+  FAILED tests/test_csi300_trend_filter.py::test_real_trend_filter_suite_and_pass_criteria - assert 0.613703 == 1.144457
+  FAILED tests/test_csi300_trend_filter_v2.py::test_rebalance_60d_boundaries_and_filter_cash - assert [False, False, False, False] == [False, True, False, False]
+
+## 还原后
+结果: exit=0 | 316 passed
