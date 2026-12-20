@@ -1,0 +1,36 @@
+# 价投 50 只 PoC 变异验证（2026-12-20，全量测试套件）
+
+## M1 PIT/T+1 公告日当天提前生效
+文件: src/stockpassion/value_poc/rules.py
+结果: exit=1 | 2 failed, 327 passed, 5 skipped in 7.80s
+  FAILED tests/test_value_poc.py::test_pit_t_plus_1_with_real_f10_payloads - AssertionError: assert '2026-04-17' == '2026-04-20'
+  FAILED tests/test_value_poc.py::test_effective_trading_day_weekend_and_holiday - AssertionError: assert '2024-04-30' == '2024-05-06'
+
+## M2 停牌填充行不剔除
+文件: src/stockpassion/value_poc/rules.py
+结果: exit=1 | 1 failed, 328 passed, 5 skipped in 7.85s
+  FAILED tests/test_value_poc.py::test_suspension_fill_removed_with_real_valuation_and_ths_payload - AssertionError: assert [] == ['2024-07-08']
+
+## M3 金融排除失效（银行不被识别）
+文件: src/stockpassion/value_poc/rules.py
+结果: exit=1 | 1 failed, 328 passed, 5 skipped in 7.99s
+  FAILED tests/test_value_poc.py::test_financial_exclusion_from_real_company_surveys - AssertionError: ('SH600000', '金融-银行-股份制与城商行', (False, None))
+
+## M4 ST 生效日错后一天
+文件: src/stockpassion/value_poc/rules.py
+结果: exit=1 | 1 failed, 328 passed, 5 skipped in 7.79s
+  FAILED tests/test_value_poc.py::test_st_effective_and_revocation_from_real_cninfo_texts - AssertionError: assert False is True
+
+## M5 公司行为每股派息未除以 10
+文件: src/stockpassion/value_poc/sources.py
+结果: exit=1 | 2 failed, 327 passed, 5 skipped in 7.89s
+  FAILED tests/test_value_poc.py::test_corporate_actions_parse_real_eastmoney_cash_and_transfer - assert 9.65 == 0.965 ± 9.6e-07
+  FAILED tests/test_value_poc.py::test_dividend_yield_rule_with_real_actions_and_synthetic_prices - assert 0.133 == 0.013300000000000001 ± 1.3e-08
+
+## M6 H00985 节假日重复行未过滤
+文件: src/stockpassion/value_poc/sources.py
+结果: exit=1 | 1 failed, 328 passed, 5 skipped in 7.89s
+  FAILED tests/test_value_poc.py::test_h00985_real_payload_filters_non_trading_day - AssertionError: assert ['2024-01-01'...4-01-08', ...] == ['2024-01-02'...4-01-09', ...]
+
+## 还原后
+结果: exit=0 | 329 passed, 5 skipped in 7.90s
