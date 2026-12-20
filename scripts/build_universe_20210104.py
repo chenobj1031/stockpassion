@@ -1,7 +1,9 @@
 """构建 2021-01-04 当天可用的 PIT 选样快照（只含 ≤2021-01-04 的信息）。
 
-输出：pilot/universe_20210104.csv（code, board, trade_date, close_20210104,
-total_shares_20210104, mktcap_20210104, mktcap_source）与 .meta.json。
+输出：pilot/universe_20210104_v2.csv（code, board, trade_date, close_20210104,
+total_shares_20210104, mktcap_20210104, mktcap_source, share_notice_date, share_end_date）
+与 _v2.meta.json。
+v2 修正：fallback 的 F10 股本必须同时满足 NOTICE_DATE<=2021-01-04 且 END_DATE<=2021-01-04。
 不写数据库、不写未来字段（不输出 2026 市值/退市/ST/名称/收益）。
 """
 
@@ -26,8 +28,8 @@ from stockpassion.value_poc import sources  # noqa: E402
 
 AS_OF = "2021-01-04"
 PIT_DB = ROOT / "data" / "pit.db"
-OUT = ROOT / "pilot" / "universe_20210104.csv"
-META = ROOT / "pilot" / "universe_20210104.meta.json"
+OUT = ROOT / "pilot" / "universe_20210104_v2.csv"
+META = ROOT / "pilot" / "universe_20210104_v2.meta.json"
 
 
 def fetch_eastmoney_20210104() -> dict[str, dict]:
@@ -52,7 +54,31 @@ def fetch_eastmoney_20210104() -> dict[str, dict]:
     return rows
 
 
-def fetch_equity_shares(code: str) -> tuple[float | None, str | None]:
+def pick_equity_row(rows: list[dict], as_of: str = AS_OF) -> tuple[float | None, str | None, str | None]:
+    """选择基准日可用的股本：END_DATE<=as_of 且 NOTICE_DATE<=as_of，取 END_DATE 最新。
+
+    返回 (total_shares, end_date, notice_date)。公告日晚于基准日的行一律不可用。
+    """
+    eligible: list[tuple[str, str, float]] = []
+    for row in rows:
+        end_date = str(row.get("END_DATE") or "")[:10]
+        notice_date = str(row.get("NOTICE_DATE") or "")[:10]
+        shares = row.get("TOTAL_SHARES")
+        if not end_date or not notice_date:
+            continue
+        if end_date > as_of or notice_date > as_of:
+            continue
+        if shares is None or float(shares) <= 0:
+            continue
+        eligible.append((end_date, notice_date, float(shares)))
+    if not eligible:
+        return None, None, None
+    eligible.sort(key=lambda item: (item[0], item[1]))
+    end_date, notice_date, shares = eligible[-1]
+    return shares, end_date, notice_date
+
+
+def fetch_equity_shares(code: str) -> tuple[float | None, str | None, str | None]:
     body = code.split(".")[0]
     params = {
         "reportName": "RPT_F10_EH_EQUITY", "columns": "ALL",
@@ -62,13 +88,7 @@ def fetch_equity_shares(code: str) -> tuple[float | None, str | None]:
     url = "https://datacenter-web.eastmoney.com/api/data/v1/get?" + urllib.parse.urlencode(params)
     payload = sources._get_json(url)
     rows = (payload.get("result") or {}).get("data") or []
-    for row in rows:
-        end_date = str(row.get("END_DATE") or "")[:10]
-        if end_date and end_date <= AS_OF:
-            shares = row.get("TOTAL_SHARES")
-            if shares is not None and float(shares) > 0:
-                return float(shares), end_date
-    return None, None
+    return pick_equity_row(rows, AS_OF)
 
 
 def fetch_close_20210104(code: str) -> tuple[float | None, str | None]:
@@ -83,9 +103,9 @@ def fetch_close_20210104(code: str) -> tuple[float | None, str | None]:
 
 def fallback_task(code: str) -> dict:
     try:
-        shares, share_date = fetch_equity_shares(code)
+        shares, share_date, share_notice = fetch_equity_shares(code)
     except Exception as exc:
-        shares, share_date = None, f"err:{exc}"
+        shares, share_date, share_notice = None, f"err:{exc}", None
     try:
         close, close_date = fetch_close_20210104(code)
     except Exception as exc:
@@ -93,7 +113,8 @@ def fallback_task(code: str) -> dict:
     mktcap = close * shares if (close is not None and shares is not None) else None
     return {
         "code": code, "close": close, "close_date": close_date,
-        "shares": shares, "share_date": share_date, "mktcap": mktcap,
+        "shares": shares, "share_date": share_date, "share_notice": share_notice,
+        "mktcap": mktcap,
     }
 
 
@@ -134,6 +155,7 @@ def main() -> int:
                 "close_20210104": close, "total_shares_20210104": shares,
                 "mktcap_20210104": mktcap,
                 "mktcap_source": "eastmoney_rpt_valueanalysis_det",
+                "share_notice_date": None, "share_end_date": None,
             }
         else:
             missing.append(code)
@@ -156,8 +178,11 @@ def main() -> int:
                         "total_shares_20210104": res["shares"],
                         "mktcap_20210104": res["mktcap"],
                         "mktcap_source": (
-                            f"tencent_close_{res['close_date']}x_eastmoney_f10_equity_{res['share_date']}"
+                            f"tencent_close_{res['close_date']}x_eastmoney_f10_equity_"
+                            f"end{res['share_date']}_notice{res['share_notice']}"
                         ),
+                        "share_notice_date": res["share_notice"],
+                        "share_end_date": res["share_date"],
                     }
                 if done % 20 == 0 or done == len(missing):
                     print(f"[universe] 补齐 {done}/{len(missing)}，用时 {time.time()-started:.1f}s")
@@ -172,6 +197,7 @@ def main() -> int:
         writer = csv.DictWriter(fh, fieldnames=[
             "code", "board", "trade_date", "close_20210104",
             "total_shares_20210104", "mktcap_20210104", "mktcap_source",
+            "share_notice_date", "share_end_date",
         ])
         writer.writeheader()
         for code in sorted(rows):
@@ -188,7 +214,7 @@ def main() -> int:
         "board_counts": dict(Counter(v["board"] for v in universe.values())),
         "mktcap_source_counts": dict(source_counts),
         "fields": list(rows[next(iter(rows))].keys()) if rows else [],
-        "note": "仅含 ≤2021-01-04 的选样字段；不含名称/未来退市/ST/收益；市值=2021-01-04 收盘×当日总股本，缺失时用腾讯 2021-01-04（或之前最后收盘）×东财 F10 股本（END_DATE<=2021-01-04）",
+        "note": "仅含 ≤2021-01-04 的选样字段；不含名称/未来退市/ST/收益；市值=2021-01-04 收盘×当日总股本，缺失时用腾讯 2021-01-04（或之前最后收盘）×东财 F10 股本（必须同时满足 END_DATE<=2021-01-04 且 NOTICE_DATE<=2021-01-04）",
     }
     META.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"写入 {OUT.relative_to(ROOT)} 与 {META.relative_to(ROOT)}")

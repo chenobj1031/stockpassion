@@ -1,0 +1,30 @@
+{
+  "as_of": "2021-01-04",
+  "universe_rule": "pit.db stock_life: list_date<=2021-01-04 且 (delist_date is null or delist_date>2021-01-04)",
+  "universe_n": 4140,
+  "covered_n": 4140,
+  "missing_n": 0,
+  "missing_codes": [],
+  "board_counts": {
+    "深主板": 1455,
+    "创业板": 891,
+    "沪主板": 1580,
+    "科创板": 214
+  },
+  "mktcap_source_counts": {
+    "eastmoney": 3950,
+    "tencent": 190
+  },
+  "fields": [
+    "code",
+    "board",
+    "trade_date",
+    "close_20210104",
+    "total_shares_20210104",
+    "mktcap_20210104",
+    "mktcap_source",
+    "share_notice_date",
+    "share_end_date"
+  ],
+  "note": "仅含 ≤2021-01-04 的选样字段；不含名称/未来退市/ST/收益；市值=2021-01-04 收盘×当日总股本，缺失时用腾讯 2021-01-04（或之前最后收盘）×东财 F10 股本（必须同时满足 END_DATE<=2021-01-04 且 NOTICE_DATE<=2021-01-04）"
+}
