@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -230,3 +231,137 @@ def test_cash_wording_date_variants_and_old_base_explained():
     assert p4["ex_date"] == "2022-04-12"
     assert p4["cash_dividend_per_share_entitlement"] == 0.1
     assert p4["transfer_share_ratio_entitlement"] == 0.2
+
+
+def test_date_table_base_and_cash_wording_variants():
+    # 000930：特别提示表格 + 日期写法
+    p = parse_fixture("000930_2025_impl_1225414926.txt", "2026-07-10")
+    assert p["ex_date"] == "2026-07-16"
+    assert p["cash_dividend_per_share_entitlement"] == 0.03
+    assert p["total_shares"] == 1856442396
+    assert p["dividend_base_shares"] == 1856442396
+    # 000877：除权除息日、红利发放日
+    p2 = parse_fixture("000877_2021_impl_1213548506.txt", "2022-06-01")
+    assert p2["ex_date"] == "2022-06-08"
+    assert p2["cash_dividend_per_share_entitlement"] == 0.33
+    # 001230：除权除息日（红利发放日）
+    p3 = parse_fixture("001230_2022_impl_1217044768.txt", "2023-06-15")
+    assert p3["ex_date"] == "2023-06-21"
+    assert p3["cash_dividend_per_share_entitlement"] == 0.2
+    # 002298：以 668,723,620 股（总股本 691,505,915 扣除回购 22,782,295）为基数
+    p4 = parse_fixture("002298_2018_impl_1206379219.txt", "2019-06-20")
+    assert p4["ex_date"] == "2019-06-28"
+    assert p4["cash_dividend_per_share_entitlement"] == 0.053
+    assert p4["cash_dividend_per_share_ex_rights"] == pytest.approx(0.0512539, abs=1e-6)
+    assert p4["total_shares"] == 691505915
+    assert p4["dividend_base_shares"] == 668723620
+    # 002241：按公司总股本 3,245,103,948 折算（数字后无“股”字）
+    p5 = parse_fixture("002241_2018_impl_1206337244.txt", "2019-06-06")
+    assert p5["ex_date"] == "2019-06-13"
+    assert p5["cash_dividend_per_share_entitlement"] == 0.1
+    assert p5["cash_dividend_per_share_ex_rights"] == pytest.approx(0.09848171, abs=1e-8)
+    assert p5["total_shares"] == 3245103948
+    assert p5["dividend_base_shares"] == 3195833848
+    # 300531：“实施后除权除息价格计算时，以公司总股本 322,251,025 股（含回购）”仍取总股本
+    p6 = parse_fixture("300531_2024_impl_1224145763.txt", "2025-07-11")
+    assert p6["ex_date"] == "2025-07-18"
+    assert p6["cash_dividend_per_share_entitlement"] == 0.05
+    assert p6["cash_dividend_per_share_ex_rights"] == pytest.approx(0.0493266, abs=1e-7)
+    assert p6["total_shares"] == 322251025
+    assert p6["dividend_base_shares"] == 317911025
+    # 301097：除权参考价 0.4964459（带空格）与总额/总股本一致，不能被公式中间值 0.5015983 误当除权口径
+    p7 = parse_fixture("301097_2023_impl_1220122988.txt", "2024-05-22")
+    assert p7["ex_date"] == "2024-05-28"
+    assert p7["cash_dividend_per_share_entitlement"] == 0.5015983
+    assert p7["cash_dividend_per_share_ex_rights"] == pytest.approx(0.4964459, abs=1e-7)
+
+
+def _actions_cache(tmp_path: Path, code6: str, items: list[dict], fixture_by_id: dict[str, str]):
+    cache = tmp_path / "ann"
+    cache.mkdir(parents=True, exist_ok=True)
+    (cache / f"search_{code6}.json").write_text(
+        json.dumps({"org_id": "org", "items": items, "keyword_hits": {}, "truncated": False},
+                   ensure_ascii=False), encoding="utf-8")
+    for ann_id, fname in fixture_by_id.items():
+        (cache / f"{ann_id}.txt").write_text(
+            (FIX / fname).read_text(encoding="utf-8"), encoding="utf-8")
+    return cache
+
+
+def test_correction_overrides_same_ex_date(tmp_path):
+    from stockpassion.value_pilot.collect import fetch_actions_for_stock
+    items = [
+        {"announcement_id": "1220186132", "title": "2023年年度利润分配实施公告",
+         "date": "2024-05-29", "url": "https://example.invalid/1"},
+        {"announcement_id": "1220194814", "title": "2023年年度利润分配实施公告的更正公告",
+         "date": "2024-05-30", "url": "https://example.invalid/2"},
+    ]
+    cache = _actions_cache(tmp_path, "003041", items, {
+        "1220186132": "003041_2023_impl_1220186132.txt",
+        "1220194814": "003041_2023_correction_1220194814.txt",
+    })
+    res = fetch_actions_for_stock("003041.SZ", "org", cache)
+    assert res["status"] == "covered"
+    assert "更正公告" in res["detail"]
+    ev_2024 = [e for e in res["events"] if e["ex_date"] == "2024-06-05"]
+    assert {e["action_type"] for e in ev_2024} == {"cash_dividend"}
+    cash = next(e for e in ev_2024 if e["action_type"] == "cash_dividend")
+    assert cash["cash_per_share"] == pytest.approx(0.4, abs=1e-9)
+    assert cash["share_ratio"] is None
+
+
+def test_adjustment_postponement_and_date_change(tmp_path):
+    from stockpassion.value_pilot.collect import (
+        _adjustment_date_pairs, _adjustment_old_ex_dates, fetch_actions_for_stock,
+    )
+    # 002129：调整公告仅撤销原定 2023-05-26，保留新实施公告 2023-06-16
+    assert _adjustment_date_pairs(
+        (FIX / "002129_2023_adjust_1216865445.txt").read_text(encoding="utf-8")) == {}
+    assert _adjustment_old_ex_dates(
+        (FIX / "002129_2023_adjust_1216865445.txt").read_text(encoding="utf-8")) == {"2023-05-26"}
+    items_2129 = [
+        {"announcement_id": "1216854962", "title": "2022年度分红派息、转增股本实施公告",
+         "date": "2023-05-19", "url": "https://example.invalid/1"},
+        {"announcement_id": "1216865445", "title": "关于调整实施公司2022年度分红派息、转增股本日期的公告",
+         "date": "2023-05-20", "url": "https://example.invalid/2"},
+        {"announcement_id": "1217029620", "title": "2022年度分红派息、转增股本实施公告",
+         "date": "2023-06-10", "url": "https://example.invalid/3"},
+    ]
+    cache = _actions_cache(tmp_path / "a", "002129", items_2129, {
+        "1216854962": "002129_2023_impl_1216854962.txt",
+        "1216865445": "002129_2023_adjust_1216865445.txt",
+        "1217029620": "002129_2023_impl_1217029620.txt",
+    })
+    res = fetch_actions_for_stock("002129.SZ", "org", cache)
+    assert res["status"] == "covered"
+    assert "调整公告" in res["detail"]
+    ex_dates = {e["ex_date"] for e in res["events"]}
+    assert "2023-05-26" not in ex_dates
+    ev = [e for e in res["events"] if e["ex_date"] == "2023-06-16"]
+    assert {e["action_type"] for e in ev} == {"cash_dividend", "transfer_share"}
+    tr = next(e for e in ev if e["action_type"] == "transfer_share")
+    assert tr["share_ratio"] == pytest.approx(0.25, abs=1e-9)
+    # 301097：调整公告把除权日 2026-06-02 改为 2026-06-08，并调整比例
+    pairs = _adjustment_date_pairs(
+        (FIX / "301097_2026_adjust_1225340135.txt").read_text(encoding="utf-8"))
+    assert pairs["ex_date"] == ("2026-06-02", "2026-06-08")
+    assert pairs["record_date"] == ("2026-06-01", "2026-06-05")
+    items_1097 = [
+        {"announcement_id": "1225329776", "title": "2025年年度权益分派实施公告",
+         "date": "2026-05-26", "url": "https://example.invalid/1"},
+        {"announcement_id": "1225340135",
+         "title": "因权益分派实施期间回购导致《2025年年度权益分派实施公告》发生调整的公告",
+         "date": "2026-05-29", "url": "https://example.invalid/2"},
+    ]
+    cache2 = _actions_cache(tmp_path / "b", "301097", items_1097, {
+        "1225329776": "301097_2026_impl_1225329776.txt",
+        "1225340135": "301097_2026_adjust_1225340135.txt",
+    })
+    res2 = fetch_actions_for_stock("301097.SZ", "org", cache2)
+    assert res2["status"] == "covered"
+    ex_dates2 = {e["ex_date"] for e in res2["events"]}
+    assert ex_dates2 == {"2026-06-08"}
+    cash = next(e for e in res2["events"] if e["action_type"] == "cash_dividend")
+    tr2 = next(e for e in res2["events"] if e["action_type"] == "transfer_share")
+    assert cash["cash_per_share"] == pytest.approx(0.5004425, abs=1e-9)
+    assert tr2["share_ratio"] == pytest.approx(0.400354, abs=1e-9)
