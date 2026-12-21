@@ -178,7 +178,14 @@ def _dedupe_statements(statements: dict[str, list[dict[str, Any]]]) -> dict[str,
     return out
 
 
-def fetch_financial_for_stock(code: str, calendar_days: list[str]) -> dict[str, Any]:
+def fetch_financial_for_stock(
+    code: str,
+    calendar_days: list[str],
+    *,
+    annual_dates: tuple[str, ...] = ANNUAL_DATES,
+    semi_dates: tuple[str, ...] = SEMI_DATES,
+    report_dates: tuple[str, ...] = REPORT_DATES,
+) -> dict[str, Any]:
     result: dict[str, Any] = {
         "survey": None, "reports": [], "status": {}, "org_type": None,
     }
@@ -207,7 +214,7 @@ def fetch_financial_for_stock(code: str, calendar_days: list[str]) -> dict[str, 
     statements: dict[str, list[dict[str, Any]]] = {"income": [], "balance": [], "cashflow": []}
     errors: list[str] = []
     # 单次 dates 上限实测为 5 个；按 4 个一批请求，避免被源截断
-    all_dates = list(ANNUAL_DATES) + list(SEMI_DATES)
+    all_dates = list(annual_dates) + list(semi_dates)
     for i in range(0, len(all_dates), 4):
         batch = all_dates[i:i + 4]
         try:
@@ -232,7 +239,7 @@ def fetch_financial_for_stock(code: str, calendar_days: list[str]) -> dict[str, 
     if zyzb_rows or any(statements.values()):
         rows = sources.build_financial_reports(
             code, zyzb_rows=zyzb_rows, statements=statements,
-            calendar_days=calendar_days, report_dates=REPORT_DATES)
+            calendar_days=calendar_days, report_dates=report_dates)
         # 公告日早于日历起点（2021-01-04）时，按窗口首交易日可得处理并标注；
         # 实测仅 2018/2019 年报触发；2020 年报公告日全在 2021 年，按 T+1 正常生效
         for row in rows:
@@ -250,15 +257,17 @@ def fetch_financial_for_stock(code: str, calendar_days: list[str]) -> dict[str, 
             elif rd.endswith("-12-31"):
                 row["report_type"] = "年报"
             # 只要窗口内年报/中报（2018-2025 年报 + 2021-2026 中报）
-            if row.get("report_date") not in REPORT_DATES:
+            if row.get("report_date") not in report_dates:
                 continue
-        result["reports"] = [r for r in rows if r.get("report_date") in REPORT_DATES]
+        result["reports"] = [r for r in rows if r.get("report_date") in report_dates]
     return result
 
 
-def fetch_valuation_for_stock(code: str) -> dict[str, Any]:
+def fetch_valuation_for_stock(
+    code: str, start: str = VALUATION_START, end: str = VALUATION_END
+) -> dict[str, Any]:
     try:
-        rows = sources.fetch_valuation_history(code, VALUATION_START, VALUATION_END)
+        rows = sources.fetch_valuation_history(code, start, end)
         if rows:
             return {"status": ("ok", f"rows={len(rows)}"), "rows": rows}
         return {
@@ -299,6 +308,44 @@ def fetch_tencent_raw(code: str, years: Iterable[int]) -> dict[str, Any]:
     if ordered:
         return {"status": ("ok" if not errors else "partial", f"rows={len(ordered)}" + (f"; errors={errors[:2]}" if errors else "")), "rows": ordered}
     return {"status": ("unavailable", "查不到：" + "; ".join(errors[:3])), "rows": []}
+
+
+def fetch_share_capital_history(code: str) -> list[dict[str, Any]]:
+    """东财 F10 股本变动历史（含 END_DATE/NOTICE_DATE/TOTAL_SHARES/LISTED_A_SHARES）。"""
+    body = code.split(".")[0]
+    out: list[dict[str, Any]] = []
+    page = 1
+    while page <= 5:
+        params = {
+            "reportName": "RPT_F10_EH_EQUITY", "columns": "ALL",
+            "filter": f'(SECURITY_CODE="{body}")', "pageNumber": page,
+            "pageSize": 200, "sortColumns": "END_DATE", "sortTypes": -1,
+        }
+        url = "https://datacenter-web.eastmoney.com/api/data/v1/get?" + urllib.parse.urlencode(params)
+        payload = sources._get_json(url)
+        rows = (payload.get("result") or {}).get("data") or []
+        if not rows:
+            break
+        for row in rows:
+            end_date = str(row.get("END_DATE") or "")[:10]
+            notice_date = str(row.get("NOTICE_DATE") or "")[:10]
+            shares = row.get("TOTAL_SHARES")
+            if not end_date or not notice_date or shares is None or float(shares) <= 0:
+                continue
+            float_shares = row.get("LISTED_A_SHARES")
+            out.append({
+                "code": code,
+                "end_date": end_date,
+                "notice_date": notice_date,
+                "total_shares": float(shares),
+                "float_shares": float(float_shares) if float_shares is not None else None,
+                "source": "eastmoney_f10_equity",
+            })
+        if len(rows) < 200:
+            break
+        page += 1
+    out.sort(key=lambda r: (r["end_date"], r["notice_date"]))
+    return out
 
 
 def read_raw_db_bars(raw_db: Path, code: str) -> list[dict[str, Any]]:
@@ -522,11 +569,13 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
 
     events: list[dict[str, Any]] = []
     errors: list[str] = []
+    non_applicable: list[str] = []
     skipped_out: list[dict[str, str]] = []
     for item in impl_items:
         if not item.get("url"):
             errors.append(f"{item['announcement_id']}: 无 URL")
             continue
+        text = ""
         try:
             text = fetch_announcement_text(item["announcement_id"], item["url"], cache_dir)
             parsed = parse_announcement_text(
@@ -538,7 +587,16 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
                 else:
                     skipped_out.append({"ex_date": ev["ex_date"], "announcement_id": item["announcement_id"]})
         except Exception as exc:
-            errors.append(f"{item['announcement_id']} {item['title']}: {type(exc).__name__}: {exc}")
+            title = str(item.get("title") or "")
+            is_restructure_no_exrights = (
+                "重整" in title and "转增" in title and "未找到除权除息日" in str(exc)
+                and any(w in text for w in ("不向原股东分配", "不实施除权", "不进行除权", "不除权"))
+            )
+            if is_restructure_no_exrights:
+                # 重整转增不向原股东分配且公告明示不除权：不调股数，记入非适用清单而非解析失败
+                non_applicable.append(f"{item['announcement_id']} {title}")
+            else:
+                errors.append(f"{item['announcement_id']} {title}: {type(exc).__name__}: {exc}")
 
     actual_rights = [
         item for item in rights_items
@@ -599,8 +657,15 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
     elif ordered:
         status = "covered"
         detail = f"实施公告 {len(impl_items)} 份，事件 {len(ordered)} 条"
+        if non_applicable:
+            detail += f"；重整转增不向原股东分配（不调股数）{len(non_applicable)} 份"
         if skipped_out:
             detail += f"；区间外事件跳过 {len(skipped_out)} 条"
+    elif non_applicable:
+        status = "non_applicable"
+        detail = (
+            f"重整转增不向原股东分配、公告明示不除权，不适用调股数 "
+            f"{len(non_applicable)} 份（无适用事件）")
     elif impl_items:
         status = "unverifiable"
         detail = f"有实施公告 {len(impl_items)} 份但未解析出区间内事件"
@@ -627,17 +692,24 @@ def validate_announcement_dates(
     picked = codes[::sample_every]
     checked = match = mismatch = missing = 0
     examples: list[str] = []
+    mismatch_examples: list[str] = []
     for code in picked:
         org = (cninfo_map.get(code.split(".")[0]) or {}).get("org_id")
-        report_rows = {
-            r["report_date"]: dict(r) for r in conn.execute(
-                "SELECT report_date, notice_date FROM financial_reports "
-                "WHERE code=? AND report_date IN ('2024-12-31','2025-12-31')", (code,))
-        }
-        for year in (2024, 2025):
-            report = report_rows.get(f"{year}-12-31")
-            if not report or not report.get("notice_date"):
-                continue
+        life = conn.execute(
+            "SELECT delist_date FROM stock_life WHERE code=?", (code,)).fetchone()
+        delist_date = life[0] if life else None
+        # 取该股退市前（仍在 A 股上市期间）最近两期年报做核对；退市后 F10 仍可能有老三板
+        # 报告，但巨潮不收录，不能作为上市期间公告日校验样本。
+        params: list[Any] = [code]
+        cond = "code=? AND report_date LIKE '%-12-31' AND notice_date IS NOT NULL"
+        if delist_date:
+            cond += " AND notice_date <= ?"
+            params.append(delist_date)
+        annual_reports = [dict(r) for r in conn.execute(
+            f"SELECT report_date, notice_date FROM financial_reports WHERE {cond} "
+            "ORDER BY report_date DESC LIMIT 2", params)]
+        for report in reversed(annual_reports):
+            year = int(str(report["report_date"])[:4])
             if not org:
                 missing += 1
                 examples.append(f"{code} {year} CNINFO orgId 缺失")
@@ -645,7 +717,7 @@ def validate_announcement_dates(
             try:
                 items = sources.cninfo_query(
                     code, org, "年度报告",
-                    date_from=f"{year + 1}-01-01", date_to=f"{year + 1}-07-31", page_size=30)
+                    date_from=f"{year + 1}-01-01", date_to=f"{year + 1}-12-31", page_size=30)
                 dates = sources.parse_cninfo_annual_dates(items, year)
             except Exception as exc:
                 missing += 1
@@ -661,11 +733,15 @@ def validate_announcement_dates(
                 match += 1
             else:
                 mismatch += 1
-                examples.append(f"{code} {year} F10={report['notice_date']} 巨潮={','.join(cn_dates)}")
+                msg = f"{code} {year} F10={report['notice_date']} 巨潮={','.join(cn_dates)}"
+                mismatch_examples.append(msg)
+                if len(examples) < 20:
+                    examples.append(msg)
             time.sleep(0.03)
     return {
         "sampled_stocks": len(picked), "n": checked, "match": match,
         "mismatch": mismatch, "missing": missing, "examples": examples[:20],
+        "mismatch_examples": mismatch_examples[:20],
     }
 
 

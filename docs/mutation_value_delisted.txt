@@ -1,0 +1,14 @@
+退市管线变异验证日志（2026-12-21）
+方法：每次只改坏一处生产逻辑 -> 清 __pycache__ 后跑定向测试（必须变红）-> 立即还原。
+
+M1 去掉股本 as-of 的 NOTICE_DATE<=d 约束: RED(通过变异验证) rc=1 | tests/test_value_full_delisted.py:85: AssertionError
+M2 关闭最终方案比例候选优先: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjusted_ratio_announcements_use_final_plan_ratios - stockpassion.actions_parse.ActionParseError: 送转比例候选不唯一：['0.55', '0.532175']
+M3 关闭 PDF 页眉拆分除权日兜底: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_page_header_split_in_ex_date_is_recovered - stockpassion.actions_parse.ActionParseError: 未找到除权除息日
+M4 关闭每10股误标为元/股的 10 倍纠正: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjusted_cash_and_differential_dividend_fixtures - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['3.784084'] 与 总额/总股本 1566755910.54/4140382950 不一致
+M5 关闭重整转增无除权日 non_applicable 分支: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_delisted.py::test_restructuring_transfer_without_ex_date_is_non_applicable - AssertionError: assert 'unverifiable' == 'non_applicable'
+M6 去掉公告日抽样“退市前”过滤: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_delisted.py::test_validate_announcement_dates_only_samples_pre_delist_reports - AssertionError: assert 2 == 1
+M7 恢复“已于”整词判为累计分红: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjusted_cash_and_differential_dividend_fixtures - stockpassion.actions_parse.ActionParseError: 未识别出现金红利/送股/转增比例
+M8 去掉差异化分红公式总股本提取: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjusted_cash_and_differential_dividend_fixtures - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['0.0094'] 与 总额/总股本 12635523.01/1263552301 不一致
+M9 恢复“以…为基数”跨分号取数: RED(通过变异验证) rc=1 | tests/test_value_full_parse_fixes.py:74: AssertionError
+
+还原后新增退市/解析测试: 8 passed, rc=0；全量测试 397 项：392 passed / 5 skipped / 0 failed / 0 error，退出码 0

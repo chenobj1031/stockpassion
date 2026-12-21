@@ -87,6 +87,17 @@ _DDL = [
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS share_capital (
+        code TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        notice_date TEXT NOT NULL,
+        total_shares REAL NOT NULL,
+        float_shares REAL,
+        source TEXT NOT NULL,
+        PRIMARY KEY (code, end_date, notice_date)
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS valuation_daily (
         code TEXT NOT NULL,
         trade_date TEXT NOT NULL,
@@ -183,6 +194,7 @@ _PK = {
     "stock_life": ("code",),
     "risk_status": ("code", "start_date", "type"),
     "financial_reports": ("code", "report_date"),
+    "share_capital": ("code", "end_date", "notice_date"),
     "valuation_daily": ("code", "trade_date"),
     "valuation_suspension_removed": ("code", "trade_date"),
     "raw_bars": ("code", "trade_date"),
@@ -273,6 +285,7 @@ ACTION_COLS = (
 ACTION_STATUS_COLS = ("code", "status", "detail", "events_n", "search_log_json", "checked_on")
 BENCHMARK_COLS = ("trade_date", "close", "change_pct", "source")
 VALIDATION_COLS = ("check_name", "n", "summary_json")
+SHARE_CAPITAL_COLS = ("code", "end_date", "notice_date", "total_shares", "float_shares", "source")
 
 
 def upsert_stocks(conn, rows): return upsert(conn, "stocks", STOCK_COLS, rows)
@@ -280,6 +293,7 @@ def upsert_source_status(conn, rows): return upsert(conn, "source_status", SOURC
 def upsert_stock_life(conn, rows): return upsert(conn, "stock_life", STOCK_LIFE_COLS, rows)
 def upsert_risk_status(conn, rows): return upsert(conn, "risk_status", RISK_COLS, rows)
 def upsert_reports(conn, rows): return upsert(conn, "financial_reports", REPORT_COLS, rows)
+def upsert_share_capital(conn, rows): return upsert(conn, "share_capital", SHARE_CAPITAL_COLS, rows)
 def upsert_valuation(conn, rows): return upsert(conn, "valuation_daily", VALUATION_COLS, rows)
 def insert_removed(conn, rows): return upsert(conn, "valuation_suspension_removed", REMOVED_COLS, rows)
 def upsert_raw_bars(conn, rows): return upsert(conn, "raw_bars", RAW_COLS, rows)

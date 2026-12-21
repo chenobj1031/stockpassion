@@ -1,0 +1,2816 @@
+{
+  "version": 1,
+  "mode": "delisted",
+  "source": "data/pit.db stock_life",
+  "count": 216,
+  "stocks": [
+    {
+      "code": "000004.SZ",
+      "code6": "000004",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1990-12-01",
+      "delist_date": "2026-07-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000005.SZ",
+      "code6": "000005",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1990-12-10",
+      "delist_date": "2024-04-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000016.SZ",
+      "code6": "000016",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1992-03-27",
+      "delist_date": "2026-10-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000023.SZ",
+      "code6": "000023",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1993-04-29",
+      "delist_date": "2024-09-02",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000038.SZ",
+      "code6": "000038",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-08-08",
+      "delist_date": "2023-07-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000040.SZ",
+      "code6": "000040",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-08-08",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000046.SZ",
+      "code6": "000046",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-09-12",
+      "delist_date": "2024-02-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000150.SZ",
+      "code6": "000150",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-08-07",
+      "delist_date": "2023-06-09",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000413.SZ",
+      "code6": "000413",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-09-25",
+      "delist_date": "2024-10-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000416.SZ",
+      "code6": "000416",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-07-19",
+      "delist_date": "2024-06-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000502.SZ",
+      "code6": "000502",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1992-11-23",
+      "delist_date": "2022-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000540.SZ",
+      "code6": "000540",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1994-02-02",
+      "delist_date": "2023-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000584.SZ",
+      "code6": "000584",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1995-11-28",
+      "delist_date": "2025-07-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000585.SZ",
+      "code6": "000585",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1995-12-13",
+      "delist_date": "2022-05-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000587.SZ",
+      "code6": "000587",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-04-25",
+      "delist_date": "2023-04-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000606.SZ",
+      "code6": "000606",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-10-04",
+      "delist_date": "2023-07-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000611.SZ",
+      "code6": "000611",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-10-08",
+      "delist_date": "2022-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000613.SZ",
+      "code6": "000613",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-01-28",
+      "delist_date": "2022-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000616.SZ",
+      "code6": "000616",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-11-08",
+      "delist_date": "2023-08-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000622.SZ",
+      "code6": "000622",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-11-07",
+      "delist_date": "2025-07-16",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000627.SZ",
+      "code6": "000627",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-11-12",
+      "delist_date": "2025-09-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000638.SZ",
+      "code6": "000638",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-11-26",
+      "delist_date": "2026-06-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000662.SZ",
+      "code6": "000662",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-12-16",
+      "delist_date": "2021-04-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000666.SZ",
+      "code6": "000666",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-12-10",
+      "delist_date": "2023-10-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000667.SZ",
+      "code6": "000667",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-12-05",
+      "delist_date": "2023-07-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000671.SZ",
+      "code6": "000671",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1996-12-18",
+      "delist_date": "2023-08-16",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000673.SZ",
+      "code6": "000673",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-01-24",
+      "delist_date": "2022-07-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000687.SZ",
+      "code6": "000687",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-02-21",
+      "delist_date": "2022-06-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000732.SZ",
+      "code6": "000732",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-07-04",
+      "delist_date": "2023-08-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000760.SZ",
+      "code6": "000760",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-06-27",
+      "delist_date": "2021-07-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000780.SZ",
+      "code6": "000780",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-06-06",
+      "delist_date": "2022-01-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000806.SZ",
+      "code6": "000806",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1998-04-16",
+      "delist_date": "2023-07-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000835.SZ",
+      "code6": "000835",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1999-06-25",
+      "delist_date": "2022-05-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000836.SZ",
+      "code6": "000836",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1997-09-29",
+      "delist_date": "2024-08-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000851.SZ",
+      "code6": "000851",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1998-06-09",
+      "delist_date": "2025-11-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000861.SZ",
+      "code6": "000861",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1998-10-28",
+      "delist_date": "2024-09-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000918.SZ",
+      "code6": "000918",
+      "name": null,
+      "board": "深主板",
+      "list_date": "1999-07-20",
+      "delist_date": "2023-07-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000961.SZ",
+      "code6": "000961",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-03-01",
+      "delist_date": "2024-07-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000971.SZ",
+      "code6": "000971",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-04-27",
+      "delist_date": "2024-07-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000976.SZ",
+      "code6": "000976",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-06-01",
+      "delist_date": "2024-08-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000982.SZ",
+      "code6": "000982",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-07-06",
+      "delist_date": "2024-08-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "000996.SZ",
+      "code6": "000996",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2000-07-18",
+      "delist_date": "2024-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002002.SZ",
+      "code6": "002002",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2004-06-25",
+      "delist_date": "2024-03-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002013.SZ",
+      "code6": "002013",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2004-07-05",
+      "delist_date": "2023-03-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002071.SZ",
+      "code6": "002071",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2006-10-12",
+      "delist_date": "2021-05-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002087.SZ",
+      "code6": "002087",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2006-11-30",
+      "delist_date": "2024-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002089.SZ",
+      "code6": "002089",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2006-11-30",
+      "delist_date": "2024-04-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002113.SZ",
+      "code6": "002113",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2007-02-08",
+      "delist_date": "2023-08-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002118.SZ",
+      "code6": "002118",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2007-03-02",
+      "delist_date": "2023-08-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002147.SZ",
+      "code6": "002147",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2007-08-08",
+      "delist_date": "2022-06-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002231.SZ",
+      "code6": "002231",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2008-05-12",
+      "delist_date": "2026-03-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002260.SZ",
+      "code6": "002260",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2008-07-16",
+      "delist_date": "2022-06-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002280.SZ",
+      "code6": "002280",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2009-08-21",
+      "delist_date": "2024-08-16",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002288.SZ",
+      "code6": "002288",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2009-09-03",
+      "delist_date": "2024-08-19",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002308.SZ",
+      "code6": "002308",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2009-11-27",
+      "delist_date": "2024-09-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002325.SZ",
+      "code6": "002325",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2009-12-22",
+      "delist_date": "2024-08-15",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002336.SZ",
+      "code6": "002336",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-01-13",
+      "delist_date": "2025-07-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002341.SZ",
+      "code6": "002341",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-01-22",
+      "delist_date": "2024-08-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002359.SZ",
+      "code6": "002359",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-02-10",
+      "delist_date": "2021-07-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002411.SZ",
+      "code6": "002411",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-05-25",
+      "delist_date": "2023-07-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002417.SZ",
+      "code6": "002417",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-06-01",
+      "delist_date": "2023-07-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002433.SZ",
+      "code6": "002433",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-06-18",
+      "delist_date": "2024-07-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002435.SZ",
+      "code6": "002435",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-06-18",
+      "delist_date": "2024-08-15",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002447.SZ",
+      "code6": "002447",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-07-13",
+      "delist_date": "2022-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002450.SZ",
+      "code6": "002450",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-07-16",
+      "delist_date": "2021-05-31",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002464.SZ",
+      "code6": "002464",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-08-31",
+      "delist_date": "2022-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002473.SZ",
+      "code6": "002473",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-09-10",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002499.SZ",
+      "code6": "002499",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-11-09",
+      "delist_date": "2023-04-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002502.SZ",
+      "code6": "002502",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-11-17",
+      "delist_date": "2024-09-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002503.SZ",
+      "code6": "002503",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-11-17",
+      "delist_date": "2023-08-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002504.SZ",
+      "code6": "002504",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-11-18",
+      "delist_date": "2023-08-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002505.SZ",
+      "code6": "002505",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2010-11-18",
+      "delist_date": "2024-08-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002610.SZ",
+      "code6": "002610",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2011-08-15",
+      "delist_date": "2024-08-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002618.SZ",
+      "code6": "002618",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2011-09-20",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002619.SZ",
+      "code6": "002619",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2011-09-29",
+      "delist_date": "2022-04-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002621.SZ",
+      "code6": "002621",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2011-09-29",
+      "delist_date": "2024-08-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002665.SZ",
+      "code6": "002665",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2012-03-27",
+      "delist_date": "2024-08-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002684.SZ",
+      "code6": "002684",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2012-06-12",
+      "delist_date": "2022-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002699.SZ",
+      "code6": "002699",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2012-09-11",
+      "delist_date": "2024-06-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002711.SZ",
+      "code6": "002711",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2014-01-27",
+      "delist_date": "2021-07-15",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002717.SZ",
+      "code6": "002717",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2014-02-19",
+      "delist_date": "2026-12-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002731.SZ",
+      "code6": "002731",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2014-11-04",
+      "delist_date": "2026-11-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002740.SZ",
+      "code6": "002740",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-01-22",
+      "delist_date": "2024-03-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002750.SZ",
+      "code6": "002750",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-03-24",
+      "delist_date": "2025-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002751.SZ",
+      "code6": "002751",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-04-24",
+      "delist_date": "2023-07-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002770.SZ",
+      "code6": "002770",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-06-30",
+      "delist_date": "2022-06-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002776.SZ",
+      "code6": "002776",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-06-26",
+      "delist_date": "2024-01-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002781.SZ",
+      "code6": "002781",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2015-12-22",
+      "delist_date": "2023-07-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002808.SZ",
+      "code6": "002808",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2016-08-12",
+      "delist_date": "2026-07-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "002898.SZ",
+      "code6": "002898",
+      "name": null,
+      "board": "深主板",
+      "list_date": "2017-09-12",
+      "delist_date": "2026-07-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300023.SZ",
+      "code6": "300023",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2009-10-30",
+      "delist_date": "2022-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300029.SZ",
+      "code6": "300029",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2009-12-25",
+      "delist_date": "2026-07-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300038.SZ",
+      "code6": "300038",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-01-08",
+      "delist_date": "2022-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300064.SZ",
+      "code6": "300064",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-03-26",
+      "delist_date": "2022-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300089.SZ",
+      "code6": "300089",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-06-25",
+      "delist_date": "2023-07-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300108.SZ",
+      "code6": "300108",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-08-25",
+      "delist_date": "2025-05-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300116.SZ",
+      "code6": "300116",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-09-02",
+      "delist_date": "2024-07-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300117.SZ",
+      "code6": "300117",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2010-09-02",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300178.SZ",
+      "code6": "300178",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-02-15",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300202.SZ",
+      "code6": "300202",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-04-15",
+      "delist_date": "2022-07-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300208.SZ",
+      "code6": "300208",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-04-26",
+      "delist_date": "2025-07-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300262.SZ",
+      "code6": "300262",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-09-16",
+      "delist_date": "2024-08-19",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300273.SZ",
+      "code6": "300273",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-10-26",
+      "delist_date": "2023-07-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300280.SZ",
+      "code6": "300280",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-12-29",
+      "delist_date": "2025-10-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300282.SZ",
+      "code6": "300282",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2011-12-29",
+      "delist_date": "2024-07-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300297.SZ",
+      "code6": "300297",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-03-15",
+      "delist_date": "2023-07-31",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300309.SZ",
+      "code6": "300309",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-04-10",
+      "delist_date": "2023-05-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300312.SZ",
+      "code6": "300312",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-05-08",
+      "delist_date": "2022-07-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300325.SZ",
+      "code6": "300325",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-06-01",
+      "delist_date": "2022-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300330.SZ",
+      "code6": "300330",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-06-19",
+      "delist_date": "2023-05-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300336.SZ",
+      "code6": "300336",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-07-10",
+      "delist_date": "2023-07-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300344.SZ",
+      "code6": "300344",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-08-01",
+      "delist_date": "2026-04-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300356.SZ",
+      "code6": "300356",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2012-10-09",
+      "delist_date": "2023-07-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300362.SZ",
+      "code6": "300362",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-01-21",
+      "delist_date": "2021-08-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300367.SZ",
+      "code6": "300367",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-01-29",
+      "delist_date": "2022-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300379.SZ",
+      "code6": "300379",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-01-28",
+      "delist_date": "2026-01-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300391.SZ",
+      "code6": "300391",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-08-01",
+      "delist_date": "2026-04-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300392.SZ",
+      "code6": "300392",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2014-09-10",
+      "delist_date": "2023-07-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300495.SZ",
+      "code6": "300495",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2015-12-22",
+      "delist_date": "2024-09-20",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300526.SZ",
+      "code6": "300526",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2016-08-02",
+      "delist_date": "2023-07-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300630.SZ",
+      "code6": "300630",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2017-03-28",
+      "delist_date": "2025-05-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300742.SZ",
+      "code6": "300742",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2018-05-08",
+      "delist_date": "2024-07-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "300799.SZ",
+      "code6": "300799",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2019-10-29",
+      "delist_date": "2024-07-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "301139.SZ",
+      "code6": "301139",
+      "name": null,
+      "board": "创业板",
+      "list_date": "2022-07-08",
+      "delist_date": "2026-10-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600068.SH",
+      "code6": "600068",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-05-26",
+      "delist_date": "2021-09-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600070.SH",
+      "code6": "600070",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-04",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600077.SH",
+      "code6": "600077",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-05-20",
+      "delist_date": "2023-07-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600083.SH",
+      "code6": "600083",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-06",
+      "delist_date": "2025-03-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600086.SH",
+      "code6": "600086",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-06",
+      "delist_date": "2021-03-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600090.SH",
+      "code6": "600090",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-16",
+      "delist_date": "2022-07-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600091.SH",
+      "code6": "600091",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-07-04",
+      "delist_date": "2022-06-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600093.SH",
+      "code6": "600093",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-06-26",
+      "delist_date": "2022-06-23",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600112.SH",
+      "code6": "600112",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1997-11-27",
+      "delist_date": "2024-08-15",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600122.SH",
+      "code6": "600122",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1998-04-20",
+      "delist_date": "2023-06-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600139.SH",
+      "code6": "600139",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1998-02-25",
+      "delist_date": "2023-03-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600145.SH",
+      "code6": "600145",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-09-23",
+      "delist_date": "2022-04-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600146.SH",
+      "code6": "600146",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-07-07",
+      "delist_date": "2022-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600190.SH",
+      "code6": "600190",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-06-09",
+      "delist_date": "2025-07-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600193.SH",
+      "code6": "600193",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-05-27",
+      "delist_date": "2026-07-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600200.SH",
+      "code6": "600200",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-04-01",
+      "delist_date": "2025-12-31",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600209.SH",
+      "code6": "600209",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-03-25",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600213.SH",
+      "code6": "600213",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-08-31",
+      "delist_date": "2024-10-17",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600220.SH",
+      "code6": "600220",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1999-09-27",
+      "delist_date": "2024-07-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600225.SH",
+      "code6": "600225",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-01-27",
+      "delist_date": "2025-03-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600242.SH",
+      "code6": "600242",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-12-07",
+      "delist_date": "2023-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600247.SH",
+      "code6": "600247",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-11-23",
+      "delist_date": "2021-03-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600260.SH",
+      "code6": "600260",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-07-06",
+      "delist_date": "2023-02-15",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600275.SH",
+      "code6": "600275",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-08-10",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600277.SH",
+      "code6": "600277",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-07-25",
+      "delist_date": "2024-07-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600290.SH",
+      "code6": "600290",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-11-06",
+      "delist_date": "2024-01-16",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600291.SH",
+      "code6": "600291",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-07-31",
+      "delist_date": "2022-06-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600297.SH",
+      "code6": "600297",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-11-16",
+      "delist_date": "2024-08-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600306.SH",
+      "code6": "600306",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2000-12-26",
+      "delist_date": "2024-06-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600311.SH",
+      "code6": "600311",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-06-26",
+      "delist_date": "2023-03-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600317.SH",
+      "code6": "600317",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2002-01-31",
+      "delist_date": "2021-01-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600321.SH",
+      "code6": "600321",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-05-24",
+      "delist_date": "2024-06-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600355.SH",
+      "code6": "600355",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2002-06-13",
+      "delist_date": "2026-04-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600385.SH",
+      "code6": "600385",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-07-23",
+      "delist_date": "2022-07-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600387.SH",
+      "code6": "600387",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2004-02-18",
+      "delist_date": "2025-07-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600393.SH",
+      "code6": "600393",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-03-19",
+      "delist_date": "2023-07-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600421.SH",
+      "code6": "600421",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2004-06-07",
+      "delist_date": "2026-06-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600462.SH",
+      "code6": "600462",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2003-09-03",
+      "delist_date": "2025-07-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600466.SH",
+      "code6": "600466",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-02-12",
+      "delist_date": "2023-06-06",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600485.SH",
+      "code6": "600485",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2003-08-07",
+      "delist_date": "2021-06-01",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600532.SH",
+      "code6": "600532",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2002-10-31",
+      "delist_date": "2023-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600555.SH",
+      "code6": "600555",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-03-28",
+      "delist_date": "2022-07-13",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600565.SH",
+      "code6": "600565",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2002-07-23",
+      "delist_date": "2024-08-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600599.SH",
+      "code6": "600599",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2001-08-28",
+      "delist_date": "2026-06-26",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600608.SH",
+      "code6": "600608",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1992-03-27",
+      "delist_date": "2026-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600614.SH",
+      "code6": "600614",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1992-08-28",
+      "delist_date": "2021-07-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600634.SH",
+      "code6": "600634",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-03-04",
+      "delist_date": "2021-07-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600636.SH",
+      "code6": "600636",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-03-16",
+      "delist_date": "2026-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600647.SH",
+      "code6": "600647",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-05-04",
+      "delist_date": "2024-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600652.SH",
+      "code6": "600652",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1990-12-19",
+      "delist_date": "2022-06-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600677.SH",
+      "code6": "600677",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-09-28",
+      "delist_date": "2021-03-18",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600687.SH",
+      "code6": "600687",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-11-08",
+      "delist_date": "2021-03-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600695.SH",
+      "code6": "600695",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-11-22",
+      "delist_date": "2022-06-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600696.SH",
+      "code6": "600696",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1993-12-06",
+      "delist_date": "2026-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600701.SH",
+      "code6": "600701",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-05-28",
+      "delist_date": "2021-04-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600705.SH",
+      "code6": "600705",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-05-16",
+      "delist_date": "2025-05-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600723.SH",
+      "code6": "600723",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-07-16",
+      "delist_date": "2021-10-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600766.SH",
+      "code6": "600766",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-10-28",
+      "delist_date": "2024-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600767.SH",
+      "code6": "600767",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-11-15",
+      "delist_date": "2023-06-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600781.SH",
+      "code6": "600781",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-12-18",
+      "delist_date": "2023-06-28",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600804.SH",
+      "code6": "600804",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-01-03",
+      "delist_date": "2025-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600811.SH",
+      "code6": "600811",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-01-06",
+      "delist_date": "2025-04-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600823.SH",
+      "code6": "600823",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-02-04",
+      "delist_date": "2024-06-14",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600836.SH",
+      "code6": "600836",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-02-24",
+      "delist_date": "2024-07-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600837.SH",
+      "code6": "600837",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-02-24",
+      "delist_date": "2025-03-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600856.SH",
+      "code6": "600856",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1994-04-25",
+      "delist_date": "2022-06-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600870.SH",
+      "code6": "600870",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1995-02-28",
+      "delist_date": "2022-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600890.SH",
+      "code6": "600890",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-03-18",
+      "delist_date": "2022-06-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600891.SH",
+      "code6": "600891",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-03-25",
+      "delist_date": "2021-05-12",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600896.SH",
+      "code6": "600896",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-05-03",
+      "delist_date": "2022-07-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600898.SH",
+      "code6": "600898",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "1996-04-18",
+      "delist_date": "2025-02-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "600978.SH",
+      "code6": "600978",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2004-08-24",
+      "delist_date": "2021-03-22",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "601028.SH",
+      "code6": "601028",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2011-11-07",
+      "delist_date": "2025-05-27",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "601059.SH",
+      "code6": "601059",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2023-02-01",
+      "delist_date": "2026-10-19",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "601198.SH",
+      "code6": "601198",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2015-02-26",
+      "delist_date": "2026-10-19",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "601258.SH",
+      "code6": "601258",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2011-04-28",
+      "delist_date": "2023-06-30",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "601989.SH",
+      "code6": "601989",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2009-12-16",
+      "delist_date": "2025-09-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603003.SH",
+      "code6": "603003",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2012-08-17",
+      "delist_date": "2025-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603056.SH",
+      "code6": "603056",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2018-01-16",
+      "delist_date": "2026-03-31",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603133.SH",
+      "code6": "603133",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2017-03-20",
+      "delist_date": "2024-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603157.SH",
+      "code6": "603157",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2017-09-25",
+      "delist_date": "2022-05-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603388.SH",
+      "code6": "603388",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2017-03-24",
+      "delist_date": "2025-12-05",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603555.SH",
+      "code6": "603555",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2014-01-24",
+      "delist_date": "2024-03-29",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603603.SH",
+      "code6": "603603",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2017-02-17",
+      "delist_date": "2024-04-25",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603963.SH",
+      "code6": "603963",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2017-09-22",
+      "delist_date": "2025-03-21",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "603996.SH",
+      "code6": "603996",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2015-12-22",
+      "delist_date": "2022-05-24",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "605081.SH",
+      "code6": "605081",
+      "name": null,
+      "board": "沪主板",
+      "list_date": "2021-02-09",
+      "delist_date": "2026-07-03",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "688086.SH",
+      "code6": "688086",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2020-02-26",
+      "delist_date": "2023-07-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "688121.SH",
+      "code6": "688121",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2021-09-06",
+      "delist_date": "2026-12-04",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "688287.SH",
+      "code6": "688287",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2022-05-25",
+      "delist_date": "2026-06-10",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "688496.SH",
+      "code6": "688496",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2022-12-28",
+      "delist_date": "2026-12-11",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    },
+    {
+      "code": "688555.SH",
+      "code6": "688555",
+      "name": null,
+      "board": "科创板",
+      "list_date": "2020-06-23",
+      "delist_date": "2023-07-07",
+      "status": "delisted",
+      "strata": [
+        "退市"
+      ],
+      "notes": []
+    }
+  ]
+}
