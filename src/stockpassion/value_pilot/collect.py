@@ -22,6 +22,9 @@ from typing import Any, Iterable, Mapping
 from stockpassion import http as http_client
 from stockpassion.actions_parse import (
     ActionParseError,
+    compact_announcement_text,
+    extract_ex_date,
+    extract_record_date,
     parse_announcement_text,
     parse_rights_announcement_text,
 )
@@ -50,6 +53,7 @@ CNINFO_TITLE_EXCLUDE = (
     "变更", "更正", "摘要", "提示", "进展", "终止", "取消", "延期", "暂缓",
     "股东大会", "董事会", "监事会", "独立董事", "问询", "回复", "业绩",
     "增持", "减持", "激励", "上市公告书", "发行股份", "优先股",
+    "英文", "English",
 )
 RIGHTS_HINTS = (
     "配股发行公告", "配股提示性公告", "配股股份变动", "配股上市", "配股缴款",
@@ -384,6 +388,156 @@ def is_rights_title(title: str) -> bool:
     return any(word in title for word in RIGHTS_HINTS)
 
 
+def is_correction_title(title: str) -> bool:
+    """权益分派/分红类实施公告的更正公告（排除回购、减持等无关更正）。"""
+    if "更正" not in title:
+        return False
+    if not any(w in title for w in (
+            "权益分派", "分红", "派息", "利润分配", "利润分派", "转增", "送股", "现金红利")):
+        return False
+    if any(w in title for w in (
+            "回购", "注销", "减持", "增持", "激励", "债券", "重组", "业绩",
+            "上市公告书", "配股", "优先股", "股东大会")):
+        return False
+    return True
+
+
+def is_adjustment_title(title: str) -> bool:
+    """权益分派实施日期/比例调整、延期、取消类公告（不是新的实施方案）。"""
+    if not any(w in title for w in ("调整", "延期", "推迟", "取消", "暂缓")):
+        return False
+    if not any(w in title for w in (
+            "权益分派", "分红", "派息", "利润分配", "利润分派", "转增", "送股", "现金红利")):
+        return False
+    if any(w in title for w in (
+            "激励", "减持", "增持", "债券", "转债", "重组", "业绩", "股东大会",
+            "法律意见", "英文", "English", "配股", "优先股", "注销",
+            "发行价格", "发行数量", "发行股份", "购买资产", "非公开发行",
+            "回购价格", "回购股份价格", "价格上限", "转股价格", "开盘参考价",
+            "参考价", "换股", "吸收合并", "限价", "股份价格",
+            "不实施除权", "已取消")):
+        return False
+    if "回购" in title and "权益分派实施公告" not in title:
+        return False
+    return True
+
+
+_ADJUST_LABELS = (
+    "股权登记日", "权益登记日", "除权除息日", "除权（息）日", "除权(息)日",
+    "除权日", "除息日", "红利发放日", "现金红利发放日", "派息日", "到账日",
+)
+
+
+def _adjustment_window(compact: str, end: int) -> str:
+    window = compact[end:end + 140]
+    for sep in ("。", "；", ";"):
+        idx = window.find(sep)
+        if idx >= 0:
+            window = window[:idx]
+    for label in _ADJUST_LABELS:
+        idx = window.find(label)
+        if idx > 0:
+            window = window[:idx]
+    return window
+
+
+def _adjustment_date_pairs(text: str) -> dict[str, tuple[str, str]]:
+    """从调整公告表格/正文中取（调整前日期, 调整后日期）。"""
+    compact = compact_announcement_text(text)
+    out: dict[str, tuple[str, str]] = {}
+    for key, labels in (
+        ("record_date", ("股权登记日", "权益登记日")),
+        ("ex_date", ("除权除息日", "除权（息）日", "除权(息)日", "除权日", "除息日")),
+    ):
+        for label in labels:
+            hit = None
+            for m in re.finditer(re.escape(label), compact):
+                window = _adjustment_window(compact, m.end())
+                dates = re.findall(r"(\d{4})年(\d{1,2})月(\d{1,2})日", window)
+                uniq: list[str] = []
+                for y, mo, d in dates:
+                    value = f"{int(y):04d}-{int(mo):02d}-{int(d):02d}"
+                    if value not in uniq:
+                        uniq.append(value)
+                if len(uniq) >= 2:
+                    hit = (uniq[0], uniq[-1])
+                    break
+            if hit:
+                out[key] = hit
+                break
+    return out
+
+
+def _adjustment_old_ex_dates(text: str) -> set[str]:
+    compact = compact_announcement_text(text)
+    dates: set[str] = set()
+    for label in ("除权除息日", "除权（息）日", "除权(息)日", "除权日", "除息日"):
+        for m in re.finditer(re.escape(label), compact):
+            window = _adjustment_window(compact, m.end())
+            mm = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", window)
+            if mm:
+                y, mo, d = mm.groups()
+                dates.add(f"{int(y):04d}-{int(mo):02d}-{int(d):02d}")
+    return dates
+
+
+def _correction_segment(text: str) -> str:
+    markers = (
+        "补充更正后公告全文如下", "更正后公告全文如下", "更正后的公告全文如下",
+        "更正后", "现更正为", "更正为",
+    )
+    best = -1
+    for marker in markers:
+        idx = text.rfind(marker)
+        if idx >= 0:
+            best = max(best, idx + len(marker))
+    return text[best:] if best >= 0 else text
+
+
+def _fallback_dates(text: str) -> tuple[str | None, str | None]:
+    compact = compact_announcement_text(text)
+    spaced = re.sub(r"\s+", " ", "\n".join(
+        line for line in text.splitlines()
+        if not re.fullmatch(r"\s*\d{1,3}\s*", line)
+    ))
+    try:
+        ex = extract_ex_date(compact, spaced)
+        rec = extract_record_date(compact, spaced)
+        if ex:
+            return ex, rec
+    except Exception:
+        pass
+    compact_ns = re.sub(r"\s+", "", text)
+    rec_m = re.search(
+        r"(?:股权|权益)登记日[为：:]*((?:19|20)\d{2})[年/\-](\d{1,2})[月/\-](\d{1,2})", compact_ns)
+    ex_m = re.search(
+        r"除权(?:除息)?(?:日)?[为：:]*((?:19|20)\d{2})[年/\-](\d{1,2})[月/\-](\d{1,2})", compact_ns)
+    rec = f"{rec_m.group(1)}-{int(rec_m.group(2)):02d}-{int(rec_m.group(3)):02d}" if rec_m else None
+    ex = f"{ex_m.group(1)}-{int(ex_m.group(2)):02d}-{int(ex_m.group(3)):02d}" if ex_m else None
+    return ex, rec
+
+
+def _match_original_item(correction: Mapping[str, Any], impl_items: list[dict[str, Any]]) -> dict[str, Any] | None:
+    title = str(correction.get("title") or "")
+    year_m = re.search(r"(20\d{2})\s*年", title)
+    year = year_m.group(1) if year_m else None
+    is_semi = "半年度" in title
+    cands = []
+    for item in impl_items:
+        it_title = str(item.get("title") or "")
+        if year and year not in it_title:
+            continue
+        if is_semi and "半年度" not in it_title:
+            continue
+        cands.append(item)
+    if not cands:
+        return None
+    corr_date = str(correction.get("date") or "")
+    before = [it for it in cands if str(it.get("date") or "") <= corr_date]
+    pool = before or cands
+    return sorted(pool, key=lambda x: (str(x.get("date") or ""), x.get("announcement_id", "")))[-1]
+
+
 def _cninfo_json(url: str, data: bytes | None = None, *, timeout: int = 30) -> dict:
     last: Exception | None = None
     for attempt in range(6):
@@ -583,6 +737,12 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
     rights_items = sorted(
         [item for item in items if is_rights_title(item["title"])],
         key=lambda x: (x["date"] or "", x["announcement_id"]))
+    correction_items = sorted(
+        [item for item in items if is_correction_title(item["title"])],
+        key=lambda x: (x["date"] or "", x["announcement_id"]))
+    adjustment_items = sorted(
+        [item for item in items if is_adjustment_title(item["title"])],
+        key=lambda x: (x["date"] or "", x["announcement_id"]))
     search_log["implementation_hits"] = len(impl_items)
     search_log["rights_hits"] = len(rights_items)
     if truncated:
@@ -612,13 +772,160 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
             is_restructure_no_exrights = (
                 "重整" in title and ("转增" in title or "转增" in text)
                 and any(w in text for w in (
-                    "不向原股东分配", "不实施除权", "不进行除权", "不除权", "不调整除权"))
+                    "不向原股东分配", "不向原股东进行分配", "不向原股东进行分配",
+                    "不实施除权", "不进行除权", "不除权", "不调整除权",
+                    "不享有本次转增", "不享有转增", "原股东不参与"))
             )
             if is_restructure_no_exrights:
                 # 重整转增不向原股东分配且公告明示不除权：不调股数，记入非适用清单而非解析失败
                 non_applicable.append(f"{item['announcement_id']} {title}")
             else:
                 errors.append(f"{item['announcement_id']} {title}: {type(exc).__name__}: {exc}")
+
+    # 更正公告：解析更正后内容并覆盖同一除权日的原事件（如取消转增、改比例、改除权口径）
+    correction_notes: list[str] = []
+    if correction_items:
+        for citem in correction_items:
+            if not citem.get("url"):
+                continue
+            try:
+                ctext = fetch_announcement_text(citem["announcement_id"], citem["url"], cache_dir)
+            except Exception:
+                continue
+            original = _match_original_item(citem, impl_items)
+            corr_events: list[dict[str, Any]] = []
+            try:
+                parsed_c = parse_announcement_text(
+                    ctext, prefer_a_share=True, announcement_date=citem["date"])
+                for ev in _events_from_parsed(code, parsed_c, citem):
+                    exd = date.fromisoformat(ev["ex_date"])
+                    if date.fromisoformat(ACTIONS_START) <= exd <= date.fromisoformat(ACTIONS_END):
+                        corr_events.append(ev)
+            except Exception:
+                # 更正公告只有“更正后”段落、没有日期：拼回原公告的股权登记日/除权日再解析
+                segment = _correction_segment(ctext)
+                orig_ex = orig_rec = None
+                if original and original.get("url"):
+                    try:
+                        otext = fetch_announcement_text(
+                            original["announcement_id"], original["url"], cache_dir)
+                        try:
+                            oparsed = parse_announcement_text(
+                                otext, prefer_a_share=True, announcement_date=original["date"])
+                            orig_ex = oparsed.get("ex_date")
+                            orig_rec = oparsed.get("record_date")
+                        except Exception:
+                            orig_ex, orig_rec = _fallback_dates(otext)
+                    except Exception:
+                        pass
+                if orig_ex:
+                    combined = (
+                        segment
+                        + f"\n本次权益分派股权登记日为：{orig_rec or orig_ex}，除权除息日为：{orig_ex}。\n"
+                    )
+                    try:
+                        parsed_s = parse_announcement_text(
+                            combined, prefer_a_share=True, announcement_date=citem["date"])
+                        for ev in _events_from_parsed(code, parsed_s, citem):
+                            exd = date.fromisoformat(ev["ex_date"])
+                            if date.fromisoformat(ACTIONS_START) <= exd <= date.fromisoformat(ACTIONS_END):
+                                corr_events.append(ev)
+                    except Exception:
+                        corr_events = []
+            if not corr_events:
+                continue
+            # 用更正事件覆盖同一除权日的原事件
+            by_ex: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for ev in corr_events:
+                by_ex[ev["ex_date"]].append(ev)
+            for exd, cevs in by_ex.items():
+                events = [ev for ev in events if ev["ex_date"] != exd]
+                events.extend(cevs)
+                if original:
+                    oid = str(original["announcement_id"])
+                    errors = [e for e in errors if not e.startswith(oid)]
+                correction_notes.append(
+                    f"{citem['announcement_id']} 更正覆盖 {exd}（{len(cevs)} 条）")
+
+    # 调整/延期/取消公告：调整除权日与比例，或撤销被延期/取消的原实施公告事件
+    adjustment_notes: list[str] = []
+    for aitem in adjustment_items:
+        if not aitem.get("url"):
+            continue
+        try:
+            atext = fetch_announcement_text(aitem["announcement_id"], aitem["url"], cache_dir)
+        except Exception:
+            continue
+        pairs = _adjustment_date_pairs(atext)
+        ex_pair = pairs.get("ex_date")
+        rec_pair = pairs.get("record_date")
+        adate = str(aitem.get("date") or "")
+        if ex_pair:
+            old_ex, new_ex = ex_pair
+            new_rec = rec_pair[1] if rec_pair else None
+            old_events = [
+                ev for ev in events
+                if ev["ex_date"] in (old_ex, new_ex)
+                and str(ev.get("announcement_date") or "") <= adate
+            ]
+            events = [ev for ev in events if ev not in old_events]
+            new_events: list[dict[str, Any]] = []
+            try:
+                parsed_a = parse_announcement_text(
+                    atext, prefer_a_share=True, announcement_date=aitem.get("date"))
+                parsed_a["ex_date"] = new_ex
+                if new_rec:
+                    parsed_a["record_date"] = new_rec
+                new_events = _events_from_parsed(code, parsed_a, aitem)
+            except Exception:
+                new_events = []
+            if new_events:
+                events.extend(new_events)
+                adjustment_notes.append(
+                    f"{aitem['announcement_id']} 调整覆盖 {old_ex}->{new_ex}（{len(new_events)} 条）")
+            else:
+                shifted = [
+                    {
+                        **ev, "ex_date": new_ex,
+                        "record_date": new_rec or ev.get("record_date"),
+                        "announcement_id": aitem["announcement_id"],
+                        "announcement_date": aitem.get("date"),
+                        "announcement_url": aitem.get("url"),
+                        "description": aitem.get("title"),
+                    }
+                    for ev in old_events if ev["ex_date"] == old_ex
+                ]
+                if shifted:
+                    events.extend(shifted)
+                    adjustment_notes.append(
+                        f"{aitem['announcement_id']} 调整除权日 {old_ex}->{new_ex}（{len(shifted)} 条）")
+        else:
+            old_dates = _adjustment_old_ex_dates(atext)
+            removed_events = [
+                ev for ev in events
+                if ev["ex_date"] in old_dates and str(ev.get("announcement_date") or "") <= adate
+            ]
+            if removed_events and (
+                    any(w in atext for w in ("另行确定", "延期", "推迟", "取消", "暂缓"))
+                    or "日期" in str(aitem.get("title") or "")):
+                events = [ev for ev in events if ev not in removed_events]
+                adjustment_notes.append(
+                    f"{aitem['announcement_id']} 调整/延期撤销原事件 {sorted(old_dates)}"
+                    f"（{len(removed_events)} 条）")
+            elif removed_events:
+                # 仅调整比例/金额、除权日不变：用调整公告的解析结果替换同日原事件
+                try:
+                    parsed_a = parse_announcement_text(
+                        atext, prefer_a_share=True, announcement_date=aitem.get("date"))
+                    new_events = _events_from_parsed(code, parsed_a, aitem)
+                except Exception:
+                    new_events = []
+                if new_events:
+                    events = [ev for ev in events if ev not in removed_events]
+                    events.extend(new_events)
+                    adjustment_notes.append(
+                        f"{aitem['announcement_id']} 调整比例覆盖 {sorted(old_dates)}"
+                        f"（{len(new_events)} 条）")
 
     actual_rights = [
         item for item in rights_items
@@ -681,6 +988,10 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
         detail = f"实施公告 {len(impl_items)} 份，事件 {len(ordered)} 条"
         if non_applicable:
             detail += f"；重整转增不向原股东分配（不调股数）{len(non_applicable)} 份"
+        if correction_notes:
+            detail += "；更正公告：" + "；".join(correction_notes[:3])
+        if adjustment_notes:
+            detail += "；调整公告：" + "；".join(adjustment_notes[:3])
         if skipped_out:
             detail += f"；区间外事件跳过 {len(skipped_out)} 条"
     elif non_applicable:
