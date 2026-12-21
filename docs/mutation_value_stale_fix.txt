@@ -1,0 +1,12 @@
+2018-2020 raw 补抓、真实停牌清洗与合并变异验证日志（2026-12-21）
+方法：每次只改坏一处生产逻辑 -> 清 __pycache__ 后跑定向测试（必须变红）-> 立即还原。
+
+N1 同花顺 0.js 不加 2018-2020 区间过滤: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_process_code_ths_and_fallback_paths - assert 6451 == 730
+N2 关闭同花顺失败后的腾讯/新浪兜底: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_process_code_ths_and_fallback_paths - status ok_fallback 变 unavailable
+N3 关闭未上市 not_listed 判定: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_process_code_ths_and_fallback_paths - status not_listed 变 unavailable
+N4 关闭停牌日估值行剔除: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_clean_valuation_by_real_raw_dates_and_idempotent - assert 0 == 1
+N5 关闭 raw 查不到股票不清洗分支: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_clean_valuation_by_real_raw_dates_and_idempotent - assert 2 == 1
+N6 校验忽略 2018-2020 raw 库: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_validate_valuation_vs_raw_uses_pre2021_raw - assert 0 == 1
+N7 合并库不并入 2018-2020 raw 新表: RED(通过变异验证) rc=1 | FAILED tests/test_raw_2018_2020.py::test_merge_copies_raw_2018_2020_as_new_tables_without_touching_raw_bars - KeyError: 'raw_bars_2018_2020'
+
+还原后全量测试（2026-12-21）：418 项，413 passed / 5 skipped / 0 failed / 0 error，退出码 0。
