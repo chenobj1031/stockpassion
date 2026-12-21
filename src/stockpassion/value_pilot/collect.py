@@ -547,13 +547,34 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
         "raw_hits": 0, "implementation_hits": 0, "rights_hits": 0,
         "keyword_hits": {}, "checked_on": "2026-12-20", "note": None,
     }
-    try:
-        items, keyword_hits, truncated = search_stock_announcements(code[:6], org_id)
-    except Exception as exc:
-        return {
-            "status": "unavailable", "detail": f"查不到：CNINFO 检索失败 {exc}",
-            "events": [], "search_log": search_log,
-        }
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    search_cache = cache_dir / f"search_{code[:6]}.json"
+    items = keyword_hits = None
+    truncated = False
+    if search_cache.exists():
+        try:
+            payload = json.loads(search_cache.read_text(encoding="utf-8"))
+            if payload.get("org_id") == org_id and isinstance(payload.get("items"), list):
+                items = payload["items"]
+                keyword_hits = payload.get("keyword_hits") or {}
+                truncated = bool(payload.get("truncated"))
+        except Exception:
+            items = None
+    if items is None:
+        try:
+            items, keyword_hits, truncated = search_stock_announcements(code[:6], org_id)
+        except Exception as exc:
+            return {
+                "status": "unavailable", "detail": f"查不到：CNINFO 检索失败 {exc}",
+                "events": [], "search_log": search_log,
+            }
+        try:
+            search_cache.write_text(json.dumps({
+                "org_id": org_id, "items": items, "keyword_hits": keyword_hits,
+                "truncated": truncated,
+            }, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
     search_log["keyword_hits"] = keyword_hits
     search_log["raw_hits"] = len(items)
     impl_items = sorted(
@@ -589,8 +610,9 @@ def fetch_actions_for_stock(code: str, org_id: str | None, cache_dir: Path) -> d
         except Exception as exc:
             title = str(item.get("title") or "")
             is_restructure_no_exrights = (
-                "重整" in title and "转增" in title and "未找到除权除息日" in str(exc)
-                and any(w in text for w in ("不向原股东分配", "不实施除权", "不进行除权", "不除权"))
+                "重整" in title and ("转增" in title or "转增" in text)
+                and any(w in text for w in (
+                    "不向原股东分配", "不实施除权", "不进行除权", "不除权", "不调整除权"))
             )
             if is_restructure_no_exrights:
                 # 重整转增不向原股东分配且公告明示不除权：不调股数，记入非适用清单而非解析失败
@@ -745,11 +767,15 @@ def validate_announcement_dates(
     }
 
 
-def validate_valuation_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
+def validate_valuation_vs_raw(
+    conn: sqlite3.Connection, raw_start: str | None = None
+) -> dict[str, Any]:
     pairs = match = mismatch = 0
     mismatch_examples: list[str] = []
     valuation_dates = 0
     missing_raw = 0
+    unchecked_pre_raw = 0
+    unchecked_pre_raw_stocks: set[str] = set()
     stocks_compared = 0
     raw_missing_stocks: list[str] = []
     codes = [r[0] for r in conn.execute("SELECT code FROM stocks ORDER BY code")]
@@ -768,6 +794,10 @@ def validate_valuation_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
         stocks_compared += 1
         for trade_date, close_price in val_rows:
             valuation_dates += 1
+            if raw_start and str(trade_date)[:10] < raw_start:
+                unchecked_pre_raw += 1
+                unchecked_pre_raw_stocks.add(code)
+                continue
             raw_value = raw_close.get(trade_date)
             if raw_value is None:
                 missing_raw += 1
@@ -781,15 +811,20 @@ def validate_valuation_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
                     mismatch_examples.append(f"{code} {trade_date} 估值={close_price} raw={raw_value}")
     removed = conn.execute("SELECT COUNT(*), COUNT(DISTINCT code) FROM valuation_suspension_removed").fetchone()
     return {
+        "raw_start": raw_start,
         "stocks_compared": stocks_compared, "valuation_dates": valuation_dates,
         "n": pairs, "match": match, "mismatch": mismatch, "missing_raw": missing_raw,
+        "unchecked_pre_raw": unchecked_pre_raw,
+        "unchecked_pre_raw_stocks": len(unchecked_pre_raw_stocks),
         "raw_unavailable_stocks": raw_missing_stocks,
         "suspension_removed": removed[0], "suspension_removed_stocks": removed[1],
         "examples": mismatch_examples,
     }
 
 
-def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
+def validate_dividend_vs_raw(
+    conn: sqlite3.Connection, raw_start: str | None = None
+) -> dict[str, Any]:
     rows = list(conn.execute(
         "SELECT code, ex_date, action_type, cash_per_share, share_ratio, rights_price, rights_ratio, "
         "verification_json FROM corporate_actions ORDER BY code, ex_date, action_type"))
@@ -801,9 +836,13 @@ def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
     ex_missing_raw = 0
     prev_missing_raw = 0
     reference_unavailable = 0
+    unchecked_pre_raw = 0
     gaps: list[float] = []
     examples: list[str] = []
     for (code, ex_date), actions in sorted(grouped.items()):
+        if raw_start and str(ex_date)[:10] < raw_start:
+            unchecked_pre_raw += len(actions)
+            continue
         raw_rows = list(conn.execute(
             "SELECT trade_date, open, close FROM raw_bars WHERE code=? AND trade_date<=? "
             "ORDER BY trade_date DESC LIMIT 2", (code, ex_date)))
@@ -864,9 +903,10 @@ def validate_dividend_vs_raw(conn: sqlite3.Connection) -> dict[str, Any]:
     median_abs_gap = abs_sorted[len(abs_sorted) // 2] if abs_sorted else None
     median_signed_gap = signed_sorted[len(signed_sorted) // 2] if signed_sorted else None
     return {
+        "raw_start": raw_start,
         "events": total_events, "ex_dates": len(grouped), "checked": checked,
         "ex_date_missing_raw": ex_missing_raw, "prev_close_missing_raw": prev_missing_raw,
-        "reference_unavailable": reference_unavailable,
+        "reference_unavailable": reference_unavailable, "unchecked_pre_raw": unchecked_pre_raw,
         "mean_abs_gap": mean_abs_gap,
         "median_abs_gap": median_abs_gap,
         "median_signed_gap": median_signed_gap,

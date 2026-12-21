@@ -1,0 +1,12 @@
+活跃股全量管线与解析变异验证日志（2026-12-21）
+方法：每次只改坏一处生产逻辑 -> 清 __pycache__ 后跑定向测试（必须变红）-> 立即还原。
+
+N1 去掉 2021 前估值保留分支: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_active.py::test_filter_active_valuation_removes_suspension_fill_after_raw_start - AssertionError: assert ['2021-01-04', '2021-01-06'] == ['2018-12-28'... '2021-01-06']
+N2 关闭 base 断点续跑跳过已完成: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_active.py::test_run_base_resume_skips_completed_stocks - AssertionError: assert ['000001.SZ', '000002.SZ'] == ['000002.SZ']
+N3 估值核对不跳过 2018-2020: RED(通过变异验证) rc=1 | tests/test_value_full_active.py:91: AssertionError
+N4 分红核对不跳过 2018-2020: RED(通过变异验证) rc=1 | tests/test_value_full_active.py:118: AssertionError
+N5 覆盖报告样本数写错: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_active.py::test_active_report_smoke - AssertionError: assert '样本 N=1' in '# 5,222 只活跃股全量数据覆盖报告（第二段）\n\n- 生成时间：2026-12-21\n- 数据库：`/tmp/pytest-of-trae/pytest-49/test_active_report_smoke0/a.db`（... N=0，区间外/未核对 1，除权日缺 raw 0，平均绝对偏离 查不到，绝对中位 查不到，最大 查不到。\n\n### 3.5 公告日 vs 巨潮（抽样）\n\n- 抽样股票 N=0，可比对 N=0，一致 0，不一致 0，缺 0。\n'
+N6 A股字段三组数取错位: RED(通过变异验证) rc=1 | tests/test_value_full_parse_fixes.py:205: AssertionError
+N9 去掉只给基数时总股本=B+回购推导: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_share_count_derivation_and_adjusted_plan_anchors - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['0.3729940'] 与 总额/总股本 197899193.00/520787350 不一致
+
+还原后活跃/解析测试: rc=0；全量测试 409 项：404 passed / 5 skipped / 0 failed / 0 error，退出码 0

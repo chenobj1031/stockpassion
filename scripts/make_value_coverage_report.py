@@ -143,14 +143,310 @@ def per_stock_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return rows
 
 
+ACTIVE_DB = ROOT / "data" / "value_full.db"
+ACTIVE_MD = ROOT / "docs" / "value_active5222_coverage_v1.md"
+ACTIVE_CSV = ROOT / "docs" / "value_active5222_coverage_v1.csv"
+REPORT_PERIODS = tuple(f"{y}-12-31" for y in range(2018, 2026)) + tuple(
+    f"{y}-06-30" for y in range(2018, 2027))
+RAW_START = "2021-01-04"
+
+
+def active_per_stock_rows(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    stocks = list(conn.execute(
+        "SELECT code, board, list_date, delist_date, status FROM stock_life "
+        "WHERE status='listed' ORDER BY code"))
+    close_stats = {
+        r[0]: {"n": r[1], "matched": r[2], "mismatch": r[3], "missing": r[4]}
+        for r in conn.execute(
+            "SELECT v.code, COUNT(*), "
+            "SUM(CASE WHEN r.close IS NOT NULL THEN 1 ELSE 0 END), "
+            "SUM(CASE WHEN r.close IS NOT NULL AND ABS(v.close_price - r.close) > 1e-6 THEN 1 ELSE 0 END), "
+            "SUM(CASE WHEN r.close IS NULL THEN 1 ELSE 0 END) "
+            "FROM valuation_daily v LEFT JOIN raw_bars r "
+            "ON v.code=r.code AND v.trade_date=r.trade_date "
+            "WHERE v.trade_date >= ? GROUP BY v.code", (RAW_START,))
+    }
+    removed = {
+        r[0]: r[1] for r in conn.execute(
+            "SELECT code, COUNT(*) FROM valuation_suspension_removed GROUP BY code")
+    }
+    rows: list[dict[str, Any]] = []
+    for st in stocks:
+        code = st["code"]
+        raw = conn.execute(
+            "SELECT COUNT(*), MIN(trade_date), MAX(trade_date) FROM raw_bars WHERE code=?",
+            (code,)).fetchone()
+        val = conn.execute(
+            "SELECT COUNT(*), MIN(trade_date), MAX(trade_date), "
+            "SUM(pe_ttm IS NOT NULL), SUM(pb_mrq IS NOT NULL), "
+            "SUM(CASE WHEN trade_date < ? THEN 1 ELSE 0 END) "
+            "FROM valuation_daily WHERE code=?", (RAW_START, code)).fetchone()
+        fin = conn.execute(
+            "SELECT COUNT(*), MIN(report_date), MAX(report_date) FROM financial_reports WHERE code=?",
+            (code,)).fetchone()
+        act = conn.execute(
+            "SELECT status, events_n FROM corporate_action_status WHERE code=?", (code,)).fetchone()
+        risk_rows = list(conn.execute(
+            "SELECT type FROM risk_status WHERE code=? ORDER BY start_date", (code,)))
+        risk_types = sorted({r[0] for r in risk_rows})
+        cs = close_stats.get(code) or {"n": 0, "matched": 0, "mismatch": 0, "missing": 0}
+        flags: list[str] = []
+        if raw[0] == 0:
+            flags.append("raw查不到")
+        if val[0] == 0:
+            flags.append("估值查不到")
+        if fin[0] == 0:
+            flags.append("财务查不到")
+        if val[0] and val[0] - val[5] != raw[0]:
+            flags.append("估值与raw行数不等")
+        if cs["mismatch"] or cs["missing"]:
+            flags.append("估值与raw收盘不一致/缺")
+        if act is None:
+            flags.append("公司行为查不到")
+        elif act[0] in ("partial", "unverifiable", "unavailable"):
+            flags.append(f"公司行为{act[0]}")
+        if fin[0] < len(REPORT_PERIODS):
+            flags.append("财务期数不全")
+        rows.append({
+            "code": code, "board": st["board"], "list_date": st["list_date"],
+            "delist_date": st["delist_date"],
+            "raw_n": raw[0], "raw_start": raw[1], "raw_end": raw[2],
+            "val_n": val[0], "val_start": val[1], "val_end": val[2],
+            "val_pe_n": val[3] or 0, "val_pb_n": val[4] or 0,
+            "val_pre2021_n": val[5] or 0,
+            "val_2021_n": cs["n"], "val_close_matched": cs["matched"],
+            "val_close_mismatch": cs["mismatch"], "val_close_missing": cs["missing"],
+            "removed_n": removed.get(code, 0),
+            "fin_n": fin[0], "fin_start": fin[1], "fin_end": fin[2],
+            "action_status": act[0] if act else "查不到",
+            "action_events": act[1] if act else 0,
+            "risk_n": len(risk_rows), "risk_types": "/".join(risk_types),
+            "flags": "；".join(flags),
+        })
+    return rows
+
+
+def active_report(conn: sqlite3.Connection, args: argparse.Namespace) -> int:
+    validation = load_validation(conn)
+    rows = active_per_stock_rows(conn)
+    n = len(rows)
+    raw_total = conn.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT code), MIN(trade_date), MAX(trade_date) FROM raw_bars").fetchone()
+    val_total = conn.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT code), MIN(trade_date), MAX(trade_date), "
+        "SUM(pe_ttm IS NOT NULL), SUM(pb_mrq IS NOT NULL) FROM valuation_daily").fetchone()
+    fin_total = conn.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT code), MIN(report_date), MAX(report_date) FROM financial_reports").fetchone()
+    act_counts = dict(conn.execute(
+        "SELECT status, COUNT(*) FROM corporate_action_status GROUP BY status").fetchall())
+    act_events = conn.execute("SELECT COUNT(*) FROM corporate_actions").fetchone()[0]
+    source_counts: dict[str, dict[str, int]] = defaultdict(dict)
+    for src, st, cnt in conn.execute(
+            "SELECT source, status, COUNT(*) FROM source_status GROUP BY source, status"):
+        source_counts[src][st] = cnt
+    removed_total = conn.execute(
+        "SELECT COUNT(*), COUNT(DISTINCT code) FROM valuation_suspension_removed").fetchone()
+    val_sum = validation.get("valuation_vs_raw") or {}
+    div_sum = validation.get("dividend_vs_raw") or {}
+    ann = validation.get("announcement_vs_cninfo") or {}
+
+    # 缺失/异常清单
+    no_raw = [r["code"] for r in rows if r["raw_n"] == 0]
+    no_val = [r["code"] for r in rows if r["val_n"] == 0]
+    no_fin = [r["code"] for r in rows if r["fin_n"] == 0]
+    val_bad = [r for r in rows if "估值与raw" in r["flags"]]
+    act_bad = [r for r in rows if r["action_status"] in ("partial", "unverifiable", "unavailable", "查不到")]
+    fin_incomplete = [r for r in rows if r["fin_n"] < len(REPORT_PERIODS)]
+    pre2021_total = sum(r["val_pre2021_n"] for r in rows)
+    pre2021_stocks = sum(1 for r in rows if r["val_pre2021_n"] > 0)
+    top_removed = sorted(rows, key=lambda r: r["removed_n"], reverse=True)[:15]
+
+    # 每期财务缺失（区分晚上市自然缺与已上市但查不到）
+    period_stats: list[dict[str, Any]] = []
+    for period in REPORT_PERIODS:
+        present = conn.execute(
+            "SELECT COUNT(*) FROM financial_reports WHERE report_date=?", (period,)).fetchone()[0]
+        expected = conn.execute(
+            "SELECT COUNT(*) FROM stock_life WHERE status='listed' AND list_date <= ?",
+            (period,)).fetchone()[0]
+        missing_expected = conn.execute(
+            "SELECT COUNT(*) FROM stock_life s WHERE s.status='listed' AND s.list_date <= ? "
+            "AND NOT EXISTS (SELECT 1 FROM financial_reports f "
+            "WHERE f.code=s.code AND f.report_date=?)", (period, period)).fetchone()[0]
+        period_stats.append({
+            "period": period, "present": present, "expected": expected,
+            "missing_expected": missing_expected, "late_listed": n - expected,
+        })
+    # 2021+ 估值收盘与 raw 核对汇总
+    close_join = conn.execute(
+        "SELECT COUNT(*), SUM(CASE WHEN r.close IS NOT NULL THEN 1 ELSE 0 END), "
+        "SUM(CASE WHEN r.close IS NOT NULL AND ABS(v.close_price - r.close) <= 1e-6 THEN 1 ELSE 0 END), "
+        "SUM(CASE WHEN r.close IS NOT NULL AND ABS(v.close_price - r.close) > 1e-6 THEN 1 ELSE 0 END), "
+        "SUM(CASE WHEN r.close IS NULL THEN 1 ELSE 0 END) "
+        "FROM valuation_daily v LEFT JOIN raw_bars r "
+        "ON v.code=r.code AND v.trade_date=r.trade_date WHERE v.trade_date >= ?", (RAW_START,)).fetchone()
+    # 公司行为缺失原因（前 40 只）
+    act_bad_detail = list(conn.execute(
+        "SELECT code, status, events_n, detail FROM corporate_action_status "
+        "WHERE status IN ('partial','unverifiable','unavailable') ORDER BY code"))
+    risk_codes = conn.execute("SELECT COUNT(DISTINCT code) FROM risk_status").fetchone()[0]
+    risk_types = dict(conn.execute(
+        "SELECT type, COUNT(*) FROM risk_status GROUP BY type ORDER BY COUNT(*) DESC").fetchall())
+    list_missing = conn.execute(
+        "SELECT COUNT(*) FROM stock_life WHERE status='listed' AND (list_date IS NULL OR list_date='')"
+    ).fetchone()[0]
+    no_risk = [r["code"] for r in rows if r["risk_n"] == 0]
+
+    # CSV
+    csv_fields = [
+        "code", "board", "list_date", "delist_date",
+        "raw_n", "raw_start", "raw_end", "val_n", "val_start", "val_end",
+        "val_pe_n", "val_pb_n", "val_pre2021_n", "val_2021_n",
+        "val_close_matched", "val_close_mismatch", "val_close_missing",
+        "removed_n", "fin_n", "fin_start", "fin_end",
+        "action_status", "action_events", "risk_n", "risk_types", "flags",
+    ]
+    args.out_csv.parent.mkdir(parents=True, exist_ok=True)
+    with args.out_csv.open("w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=csv_fields)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: row.get(k) for k in csv_fields})
+
+    lines: list[str] = []
+    lines.append("# 5,222 只活跃股全量数据覆盖报告（第二段）\n")
+    lines.append("- 生成时间：2026-12-21")
+    lines.append(f"- 数据库：`{args.db.relative_to(ROOT) if args.db.is_relative_to(ROOT) else args.db}`（只读）")
+    lines.append(f"- 逐只明细：[{args.out_csv.name}]({args.out_csv.name})\n")
+    lines.append("## 一、结论（白话）\n")
+    lines.append(
+        f"1. **样本 N={n}**（pit.db `stock_life` 中 status=listed 的沪深全 A 活跃股）。"
+        f"行情 raw 有 {n - len(no_raw)}/{n} 只，估值有 {n - len(no_val)}/{n} 只，"
+        f"财务有 {n - len(no_fin)}/{n} 只。")
+    lines.append(
+        f"2. **财务 2018-2026（年报+中报）**：{fin_total[0]:,} 行，{fin_total[1]}/{n} 只，"
+        f"{fin_total[2]}~{fin_total[3]}；财务期数不足 17 期的有 {len(fin_incomplete)} 只"
+        "（主要是晚上市自然缺早期报告，详见第三节）。")
+    lines.append(
+        f"3. **估值 2018-2026**：{val_total[0]:,} 行，{val_total[1]}/{n} 只，{val_total[2]}~{val_total[3]}；"
+        f"PE_TTM 有值 {val_total[4]:,} 行（{pct(val_total[4] / val_total[0])}），"
+        f"PB 有值 {val_total[5]:,} 行（{pct(val_total[5] / val_total[0])}）。"
+        f"停牌填充剔除 {removed_total[0]:,} 条 / {removed_total[1]} 只；"
+        f"2021-01-04 起估值与 raw 同日收盘核对 N={close_join[0]:,}，"
+        f"有 raw 可比 {close_join[1]:,}，一致 {close_join[2]:,}，不一致 {close_join[3]:,}，"
+        f"估值有 raw 无 {close_join[4]:,}；2018-2020 估值 {pre2021_total:,} 行/{pre2021_stocks} 只"
+        "因未重抓 raw 未做停牌核对（保留但标未核对）。")
+    lines.append(
+        f"4. **公司行为 2018-2026**：状态 "
+        + "、".join(f"{k} {v}" for k, v in sorted(act_counts.items()))
+        + f"，共 {act_events} 条事件；partial/unverifiable 清单见第三节。")
+    lines.append(
+        f"5. **ST/风险警示**：pit.db 有 {risk_codes}/{n} 只记录（"
+        + "、".join(f"{k} {v}" for k, v in risk_types.items())
+        + f"）；其余 {len(no_risk)} 只无记录（多为从未 ST，按无风险警示处理；查不到）。")
+    lines.append(
+        f"6. **上市日**：{n - list_missing}/{n} 只有上市日，缺失 {list_missing} 只。")
+    lines.append(
+        f"7. **公告日 vs 巨潮抽样**：抽样 {ann.get('sampled_stocks', 0)} 只，可比对 {ann.get('n', 0)} 条，"
+        f"一致 {ann.get('match', 0)}，不一致 {ann.get('mismatch', 0)}，缺 {ann.get('missing', 0)}。")
+    lines.append("")
+
+    lines.append("## 二、覆盖汇总（N 与缺口）\n")
+    lines.append("| 数据项 | 有数据只数 | 缺口只数 | 总行数 | 日期范围 | 说明 |")
+    lines.append("|---|---:|---:|---:|---|---|")
+    lines.append(f"| 行情 raw（raw 库只读） | {n - len(no_raw)} | {len(no_raw)} | {raw_total[0]:,} | {raw_total[2]}~{raw_total[3]} | 2021-2026，不重抓 |")
+    lines.append(f"| 估值（东财 2018-2026） | {n - len(no_val)} | {len(no_val)} | {val_total[0]:,} | {val_total[2]}~{val_total[3]} | 2021+ 已剔除停牌填充 |")
+    lines.append(f"| 财务（东财 F10） | {n - len(no_fin)} | {len(no_fin)} | {fin_total[0]:,} | {fin_total[2]}~{fin_total[3]} | 年报+中报，NOTICE_DATE |")
+    lines.append(f"| 公司行为（巨潮） | {sum(v for k, v in act_counts.items() if k not in ('partial','unverifiable','unavailable'))} | {sum(v for k, v in act_counts.items() if k in ('partial','unverifiable','unavailable'))} | {act_events} | 2018~2026 | 状态见下 |")
+    lines.append(f"| ST/风险警示（pit） | {risk_codes} | {n - risk_codes} | {sum(risk_types.values())} | 2017~2026 | 无记录按无风险警示 |")
+    lines.append("")
+    lines.append("源状态计数（source_status）：")
+    for src, counts in sorted(source_counts.items()):
+        lines.append(f"- {src}：" + "、".join(f"{k} {v}" for k, v in sorted(counts.items())))
+    lines.append("")
+
+    lines.append("## 三、缺失清单与核对\n")
+    lines.append("### 3.1 估值缺失 / 异常\n")
+    lines.append(f"- 估值整只查不到：N={len(no_val)} 只：{', '.join(no_val) if no_val else '无'}")
+    lines.append(f"- 2021+ 估值与 raw 收盘异常：N={len(val_bad)} 只：{', '.join(r['code'] for r in val_bad[:50]) if val_bad else '无'}")
+    lines.append(
+        f"- 停牌填充剔除：{removed_total[0]:,} 条 / {removed_total[1]} 只；剔除最多的前 15 只："
+        + "；".join(f"{r['code']} {r['removed_n']} 条" for r in top_removed if r["removed_n"] > 0))
+    lines.append(f"- 2018-2020 未核对估值：{pre2021_total:,} 行 / {pre2021_stocks} 只（raw 只重抓到 2021 起，未声称已剔除停牌填充）。")
+    lines.append("")
+    lines.append("### 3.2 财务缺失\n")
+    lines.append(f"- 财务整只查不到：N={len(no_fin)} 只：{', '.join(no_fin) if no_fin else '无'}")
+    lines.append(f"- 财务期数不足 17 期：N={len(fin_incomplete)} 只（晚上市自然缺早期报告为主）。")
+    lines.append("- 分报告期覆盖（expected=上市日不晚于该期的活跃股数）：")
+    lines.append("| 报告期 | 有数据只数 | 应有时点内只数 | 已上市但查不到 | 晚上市自然缺 |")
+    lines.append("|---|---:|---:|---:|---:|")
+    for ps in period_stats:
+        lines.append(f"| {ps['period']} | {ps['present']} | {ps['expected']} | {ps['missing_expected']} | {ps['late_listed']} |")
+    lines.append("")
+    lines.append("### 3.3 公司行为（分红送转配股）缺失\n")
+    lines.append(f"- 状态计数：" + "、".join(f"{k} {v}" for k, v in sorted(act_counts.items())))
+    if act_bad_detail:
+        lines.append(f"- partial/unverifiable/unavailable 清单 N={len(act_bad_detail)} 只：")
+        for r in act_bad_detail[:100]:
+            lines.append(f"  - {r['code']} {r['status']} events={r['events_n']}：{str(r['detail'])[:160]}")
+        if len(act_bad_detail) > 100:
+            lines.append(f"  - 其余 {len(act_bad_detail) - 100} 只见 CSV 的 action_status 列")
+    else:
+        lines.append("- partial/unverifiable/unavailable 清单：无")
+    lines.append("")
+    lines.append("### 3.4 估值 vs raw 与分红除权 vs raw\n")
+    lines.append(
+        f"- 估值 vs raw（2021-01-04 起）：可比股票 N={val_sum.get('stocks_compared', 0)}，"
+        f"同日对照 N={val_sum.get('n', 0):,}，一致 {val_sum.get('match', 0):,}，不一致 {val_sum.get('mismatch', 0)}，"
+        f"估值有 raw 无 {val_sum.get('missing_raw', 0)}；2018-2020 未核对 {val_sum.get('unchecked_pre_raw', 0):,} 行。")
+    lines.append(
+        f"- 分红除权 vs raw：事件 N={div_sum.get('events', 0)}，可核对 N={div_sum.get('checked', 0)}，"
+        f"区间外/未核对 {div_sum.get('unchecked_pre_raw', 0)}，除权日缺 raw {div_sum.get('ex_date_missing_raw', 0)}，"
+        f"平均绝对偏离 {pct(div_sum.get('mean_abs_gap'))}，绝对中位 {pct(div_sum.get('median_abs_gap'))}，"
+        f"最大 {pct(div_sum.get('max_abs_gap'))}。")
+    lines.append("")
+    lines.append("### 3.5 公告日 vs 巨潮（抽样）\n")
+    lines.append(
+        f"- 抽样股票 N={ann.get('sampled_stocks', 0)}，可比对 N={ann.get('n', 0)}，一致 {ann.get('match', 0)}，"
+        f"不一致 {ann.get('mismatch', 0)}，缺 {ann.get('missing', 0)}。")
+    for msg in (ann.get("mismatch_examples") or [])[:20]:
+        lines.append(f"- 不一致：{msg}")
+    for msg in (ann.get("examples") or []):
+        if "缺" in msg or "查不到" in msg or "未检索" in msg:
+            lines.append(f"- 缺：{msg}")
+            break
+    lines.append("")
+
+    args.out_md.parent.mkdir(parents=True, exist_ok=True)
+    args.out_md.write_text("\n".join(lines), encoding="utf-8")
+    print(f"[coverage:active] stocks={n} raw={raw_total[0]} val={val_total[0]} fin={fin_total[0]} actions={act_counts}")
+    print(f"[coverage:active] md={args.out_md} csv={args.out_csv}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", type=Path, default=DEFAULT_DB)
-    parser.add_argument("--out-md", type=Path, default=DEFAULT_MD)
-    parser.add_argument("--out-csv", type=Path, default=DEFAULT_CSV)
+    parser.add_argument("--mode", choices=("delisted", "active"), default="delisted")
+    parser.add_argument("--db", type=Path, default=None)
+    parser.add_argument("--out-md", type=Path, default=None)
+    parser.add_argument("--out-csv", type=Path, default=None)
     args = parser.parse_args()
+    if args.mode == "active":
+        args.db = args.db or ACTIVE_DB
+        args.out_md = args.out_md or ACTIVE_MD
+        args.out_csv = args.out_csv or ACTIVE_CSV
+    else:
+        args.db = args.db or DEFAULT_DB
+        args.out_md = args.out_md or DEFAULT_MD
+        args.out_csv = args.out_csv or DEFAULT_CSV
 
     conn = sqlite3.connect(f"file:{args.db}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    if args.mode == "active":
+        try:
+            return active_report(conn, args)
+        finally:
+            conn.close()
     conn.row_factory = sqlite3.Row
     validation = load_validation(conn)
     rows = per_stock_rows(conn)

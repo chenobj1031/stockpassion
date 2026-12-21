@@ -214,6 +214,30 @@ def build_delisted_valuation(
     return {"rows": rows, "removed": [], "status": status}
 
 
+def filter_active_valuation(
+    val_rows: list[dict[str, Any]], raw_rows: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int, tuple[str, str]]:
+    """活跃股估值停牌过滤：2021-01-04 起按 raw 交易日剔除停牌填充；2018-2020 raw 未重抓，保留并计未核对。"""
+    raw_dates = {r["trade_date"] for r in raw_rows} if raw_rows else None
+    kept: list[dict[str, Any]] = []
+    removed: list[dict[str, Any]] = []
+    unchecked_pre2021 = 0
+    if raw_dates is None:
+        return list(val_rows), removed, unchecked_pre2021, (
+            "unavailable", "查不到：raw 不可用，无法剔除停牌填充")
+    for row in val_rows:
+        d = str(row.get("trade_date"))[:10]
+        if d < collect.RAW_START:
+            kept.append(row)
+            unchecked_pre2021 += 1
+        elif d in raw_dates:
+            kept.append(row)
+        else:
+            removed.append({**row, "fill_reason": "估值表有、raw库无（停牌日填充行）"})
+    return kept, removed, unchecked_pre2021, (
+        "ok", f"kept={len(kept)} removed={len(removed)} unchecked_pre2021={unchecked_pre2021}")
+
+
 def base_worker(item: dict[str, Any], calendar_days: list[str], mode: str) -> dict[str, Any]:
     code = item["code"]
     fin = collect.fetch_financial_for_stock(
@@ -245,24 +269,7 @@ def base_worker(item: dict[str, Any], calendar_days: list[str], mode: str) -> di
         val = collect.fetch_valuation_for_stock(code, VAL_START, VAL_END)
         statuses["valuation"] = val["status"]
         val_rows = val["rows"]
-        raw_dates = {r["trade_date"] for r in raw_rows} if raw_rows else None
-        kept: list[dict[str, Any]] = []
-        removed: list[dict[str, Any]] = []
-        unchecked_pre2021 = 0
-        if raw_dates is None:
-            kept = list(val_rows)
-            filter_status = ("unavailable", "查不到：raw 不可用，无法剔除停牌填充")
-        else:
-            for row in val_rows:
-                d = str(row.get("trade_date"))[:10]
-                if d < collect.RAW_START:
-                    kept.append(row)
-                    unchecked_pre2021 += 1
-                elif d in raw_dates:
-                    kept.append(row)
-                else:
-                    removed.append({**row, "fill_reason": "估值表有、raw库无（停牌日填充行）"})
-            filter_status = ("ok", f"kept={len(kept)} removed={len(removed)} unchecked_pre2021={unchecked_pre2021}")
+        kept, removed, unchecked_pre2021, filter_status = filter_active_valuation(val_rows, raw_rows)
         statuses["suspension_filter"] = filter_status
         result.update({
             "raw_rows": raw_rows, "val_rows": kept, "removed": removed,
@@ -355,8 +362,21 @@ def run_actions(args: argparse.Namespace, conn: sqlite3.Connection, sample: dict
     except Exception as exc:
         cninfo_map = {}
         log(f"[actions:{mode}] CNINFO 股票列表查不到: {exc}")
-    done = {r[0] for r in conn.execute("SELECT code FROM corporate_action_status")}
-    items = [s for s in sample["stocks"] if args.force or s["code"] not in done]
+    status_map = dict(conn.execute("SELECT code, status FROM corporate_action_status"))
+    codes_arg = getattr(args, "codes", None)
+    if codes_arg:
+        wanted = {c.strip() for c in codes_arg.split(",") if c.strip()}
+        items = [s for s in sample["stocks"] if s["code"] in wanted]
+    elif getattr(args, "retry_unavailable", False):
+        items = [s for s in sample["stocks"] if status_map.get(s["code"]) == "unavailable"]
+    elif getattr(args, "retry_problem", False):
+        items = [
+            s for s in sample["stocks"]
+            if s["code"] not in status_map
+            or status_map.get(s["code"]) in ("partial", "unverifiable", "unavailable")
+        ]
+    else:
+        items = [s for s in sample["stocks"] if args.force or s["code"] not in status_map]
     log(f"[actions:{mode}] 总 N={len(sample['stocks'])}，待采集 N={len(items)}（已完成跳过 {len(sample['stocks']) - len(items)}）")
     if not items:
         return
@@ -377,6 +397,10 @@ def run_actions(args: argparse.Namespace, conn: sqlite3.Connection, sample: dict
                 except Exception as exc:
                     res = {"status": "unavailable", "detail": f"采集异常 {type(exc).__name__}: {exc}",
                            "events": [], "search_log": {"code": code, "error": str(exc)}}
+                if (args.force or getattr(args, "retry_problem", False)
+                        or getattr(args, "retry_unavailable", False)
+                        or getattr(args, "codes", None)):
+                    conn.execute("DELETE FROM corporate_actions WHERE code=?", (code,))
                 if res.get("events"):
                     store.upsert_actions(conn, res["events"])
                 store.upsert_action_status(conn, [{
@@ -485,15 +509,18 @@ def run_validate(args: argparse.Namespace, conn: sqlite3.Connection, sample: dic
     log(f"[validate:{mode}] 公告日 vs 巨潮：抽样股票 N={ann['sampled_stocks']}，可比对 N={ann['n']}，"
         f"一致={ann['match']}，不一致={ann['mismatch']}，缺={ann['missing']}")
     store.upsert_validation(conn, [{"check_name": "announcement_vs_cninfo", "n": ann["n"], "summary_json": ann}])
-    val = collect.validate_valuation_vs_raw(conn)
+    raw_start = collect.RAW_START if mode == "active" else None
+    val = collect.validate_valuation_vs_raw(conn, raw_start=raw_start)
     log(f"[validate:{mode}] 估值 vs raw：可比股票 N={val['stocks_compared']}，估值行 N={val['valuation_dates']}，"
-        f"同日对照 N={val['n']}，一致={val['match']}，不一致={val['mismatch']}，估值有raw无={val['missing_raw']}")
+        f"同日对照 N={val['n']}，一致={val['match']}，不一致={val['mismatch']}，估值有raw无={val['missing_raw']}，"
+        f"2018-2020 未核对={val.get('unchecked_pre_raw', 0)} 行/{val.get('unchecked_pre_raw_stocks', 0)} 只")
     log(f"[validate:{mode}] 停牌填充剔除 N={val['suspension_removed']} 条 / {val['suspension_removed_stocks']} 只；"
         f"raw 整只查不到 N={len(val['raw_unavailable_stocks'])}")
     store.upsert_validation(conn, [{"check_name": "valuation_vs_raw", "n": val["n"], "summary_json": val}])
-    div = collect.validate_dividend_vs_raw(conn)
+    div = collect.validate_dividend_vs_raw(conn, raw_start=raw_start)
     log(f"[validate:{mode}] 分红除权 vs raw：事件 N={div['events']}，除权日 N={div['ex_dates']}，"
         f"可核对 N={div['checked']}，除权日缺 raw={div['ex_date_missing_raw']}，"
+        f"区间外/未核对={div.get('unchecked_pre_raw', 0)}，"
         f"平均绝对偏离={div['mean_abs_gap']}，绝对中位={div['median_abs_gap']}，最大={div['max_abs_gap']}")
     store.upsert_validation(conn, [{"check_name": "dividend_vs_raw", "n": div["checked"], "summary_json": div}])
     if mode == "delisted":
@@ -515,8 +542,8 @@ def run_validate(args: argparse.Namespace, conn: sqlite3.Connection, sample: dic
         "action_status": act, "valuation": list(val_range), "financial": list(fin_range),
         "announcement_vs_cninfo": {k: ann.get(k) for k in (
             "sampled_stocks", "n", "match", "mismatch", "missing", "mismatch_examples")},
-        "valuation_vs_raw": {k: val.get(k) for k in ("stocks_compared", "valuation_dates", "n", "match", "mismatch", "missing_raw", "suspension_removed", "suspension_removed_stocks")},
-        "dividend_vs_raw": {k: div.get(k) for k in ("events", "ex_dates", "checked", "ex_date_missing_raw", "prev_close_missing_raw", "mean_abs_gap", "median_abs_gap", "max_abs_gap")},
+        "valuation_vs_raw": {k: val.get(k) for k in ("stocks_compared", "valuation_dates", "n", "match", "mismatch", "missing_raw", "unchecked_pre_raw", "unchecked_pre_raw_stocks", "suspension_removed", "suspension_removed_stocks")},
+        "dividend_vs_raw": {k: div.get(k) for k in ("events", "ex_dates", "checked", "ex_date_missing_raw", "prev_close_missing_raw", "unchecked_pre_raw", "mean_abs_gap", "median_abs_gap", "max_abs_gap")},
     }
     if mode == "delisted":
         summary["delisted_share_asof"] = {k: sh.get(k) for k in (
@@ -535,6 +562,12 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--sample-every", type=int, default=20)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--retry-problem", action="store_true",
+                        help="仅重采公司行为状态为 partial/unverifiable/unavailable 或未采集的股票")
+    parser.add_argument("--retry-unavailable", action="store_true",
+                        help="仅重采公司行为状态为 unavailable 的股票")
+    parser.add_argument("--codes", default=None,
+                        help="仅重采指定代码（逗号分隔）")
     args = parser.parse_args()
     args.db = args.db or (DELISTED_DB if args.mode == "delisted" else FULL_DB)
     sample = load_universe(args.mode)
