@@ -10,3 +10,4 @@ N6 A股字段三组数取错位: RED(通过变异验证) rc=1 | tests/test_value
 N9 去掉只给基数时总股本=B+回购推导: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_share_count_derivation_and_adjusted_plan_anchors - stockpassion.actions_parse.ActionParseError: 除权口径数字矛盾：明示 ['0.3729940'] 与 总额/总股本 197899193.00/520787350 不一致
 
 还原后活跃/解析测试: rc=0；全量测试 409 项：404 passed / 5 skipped / 0 failed / 0 error，退出码 0
+还原后全量测试（2026-12-21 最终）：410 项，405 passed / 5 skipped / 0 failed / 0 error，退出码 0
