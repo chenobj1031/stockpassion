@@ -1,0 +1,10 @@
+全市场合并、加载与回测汇总变异验证日志（2026-12-21）
+方法：每次只改坏一处生产逻辑 -> 清 __pycache__ 后跑定向测试（必须变红）-> 立即还原。
+
+P1 合并库漏拷退市库: RED(通过变异验证) rc=1 | tests/test_value_full_market.py:50: AssertionError
+P2 费用汇总漏算交易费用: RED(通过变异验证) rc=1 | tests/test_value_full_market.py:136: AssertionError
+P3 合并库校验名不改名覆盖活跃库: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_market.py::test_merge_databases_combines_active_and_delisted - AssertionError: assert ('valuation_vs_raw' in {'valuation_vs_raw'} and 'delisted_valuation_vs_raw' in {'valuation_vs_raw'})
+P4 紧凑加载器估值收盘写空: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_market.py::test_compact_loader_matches_engine_loader - AssertionError: assert None == 10.5
+
+还原后全市场合并/费用/加载测试: rc=0 | [main] Resolving missing Python module 'pytest' with distribution 'pytest'
+还原后全量测试（2026-12-21 最终）：410 项，405 passed / 5 skipped / 0 failed / 0 error，退出码 0
