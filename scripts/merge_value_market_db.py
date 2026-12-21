@@ -19,6 +19,7 @@ from stockpassion.value_pilot import store  # noqa: E402
 ACTIVE_DB = ROOT / "data" / "value_full.db"
 DELISTED_DB = ROOT / "data" / "value_delisted.db"
 MARKET_DB = ROOT / "data" / "value_market.db"
+RAW18_DB = ROOT / "data" / "raw_2018_2020.db"
 
 TABLES = (
     "stocks", "stock_life", "risk_status", "source_status", "share_capital",
@@ -32,7 +33,57 @@ def _table_columns(conn: sqlite3.Connection, table: str) -> list[str]:
     return [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
 
 
-def merge_databases(active_db: Path, delisted_db: Path, out_db: Path) -> dict[str, Any]:
+def _copy_raw_2018_2020(out: sqlite3.Connection, raw18_db: Path | None) -> dict[str, int]:
+    """把 2018-2020 raw 新库作为新表并入全市场库（不碰现有 raw_bars）。"""
+    summary = {"raw_bars_2018_2020": 0, "raw_2018_2020_coverage": 0, "schema_meta": 0}
+    if raw18_db is None or not raw18_db.exists():
+        return summary
+    out.executescript("""
+        CREATE TABLE IF NOT EXISTS raw_bars_2018_2020 (
+            code TEXT NOT NULL, trade_date TEXT NOT NULL,
+            open REAL NOT NULL, high REAL NOT NULL, low REAL NOT NULL, close REAL NOT NULL,
+            volume INTEGER, amount REAL, source TEXT NOT NULL,
+            PRIMARY KEY (code, trade_date)
+        );
+        CREATE TABLE IF NOT EXISTS raw_2018_2020_coverage (
+            code TEXT PRIMARY KEY, status TEXT NOT NULL, rows INTEGER NOT NULL,
+            expected_days INTEGER NOT NULL, missing_days INTEGER NOT NULL,
+            first_date TEXT, last_date TEXT, list_date TEXT,
+            ths_rows INTEGER NOT NULL, ths_error TEXT,
+            base_tencent_rows INTEGER NOT NULL, base_sina_rows INTEGER NOT NULL,
+            tencent_filled INTEGER NOT NULL, sina_filled INTEGER NOT NULL,
+            fallback_errors TEXT, fetched_on TEXT NOT NULL
+        );
+    """)
+    src = sqlite3.connect(f"file:{raw18_db}?mode=ro", uri=True)
+    rows = src.execute(
+        "SELECT code, trade_date, open, high, low, close, volume, amount, source "
+        "FROM raw_bars").fetchall()
+    out.executemany(
+        "INSERT OR REPLACE INTO raw_bars_2018_2020 "
+        "(code, trade_date, open, high, low, close, volume, amount, source) "
+        "VALUES (?,?,?,?,?,?,?,?,?)", rows)
+    summary["raw_bars_2018_2020"] = len(rows)
+    cov_cols = [r[1] for r in src.execute("PRAGMA table_info(stock_coverage)")]
+    cov_rows = src.execute(
+        f"SELECT {','.join(cov_cols)} FROM stock_coverage").fetchall()
+    out.executemany(
+        f"INSERT OR REPLACE INTO raw_2018_2020_coverage ({','.join(cov_cols)}) "
+        f"VALUES ({','.join('?' * len(cov_cols))})", cov_rows)
+    summary["raw_2018_2020_coverage"] = len(cov_rows)
+    meta_rows = src.execute("SELECT key, value FROM schema_meta").fetchall()
+    out.executemany(
+        "INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)",
+        [(f"raw_2018_2020_{k}", v) for k, v in meta_rows])
+    summary["schema_meta"] = len(meta_rows)
+    src.close()
+    return summary
+
+
+def merge_databases(
+    active_db: Path, delisted_db: Path, out_db: Path,
+    raw18_db: Path | None = None,
+) -> dict[str, Any]:
     if out_db.exists():
         out_db.unlink()
     out = store.connect(out_db)
@@ -71,11 +122,16 @@ def merge_databases(active_db: Path, delisted_db: Path, out_db: Path) -> dict[st
                     f"INSERT OR REPLACE INTO {table} ({col_sql}) VALUES ({placeholders})", rows)
             summary[f"{label}.{table}"] = len(rows)
         src.close()
+    raw18_summary = _copy_raw_2018_2020(out, raw18_db)
+    summary["raw_2018_2020"] = raw18_summary
     out.commit()
     counts = {}
     for table in ("stocks", "stock_life", "valuation_daily", "financial_reports",
                   "corporate_actions", "raw_bars", "benchmark_h00985"):
         counts[table] = out.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+    if raw18_summary["raw_bars_2018_2020"]:
+        counts["raw_bars_2018_2020"] = out.execute(
+            "SELECT COUNT(*) FROM raw_bars_2018_2020").fetchone()[0]
     status = dict(out.execute(
         "SELECT status, COUNT(*) FROM stock_life GROUP BY status").fetchall())
     out.close()
@@ -87,8 +143,9 @@ def main() -> int:
     parser.add_argument("--active", type=Path, default=ACTIVE_DB)
     parser.add_argument("--delisted", type=Path, default=DELISTED_DB)
     parser.add_argument("--out", type=Path, default=MARKET_DB)
+    parser.add_argument("--raw-2018-2020", type=Path, default=RAW18_DB)
     args = parser.parse_args()
-    res = merge_databases(args.active, args.delisted, args.out)
+    res = merge_databases(args.active, args.delisted, args.out, args.raw_2018_2020)
     print(f"[merge] out={args.out}")
     print(f"[merge] counts={res['counts']}")
     print(f"[merge] stock_life_status={res['stock_life_status']}")

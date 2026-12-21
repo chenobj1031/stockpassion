@@ -510,10 +510,19 @@ def run_validate(args: argparse.Namespace, conn: sqlite3.Connection, sample: dic
         f"一致={ann['match']}，不一致={ann['mismatch']}，缺={ann['missing']}")
     store.upsert_validation(conn, [{"check_name": "announcement_vs_cninfo", "n": ann["n"], "summary_json": ann}])
     raw_start = collect.RAW_START if mode == "active" else None
-    val = collect.validate_valuation_vs_raw(conn, raw_start=raw_start)
+    pre2021_raw_db = getattr(args, "pre2021_raw_db", None)
+    if pre2021_raw_db is None and mode == "active":
+        default_pre = ROOT / "data" / "raw_2018_2020.db"
+        if default_pre.exists():
+            pre2021_raw_db = default_pre
+    val = collect.validate_valuation_vs_raw(
+        conn, raw_start=raw_start,
+        pre2021_raw_db=pre2021_raw_db if mode == "active" else None)
     log(f"[validate:{mode}] 估值 vs raw：可比股票 N={val['stocks_compared']}，估值行 N={val['valuation_dates']}，"
         f"同日对照 N={val['n']}，一致={val['match']}，不一致={val['mismatch']}，估值有raw无={val['missing_raw']}，"
-        f"2018-2020 未核对={val.get('unchecked_pre_raw', 0)} 行/{val.get('unchecked_pre_raw_stocks', 0)} 只")
+        f"2018-2020 已核对 N={val.get('pre2021_n', 0)}（一致 {val.get('pre2021_match', 0)}，"
+        f"不一致 {val.get('pre2021_mismatch', 0)}），未核对={val.get('unchecked_pre_raw', 0)} 行/"
+        f"{val.get('unchecked_pre_raw_stocks', 0)} 只")
     log(f"[validate:{mode}] 停牌填充剔除 N={val['suspension_removed']} 条 / {val['suspension_removed_stocks']} 只；"
         f"raw 整只查不到 N={len(val['raw_unavailable_stocks'])}")
     store.upsert_validation(conn, [{"check_name": "valuation_vs_raw", "n": val["n"], "summary_json": val}])
@@ -542,7 +551,11 @@ def run_validate(args: argparse.Namespace, conn: sqlite3.Connection, sample: dic
         "action_status": act, "valuation": list(val_range), "financial": list(fin_range),
         "announcement_vs_cninfo": {k: ann.get(k) for k in (
             "sampled_stocks", "n", "match", "mismatch", "missing", "mismatch_examples")},
-        "valuation_vs_raw": {k: val.get(k) for k in ("stocks_compared", "valuation_dates", "n", "match", "mismatch", "missing_raw", "unchecked_pre_raw", "unchecked_pre_raw_stocks", "suspension_removed", "suspension_removed_stocks")},
+        "valuation_vs_raw": {k: val.get(k) for k in (
+            "stocks_compared", "valuation_dates", "n", "match", "mismatch", "missing_raw",
+            "unchecked_pre_raw", "unchecked_pre_raw_stocks", "pre2021_stocks_checked",
+            "pre2021_n", "pre2021_match", "pre2021_mismatch", "pre2021_missing_raw",
+            "suspension_removed", "suspension_removed_stocks")},
         "dividend_vs_raw": {k: div.get(k) for k in ("events", "ex_dates", "checked", "ex_date_missing_raw", "prev_close_missing_raw", "unchecked_pre_raw", "mean_abs_gap", "median_abs_gap", "max_abs_gap")},
     }
     if mode == "delisted":
@@ -568,6 +581,8 @@ def main() -> int:
                         help="仅重采公司行为状态为 unavailable 的股票")
     parser.add_argument("--codes", default=None,
                         help="仅重采指定代码（逗号分隔）")
+    parser.add_argument("--pre2021-raw-db", type=Path, default=None,
+                        help="活跃股 2018-2020 raw 库路径（默认 data/raw_2018_2020.db，存在则用于估值核对）")
     args = parser.parse_args()
     args.db = args.db or (DELISTED_DB if args.mode == "delisted" else FULL_DB)
     sample = load_universe(args.mode)

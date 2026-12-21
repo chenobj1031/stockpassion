@@ -1079,7 +1079,9 @@ def validate_announcement_dates(
 
 
 def validate_valuation_vs_raw(
-    conn: sqlite3.Connection, raw_start: str | None = None
+    conn: sqlite3.Connection,
+    raw_start: str | None = None,
+    pre2021_raw_db: Path | str | None = None,
 ) -> dict[str, Any]:
     pairs = match = mismatch = 0
     mismatch_examples: list[str] = []
@@ -1089,6 +1091,14 @@ def validate_valuation_vs_raw(
     unchecked_pre_raw_stocks: set[str] = set()
     stocks_compared = 0
     raw_missing_stocks: list[str] = []
+    pre2021_pairs = pre2021_match = pre2021_mismatch = 0
+    pre2021_missing_raw = 0
+    pre2021_stocks_checked = 0
+    pre_conn = None
+    pre_path = Path(pre2021_raw_db) if pre2021_raw_db else None
+    if pre_path and pre_path.exists():
+        pre_conn = sqlite3.connect(f"file:{pre_path}?mode=ro", uri=True)
+        pre_conn.row_factory = sqlite3.Row
     codes = [r[0] for r in conn.execute("SELECT code FROM stocks ORDER BY code")]
     for code in codes:
         val_rows = list(conn.execute(
@@ -1097,15 +1107,42 @@ def validate_valuation_vs_raw(
             r[0]: r[1] for r in conn.execute(
                 "SELECT trade_date, close FROM raw_bars WHERE code=?", (code,))
         }
+        pre_close = {}
+        if pre_conn is not None:
+            pre_close = {
+                r[0]: r[1] for r in pre_conn.execute(
+                    "SELECT trade_date, close FROM raw_bars WHERE code=? AND trade_date < ?",
+                    (code, raw_start or "2021-01-04"))
+            }
         if not val_rows:
             continue
-        if not raw_close:
+        if not raw_close and not pre_close:
             raw_missing_stocks.append(code)
             continue
         stocks_compared += 1
+        if pre_close:
+            pre2021_stocks_checked += 1
         for trade_date, close_price in val_rows:
             valuation_dates += 1
             if raw_start and str(trade_date)[:10] < raw_start:
+                if pre_close:
+                    raw_value = pre_close.get(trade_date)
+                    if raw_value is None:
+                        pre2021_missing_raw += 1
+                        missing_raw += 1
+                        continue
+                    pre2021_pairs += 1
+                    pairs += 1
+                    if close_price is not None and abs(float(close_price) - float(raw_value)) <= 1e-6:
+                        pre2021_match += 1
+                        match += 1
+                    else:
+                        pre2021_mismatch += 1
+                        mismatch += 1
+                        if len(mismatch_examples) < 10:
+                            mismatch_examples.append(
+                                f"{code} {trade_date} 估值={close_price} raw(2018-2020)={raw_value}")
+                    continue
                 unchecked_pre_raw += 1
                 unchecked_pre_raw_stocks.add(code)
                 continue
@@ -1120,13 +1157,19 @@ def validate_valuation_vs_raw(
                 mismatch += 1
                 if len(mismatch_examples) < 10:
                     mismatch_examples.append(f"{code} {trade_date} 估值={close_price} raw={raw_value}")
+    if pre_conn is not None:
+        pre_conn.close()
     removed = conn.execute("SELECT COUNT(*), COUNT(DISTINCT code) FROM valuation_suspension_removed").fetchone()
     return {
         "raw_start": raw_start,
+        "pre2021_raw_db": str(pre_path) if pre_path else None,
         "stocks_compared": stocks_compared, "valuation_dates": valuation_dates,
         "n": pairs, "match": match, "mismatch": mismatch, "missing_raw": missing_raw,
         "unchecked_pre_raw": unchecked_pre_raw,
         "unchecked_pre_raw_stocks": len(unchecked_pre_raw_stocks),
+        "pre2021_stocks_checked": pre2021_stocks_checked,
+        "pre2021_n": pre2021_pairs, "pre2021_match": pre2021_match,
+        "pre2021_mismatch": pre2021_mismatch, "pre2021_missing_raw": pre2021_missing_raw,
         "raw_unavailable_stocks": raw_missing_stocks,
         "suspension_removed": removed[0], "suspension_removed_stocks": removed[1],
         "examples": mismatch_examples,
