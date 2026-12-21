@@ -115,3 +115,118 @@ def test_page_header_split_in_ex_date_is_recovered():
     assert p["ex_date"] == "2021-07-14"
     assert p["record_date"] == "2021-07-13"
     assert p["cash_dividend_per_share_entitlement"] == 0.015
+
+
+def test_a_b_and_a_h_share_announcements_use_a_share_base_and_cash():
+    # 000030 A+B：A 股总股本 1,762,733,196；A 股参与分配 1,693,824,170；A 股现金 508,147,251
+    p = parse_fixture("000030_2020_impl_1210210677.txt", "2021-06-11")
+    assert p["ex_date"] == "2021-06-17"
+    assert p["cash_dividend_per_share_entitlement"] == 0.3
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.288272, abs=1e-6)
+    assert p["total_shares"] == 1762733196
+    assert p["dividend_base_shares"] == 1693824170
+    # 000002 A+H：A 股总股本 9,724,196,533；参与分配 9,651,240,541；A 股现金 9,420,823,928.95
+    p2 = parse_fixture("000002_2021_impl_1214319792.txt", "2022-08-18")
+    assert p2["ex_date"] == "2022-08-25"
+    assert p2["cash_dividend_per_share_entitlement"] == 0.9761257
+    assert p2["cash_dividend_per_share_ex_rights"] == pytest.approx(0.968802, abs=1e-6)
+    assert p2["total_shares"] == 9724196533
+    assert p2["dividend_base_shares"] == 9651240541
+    # 000026 A+B：旧/新总股本与回购 B 股；总股本增加至 442,968,881，基数 436,968,881
+    p3 = parse_fixture("000026_2018_impl_1206499599.txt", "2019-08-02")
+    assert p3["ex_date"] == "2019-08-12"
+    assert p3["cash_dividend_per_share_entitlement"] == 0.2008128
+    assert p3["cash_dividend_per_share_ex_rights"] == pytest.approx(0.1980929, abs=1e-6)
+    assert p3["total_shares"] == 442968881
+    assert p3["dividend_base_shares"] == 436968881
+
+
+def test_share_count_derivation_and_adjusted_plan_anchors():
+    # 000048 只给“扣除回购 9,781,900 股后的 520,787,350 股为基数” → 总股本 = 530,569,250
+    p = parse_fixture("000048_2024h1_impl_1221218026.txt", "2024-09-18")
+    assert p["ex_date"] == "2024-09-24"
+    assert p["cash_dividend_per_share_entitlement"] == 0.38
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.372994, abs=1e-6)
+    assert p["total_shares"] == 530569250
+    assert p["dividend_base_shares"] == 520787350
+    # 000423 回购股份已注销：旧“含回购 654,021,537”被剔除，总股本 643,976,824
+    p2 = parse_fixture("000423_2022_impl_1217066147.txt", "2023-06-30")
+    assert p2["ex_date"] == "2023-06-21"
+    assert p2["cash_dividend_per_share_entitlement"] == 1.1780936
+    assert p2["cash_dividend_per_share_ex_rights"] == 1.1780936
+    assert p2["total_shares"] == 643976824
+    assert p2["dividend_base_shares"] == 643976824
+    # 000555：除权除息价格=收盘价-0.0315756 元/股，按总股本折算 X
+    p3 = parse_fixture("000555_2023_impl_1220271614.txt", "2024-06-05")
+    assert p3["ex_date"] == "2024-06-14"
+    assert p3["cash_dividend_per_share_entitlement"] == 0.0320519
+    assert p3["cash_dividend_per_share_ex_rights"] == 0.0315756
+    assert p3["total_shares"] == 975774437
+    assert p3["dividend_base_shares"] == 961274873
+    # 000925：总股本（681,812,558）括号写法
+    p4 = parse_fixture("000925_2024h1_impl_1221330361.txt", "2024-09-27")
+    assert p4["ex_date"] == "2024-10-14"
+    assert p4["cash_dividend_per_share_entitlement"] == 0.015
+    assert p4["cash_dividend_per_share_ex_rights"] == 0.0147291
+    assert p4["total_shares"] == 681812558
+    assert p4["dividend_base_shares"] == 669501511
+    # 000636：调整后的最终方案（1.144385）优先于原方案（1.139）
+    p5 = parse_fixture("000636_2022h1_impl_1215071130.txt", "2022-10-12")
+    assert p5["ex_date"] == "2022-11-18"
+    assert p5["cash_dividend_per_share_entitlement"] == 0.1144385
+    assert p5["cash_dividend_per_share_ex_rights"] == pytest.approx(0.1139, abs=1e-6)
+    assert p5["total_shares"] == 1157013211
+    assert p5["dividend_base_shares"] == 1151568491
+    # 000065：文末“转股价格调整为 8.65 元”不能把最终方案锚点带偏
+    p6 = parse_fixture("000065_2020_impl_1210293132.txt", "2021-06-22")
+    assert p6["ex_date"] == "2021-06-25"
+    assert p6["cash_dividend_per_share_entitlement"] == 0.0973733
+    assert p6["total_shares"] == 774468490
+    assert p6["dividend_base_shares"] == 774468490
+
+
+def test_differential_repurchase_transfer_keeps_entitlement_and_virtual_exrights():
+    # 688606：回购 1,036,000 股不参与；基数 52,868,145；每股转增 0.48；虚拟流通变动 0.4708
+    p = parse_fixture("688606_2022_impl_1216977536.txt", "2023-06-02")
+    assert p["ex_date"] == "2023-06-09"
+    assert p["cash_dividend_per_share_entitlement"] == 10.0
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(9.8078, abs=1e-4)
+    assert p["transfer_share_ratio_entitlement"] == 0.48
+    assert p["transfer_share_ratio_ex_rights"] == pytest.approx(0.4708, abs=1e-4)
+    assert p["total_shares"] == 53904145
+    assert p["dividend_base_shares"] == 52868145
+    # 603237：142,655,772 - 3,611,384 = 139,044,388 股为基数；10派10元转4股
+    p2 = parse_fixture("603237_2023_impl_1220512649.txt", "2024-07-01")
+    assert p2["ex_date"] == "2024-07-08"
+    assert p2["cash_dividend_per_share_entitlement"] == 1.0
+    assert p2["transfer_share_ratio_entitlement"] == 0.4
+    assert p2["transfer_share_ratio_ex_rights"] == 0.39
+    assert p2["total_shares"] == 142655772
+    assert p2["dividend_base_shares"] == 139044388
+
+
+def test_cash_wording_date_variants_and_old_base_explained():
+    # 000089：每10股分配现金股利 + （除…外）扣减 250,560,000 股
+    p = parse_fixture("000089_2017_impl_1205041490.txt", "2018-06-08")
+    assert p["ex_date"] == "2018-06-14"
+    assert p["cash_dividend_per_share_entitlement"] == 0.11
+    assert p["cash_dividend_per_share_ex_rights"] == pytest.approx(0.0965604, abs=1e-6)
+    assert p["total_shares"] == 2050769509
+    assert p["dividend_base_shares"] == 1800209509
+    # 000550：每10股派现金红利 23.17 元；B 股非居民税后 20.853 不能当 A 股比例
+    p2 = parse_fixture("000550_2017sp_impl_1204488117.txt", "2017-10-12")
+    assert p2["ex_date"] == "2018-03-27"
+    assert p2["cash_dividend_per_share_entitlement"] == 2.317
+    assert p2["total_shares"] == 863214000
+    # 000906：更新后 0.978021 用新总股本 522,291,804；旧方案 1.00 用旧总股本 510,812,469，非矛盾
+    p3 = parse_fixture("000906_2017_impl_1205038323.txt", "2018-06-08")
+    assert p3["ex_date"] == "2018-06-13"
+    assert p3["cash_dividend_per_share_entitlement"] == 0.0978021
+    assert p3["transfer_share_ratio_entitlement"] == 0.2934063
+    assert p3["total_shares"] == 522291804
+    assert p3["dividend_base_shares"] == 522291804
+    # 000589：除权（除息）日 日期写法
+    p4 = parse_fixture("000589_2021_impl_1212810815.txt", "2022-04-01")
+    assert p4["ex_date"] == "2022-04-12"
+    assert p4["cash_dividend_per_share_entitlement"] == 0.1
+    assert p4["transfer_share_ratio_entitlement"] == 0.2

@@ -35,7 +35,7 @@ _TAX_WORDS = (
 )
 _TAX_STRONG_WORDS = _TAX_WORDS + (
     "代扣", "扣缴", "所得税", "税率", "港股通", "限售股", "解禁", "证券投资基金",
-    "个人股东", "自然人股东",
+    "个人股东", "自然人股东", "非居民", "暂免",
 )
 _CUMULATIVE_WORDS = (
     "全年", "连同已派发", "连同本次", "连同", "中期已派", "已派发", "已向全体股东派发",
@@ -248,6 +248,15 @@ def extract_ex_date(compact: str, spaced: str) -> str:
                 return _repair_ex_date(parsed[1], record_date)
             if len(parsed) == 1:
                 return _repair_ex_date(parsed[0], record_date)
+    for pat in (
+        r"除权除息(?:日)?及(?:现金)?红利发放日[为：:]*" + _DATE_CN,
+        r"除权除息日及现金红利发放日[为：:]*" + _DATE_CN,
+        r"除权[（(]除息[）)]日[为：:]*" + _DATE_CN,
+        r"除权[（(]除息[）)]日[为：:]*" + _DATE_SLASH,
+    ):
+        m = re.search(pat, compact)
+        if m:
+            return _repair_ex_date(_parse_date_tuple(m.groups()), record_date)
     # PDF 分页页眉可能插在“月”前（如 002731：除权除息日为 2021 年 7 / 公司名 / 月 14 日）
     for marker in ("除权除息日", "除权（息）日", "除权(息)日", "除权日", "除息日"):
         for m in re.finditer(marker, spaced):
@@ -312,6 +321,7 @@ def _extract_candidates(c: str) -> dict[str, list]:
         (r"A股股本([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
         (r"公司总股本([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
         (r"(?:公司)?总股份数(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股", 1),
+        (r"(?:公司)?(?:现有)?总股本[（(]([0-9][0-9,]*(?:\.[0-9]+)?)[）)]", 1),
         (r"/([0-9][0-9,]+)×10", 1),
     ):
         for m in re.finditer(pat, c):
@@ -330,6 +340,15 @@ def _extract_candidates(c: str) -> dict[str, list]:
                 out["total"].append((m.start(), value))
     # 差异化分红公式里的总股本：现金红利=参与分配股本×每股红利÷总股本=.../T≈X
     for m in re.finditer(r"÷总股本[=＝][^。；]{0,140}?[*/÷]([0-9][0-9,]+)", c):
+        value = int(_D(m.group(1)))
+        if 1_000_000 <= value <= 1_000_000_000_000:
+            out["total"].append((m.start(), value))
+    # 总股本增加/变更至 Y 股（实施时最新总股本；排除“转增后/分红后”的股本）
+    for m in re.finditer(
+        r"(?:公司)?总股本(?:增加至|变更为|变动至|增至)([0-9][0-9,]*(?:\.[0-9]+)?)股", c):
+        pre = c[max(0, m.start() - 20):m.start()]
+        if any(w in pre for w in ("转增后", "分红后", "实施后", "分配后", "权益分派后")):
+            continue
         value = int(_D(m.group(1)))
         if 1_000_000 <= value <= 1_000_000_000_000:
             out["total"].append((m.start(), value))
@@ -372,7 +391,13 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"回购(?:专户|专用证券账户|专用账户)(?:中)?(?:的)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"回购专户持有的?公司?股票([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"回购股份(?:数|数量)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"回购[^。；]{0,40}?股份([0-9][0-9,]*(?:\.[0-9]+)?)股",
     )
+    for m in re.finditer(
+        r"([0-9][0-9,]*(?:\.[0-9]+)?)-([0-9][0-9,]*(?:\.[0-9]+)?)=([0-9][0-9,]*(?:\.[0-9]+)?)股", c):
+        value = int(_D(m.group(2)))
+        if 0 < value <= 1_000_000_000_000:
+            out["rep"].append((m.start(), value))
     for pat in rep_patterns:
         for m in re.finditer(pat, c):
             value = int(_D(m.group(1)) * (10000 if "万股" in m.group(0) else 1))
@@ -425,6 +450,8 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"本次参与分配的(?:股份|股本)(?:数|总数)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"([0-9][0-9,]*(?:\.[0-9]+)?)股为基准",
         r"总股份数(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"([0-9][0-9,]*(?:\.[0-9]+)?)-([0-9][0-9,]*(?:\.[0-9]+)?)=([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"总股本([0-9][0-9,]*)股为基数[，,]?扣除[^。；]{0,60}?([0-9][0-9,]*)股",
     )
     for pat in base_patterns:
         for m in re.finditer(pat, c):
@@ -437,6 +464,13 @@ def _extract_candidates(c: str) -> dict[str, list]:
                 value = groups[-1] if ("后为" in m.group(0) or "后的" in m.group(0)) else groups[0]
             if 1_000_000 <= value <= 1_000_000_000_000:
                 out["base"].append((m.start(), value))
+    # “总股本 X 股（除持有 Y 股...外）为基数” → 参与分配股本 = X - Y
+    for m in re.finditer(
+        r"总股本([0-9][0-9,]*)股[（(]除[^）)]{0,100}?([0-9][0-9,]*)股[^）)]{0,30}?外[）)]为基数", c):
+        first = int(_D(m.group(1)))
+        second = int(_D(m.group(2)))
+        if first > second and 1_000_000 <= first - second <= 1_000_000_000_000:
+            out["base"].append((m.start(), first - second))
     for m in re.finditer(r"[（(]([0-9][0-9,]*)股?-([0-9][0-9,]*)股?[）)]", c):
         first = int(_D(m.group(1))); second = int(_D(m.group(2)))
         if first > second >= 0 and 1_000_000 <= first - second <= 1_000_000_000_000:
@@ -448,7 +482,10 @@ def _extract_candidates(c: str) -> dict[str, list]:
             for mm in re.finditer(r"([0-9][0-9,]*(?:\.[0-9]+)?)(万股|股)", clause)
         ]
         nums = [v for v in nums if 1_000_000 <= v <= 1_000_000_000_000]
-        if len(nums) >= 2 and any(w in clause for w in ("扣除", "扣减", "剔除", "减去")):
+        if len(nums) >= 2 and (
+            any(w in clause for w in ("扣除", "扣减", "剔除", "减去"))
+            or ("除" in clause and "外" in clause)
+        ):
             if "即" in clause or "后的" in clause and "即" in clause:
                 value = nums[-1]
             elif nums[0] > nums[1]:
@@ -465,6 +502,9 @@ def _extract_candidates(c: str) -> dict[str, list]:
     # 名义每 10 股派现
     for pat in (
         r"每10股(?:派发现金红利|派发现金红利股利|派发现金股利|派发现金分红|派发现金|派现金|派送|派息|派发)(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股分配(?:现金)?(?:股利|红利|利润|现金)(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股派现金(?:红利|股利|股息)(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
+        r"每10股(?:派息|派发现金红利|派发现金股利|派现金|派)(?:（含税）|\(含税\))?(?:（元）|\(元\))?[：:]([0-9]+(?:\.[0-9]+)?)",
         r"每10股派(?:（含税）|\(含税\))?(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"每10股派(?:人民币)?现金(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
         r"每10股股息为(?:人民币)?([0-9]+(?:\.[0-9]+)?)元",
@@ -567,6 +607,7 @@ def _extract_candidates(c: str) -> dict[str, list]:
         (r"折算每股现金分红[^。；]{0,200}?[=＝]([0-9]+(?:\.[0-9]+)?)元/股", False),
         (r"每股现金红利的比例[^。；]{0,160}?[≈=]([0-9]+(?:\.[0-9]+)?)(?![\d,元])", False),
         (r"每股现金红利（[^）]{0,40}）[^。；]{0,120}?[≈=]([0-9]+(?:\.[0-9]+)?)元", False),
+        (r"(?:参考价|除权除息价格)[^。；]{0,80}?[-－]([0-9]+(?:\.[0-9]+)?)元/股", False),
     ):
         for m in re.finditer(pat, c):
             sentence = _sentence_text(c, m.start())
@@ -594,6 +635,9 @@ def _extract_candidates(c: str) -> dict[str, list]:
         c,
     ):
         out["virtual_cash"].append((m.start(), _D(m.group(1))))
+    for m in re.finditer(
+        r"虚拟分派的现金红利[^。；]*?[≈=]([0-9]+\.[0-9]+)元/股", c):
+        out["exr_cash"].append((m.start(), _D(m.group(1))))
     # 名义每 10 股送转
     for pat, kind in (
         (r"每10股转增(?:股本)?(?:股份)?(?:人民币)?([0-9]+(?:\.[0-9]+)?)股", "transfer"),
@@ -634,6 +678,7 @@ def _extract_candidates(c: str) -> dict[str, list]:
         (r"按总股本计算的每10股转增股份([0-9]+(?:\.[0-9]+)?)股", True),
         (r"即每股转增股份(?:为|[=＝])?([0-9]+(?:\.[0-9]+)?)股", False),
         (r"虚拟分派的(?:每股)?(?:流通股份变动比例|股份变动比例)[^。；]{0,180}?[≈=]([0-9]+(?:\.[0-9]+)?)", False),
+        (r"虚拟分派的(?:每股)?(?:流通股份变动比例|股份变动比例)[^。；]*?[≈=]([0-9]+\.[0-9]+)", False),
         (r"每10股转增股份(?:数|数量)?(?:为|[=＝])?([0-9]+(?:\.[0-9]+)?)股", True),
     ):
         for m in re.finditer(pat, c):
@@ -674,7 +719,9 @@ def _extract_candidates(c: str) -> dict[str, list]:
         r"现金分红总额÷总股本[^。；]{0,60}?[=＝]([0-9][0-9,]*(?:\.[0-9]+)?)(元)",
         r"其中[，,]?A股(?:共计)?派发(?:现金红利|现金股利|现金分红)(?:约)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
         r"共计派发(?:现金红利|现金股利|现金分红)(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"(?:合计|共计|共)(?:拟)?派送(?:现金红利|现金股利|现金分红)(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
         r"(?:合计|共计)(?:发放|派发|分配)现金红利(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
+        r"现金分红总额(?:（元）|\(元\))?[：:]([0-9][0-9,]*(?:\.[0-9]+)?)(元)?",
         r"实际派发现金红利(?:总额)?(?:为|：|:)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
         r"共分配(?:现金红利|现金股利)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
     )
@@ -745,6 +792,23 @@ def _pick_consistent(
     return consistent[0][1], inconsistent
 
 
+def _unexplained_inconsistent(
+    inconsistent: list[Decimal], total_amount: Decimal | None, share_counts: set[int]
+) -> list[Decimal]:
+    """比例候选与“总额/当前股本”不一致时，若能被另一个候选股本解释（调整前旧股本）则不算矛盾。"""
+    out: list[Decimal] = []
+    for cand in inconsistent:
+        explained = False
+        if total_amount is not None and total_amount > 0:
+            for shares in share_counts:
+                if shares and shares > 0 and _matches_precision(cand, total_amount / Decimal(shares)):
+                    explained = True
+                    break
+        if not explained:
+            out.append(cand)
+    return out
+
+
 def _choose_shares(cands: dict[str, list], a_only: bool) -> tuple[int | None, int, int | None, list[str]]:
     tot = _uniq_pairs(cands["total"])
     rep = _uniq_pairs(cands["rep"])
@@ -754,23 +818,27 @@ def _choose_shares(cands: dict[str, list], a_only: bool) -> tuple[int | None, in
     rep_opts = sorted({0} | {v for _, v in rep})
     base_opts = sorted({v for _, v in base})
     best = None
-    for T in tot_opts:
+    for T0 in tot_opts:
         for R in rep_opts:
-            if T is not None and R > T:
+            if T0 is not None and R > T0:
                 continue
             bset = set(base_opts)
-            if T is not None and R is not None:
-                bset.add(T - R)
+            if T0 is not None and R is not None:
+                bset.add(T0 - R)
             for B in sorted(bset, reverse=True):
                 if B <= 0:
                     continue
+                T = T0
+                if T is None and R > 0:
+                    # 公告只给“扣除回购 R 股后的 B 股为基数”，未直接给总股本时：总股本 = B + R
+                    T = B + R
                 if T is not None and B + R > T:
                     continue
                 if T is not None and B < T * 0.2:
                     continue
                 if T is None and R != 0:
                     continue
-                tpos = dict((v, p) for p, v in tot).get(T, 0)
+                tpos = dict((v, p) for p, v in tot).get(T0, 0)
                 bpos = dict((v, p) for p, v in base).get(B, 0)
                 rpos = dict((v, p) for p, v in rep).get(R, 0)
                 score = (
@@ -781,6 +849,7 @@ def _choose_shares(cands: dict[str, list], a_only: bool) -> tuple[int | None, in
                     1 if R in rep_opts else 0,
                     tpos,
                     1 if (T is not None and R is not None and R > 0 and B == T - R) else 0,
+                    1 if (T is not None and R == 0 and B == T) else 0,
                     -B,
                     bpos,
                     rpos,
@@ -816,12 +885,30 @@ def _find_impl_start(compact: str) -> int:
     return min(positions) if positions else 0
 
 
-def _final_plan_start(compact: str, impl_start: int) -> int:
-    """比例调整公告以最后一次“调整为”之后的最终方案为准。"""
-    idx = compact.rfind("调整为")
-    if idx >= 0:
-        return max(impl_start, idx + len("调整为"))
-    return impl_start
+def _final_plan_start(compact: str, impl_start: int, cands: dict | None = None) -> int:
+    """比例调整公告以“调整为/调整后”之后的最终方案为准；只取后面仍有比例候选的锚点。"""
+    anchors = {impl_start}
+    for token in ("调整为", "调整后"):
+        start = 0
+        while True:
+            idx = compact.find(token, start)
+            if idx < 0:
+                break
+            anchors.add(idx + len(token))
+            start = idx + 1
+    if cands is None:
+        idx = compact.rfind("调整为")
+        return max(impl_start, idx + len("调整为")) if idx >= 0 else impl_start
+    ratio_positions = sorted({
+        pos for key in ("cash10", "cash1", "tr10", "tr1") for pos, *_ in cands.get(key, [])
+    })
+    best = impl_start
+    for anchor in sorted(anchors):
+        if anchor <= best:
+            continue
+        if any(pos >= anchor for pos in ratio_positions):
+            best = anchor
+    return best
 
 
 def _prefer_final(items: list, final_start: int) -> list:
@@ -877,6 +964,7 @@ def _extract_a_share_fields(c: str, e_values: list[Decimal]) -> dict:
     """提取 A 股口径（A股总股本/参与分配A股股本/A股现金红利/A股每股现金红利）。"""
     totals: list[int] = []
     bases: list[int] = []
+    bases_a: list[int] = []
     cash_vals: list[tuple[Decimal, str]] = []
     ents: list[Decimal] = []
 
@@ -884,9 +972,11 @@ def _extract_a_share_fields(c: str, e_values: list[Decimal]) -> dict:
         if 1_000_000 <= val <= 1_000_000_000_000:
             totals.append(val)
 
-    def add_base(val: int) -> None:
+    def add_base(val: int, is_a: bool = False) -> None:
         if 1_000_000 <= val <= 1_000_000_000_000:
             bases.append(val)
+            if is_a:
+                bases_a.append(val)
 
     for pat in (
         r"A股总股本(?:为|是|：|:)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
@@ -915,18 +1005,26 @@ def _extract_a_share_fields(c: str, e_values: list[Decimal]) -> dict:
         r"以公司现有A股总股本[0-9,.]+股剔除已回购股份[0-9,.]+股后可参与分配的A股股数([0-9][0-9,]*(?:\.[0-9]+)?)股",
         r"即以([0-9][0-9,]*(?:\.[0-9]+)?)为基数",
         r"即([0-9][0-9,]*(?:\.[0-9]+)?)股为基数",
+        r"参与(?:本次)?(?:现金)?分红的[^。；]{0,30}?A股(?:股份|股本)(?:数|总数)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"[=＝]([0-9][0-9,]*(?:\.[0-9]+)?)股[×xX*][0-9.]+元/股",
+        r"([0-9][0-9,]*(?:\.[0-9]+)?)-([0-9][0-9,]*(?:\.[0-9]+)?)=([0-9][0-9,]*(?:\.[0-9]+)?)股",
+        r"总股本([0-9][0-9,]*)股为基数[，,]?扣除[^。；]{0,60}?([0-9][0-9,]*)股",
         r"（([0-9][0-9,]+)×[0-9.]+）÷A股总(?:股本|股份)",
         r"=（([0-9][0-9,]+)×[0-9.]+）÷总股本",
         r"（([0-9][0-9,]+)×[0-9.]+）÷[0-9][0-9,]+",
         r"[（(]([0-9][0-9,]+)股?-([0-9][0-9,]+)股?[）)]",
     ):
         for m in re.finditer(pat, c):
-            if len(m.groups()) == 2:
+            is_a = ("A股" in m.group(0)
+                    or "A股" in _sentence_prefix(c, m.start())[-80:])
+            if len(m.groups()) >= 3:
+                add_base(int(_D(m.groups()[-1])), is_a)
+            elif len(m.groups()) == 2:
                 first = int(_D(m.group(1))); second = int(_D(m.group(2)))
                 if first > second:
-                    add_base(first - second)
+                    add_base(first - second, is_a)
             else:
-                add_base(int(_D(m.group(1))))
+                add_base(int(_D(m.group(1))), is_a)
 
     # 上下文判定：A股X股 / 其中A股股份为X股
     for m in re.finditer(r"(?:其中)?A股(?:股份)?(?:为)?([0-9][0-9,]*(?:\.[0-9]+)?)股", c):
@@ -947,6 +1045,8 @@ def _extract_a_share_fields(c: str, e_values: list[Decimal]) -> dict:
         r"共计派发(?:现金)?A股(?:现金)?(?:红利|股利)(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
         r"其中A股派发(?:现金红利)?(?:人民币)?([0-9][0-9,]*(?:\.[0-9]+)?)(亿元|万元|元)",
         r"A股现金分红总额[^。；]{0,120}?[=＝]([0-9][0-9,]*(?:\.[0-9]+)?)元",
+        r"A股(?:本次)?(?:实际)?现金分红(?:总额|总金额)[^。；]{0,120}?(?:[=＝]|即)([0-9][0-9,]*(?:\.[0-9]+)?)元",
+        r"A股[^。；]{0,20}?现金分红[^。；]{0,40}?(?:总额|总金额)[^。；]{0,80}?(?:[=＝]|即)([0-9][0-9,]*(?:\.[0-9]+)?)元",
     ):
         for m in re.finditer(pat, c):
             sentence = _sentence_text(c, m.start())
@@ -998,7 +1098,11 @@ def _extract_a_share_fields(c: str, e_values: list[Decimal]) -> dict:
         a_total = max(set(explicit_totals), key=lambda v: (explicit_totals.count(v), -explicit_totals.index(v)))
     else:
         a_total = max(set(totals), key=lambda v: (totals.count(v), -totals.index(v))) if totals else None
-    a_base = max(set(bases), key=lambda v: (bases.count(v), -bases.index(v))) if bases else None
+    a_base = (
+        max(set(bases_a), key=lambda v: (bases_a.count(v), -bases_a.index(v)))
+        if bases_a else
+        (max(set(bases), key=lambda v: (bases.count(v), -bases.index(v))) if bases else None)
+    )
     a_ent = ents[-1] if ents else (e_values[-1] if len(e_values) == 1 else None)
     a_cash = None
     a_cash_exact = False
@@ -1104,7 +1208,26 @@ def _parse_core(text: str, announcement_date: str | None = None) -> dict:
         or "A股利润分派" in compact or "A股末期" in compact
     )
     impl_start = _find_impl_start(compact)
-    final_start = _final_plan_start(compact, impl_start)
+    final_start = _final_plan_start(compact, impl_start, cands)
+    # “总股本 X 股（含回购股份 Y 股）”是注销/扣减前旧口径，若另有总股本候选则剔除
+    totals_all = _uniq_pairs(cands["total"])
+    if len(totals_all) > 1:
+        kept_totals = [
+            (p, v) for p, v in totals_all
+            if not any(w in compact[p:p + 40] for w in ("含回购", "含已回购"))
+        ]
+        if kept_totals:
+            cands = {**cands, "total": kept_totals}
+    # “（其中A股X股，B股Y股）”是股本拆分，不是参与分配基数
+    bases_all = _uniq_pairs(cands["base"])
+    if len(bases_all) > 1:
+        kept_bases = [
+            (p, v) for p, v in bases_all
+            if not ("其中A股" in compact[max(0, p - 30):p + 40]
+                    and "B股" in compact[max(0, p - 30):p + 40])
+        ]
+        if kept_bases:
+            cands = {**cands, "base": kept_bases}
     base_pref = [item for item in cands["base"] if item[0] >= impl_start]
     if base_pref:
         cands = {**cands, "base": base_pref}
@@ -1238,11 +1361,17 @@ def _parse_core(text: str, announcement_date: str | None = None) -> dict:
                 _, _, _, chosen_C, chosen_E = pairs[0]
                 C_source = "announcement"
                 exact = chosen_C / Decimal(B)
-                inconsistent = [
-                    str(E) for _, E in E_unique
+                share_counts = {
+                    int(v) for key in ("total", "base", "rep") for _, v in cands[key]
+                    if isinstance(v, (int, float)) and v and v > 0
+                }
+                raw_inconsistent = [
+                    E for _, E in E_unique
                     if not _matches_precision(E, exact)
                     and abs(E - exact) > max(Decimal("0.00005"), exact * Decimal("0.0001"))
                 ]
+                unexplained = _unexplained_inconsistent(raw_inconsistent, chosen_C, share_counts)
+                inconsistent = [str(E) for E in unexplained]
                 if inconsistent:
                     raise ActionParseError(
                         f"公告数字矛盾：比例候选 {inconsistent} 与 总额/股本 {chosen_C}/{B} 不一致")
@@ -1364,7 +1493,15 @@ def _parse_core(text: str, announcement_date: str | None = None) -> dict:
             _, _, _, chosen_TE, chosen_TT = pairs[0]
             TT_source = "announcement"
             exact = Decimal(chosen_TT) / Decimal(B)
-            inconsistent = [str(TE) for _, TE in TE_unique if not _matches_precision(TE, exact)]
+            share_counts = {
+                int(v) for key in ("total", "base", "rep") for _, v in cands[key]
+                if isinstance(v, (int, float)) and v and v > 0
+            }
+            raw_inconsistent = [TE for _, TE in TE_unique if not _matches_precision(TE, exact)]
+            inconsistent = [
+                str(TE) for TE in _unexplained_inconsistent(
+                    raw_inconsistent, Decimal(chosen_TT), share_counts)
+            ]
             if inconsistent:
                 raise ActionParseError(
                     f"公告数字矛盾：送转比例候选 {inconsistent} 与 总数/股本 {chosen_TT}/{B} 不一致")
@@ -1549,6 +1686,18 @@ def parse_announcement_text(
     except ActionParseError:
         fallback = _parse_a_share_fallback(text)
         if fallback is not None:
+            # 公告含送转比例但回退结果只保住现金时，不能静默丢掉送转调股数
+            compact = compact_announcement_text(text)
+            share_cands = _extract_candidates(compact)
+            has_share_event = bool(
+                share_cands.get("tr10") or share_cands.get("tr1")
+                or share_cands.get("total_transfer"))
+            fb_has_share = (
+                fallback.get("transfer_share_ratio_entitlement") is not None
+                or fallback.get("bonus_share_ratio_entitlement") is not None
+            )
+            if has_share_event and not fb_has_share:
+                raise
             return fallback
         raise
     if prefer_a_share:
