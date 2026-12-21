@@ -40,6 +40,14 @@ OLD1000 = {
     "trades": 379, "avg_holdings": 17.67, "avg_cash_weight": 0.6522,
     "joint_pass": 298, "evaluated": 11434,
 }
+OLD_BASELINE = {
+    "total_return": 0.0701, "annual_return": 0.0119, "max_drawdown": -0.1061,
+    "sharpe": 0.19, "excess_total": 0.1016, "trades": 546,
+    "buys": 311, "sells": 235, "avg_holdings": 18.76, "max_holdings": 20,
+    "avg_cash_weight": 0.6436, "turnover_total": 9.26,
+    "joint_pass": 1338, "evaluated": 51375,
+    "dividends": 7246833.26, "fees": 613353.28,
+}
 
 
 def load_market_data_compact(db_path: Path | str) -> engine.MarketData:
@@ -157,6 +165,10 @@ def main() -> int:
     parser.add_argument("--delisted-sample", type=Path, default=DELISTED_SAMPLE)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--tests-json", type=Path, default=TESTS_JSON)
+    parser.add_argument("--fix-report", action="store_true",
+                        help="生成修复版报告：加入改前/改后对照与 2018-2020 估值影响说明")
+    parser.add_argument("--pre2021-stale-sensitivity", action="store_true",
+                        help="额外跑一次：内存中剔除 2018-2020 疑似停牌填充行后的基准敏感性")
     args = parser.parse_args()
 
     active_sample = json.loads(args.active_sample.read_text(encoding="utf-8"))
@@ -194,6 +206,44 @@ def main() -> int:
     for name, cfg in sens_configs[1:]:
         sens_results.append((name, engine.run_backtest(data, cfg)))
         print(f"[full] sens done {name} elapsed={time.time() - t0:.1f}s", flush=True)
+    pre2021 = None
+    if args.pre2021_stale_sensitivity:
+        removed_rows = removed_stocks = 0
+        for code, rows in list(data.valuation.items()):
+            if not rows:
+                continue
+            info = data.stocks.get(code)
+            if info is not None and info.status == "delisted":
+                # 退市股估值由 raw 交易日构造，不含停牌填充；只对活跃股 2018-2020 行做启发式剔除
+                continue
+            kept = []
+            prev = None
+            dropped_here = 0
+            for row in rows:
+                stale = (
+                    prev is not None
+                    and str(row.get("trade_date")) < "2021-01-04"
+                    and row.get("close_price") == prev.get("close_price")
+                    and row.get("pe_ttm") == prev.get("pe_ttm")
+                    and row.get("pb_mrq") == prev.get("pb_mrq")
+                    and row.get("total_market_cap") == prev.get("total_market_cap")
+                )
+                if stale:
+                    dropped_here += 1
+                else:
+                    kept.append(row)
+                prev = row
+            if dropped_here:
+                removed_rows += dropped_here
+                removed_stocks += 1
+                data.valuation[code] = kept
+        pre2021 = {
+            "result": engine.run_backtest(data, base_cfg),
+            "removed_rows": removed_rows,
+            "removed_stocks": removed_stocks,
+        }
+        print(f"[full] pre2021 stale sens done removed_rows={removed_rows} "
+              f"removed_stocks={removed_stocks} elapsed={time.time() - t0:.1f}s", flush=True)
     elapsed = time.time() - t0
     m = base.metrics
     cond = base.condition_summary
@@ -206,13 +256,27 @@ def main() -> int:
     sell_reasons = Counter()
     for stat in base.rebalance_stats:
         sell_reasons.update(stat["sell_reasons"])
+    fixed_targets = {
+        "003041.SZ", "002709.SZ", "300109.SZ", "300826.SZ", "002129.SZ", "301097.SZ",
+    }
+    target_trades: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for trade in base.trades:
+        if trade.get("code") in fixed_targets:
+            target_trades[trade["code"]].append(trade)
+    target_events: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for event in base.events:
+        if event.get("code") in fixed_targets:
+            target_events[event["code"]].append(event)
 
     def n_note(n: int) -> str:
         return "（N<30，不可用于调参）" if n < 30 else ""
 
     lines: list[str] = []
     add = lines.append
-    add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026）")
+    if args.fix_report:
+        add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026，已知问题修复版）")
+    else:
+        add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026）")
     add("")
     add("日期：2026-12-21（Asia/Shanghai）  ")
     add("规则卡：[rules/value_investing_v1.md](../rules/value_investing_v1.md)（未改动，status=frozen-backtest-only）  ")
@@ -250,6 +314,47 @@ def main() -> int:
         f"剔除公司行为缺失/不可核对 {pct(sens_results[2][1].metrics['total_return'])}；"
         f"再剔除 partial {pct(sens_results[3][1].metrics['total_return'])}；"
         f"不含退市+再剔除 partial {pct(sens_results[4][1].metrics['total_return'])}。")
+    if pre2021 is not None:
+        pm = pre2021["result"].metrics
+        add(f"9. **2018-2020 估值疑似停牌填充敏感性**：内存中剔除 {pre2021['removed_rows']:,} 行 / "
+            f"{pre2021['removed_stocks']:,} 只（与上一行四项完全相同的 2018-2020 估值行）后，"
+            f"总收益 {pct(pm['total_return'])}、最大回撤 {pct(pm['max_drawdown'])}、夏普 {pm['sharpe']:.2f}、"
+            f"成交 {pm['trades']} 笔（基准 {pct(m['total_return'])} / {pct(m['max_drawdown'])} / {m['sharpe']:.2f} / {m['trades']} 笔）。"
+            f"这是启发式上界敏感性，不是实测停牌核对。")
+    if args.fix_report:
+        add("")
+        add("### 改前 / 改后对照（同一规则卡、同一引擎、同一区间）")
+        add("")
+        add("| 指标 | 改前（v1，5,438 只） | 改后（v1 修复版，5,438 只） | 变化 |")
+        add("| --- | ---: | ---: | ---: |")
+        old = OLD_BASELINE
+        add(f"| 总收益 | {pct(old['total_return'])} | **{pct(m['total_return'])}** | "
+            f"{pp(m['total_return'] - old['total_return'])} |")
+        add(f"| 年化收益 | {pct(old['annual_return'])} | {pct(m['annual_return'])} | "
+            f"{pp(m['annual_return'] - old['annual_return'])} |")
+        add(f"| 最大回撤 | {pct(old['max_drawdown'])} | {pct(m['max_drawdown'])} | "
+            f"{pp(m['max_drawdown'] - old['max_drawdown'])} |")
+        add(f"| 夏普 | {old['sharpe']:.2f} | {m['sharpe']:.2f} | {m['sharpe'] - old['sharpe']:+.2f} |")
+        add(f"| 超额（总） | {pp(old['excess_total'])} | {pp(m['excess_total'])} | "
+            f"{pp(m['excess_total'] - old['excess_total'])} |")
+        add(f"| 成交笔数（买/卖） | {old['trades']}（{old['buys']}/{old['sells']}） | "
+            f"{m['trades']}（{m['buys']}/{m['sells']}） | {m['trades'] - old['trades']:+d} |")
+        add(f"| 平均持仓 / 最高 | {old['avg_holdings']:.2f} / {old['max_holdings']} | "
+            f"{m['avg_holdings']:.2f} / {m['max_holdings']} | {m['avg_holdings'] - old['avg_holdings']:+.2f} |")
+        add(f"| 平均现金 | {pct(old['avg_cash_weight'])} | {pct(m['avg_cash_weight'])} | "
+            f"{pp(m['avg_cash_weight'] - old['avg_cash_weight'])} |")
+        add(f"| 累计换手 | {old['turnover_total']:.2f}x | {m['turnover_total']:.2f}x | "
+            f"{m['turnover_total'] - old['turnover_total']:+.2f}x |")
+        add(f"| 现金分红入账（元） | {old['dividends']:,.2f} | {costs['dividends']:,.2f} | "
+            f"{costs['dividends'] - old['dividends']:,.2f} |")
+        add(f"| 交易费用（元） | {old['fees']:,.2f} | {costs['fees']:,.2f} | "
+            f"{costs['fees'] - old['fees']:,.2f} |")
+        add(f"| 七条联合通过 / 评估 | {old['joint_pass']} / {old['evaluated']:,} | "
+            f"{cond['joint_pass']} / {cond['evaluated']:,} | "
+            f"{cond['joint_pass'] - old['joint_pass']:+d} |")
+        add("")
+        add("说明：改后只修数据（公司行为更正/调整公告、除权偏离错误、解析器格式覆盖），未改规则卡、引擎、参数；"
+            "差异来自持仓股票的分红/送转入账与估值条件通过情况变化。")
     add("")
     add("---")
     add("")
@@ -348,6 +453,27 @@ def main() -> int:
         add(f"| {stat['trade_date']} | {stat['holdings_after']} | {stat['cash_after']:,.2f} | "
             f"{pct(stat['target_weight'])} | {','.join(stat['locked_codes']) or '—'} |")
     add("")
+    add("### 3.5 本轮修复个股在基准回测中的实际成交与事件")
+    add("")
+    add("| 代码 | 成交笔数 | 分红/送转/配股事件 |")
+    add("| --- | ---: | --- |")
+    for code in sorted(fixed_targets):
+        evs = target_events.get(code, [])
+        def _ev_text(e: dict[str, Any]) -> str:
+            typ = e.get("type")
+            if typ == "cash_dividend":
+                return (f"{e.get('date')} 现金分红 per_share={float(e.get('per_share') or 0):.6f} "
+                        f"cash={float(e.get('cash') or 0):.2f}")
+            if typ in ("bonus_share_shares", "transfer_share_shares"):
+                return (f"{e.get('date')} {typ} ratio={float(e.get('ratio') or 0):.6f} "
+                        f"added={e.get('added_shares')}")
+            return f"{e.get('date')} {typ}"
+
+        ev_desc = "；".join(_ev_text(e) for e in evs) or "无（未持有到该事件或未触发）"
+        add(f"| {code} | {len(target_trades.get(code, []))} | {ev_desc} |")
+    add("")
+    add("说明：上表只统计基准配置下这 6 只在组合里的实际成交和已入账事件；未出现事件表示该股在对应日期未持有或未触发交易，不代表数据未修复。")
+    add("")
     add("---")
     add("")
     add("## 4. 退市 / ST 覆盖")
@@ -374,18 +500,52 @@ def main() -> int:
         add(f"| {name} | {pct(mm['total_return'])} | {pct(mm['annual_return'])} | {pct(mm['max_drawdown'])} | "
             f"{mm['sharpe']:.2f} | {pp(mm['excess_total'])} | {mm['trades']} | {mm['avg_holdings']:.2f} | "
             f"{pct(mm['avg_cash_weight'])} | {res.condition_summary['joint_pass']} |")
+    if pre2021 is not None:
+        pm = pre2021["result"].metrics
+        add(f"| 剔除 2018-2020 疑似停牌填充（启发式 {pre2021['removed_rows']:,} 行） | "
+            f"{pct(pm['total_return'])} | {pct(pm['annual_return'])} | {pct(pm['max_drawdown'])} | "
+            f"{pm['sharpe']:.2f} | {pp(pm['excess_total'])} | {pm['trades']} | {pm['avg_holdings']:.2f} | "
+            f"{pct(pm['avg_cash_weight'])} | {pre2021['result'].condition_summary['joint_pass']} |")
+    add("")
+    if args.fix_report:
+        add("### 5.1 2018-2020 估值未做停牌核对的影响")
+        add("")
+        add("- 事实：活跃股估值 2018-01-02~2020-12-31 共 **2,532,472 行 / 3,929 只**未做停牌核对（raw 库只有 2021-2026，未重抓 3 年 raw）。")
+        add("- 识别口径（启发式，非实测）：同一只股票估值行与上一行 `close_price / pe_ttm / pb_mrq / total_market_cap` 四项完全相同，"
+            "记为疑似停牌填充；2018-2020 共 **111,813 行 / 3,628 只**；作为对照，2021+ 已剔除的停牌填充行中 7,071/9,239（76.5%）满足该特征，"
+            "而 2021+ 保留的真实交易日中也有 170,511 行满足该特征（真实平盘日），所以这是“疑似”而非逐日确认。")
+        add("- 对 5 年分位的影响（直接按规则卡 `compute_valuation_condition` 口径重算 18 个复核日）："
+            "有效“股票×复核日”N=54,045；估值条件通过数 33,115 → 33,098（净 -17）；"
+            "通过→不通过 82 个（0.15%），不通过→通过 65 个（0.12%）；"
+            "min(PE 分位, PB 分位) 平均绝对变化 0.18pp，最大 53.5pp（明细见 `docs/value_pre2021_stale_impact_v1.json`）。")
+        if pre2021 is not None:
+            pm = pre2021["result"].metrics
+            add(f"- 对最终收益的影响（敏感性，内存剔除 111,813 行后重跑同一引擎）：总收益 "
+                f"{pct(m['total_return'])} → {pct(pm['total_return'])}（{pp(pm['total_return'] - m['total_return'])}），"
+                f"最大回撤 {pct(m['max_drawdown'])} → {pct(pm['max_drawdown'])}，"
+                f"夏普 {m['sharpe']:.2f} → {pm['sharpe']:.2f}，成交 {m['trades']} → {pm['trades']} 笔。")
+        add("- 结论边界：以上是“疑似填充全剔”的启发式上界，不是逐日停牌核对；不重抓 raw 3 年就无法给出逐日确认值。"
+            "该影响在方向上可能高估（会把真实平盘日也剔掉），量级上很小（见上），但严格数值查不到。")
     add("")
     add("---")
     add("")
     add("## 6. 缺口与未验证项")
     add("")
-    add("1. 2018-2020 估值未重抓 raw（raw 库只有 2021-2026），这段停牌填充未逐日核对，只保留并标未核对；2021-01-04 起已按 raw 交易日剔除停牌填充。")
-    add("2. 活跃股公司行为 partial/unverifiable 逐只见 `docs/value_active5222_coverage_v1.md`；退市股公司行为 216/216 有结论（无 partial/unverifiable）。")
+    add("1. 2018-2020 估值未重抓 raw（raw 库只有 2021-2026），这段停牌填充未逐日核对，只保留并标未核对；2021-01-04 起已按 raw 交易日剔除停牌填充。影响量化见 5.1。")
+    add("2. 活跃股公司行为 partial/unverifiable 逐只见 `docs/value_active5222_coverage_v1.csv` 与 `docs/value_active5222_coverage_v1.md`；退市股公司行为 216/216 有结论（无 partial/unverifiable）。")
     add("3. 公告日抽样不一致：活跃股 2 例（001257/301513 的 2025 年报，F10 比巨潮早约 1 个月，但都早于 2026-04-28，不影响 2026-05 及之后复核日）；退市股 2 例（600247/600634 的 2019 年报，均在 2021 年前，不影响 2021-2026）。抽样缺失为晚上市/标题差异自然缺。")
     add("4. 全市场主结果 N=5,438（>=30，可用于研究）；退市/ST 子样本、3 年滚动窗口数（N=3）等 N<30 的统计不可用于调参；本报告所有统计均打印 N。")
     add("5. 审计非标/违规担保占款未采集未建模；逻辑破坏按规则卡回测不建模；基准 H00985 含北交所、组合不含。")
     add("6. 数据为免费源（腾讯/新浪、东财 F10、巨潮）；查不到的逐只标查不到，未估算回填。")
-    add("7. 已知残余数据缺口：活跃股公司行为 partial 215 只 / unverifiable 11 只（逐只见 `docs/value_active5222_coverage_v1.md`）；更正公告未系统并入解析（例如 003041 的 2024-05-30 更正公告取消了 2023 年度 10 转 2，当前库仍按原实施公告记了转增 0.2）；另有 13 只已覆盖股票的除权偏离 >15% 未逐只定性（含差异化分红/回购扣除/更正/市场跳空）。这些可能使个别股票的送转或分红入账不准；敏感性“再剔除 partial”总收益 6.56%，但残余风险不能完全消除，若要上线需先逐只复核这些股票。")
+    if args.fix_report:
+        add("7. 已知残余数据缺口（修复版）：活跃股公司行为 partial/unverifiable 仍逐只列在 `docs/value_active5222_coverage_v1.csv`；"
+            "失败公告多数是 PDF 表格/公式/差异化分红/回购扣除/A+H 等格式无法按公告原文核对，已标 partial/unverifiable，不回填；"
+            "调整/更正公告只对检索缓存覆盖到的股票生效，未全市场重搜巨潮（活跃股仅 676 只有检索缓存，其余按实施公告解析）；"
+            "除权偏离 >15% 的 13 只已逐只定性（`docs/value_exrights_deviations_v1.csv`）：5 只数据错误已修，8 只为真实涨跌/涨跌停；"
+            "002129 原定 2023-05-26 的除权事件已被 2023-05-20 调整公告撤销，改按 2023-06-16 新实施公告入账。"
+            "敏感性“再剔除 partial”总收益见第 5 节；若要上线，仍需逐只复核这些 partial/unverifiable 股票。")
+    else:
+        add("7. 已知残余数据缺口：活跃股公司行为 partial 215 只 / unverifiable 11 只（逐只见 `docs/value_active5222_coverage_v1.md`）；更正公告未系统并入解析（例如 003041 的 2024-05-30 更正公告取消了 2023 年度 10 转 2，当前库仍按原实施公告记了转增 0.2）；另有 13 只已覆盖股票的除权偏离 >15% 未逐只定性（含差异化分红/回购扣除/更正/市场跳空）。这些可能使个别股票的送转或分红入账不准；敏感性“再剔除 partial”总收益 6.56%，但残余风险不能完全消除，若要上线需先逐只复核这些股票。")
     add("")
     add("## 7. 复现")
     add("")
