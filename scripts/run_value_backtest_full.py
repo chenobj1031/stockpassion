@@ -48,6 +48,14 @@ OLD_BASELINE = {
     "joint_pass": 1338, "evaluated": 51375,
     "dividends": 7246833.26, "fees": 613353.28,
 }
+OLD_STALE_BASELINE = {
+    "total_return": 0.0732, "annual_return": 0.0124, "max_drawdown": -0.1061,
+    "sharpe": 0.20, "excess_total": 0.1047, "trades": 547,
+    "buys": 311, "sells": 236, "avg_holdings": 18.76, "max_holdings": 20,
+    "avg_cash_weight": 0.6436, "turnover_total": 9.30,
+    "joint_pass": 1346, "evaluated": 51375,
+    "dividends": 7328367.91, "fees": 615846.39,
+}
 
 
 def load_market_data_compact(db_path: Path | str) -> engine.MarketData:
@@ -169,6 +177,8 @@ def main() -> int:
                         help="生成修复版报告：加入改前/改后对照与 2018-2020 估值影响说明")
     parser.add_argument("--pre2021-stale-sensitivity", action="store_true",
                         help="额外跑一次：内存中剔除 2018-2020 疑似停牌填充行后的基准敏感性")
+    parser.add_argument("--stale-fix-report", action="store_true",
+                        help="生成 2018-2020 真实停牌清洗版报告（对比上一版 7.32%）")
     args = parser.parse_args()
 
     active_sample = json.loads(args.active_sample.read_text(encoding="utf-8"))
@@ -273,7 +283,9 @@ def main() -> int:
 
     lines: list[str] = []
     add = lines.append
-    if args.fix_report:
+    if args.stale_fix_report:
+        add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026，2018-2020 真实停牌清洗版）")
+    elif args.fix_report:
         add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026，已知问题修复版）")
     else:
         add("# 价投规则卡 v1.3：沪深全 A（5,222 活跃 + 216 退市 = 5,438 只）回测报告（2021-2026）")
@@ -321,13 +333,20 @@ def main() -> int:
             f"总收益 {pct(pm['total_return'])}、最大回撤 {pct(pm['max_drawdown'])}、夏普 {pm['sharpe']:.2f}、"
             f"成交 {pm['trades']} 笔（基准 {pct(m['total_return'])} / {pct(m['max_drawdown'])} / {m['sharpe']:.2f} / {m['trades']} 笔）。"
             f"这是启发式上界敏感性，不是实测停牌核对。")
-    if args.fix_report:
+    if args.fix_report or args.stale_fix_report:
         add("")
-        add("### 改前 / 改后对照（同一规则卡、同一引擎、同一区间）")
-        add("")
-        add("| 指标 | 改前（v1，5,438 只） | 改后（v1 修复版，5,438 只） | 变化 |")
-        add("| --- | ---: | ---: | ---: |")
-        old = OLD_BASELINE
+        if args.stale_fix_report:
+            add("### 改前 / 改后对照（同一规则卡、同一引擎、同一区间）")
+            add("")
+            add("| 指标 | 改前（上一版 7.32%，2018-2020 未核对） | 改后（真实停牌清洗版，5,438 只） | 变化 |")
+            add("| --- | ---: | ---: | ---: |")
+            old = OLD_STALE_BASELINE
+        else:
+            add("### 改前 / 改后对照（同一规则卡、同一引擎、同一区间）")
+            add("")
+            add("| 指标 | 改前（v1，5,438 只） | 改后（v1 修复版，5,438 只） | 变化 |")
+            add("| --- | ---: | ---: | ---: |")
+            old = OLD_BASELINE
         add(f"| 总收益 | {pct(old['total_return'])} | **{pct(m['total_return'])}** | "
             f"{pp(m['total_return'] - old['total_return'])} |")
         add(f"| 年化收益 | {pct(old['annual_return'])} | {pct(m['annual_return'])} | "
@@ -507,7 +526,7 @@ def main() -> int:
             f"{pm['sharpe']:.2f} | {pp(pm['excess_total'])} | {pm['trades']} | {pm['avg_holdings']:.2f} | "
             f"{pct(pm['avg_cash_weight'])} | {pre2021['result'].condition_summary['joint_pass']} |")
     add("")
-    if args.fix_report:
+    if args.fix_report and not args.stale_fix_report:
         add("### 5.1 2018-2020 估值未做停牌核对的影响")
         add("")
         add("- 事实：活跃股估值 2018-01-02~2020-12-31 共 **2,532,472 行 / 3,929 只**未做停牌核对（raw 库只有 2021-2026，未重抓 3 年 raw）。")
@@ -526,12 +545,39 @@ def main() -> int:
                 f"夏普 {m['sharpe']:.2f} → {pm['sharpe']:.2f}，成交 {m['trades']} → {pm['trades']} 笔。")
         add("- 结论边界：以上是“疑似填充全剔”的启发式上界，不是逐日停牌核对；不重抓 raw 3 年就无法给出逐日确认值。"
             "该影响在方向上可能高估（会把真实平盘日也剔掉），量级上很小（见上），但严格数值查不到。")
+    elif args.stale_fix_report:
+        add("### 5.1 2018-2020 真实停牌清洗与 5 年分位影响")
+        add("")
+        clean_path = ROOT / "data" / "reports" / "value_clean_2018_2020_report.json"
+        impact_path = ROOT / "docs" / "value_pre2021_clean_impact_v1.json"
+        if clean_path.exists():
+            cr = json.loads(clean_path.read_text(encoding="utf-8"))
+            add(f"- 2018-2020 raw：新库 `data/raw_2018_2020.db`，{cr.get('raw_2018_2020_meta', {}).get('raw_2018_2020_rows', '查不到')} 行；"
+                f"按真实 raw 停牌日清洗：剔除 **{cr.get('removed_table_total_rows_2018_2020', 0):,} 行 / "
+                f"{cr.get('removed_table_total_stocks_2018_2020', 0)} 只**，剩余 2018-2020 估值 "
+                f"{cr.get('pre2021_remaining_rows', 0):,} 行 / {cr.get('pre2021_remaining_stocks', 0)} 只；"
+                f"raw 查不到股票 {cr.get('unavailable_stocks_count', 0)} 只 / 估值 "
+                f"{cr.get('unavailable_valuation_rows_2018_2020', 0)} 行，影响复核日 "
+                f"{len(cr.get('affected_review_dates') or [])} 个。")
+        if impact_path.exists():
+            ir = json.loads(impact_path.read_text(encoding="utf-8"))
+            add(f"- 5 年分位重算（18 个复核日，规则卡 `compute_valuation_condition` 口径）："
+                f"清洗前有效“股票×复核日”N={ir.get('pairs_before', 0):,}，清洗后 N={ir.get('pairs_after', 0):,}；"
+                f"估值条件通过 {ir.get('pass_before', 0):,} → {ir.get('pass_after', 0):,}"
+                f"（{ir.get('pass_delta', 0):+d}）；通过→不通过 {ir.get('flip_pass_to_fail', 0)} 个、"
+                f"不通过→通过 {ir.get('flip_fail_to_pass', 0)} 个、清洗后变为缺失 {ir.get('became_missing', 0)} 个；"
+                f"min(PE,PB) 分位平均绝对变化 {ir.get('avg_abs_delta_min_pct', 0) * 100:.2f}pp。"
+                f"明细见 `docs/value_pre2021_clean_impact_v1.json`。")
+        add("- 口径：2018-2020 估值行若日期不在该股真实 raw 交易日中，判为停牌日填充并剔除；raw 查不到的股票保留原行并标查不到，不估算。")
     add("")
     add("---")
     add("")
     add("## 6. 缺口与未验证项")
     add("")
-    add("1. 2018-2020 估值未重抓 raw（raw 库只有 2021-2026），这段停牌填充未逐日核对，只保留并标未核对；2021-01-04 起已按 raw 交易日剔除停牌填充。影响量化见 5.1。")
+    if args.stale_fix_report:
+        add("1. 2018-2020 已补抓真实 raw 并按停牌日清洗；raw 查不到/未上市与清洗明细见 `docs/value_full_market_stale_fix_v1.md`。2021-01-04 起估值仍按 raw 交易日剔除停牌填充。")
+    else:
+        add("1. 2018-2020 估值未重抓 raw（raw 库只有 2021-2026），这段停牌填充未逐日核对，只保留并标未核对；2021-01-04 起已按 raw 交易日剔除停牌填充。影响量化见 5.1。")
     add("2. 活跃股公司行为 partial/unverifiable 逐只见 `docs/value_active5222_coverage_v1.csv` 与 `docs/value_active5222_coverage_v1.md`；退市股公司行为 216/216 有结论（无 partial/unverifiable）。")
     add("3. 公告日抽样不一致：活跃股 2 例（001257/301513 的 2025 年报，F10 比巨潮早约 1 个月，但都早于 2026-04-28，不影响 2026-05 及之后复核日）；退市股 2 例（600247/600634 的 2019 年报，均在 2021 年前，不影响 2021-2026）。抽样缺失为晚上市/标题差异自然缺。")
     add("4. 全市场主结果 N=5,438（>=30，可用于研究）；退市/ST 子样本、3 年滚动窗口数（N=3）等 N<30 的统计不可用于调参；本报告所有统计均打印 N。")
