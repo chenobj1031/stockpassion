@@ -1,0 +1,54 @@
+{
+  "signals": 18,
+  "pairs": 54045,
+  "stale_rows_pre2021": 111813,
+  "stale_stocks_pre2021": 3628,
+  "pass_all": 33115,
+  "pass_filtered": 33098,
+  "flip_pass_to_fail": 82,
+  "flip_fail_to_pass": 65,
+  "avg_abs_delta_min_pct": 0.001812,
+  "max_abs_delta_min_pct": 0.535179,
+  "large_delta_examples": [
+    {
+      "code": "000029.SZ",
+      "signal": "2021-08-31",
+      "pe_pct_all": 0.3117,
+      "pb_pct_all": 0.0482,
+      "pe_pct_filtered": 0.3451,
+      "pb_pct_filtered": 0.1903
+    },
+    {
+      "code": "000029.SZ",
+      "signal": "2022-04-29",
+      "pe_pct_all": 0.8362,
+      "pb_pct_all": 0.3086,
+      "pe_pct_filtered": 0.9583,
+      "pb_pct_filtered": 0.8438
+    },
+    {
+      "code": "000029.SZ",
+      "signal": "2022-08-31",
+      "pe_pct_all": 0.8333,
+      "pb_pct_all": 0.3025,
+      "pe_pct_filtered": 0.9295,
+      "pb_pct_filtered": 0.7329
+    },
+    {
+      "code": "000029.SZ",
+      "signal": "2022-10-31",
+      "pe_pct_all": 0.9112,
+      "pb_pct_all": 0.3399,
+      "pe_pct_filtered": 0.9921,
+      "pb_pct_filtered": 0.7881
+    },
+    {
+      "code": "000029.SZ",
+      "signal": "2023-04-28",
+      "pe_pct_all": 0.8931,
+      "pb_pct_all": 0.4005,
+      "pe_pct_filtered": 0.9231,
+      "pb_pct_filtered": 0.7788
+    }
+  ]
+}

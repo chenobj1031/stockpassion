@@ -1,0 +1,17 @@
+全市场已知问题修复轮变异验证日志（2026-12-21）
+方法：每次只改坏一处生产逻辑 -> 清 __pycache__ 后跑定向测试（必须变红）-> 立即还原。
+
+M1 恢复宽泛“除权”排除词: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 未识别出现金红利/送股/转增比例
+M2 撤回除权日“、红利发放日”变体: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 未找到除权除息日
+M2b 撤回除权日“（红利发放日）”变体: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 未找到除权除息日
+M3 撤回“以 X 股（…）为基数”头数优先: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 现金分红无法核对：参与分配股本 691505915 与总额候选 ['35442351.86'] / 比例候选 ['0.053000'] 无一致组合
+M4 撤回“总股本 X 折算”无“股”模式: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 除权口径数字矛盾：明示 ['0.09848171'] 与 总额/总股本 319583384.80/3195833848 不一致
+M5 恢复“实施后”宽泛排除: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_date_table_base_and_cash_wording_variants - ActionParseError: 除权口径数字矛盾：明示 ['0.0493266'] 与 总额/总股本 15895551.25/317911025 不一致
+M6b 撤回参考价“元/股”可选模式: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_share_count_derivation_and_adjusted_plan_anchors - AssertionError（除权参考价口径变化）
+M7 关闭更正公告覆盖: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_correction_overrides_same_ex_date - AssertionError: assert '更正公告' in '实施公告 1 份，事件 2 条'
+M8 关闭调整公告处理: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjustment_postponement_and_date_change - AssertionError: assert '调整公告' in '实施公告 2 份，事件 4 条'
+M9 关闭调整公告改除权日分支: RED(通过变异验证) rc=1 | FAILED tests/test_value_full_parse_fixes.py::test_adjustment_postponement_and_date_change
+
+说明：另有一处防御性排除（除权口径公式中间值“总股本*10”）未被单独测试捕获，因为同一公告的明示参考价候选已能通过一致性选择；保留该防御性排除不影响结果。
+
+还原后全量测试（2026-12-21）：413 项，408 passed / 5 skipped / 0 failed / 0 error，退出码 0。
