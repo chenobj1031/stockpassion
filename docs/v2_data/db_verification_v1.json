@@ -1,0 +1,108 @@
+{
+  "generated_on": "2026-12-22",
+  "rule_card_sha256": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+  "actual_db": {
+    "path": "/workspace/stockpassion-wkv9kc0b/data/value_market.db",
+    "size_bytes": 2880573440,
+    "sha256": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+    "counts": {
+      "stocks_total": 5438,
+      "industry_nonnull": 5438,
+      "industry_l1_distinct": 27,
+      "is_financial_total": 123,
+      "is_financial_listed": 114,
+      "is_financial_delisted": 9,
+      "delisted_total": 216,
+      "st_delisted_covered": 201,
+      "risk_rows_delisted": 298,
+      "risk_types_star": 592,
+      "risk_types_st": 433,
+      "post_delist_notice_gt": 816,
+      "post_delist_notice_null": 2,
+      "post_delist_total": 818,
+      "restructuring_transfer_share": 5,
+      "interim_missing_bs": 4,
+      "annual_lt3": 7
+    },
+    "v2_inputs_counts": {
+      "cons_entered": 120,
+      "cons_not_applicable_confirmed": 87,
+      "cons_no_announcement_found": 9,
+      "st_parsed_intervals": 3,
+      "st_no_announcement_found": 15
+    }
+  },
+  "release_backup": {
+    "path": "/workspace/stockpassion-wkv9kc0b/data/backups/value_market_before_v2_data_fixes_20261222.db",
+    "size_bytes": 2880462848,
+    "sha256": "57b2a325f2ef78a536873a7ca829839be21819f003afbb7a8029846d49e8a209",
+    "note": "与 Release data-value-market-stale-fix-20261221.db.zst 解压后一致（写前备份）",
+    "counts": {
+      "stocks_total": 5438,
+      "industry_nonnull": 0,
+      "industry_l1_distinct": 0,
+      "is_financial_total": 0,
+      "is_financial_listed": 0,
+      "is_financial_delisted": 0,
+      "delisted_total": 216,
+      "st_delisted_covered": 198,
+      "risk_rows_delisted": 293,
+      "risk_types_star": 588,
+      "risk_types_st": 432,
+      "post_delist_notice_gt": 816,
+      "post_delist_notice_null": 2,
+      "post_delist_total": 818,
+      "restructuring_transfer_share": 5,
+      "interim_missing_bs": 4,
+      "annual_lt3": 7
+    }
+  },
+  "diff_actual_vs_release": {
+    "industry_nonnull": {
+      "actual": 5438,
+      "release": 0,
+      "diff": 5438
+    },
+    "industry_l1_distinct": {
+      "actual": 27,
+      "release": 0,
+      "diff": 27
+    },
+    "is_financial_total": {
+      "actual": 123,
+      "release": 0,
+      "diff": 123
+    },
+    "is_financial_listed": {
+      "actual": 114,
+      "release": 0,
+      "diff": 114
+    },
+    "is_financial_delisted": {
+      "actual": 9,
+      "release": 0,
+      "diff": 9
+    },
+    "st_delisted_covered": {
+      "actual": 201,
+      "release": 198,
+      "diff": 3
+    },
+    "risk_rows_delisted": {
+      "actual": 298,
+      "release": 293,
+      "diff": 5
+    },
+    "risk_types_star": {
+      "actual": 592,
+      "release": 588,
+      "diff": 4
+    },
+    "risk_types_st": {
+      "actual": 433,
+      "release": 432,
+      "diff": 1
+    }
+  },
+  "note": "JSON 由实际 data/value_market.db 与 data/v2_inputs.db 只读生成；与 Release 副本的差异仅来自本轮 v2 数据补齐（行业/is_financial、risk_status 补 5 条）"
+}

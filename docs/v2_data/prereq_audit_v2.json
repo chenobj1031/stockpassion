@@ -1,7 +1,7 @@
 {
   "rule_card": "rules/value_investing_v2.md",
-  "rule_card_sha256": "9de4787d78ba63907b175069fcd6097687e7cbd3999f5c81be291dfce4fb2240",
-  "falsification_sha256": "a66509414e7c00667cee1bdbf7a807c136fd6aea05f72f1be6c68cb36566ea7c",
+  "rule_card_sha256": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+  "falsification_sha256": "0f0c4219e2c2913086847a4eed4e019a63a627567015dc7e04b9169c81d5ef66",
   "prerequisites": {
     "H00300_H00922_official": {
       "status": "ok",
@@ -286,12 +286,54 @@
           "601989.SH",
           "603056.SH"
         ],
-        "impact": "R2-11/R2-53：3 只（600145.SH、600321.SH、600705.SH）已从巨潮公告补齐 ST/*ST 区间（其中 600145.SH 在 2021-2026 为 *ST；600321.SH/600705.SH 区间在 2021 年前已结束）；其余 15 只巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，标“查不到”；不能证明其从未 ST，按 R2-17 缺陷数据不买入处理并在报告列出影响只数。",
+        "pre_2021_merged_notes": [
+          {
+            "code": "600145.SH",
+            "merged_interval": {
+              "start_date": "2010-05-04",
+              "end_date": "2012-08-29",
+              "type": "*ST"
+            },
+            "actual_transition": {
+              "date": "2011-10-28",
+              "from": "*ST",
+              "to": "ST",
+              "announcement_date": "2011-10-27",
+              "announcement_id": "60121310",
+              "title": "关于申请撤销股票交易退市风险警示并实行其他特别处理的提示性公告",
+              "evidence": "经上海证券交易所审核批准，撤销退市风险警示同时实施其他特别处理；公司股票于 2011-10-27 停牌一天，自 2011-10-28 起简称由 *ST国创 变更为 ST国创"
+            },
+            "notation": "pre-2021 合并记法（未拆分 2011-10-28 *ST→ST）",
+            "impact": "不影响 2021-2026：2021 年起为 *ST 2014-05-05→2022-04-28"
+          },
+          {
+            "code": "600705.SH",
+            "merged_interval": {
+              "start_date": "2006-04-11",
+              "end_date": "2013-02-06",
+              "type": "*ST"
+            },
+            "actual_transition": {
+              "date": "2012-08-30",
+              "from": "*ST",
+              "to": "ST",
+              "announcement_date": "2012-08-30",
+              "announcement_id": "61506153",
+              "title": "公告",
+              "evidence": "公司股票被撤销“退市风险警示”，实行“其他风险警示”，自 8 月 30 日起公司股票简称变更为“ST航投”"
+            },
+            "notation": "pre-2021 合并记法（未拆分 2012-08-30 *ST→ST）",
+            "impact": "不影响 2021-2026：该区间已于 2013-02-06 结束"
+          }
+        ],
+        "impact": "R2-11/R2-53：3 只（600145.SH、600321.SH、600705.SH）已从巨潮公告补齐 ST/*ST 区间（其中 600145.SH 在 2021-2026 为 *ST；600321.SH/600705.SH 区间在 2021 年前已结束）；600145.SH 2011-10-28 *ST→ST、600705.SH 2012-08-30 *ST→ST 采用 pre-2021 合并记法注明，不影响 2021-2026；其余 15 只巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，标“查不到”；不能证明其从未 ST，按 R2-17 缺陷数据不买入处理并在报告列出影响只数；9+15 口径待使用者拍板。",
         "status": "ok_with_residual_gaps"
       }
     },
     "delisted_data_policies": {
-      "post_delist_reports_count": 816,
+      "post_delist_reports_count": 818,
+      "post_delist_notice_gt_delist": 816,
+      "post_delist_notice_null": 2,
       "restructuring_transfer_share_count": 5,
       "interim_missing_balance_sheet_count": 4,
       "annual_reports_lt3_count": 7,
@@ -338,11 +380,117 @@
       "note": "陆核 2026-12-22 复核确认过户费两段；印花税/佣金按规则卡 R2-49。"
     }
   },
+  "db_verification": {
+    "actual_db": {
+      "path": "/workspace/stockpassion-wkv9kc0b/data/value_market.db",
+      "size_bytes": 2880573440,
+      "sha256": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+      "counts": {
+        "stocks_total": 5438,
+        "industry_nonnull": 5438,
+        "industry_l1_distinct": 27,
+        "is_financial_total": 123,
+        "is_financial_listed": 114,
+        "is_financial_delisted": 9,
+        "delisted_total": 216,
+        "st_delisted_covered": 201,
+        "risk_rows_delisted": 298,
+        "risk_types_star": 592,
+        "risk_types_st": 433,
+        "post_delist_notice_gt": 816,
+        "post_delist_notice_null": 2,
+        "post_delist_total": 818,
+        "restructuring_transfer_share": 5,
+        "interim_missing_bs": 4,
+        "annual_lt3": 7
+      },
+      "v2_inputs_counts": {
+        "cons_entered": 120,
+        "cons_not_applicable_confirmed": 87,
+        "cons_no_announcement_found": 9,
+        "st_parsed_intervals": 3,
+        "st_no_announcement_found": 15
+      }
+    },
+    "release_backup": {
+      "path": "/workspace/stockpassion-wkv9kc0b/data/backups/value_market_before_v2_data_fixes_20261222.db",
+      "size_bytes": 2880462848,
+      "sha256": "57b2a325f2ef78a536873a7ca829839be21819f003afbb7a8029846d49e8a209",
+      "note": "与 Release data-value-market-stale-fix-20261221.db.zst 解压后一致（写前备份）",
+      "counts": {
+        "stocks_total": 5438,
+        "industry_nonnull": 0,
+        "industry_l1_distinct": 0,
+        "is_financial_total": 0,
+        "is_financial_listed": 0,
+        "is_financial_delisted": 0,
+        "delisted_total": 216,
+        "st_delisted_covered": 198,
+        "risk_rows_delisted": 293,
+        "risk_types_star": 588,
+        "risk_types_st": 432,
+        "post_delist_notice_gt": 816,
+        "post_delist_notice_null": 2,
+        "post_delist_total": 818,
+        "restructuring_transfer_share": 5,
+        "interim_missing_bs": 4,
+        "annual_lt3": 7
+      }
+    },
+    "diff_actual_vs_release": {
+      "industry_nonnull": {
+        "actual": 5438,
+        "release": 0,
+        "diff": 5438
+      },
+      "industry_l1_distinct": {
+        "actual": 27,
+        "release": 0,
+        "diff": 27
+      },
+      "is_financial_total": {
+        "actual": 123,
+        "release": 0,
+        "diff": 123
+      },
+      "is_financial_listed": {
+        "actual": 114,
+        "release": 0,
+        "diff": 114
+      },
+      "is_financial_delisted": {
+        "actual": 9,
+        "release": 0,
+        "diff": 9
+      },
+      "st_delisted_covered": {
+        "actual": 201,
+        "release": 198,
+        "diff": 3
+      },
+      "risk_rows_delisted": {
+        "actual": 298,
+        "release": 293,
+        "diff": 5
+      },
+      "risk_types_star": {
+        "actual": 592,
+        "release": 588,
+        "diff": 4
+      },
+      "risk_types_st": {
+        "actual": 433,
+        "release": 432,
+        "diff": 1
+      }
+    },
+    "note": "JSON 由实际 data/value_market.db 与 data/v2_inputs.db 只读生成；与 Release 副本的差异仅来自本轮 v2 数据补齐（行业/is_financial、risk_status 补 5 条）"
+  },
   "blockers": [],
   "residual_gaps": [
     "退市整理期查不到 9 只：000016.SZ,000627.SZ,000666.SZ,000780.SZ,002013.SZ,600068.SH,600317.SH,600677.SH,600723.SH",
     "ST 历史查不到 15 只：000666.SZ,000861.SZ,002013.SZ,002505.SZ,300362.SZ,600068.SH,600297.SH,600317.SH,600723.SH,600837.SH,601028.SH,601059.SH,601198.SH,601989.SH,603056.SH"
   ],
-  "review_gate": "数据已按陆核 2026-12-22 意见补齐；待陆核独立复核通过后再跑最终全市场 v2 回测",
-  "conclusion": "数据前提已补齐，剩余查不到项已标注并按 R2-17 保守处理；待陆核复核通过后开跑"
+  "review_gate": "陆核“有条件通过”4 条修复已完成；9+15 口径待使用者拍板；复核通过且口径拍板后再跑最终全市场 v2 回测",
+  "conclusion": "4 条修复已完成，9+15 口径待使用者拍板；按指示不跑最终回测"
 }

@@ -153,15 +153,21 @@ def audit_delisted_policies() -> dict:
         "SELECT code FROM stocks WHERE status='delisted' ORDER BY code")]
     ph = ",".join("?" * len(codes))
 
-    # 1) 退市后报告：notice_date > delist_date（陆核口径 816 条）
+    # 1) 退市后报告：notice_date > delist_date 的 816 条 + notice_date 为空的 2 条 = 818 条
     post_delist_rows = db.execute(
         "SELECT f.code, s.delist_date, f.report_date, f.report_type, f.notice_date, f.effective_date "
         "FROM financial_reports f JOIN stocks s ON s.code=f.code "
-        "WHERE s.status='delisted' AND f.notice_date > s.delist_date "
+        "WHERE s.status='delisted' AND (f.notice_date > s.delist_date OR f.notice_date IS NULL) "
         "ORDER BY f.code, f.report_date"
     ).fetchall()
     post_counts = {
-        "notice_date_gt_delist": len(post_delist_rows),
+        "notice_date_gt_delist": db.execute(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.notice_date > s.delist_date").fetchone()[0],
+        "notice_date_null": db.execute(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.notice_date IS NULL").fetchone()[0],
+        "total_truncated": len(post_delist_rows),
         "report_date_gt_delist": db.execute(
             "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
             "WHERE s.status='delisted' AND f.report_date > s.delist_date").fetchone()[0],
@@ -227,8 +233,9 @@ def audit_delisted_policies() -> dict:
     return {
         "delisted_count": len(codes),
         "post_delist_reports": {
-            "policy": "按 delist_date 截断：仅使用 notice_date <= delist_date 的报告；"
-                      "notice_date > delist_date 的 816 条不参与选股/财务口径",
+            "policy": "按 delist_date 截断：仅使用 notice_date 非空且 <= delist_date 的报告；"
+                      "notice_date > delist_date 的 816 条 + notice_date 为空的 2 条"
+                      "（600485.SH 2022-06-30、2023-06-30）= 818 条不参与选股/财务口径",
             "counts": post_counts,
             "codes_affected": len({r["code"] for r in post_delist_rows}),
             "rows": [dict(r) for r in post_delist_rows],
@@ -241,7 +248,8 @@ def audit_delisted_policies() -> dict:
         },
         "interim_missing_balance_sheet": {
             "policy": "4 条中报缺资产负债表字段按缺字段处理，不补、不估算；"
-                      "涉及股票不满足硬门槛/不买入（R2-17/R2-33）",
+                      "仅当该期为 T-1 最新一期已生效报告时不满足硬门槛，"
+                      "后续有完整报告生效后按新报告判断，不永久拉黑 4 只股票（R2-17/R2-33）",
             "count": len(interim_missing_rows),
             "codes": sorted({r["code"] for r in interim_missing_rows}),
             "rows": [dict(r) for r in interim_missing_rows],
@@ -285,6 +293,11 @@ def audit_delisted_events() -> dict:
     no_cons = [r for r in cons if r["status"] == "no_announcement_found"]
     not_app = [r for r in cons if r["status"] == "not_applicable_confirmed"]
     no_st = [r for r in st if r["status"] == "no_announcement_found"]
+    events_path = INDICES_DIR / "delisted_events_v1.json"
+    pre_notes = []
+    if events_path.exists():
+        pre_notes = json.loads(events_path.read_text(encoding="utf-8")).get(
+            "st_supplement", {}).get("pre_2021_merged_notes", [])
 
     return {
         "delist_consolidation": {
@@ -313,11 +326,14 @@ def audit_delisted_events() -> dict:
             "status_counts": st_counts,
             "parsed_codes": [r["code"] for r in st if r["status"] == "parsed_intervals"],
             "no_announcement_found_codes": [r["code"] for r in no_st],
+            "pre_2021_merged_notes": pre_notes,
             "impact": (
                 "R2-11/R2-53：3 只（600145.SH、600321.SH、600705.SH）已从巨潮公告补齐 ST/*ST 区间"
                 "（其中 600145.SH 在 2021-2026 为 *ST；600321.SH/600705.SH 区间在 2021 年前已结束）；"
-                "其余 15 只巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，标“查不到”；"
-                "不能证明其从未 ST，按 R2-17 缺陷数据不买入处理并在报告列出影响只数。"
+                "600145.SH 2011-10-28 *ST→ST、600705.SH 2012-08-30 *ST→ST 采用 pre-2021 合并记法注明，"
+                "不影响 2021-2026；其余 15 只巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，"
+                "标“查不到”；不能证明其从未 ST，按 R2-17 缺陷数据不买入处理并在报告列出影响只数；"
+                "9+15 口径待使用者拍板。"
             ),
             "status": "ok_with_residual_gaps" if no_st else "ok",
         },
@@ -354,16 +370,126 @@ def audit_transfer_fee() -> dict:
     }
 
 
+DB_VERIFY_OUT = ROOT / "docs" / "v2_data" / "db_verification_v1.json"
+RELEASE_BACKUP = ROOT / "data" / "backups" / "value_market_before_v2_data_fixes_20261222.db"
+
+
+def _db_counts(path: Path) -> dict:
+    conn = _ro(path)
+    q = lambda sql: conn.execute(sql).fetchone()[0]  # noqa: E731
+    counts = {
+        "stocks_total": q("SELECT COUNT(*) FROM stocks"),
+        "industry_nonnull": q(
+            "SELECT COUNT(*) FROM stocks WHERE industry IS NOT NULL AND TRIM(industry)!=''"),
+        "industry_l1_distinct": q(
+            "SELECT COUNT(DISTINCT industry) FROM stocks "
+            "WHERE industry IS NOT NULL AND TRIM(industry)!=''"),
+        "is_financial_total": q("SELECT COUNT(*) FROM stocks WHERE is_financial=1"),
+        "is_financial_listed": q(
+            "SELECT COUNT(*) FROM stocks WHERE is_financial=1 AND status='listed'"),
+        "is_financial_delisted": q(
+            "SELECT COUNT(*) FROM stocks WHERE is_financial=1 AND status='delisted'"),
+        "delisted_total": q("SELECT COUNT(*) FROM stocks WHERE status='delisted'"),
+        "st_delisted_covered": q(
+            "SELECT COUNT(DISTINCT r.code) FROM risk_status r JOIN stocks s ON s.code=r.code "
+            "WHERE s.status='delisted'"),
+        "risk_rows_delisted": q(
+            "SELECT COUNT(*) FROM risk_status r JOIN stocks s ON s.code=r.code "
+            "WHERE s.status='delisted'"),
+        "risk_types_star": q("SELECT COUNT(*) FROM risk_status WHERE type='*ST'"),
+        "risk_types_st": q("SELECT COUNT(*) FROM risk_status WHERE type='ST'"),
+        "post_delist_notice_gt": q(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.notice_date > s.delist_date"),
+        "post_delist_notice_null": q(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.notice_date IS NULL"),
+        "post_delist_total": q(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND (f.notice_date > s.delist_date OR f.notice_date IS NULL)"),
+        "restructuring_transfer_share": q(
+            "SELECT COUNT(*) FROM corporate_actions f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.action_type='transfer_share' "
+            "AND f.description LIKE '%重整计划%'"),
+        "interim_missing_bs": q(
+            "SELECT COUNT(*) FROM financial_reports f JOIN stocks s ON s.code=f.code "
+            "WHERE s.status='delisted' AND f.report_date <= s.delist_date "
+            "AND f.report_type='中报' AND (f.total_assets IS NULL OR f.total_liabilities IS NULL "
+            "OR f.total_parent_equity IS NULL)"),
+        "annual_lt3": q(
+            "SELECT COUNT(*) FROM (SELECT f.code FROM financial_reports f "
+            "JOIN stocks s ON s.code=f.code WHERE s.status='delisted' AND f.report_type='年报' "
+            "AND f.notice_date <= s.delist_date GROUP BY f.code HAVING COUNT(*) < 3)"),
+    }
+    conn.close()
+    return counts
+
+
+def audit_db_verification() -> dict:
+    v2 = _ro(V2_INPUTS_DB)
+    v2_counts = {
+        "cons_entered": v2.execute(
+            "SELECT COUNT(*) FROM delist_consolidation WHERE status='entered'").fetchone()[0],
+        "cons_not_applicable_confirmed": v2.execute(
+            "SELECT COUNT(*) FROM delist_consolidation "
+            "WHERE status='not_applicable_confirmed'").fetchone()[0],
+        "cons_no_announcement_found": v2.execute(
+            "SELECT COUNT(*) FROM delist_consolidation "
+            "WHERE status='no_announcement_found'").fetchone()[0],
+        "st_parsed_intervals": v2.execute(
+            "SELECT COUNT(*) FROM delisted_st_supplement "
+            "WHERE status='parsed_intervals'").fetchone()[0],
+        "st_no_announcement_found": v2.execute(
+            "SELECT COUNT(*) FROM delisted_st_supplement "
+            "WHERE status='no_announcement_found'").fetchone()[0],
+    }
+    v2.close()
+    actual_counts = _db_counts(VALUE_DB)
+    actual = {
+        "path": str(VALUE_DB),
+        "size_bytes": VALUE_DB.stat().st_size,
+        "sha256": _sha256(VALUE_DB),
+        "counts": actual_counts,
+        "v2_inputs_counts": v2_counts,
+    }
+    release = None
+    diffs = {}
+    if RELEASE_BACKUP.exists():
+        rel_counts = _db_counts(RELEASE_BACKUP)
+        diffs = {
+            k: {"actual": actual_counts[k], "release": rel_counts[k],
+                "diff": actual_counts[k] - rel_counts[k]}
+            for k in actual_counts
+            if actual_counts[k] != rel_counts[k]
+        }
+        release = {
+            "path": str(RELEASE_BACKUP),
+            "size_bytes": RELEASE_BACKUP.stat().st_size,
+            "sha256": _sha256(RELEASE_BACKUP),
+            "note": "与 Release data-value-market-stale-fix-20261221.db.zst 解压后一致（写前备份）",
+            "counts": rel_counts,
+        }
+    return {
+        "actual_db": actual,
+        "release_backup": release,
+        "diff_actual_vs_release": diffs,
+        "note": "JSON 由实际 data/value_market.db 与 data/v2_inputs.db 只读生成；"
+                "与 Release 副本的差异仅来自本轮 v2 数据补齐（行业/is_financial、risk_status 补 5 条）",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--policy-out", type=Path, default=POLICY_OUT)
+    parser.add_argument("--db-verify-out", type=Path, default=DB_VERIFY_OUT)
     args = parser.parse_args()
     indices = audit_indices()
     industry = audit_industry()
     policies = audit_delisted_policies()
     events = audit_delisted_events()
     fee = audit_transfer_fee()
+    dbv = audit_db_verification()
 
     residual_gaps = []
     if events["delist_consolidation"]["no_announcement_found_codes"]:
@@ -382,8 +508,12 @@ def main() -> int:
         blockers.append("行业当前分类或 stocks.industry/is_financial 回填不完整")
     if events["delist_consolidation"]["status"] == "inconsistent":
         blockers.append("退市整理期已解析记录存在日期不一致")
+    if policies["post_delist_reports"]["counts"]["total_truncated"] != 818:
+        blockers.append("退市后报告截断条数与陆核核实值 818 不一致")
     if policies["post_delist_reports"]["counts"]["notice_date_gt_delist"] != 816:
-        blockers.append("退市后报告截断条数与陆核核实值 816 不一致")
+        blockers.append("退市后报告 notice_date > delist_date 条数与 816 不一致")
+    if policies["post_delist_reports"]["counts"]["notice_date_null"] != 2:
+        blockers.append("退市后报告 notice_date 为空条数与 2 不一致")
     if policies["restructuring_transfer_share"]["count"] != 5:
         blockers.append("重整转增条数与陆核核实值 5 不一致")
     if policies["interim_missing_balance_sheet"]["count"] != 4:
@@ -406,7 +536,9 @@ def main() -> int:
             "industry_current_coverage": industry,
             "delisted_events": events,
             "delisted_data_policies": {
-                "post_delist_reports_count": policies["post_delist_reports"]["counts"]["notice_date_gt_delist"],
+                "post_delist_reports_count": policies["post_delist_reports"]["counts"]["total_truncated"],
+                "post_delist_notice_gt_delist": policies["post_delist_reports"]["counts"]["notice_date_gt_delist"],
+                "post_delist_notice_null": policies["post_delist_reports"]["counts"]["notice_date_null"],
                 "restructuring_transfer_share_count": policies["restructuring_transfer_share"]["count"],
                 "interim_missing_balance_sheet_count": policies["interim_missing_balance_sheet"]["count"],
                 "annual_reports_lt3_count": policies["annual_reports_lt3"]["count"],
@@ -414,11 +546,12 @@ def main() -> int:
             },
             "transfer_fee_history": fee,
         },
+        "db_verification": dbv,
         "blockers": blockers,
         "residual_gaps": residual_gaps,
-        "review_gate": "数据已按陆核 2026-12-22 意见补齐；待陆核独立复核通过后再跑最终全市场 v2 回测",
+        "review_gate": "陆核“有条件通过”4 条修复已完成；9+15 口径待使用者拍板；复核通过且口径拍板后再跑最终全市场 v2 回测",
         "conclusion": (
-            "数据前提已补齐，剩余查不到项已标注并按 R2-17 保守处理；待陆核复核通过后开跑"
+            "4 条修复已完成，9+15 口径待使用者拍板；按指示不跑最终回测"
             if not blockers else "证据不足，不能判：存在硬缺口，停机"
         ),
     }
@@ -433,6 +566,15 @@ def main() -> int:
         }, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    args.db_verify_out.parent.mkdir(parents=True, exist_ok=True)
+    args.db_verify_out.write_text(
+        json.dumps({
+            "generated_on": "2026-12-22",
+            "rule_card_sha256": result["rule_card_sha256"],
+            **dbv,
+        }, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(json.dumps({
         "blockers": blockers,
         "residual_gaps": residual_gaps,
@@ -441,9 +583,13 @@ def main() -> int:
         "st_counts": events["st_supplement"]["status_counts"],
         "cons_counts": events["delist_consolidation"]["status_counts"],
         "policy_counts": result["prerequisites"]["delisted_data_policies"],
+        "db_sha256": dbv["actual_db"]["sha256"],
+        "release_backup_sha256": (dbv["release_backup"] or {}).get("sha256"),
+        "db_diffs": {k: v["diff"] for k, v in dbv["diff_actual_vs_release"].items()},
     }, ensure_ascii=False, indent=2))
     print(f"out={args.out}")
     print(f"policy_out={args.policy_out}")
+    print(f"db_verify_out={args.db_verify_out}")
     return 0
 
 

@@ -46,6 +46,41 @@ DATE_FROM = "1990-01-01"
 DATE_TO = "2026-12-31"
 SOURCE = "cninfo_announcement"
 
+# 陆核 2026-12-22 复核：两段 pre-2021 的 *ST→ST 未单独拆分，注明“pre-2021 合并记法”，
+# 不影响 2021-2026 的 ST 判定。
+PRE_2021_MERGED_NOTES = [
+    {
+        "code": "600145.SH",
+        "merged_interval": {
+            "start_date": "2010-05-04", "end_date": "2012-08-29", "type": "*ST",
+        },
+        "actual_transition": {
+            "date": "2011-10-28", "from": "*ST", "to": "ST",
+            "announcement_date": "2011-10-27", "announcement_id": "60121310",
+            "title": "关于申请撤销股票交易退市风险警示并实行其他特别处理的提示性公告",
+            "evidence": "经上海证券交易所审核批准，撤销退市风险警示同时实施其他特别处理；"
+                        "公司股票于 2011-10-27 停牌一天，自 2011-10-28 起简称由 *ST国创 变更为 ST国创",
+        },
+        "notation": "pre-2021 合并记法（未拆分 2011-10-28 *ST→ST）",
+        "impact": "不影响 2021-2026：2021 年起为 *ST 2014-05-05→2022-04-28",
+    },
+    {
+        "code": "600705.SH",
+        "merged_interval": {
+            "start_date": "2006-04-11", "end_date": "2013-02-06", "type": "*ST",
+        },
+        "actual_transition": {
+            "date": "2012-08-30", "from": "*ST", "to": "ST",
+            "announcement_date": "2012-08-30", "announcement_id": "61506153",
+            "title": "公告",
+            "evidence": "公司股票被撤销“退市风险警示”，实行“其他风险警示”，"
+                        "自 8 月 30 日起公司股票简称变更为“ST航投”",
+        },
+        "notation": "pre-2021 合并记法（未拆分 2012-08-30 *ST→ST）",
+        "impact": "不影响 2021-2026：该区间已于 2013-02-06 结束",
+    },
+]
+
 DDL = """
 CREATE TABLE IF NOT EXISTS delist_consolidation (
     code TEXT PRIMARY KEY,
@@ -417,13 +452,28 @@ def collect_st_supplement(
     conn: sqlite3.Connection,
     cninfo: dict[str, dict[str, str]],
     cache: Path,
+    out_db: Path | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     delisted = [r[0] for r in conn.execute(
         "SELECT code FROM stocks WHERE status='delisted' ORDER BY code")]
     ph = ",".join("?" * len(delisted))
     covered = {r[0] for r in conn.execute(
         f"SELECT DISTINCT code FROM risk_status WHERE code IN ({ph})", delisted)}
-    missing = [c for c in delisted if c not in covered]
+    # 幂等：已写入 risk_status 的补充区间也要保留在补录清单里（首次补录的 18 只）
+    existing_supplement: set[str] = set()
+    if out_db is not None and out_db.exists():
+        try:
+            oc = sqlite3.connect(f"file:{out_db}?mode=ro", uri=True)
+            existing_supplement = {
+                r[0] for r in oc.execute("SELECT code FROM delisted_st_supplement")
+            }
+            oc.close()
+        except sqlite3.Error:
+            existing_supplement = set()
+    if existing_supplement:
+        missing = sorted(c for c in delisted if c not in covered or c in existing_supplement)
+    else:
+        missing = sorted(c for c in delisted if c not in covered)
     delist_dates = {r[0]: r[1] for r in conn.execute(
         "SELECT code, delist_date FROM stocks WHERE status='delisted'")}
     search_path = cache / "search" / "st_supplement.json"
@@ -564,6 +614,7 @@ def write_outputs(
             "total": len(st_supplement),
             "status_counts": _counts(r["status"] for r in st_supplement),
             "rows": st_supplement,
+            "pre_2021_merged_notes": PRE_2021_MERGED_NOTES,
         },
         "risk_status_inserted_rows": risk_rows,
     }
@@ -591,7 +642,7 @@ def main() -> int:
     cninfo = load_cninfo_map(args.cache)
     log(f"[cninfo] 股票列表 N={len(cninfo)}")
     consolidation = collect_consolidation(conn, cninfo, args.cache)
-    st_supplement, risk_rows = collect_st_supplement(conn, cninfo, args.cache)
+    st_supplement, risk_rows = collect_st_supplement(conn, cninfo, args.cache, args.out_db)
     conn.close()
     write_outputs(args.out_db, consolidation, st_supplement, risk_rows, args.json)
 
