@@ -23,12 +23,17 @@ def _sha256(path: Path) -> str:
 
 def test_frozen_rule_card_and_falsification_hashes_corrected():
     assert _sha256(ROOT / "rules" / "value_investing_v2.md") == (
-        "9de4787d78ba63907b175069fcd6097687e7cbd3999f5c81be291dfce4fb2240")
+        "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0")
     assert _sha256(ROOT / "rules" / "value_investing_v2_falsification_onepager.md") == (
-        "a66509414e7c00667cee1bdbf7a807c136fd6aea05f72f1be6c68cb36566ea7c")
+        "0f0c4219e2c2913086847a4eed4e019a63a627567015dc7e04b9169c81d5ef66")
     text = (ROOT / "rules" / "value_investing_v2.md").read_text(encoding="utf-8")
     assert "-12.29%" in text and "+62.28%" in text
     assert "2021-01-04→2026-12-18" in text
+    assert "`rules/value_investing_v2_falsification_onepager.md`" in text
+    onepager = (ROOT / "rules" / "value_investing_v2_falsification_onepager.md").read_text(
+        encoding="utf-8")
+    assert "当前缺" not in onepager
+    assert "【未核实】" not in onepager
 
 
 def test_official_index_data_files_shape_and_returns():
@@ -58,14 +63,22 @@ def test_industry_backfill_summary_matches_luhe_requirements():
 def test_delisted_data_policies_counts_and_details():
     doc = json.loads((ROOT / "docs" / "v2_data" / "delisted_data_policies_v1.json").read_text(encoding="utf-8"))
     p = doc["policies"]
-    assert p["post_delist_reports"]["counts"]["notice_date_gt_delist"] == 816
-    assert len(p["post_delist_reports"]["rows"]) == 816
+    counts = p["post_delist_reports"]["counts"]
+    assert counts["notice_date_gt_delist"] == 816
+    assert counts["notice_date_null"] == 2
+    assert counts["total_truncated"] == 818
+    assert len(p["post_delist_reports"]["rows"]) == 818
+    null_rows = [r for r in p["post_delist_reports"]["rows"] if r["notice_date"] is None]
+    assert {(r["code"], r["report_date"]) for r in null_rows} == {
+        ("600485.SH", "2022-06-30"), ("600485.SH", "2023-06-30")}
     assert p["restructuring_transfer_share"]["count"] == 5
     assert {r["code"] for r in p["restructuring_transfer_share"]["rows"]} == {
         "600225.SH", "600306.SH", "601258.SH", "603555.SH", "603603.SH"}
     assert p["interim_missing_balance_sheet"]["count"] == 4
     assert p["interim_missing_balance_sheet"]["codes"] == [
         "600896.SH", "601059.SH", "688121.SH", "688555.SH"]
+    interim_policy = p["interim_missing_balance_sheet"]["policy"]
+    assert "最新一期" in interim_policy and "不永久拉黑" in interim_policy
     assert p["annual_reports_lt3"]["count"] == 7
     assert {r["code"] for r in p["annual_reports_lt3"]["rows"]} == {
         "000662.SZ", "600086.SH", "600247.SH", "600317.SH",
@@ -93,6 +106,41 @@ def test_delisted_events_summary_and_consistency():
     # 600145.SH 在 2021 年仍处于 *ST，直至退市
     assert any(iv["type"] == "*ST" and iv["start_date"] <= "2021-01-04"
                and iv["end_date"] == "2022-04-28" for iv in parsed["600145.SH"])
+    notes = {n["code"]: n for n in st["pre_2021_merged_notes"]}
+    assert set(notes) == {"600145.SH", "600705.SH"}
+    assert notes["600145.SH"]["actual_transition"]["date"] == "2011-10-28"
+    assert notes["600705.SH"]["actual_transition"]["date"] == "2012-08-30"
+    assert "pre-2021 合并记法" in notes["600145.SH"]["notation"]
+    assert "pre-2021 合并记法" in notes["600705.SH"]["notation"]
+
+
+def test_db_verification_report_matches_actual_counts():
+    doc = json.loads((ROOT / "docs" / "v2_data" / "db_verification_v1.json").read_text(encoding="utf-8"))
+    actual = doc["actual_db"]["counts"]
+    assert actual["stocks_total"] == 5438
+    assert actual["industry_nonnull"] == 5438
+    assert actual["industry_l1_distinct"] == 27
+    assert actual["is_financial_total"] == 123
+    assert actual["is_financial_listed"] == 114
+    assert actual["is_financial_delisted"] == 9
+    assert actual["st_delisted_covered"] == 201
+    assert actual["post_delist_notice_gt"] == 816
+    assert actual["post_delist_notice_null"] == 2
+    assert actual["post_delist_total"] == 818
+    assert actual["restructuring_transfer_share"] == 5
+    assert actual["interim_missing_bs"] == 4
+    assert actual["annual_lt3"] == 7
+    v2 = doc["actual_db"]["v2_inputs_counts"]
+    assert v2["cons_entered"] == 120
+    assert v2["cons_not_applicable_confirmed"] == 87
+    assert v2["cons_no_announcement_found"] == 9
+    assert v2["st_parsed_intervals"] == 3
+    assert v2["st_no_announcement_found"] == 15
+    release = doc["release_backup"]["counts"]
+    assert release["industry_nonnull"] == 0
+    assert release["is_financial_total"] == 0
+    assert release["st_delisted_covered"] == 198
+    assert doc["actual_db"]["sha256"] != doc["release_backup"]["sha256"]
 
 
 def test_transfer_fee_and_cost_schedule():
