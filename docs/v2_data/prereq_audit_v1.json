@@ -1,0 +1,511 @@
+{
+  "rule_card": "rules/value_investing_v2.md",
+  "rule_card_sha256": "f9170a90958e03d6b4aab63a8c3b1ba817e83ad7f142978b09f63dbb6498e0cc",
+  "falsification_sha256": "c93390dd246bfa769f99b7e0b153c4b88e007a236efa7dd42243e8fa11310c13",
+  "prerequisites": {
+    "H00300_H00922_official": {
+      "status": "ok",
+      "detail": {
+        "H00300": {
+          "path": "/workspace/stockpassion-wkv9kc0b/docs/v2_data/H00300_2021_2026.json",
+          "sha256": "f5b8aef0564050c951e1e1ec4c0c65361383f9f2e0e8607fc28caa3684902753",
+          "index_name": "沪深300全收益指数",
+          "source": "csindex_official_perf",
+          "fetched_on": "2026-12-22",
+          "window": [
+            "2021-01-04",
+            "2026-12-18"
+          ],
+          "rows": 1445,
+          "first_close": 6863.92,
+          "last_close": 6020.46,
+          "total_return": -0.122883,
+          "total_return_pct": -12.29,
+          "status": "ok"
+        },
+        "H00922": {
+          "path": "/workspace/stockpassion-wkv9kc0b/docs/v2_data/H00922_2021_2026.json",
+          "sha256": "ddce3df615c521dfe46b2a060a2d45f7283cba1e960d808f7cb070b0c72a3bd5",
+          "index_name": "中证红利全收益指数",
+          "source": "csindex_official_perf",
+          "fetched_on": "2026-12-22",
+          "window": [
+            "2021-01-04",
+            "2026-12-18"
+          ],
+          "rows": 1445,
+          "first_close": 7493.02,
+          "last_close": 12159.99,
+          "total_return": 0.622842,
+          "total_return_pct": 62.28,
+          "status": "ok"
+        }
+      },
+      "note": "官方中证指数 perf 接口；H00300 实测总收益 -12.29%，H00922 +62.28%（规则卡转引约 -11.41%/+61.77%，差异待陆核核对）"
+    },
+    "industry_current_coverage": {
+      "total": 5438,
+      "status_counts": {
+        "ok": 5438
+      },
+      "industry_l1_nonnull": 5438,
+      "coverage_pct": 100.0,
+      "missing_codes": [],
+      "financial_l1_count": 123,
+      "industry_l1_distribution": [
+        [
+          "机械设备",
+          599
+        ],
+        [
+          "电子设备",
+          575
+        ],
+        [
+          "医药生物",
+          509
+        ],
+        [
+          "基础化工",
+          489
+        ],
+        [
+          "信息技术",
+          436
+        ],
+        [
+          "电气设备",
+          320
+        ],
+        [
+          "交运设备",
+          310
+        ],
+        [
+          "公用事业",
+          229
+        ],
+        [
+          "有色金属",
+          201
+        ],
+        [
+          "轻工制造",
+          151
+        ],
+        [
+          "食品饮料",
+          142
+        ],
+        [
+          "交通运输",
+          125
+        ],
+        [
+          "金融",
+          123
+        ],
+        [
+          "建筑",
+          122
+        ],
+        [
+          "互联网",
+          119
+        ],
+        [
+          "休闲、生活及专业服务",
+          118
+        ],
+        [
+          "文化传媒",
+          112
+        ],
+        [
+          "商贸零售",
+          110
+        ],
+        [
+          "房地产",
+          100
+        ],
+        [
+          "纺织服装",
+          99
+        ],
+        [
+          "农林牧渔",
+          99
+        ],
+        [
+          "国防与装备",
+          85
+        ],
+        [
+          "化石能源",
+          81
+        ],
+        [
+          "建材",
+          69
+        ],
+        [
+          "家电",
+          65
+        ],
+        [
+          "钢铁",
+          42
+        ],
+        [
+          "综合",
+          8
+        ]
+      ],
+      "source": "eastmoney_f10_company_survey.EM2016(当前分类,非PIT)",
+      "is_pit": false,
+      "status": "ok"
+    },
+    "delisted216_completeness": {
+      "delisted_count": 216,
+      "list_delist_dates_complete": true,
+      "raw_covered": 216,
+      "valuation_covered": 216,
+      "financial_covered": 216,
+      "financial_missing_required": [
+        {
+          "code": "000587.SZ",
+          "missing_fields": [
+            {
+              "report_date": "2025-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2025-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2025-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 16
+        },
+        {
+          "code": "002260.SZ",
+          "missing_fields": [
+            {
+              "report_date": "2024-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2024-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2024-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 15
+        },
+        {
+          "code": "002711.SZ",
+          "missing_fields": [
+            {
+              "report_date": "2024-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2024-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2024-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 15
+        },
+        {
+          "code": "002770.SZ",
+          "missing_fields": [
+            {
+              "report_date": "2022-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 17
+        },
+        {
+          "code": "300325.SZ",
+          "missing_fields": [
+            {
+              "report_date": "2022-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 17
+        },
+        {
+          "code": "600247.SH",
+          "missing_fields": [
+            {
+              "report_date": "2023-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2023-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2023-06-30",
+              "field": "total_liabilities"
+            },
+            {
+              "report_date": "2023-12-31",
+              "field": "parent_net_profit"
+            },
+            {
+              "report_date": "2023-12-31",
+              "field": "netcash_operate"
+            },
+            {
+              "report_date": "2024-12-31",
+              "field": "parent_net_profit"
+            },
+            {
+              "report_date": "2024-12-31",
+              "field": "netcash_operate"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 10
+        },
+        {
+          "code": "600485.SH",
+          "missing_fields": [
+            {
+              "report_date": "2022-06-30",
+              "field": "parent_net_profit"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "netcash_operate"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_liabilities"
+            },
+            {
+              "report_date": "2023-06-30",
+              "field": "parent_net_profit"
+            },
+            {
+              "report_date": "2023-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2023-06-30",
+              "field": "netcash_operate"
+            }
+          ],
+          "missing_notice_dates": [
+            "2022-06-30",
+            "2023-06-30"
+          ],
+          "rows": 8
+        },
+        {
+          "code": "600687.SH",
+          "missing_fields": [
+            {
+              "report_date": "2025-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2025-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2025-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 13
+        },
+        {
+          "code": "600896.SH",
+          "missing_fields": [
+            {
+              "report_date": "2022-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2022-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 11
+        },
+        {
+          "code": "601059.SH",
+          "missing_fields": [
+            {
+              "report_date": "2019-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2019-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2019-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 16
+        },
+        {
+          "code": "688121.SH",
+          "missing_fields": [
+            {
+              "report_date": "2020-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2020-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2020-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 15
+        },
+        {
+          "code": "688555.SH",
+          "missing_fields": [
+            {
+              "report_date": "2019-06-30",
+              "field": "total_parent_equity"
+            },
+            {
+              "report_date": "2019-06-30",
+              "field": "total_assets"
+            },
+            {
+              "report_date": "2019-06-30",
+              "field": "total_liabilities"
+            }
+          ],
+          "missing_notice_dates": [],
+          "rows": 9
+        }
+      ],
+      "financial_missing_stocks_count": 12,
+      "action_status_counts": {
+        "covered": 138,
+        "no_event": 75,
+        "non_applicable": 3
+      },
+      "action_rows": 397,
+      "action_missing_announcement_date": 0,
+      "action_missing_ex_date": 0,
+      "st_covered_stocks": 198,
+      "st_missing_stocks_count": 18,
+      "st_missing_stocks": [
+        "000666.SZ",
+        "000861.SZ",
+        "002013.SZ",
+        "002505.SZ",
+        "300362.SZ",
+        "600068.SH",
+        "600145.SH",
+        "600297.SH",
+        "600317.SH",
+        "600321.SH",
+        "600705.SH",
+        "600723.SH",
+        "600837.SH",
+        "601028.SH",
+        "601059.SH",
+        "601198.SH",
+        "601989.SH",
+        "603056.SH"
+      ],
+      "risk_status_types": {
+        "*ST": 588,
+        "ST": 432
+      },
+      "delisting_period_rows_in_db": 0,
+      "delisting_period_data": "查不到（现有库 risk_status 仅有 ST/*ST，无退市整理期起止日字段）",
+      "status": "incomplete",
+      "financial_rows": 3148
+    },
+    "transfer_fee_history": {
+      "status": "ok_with_source_pending_luhe",
+      "schedule": [
+        {
+          "start": "2015-08-01",
+          "end": "2022-04-28",
+          "rate_both_sides": 2e-05,
+          "rate_text": "成交金额 0.02‰ 双向",
+          "source": "上海证券交易所《沪、深证券交易所和中国证券登记结算公司负责人就降低A股交易结算收费标准答记者问》 http://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988866.shtml"
+        },
+        {
+          "start": "2022-04-29",
+          "end": "2026-12-18",
+          "rate_both_sides": 1e-05,
+          "rate_text": "成交金额 0.01‰ 双向",
+          "source": "中国结算《关于降低股票交易过户费收费标准的通知》（2022-04-28），新华社报道 http://www.news.cn/fortune/2022-04/28/c_1128605983.htm；上交所收费说明 https://one.sse.com.cn/onething/gptz/"
+        }
+      ],
+      "note": "2021-01-04~2022-04-28 适用 0.02‰；2022-04-29 起 0.01‰；需陆核按交易所历史公告独立复核"
+    }
+  },
+  "blockers": [
+    "216 只退市股中 18 只无 ST/*ST 历史记录",
+    "216 只退市股无退市整理期起止日（现有库无该字段，R2-55 无法执行）",
+    "216 只退市股中 12 只财务字段有缺"
+  ],
+  "conclusion": "证据不足，不能判：按规则卡停机，未开跑 v2 回测"
+}

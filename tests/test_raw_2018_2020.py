@@ -157,13 +157,19 @@ def test_clean_valuation_by_real_raw_dates_and_idempotent(tmp_path):
     rconn.close()
 
     report_path = tmp_path / "report.json"
-    args = clean.argparse.Namespace(
-        value_db=value_db, raw_db=raw_db, report=report_path, dry_run=False)
-    # 直接调用内部逻辑：复用 main 的 argparse 不方便，改为子进程运行
+    cal_db = tmp_path / "calendar.db"
+    cconn = sqlite3.connect(cal_db)
+    cconn.execute("CREATE TABLE trading_days (day TEXT PRIMARY KEY)")
+    cconn.executemany(
+        "INSERT INTO trading_days VALUES (?)",
+        [("2021-04-30",), ("2021-05-06",)])
+    cconn.commit()
+    cconn.close()
     import subprocess, sys, os
     env = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONDONTWRITEBYTECODE="1")
     cmd = [sys.executable, str(ROOT / "scripts" / "clean_value_valuation_2018_2020.py"),
-           "--value-db", str(value_db), "--raw-db", str(raw_db), "--report", str(report_path)]
+           "--value-db", str(value_db), "--raw-db", str(raw_db),
+           "--report", str(report_path), "--calendar-db", str(cal_db)]
     r = subprocess.run(cmd, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     rep = json.loads(report_path.read_text(encoding="utf-8"))

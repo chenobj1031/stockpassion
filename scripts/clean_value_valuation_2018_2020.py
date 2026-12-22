@@ -41,10 +41,11 @@ def add_years(day: date, years: int) -> date:
         return day.replace(year=day.year + years, day=28)
 
 
-def review_signals() -> list[str]:
-    if not STOCKPASSION_DB.exists():
+def review_signals(calendar_db: Path | None = None) -> list[str]:
+    db_path = calendar_db or STOCKPASSION_DB
+    if not db_path.exists():
         return []
-    conn = sqlite3.connect(f"file:{STOCKPASSION_DB}?mode=ro", uri=True)
+    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     cal = [r[0] for r in conn.execute("SELECT day FROM trading_days ORDER BY day")]
     conn.close()
     seen: set[tuple[int, int]] = set()
@@ -66,6 +67,8 @@ def main() -> int:
     parser.add_argument("--value-db", type=Path, default=DEFAULT_VALUE_DB)
     parser.add_argument("--raw-db", type=Path, default=DEFAULT_RAW_DB)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--calendar-db", type=Path, default=None,
+                        help="含 trading_days 表的交易日历库（默认 data/stockpassion.db）")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -192,7 +195,7 @@ def main() -> int:
         "WHERE trade_date BETWEEN ? AND ? GROUP BY reason", (START, END)).fetchall())
 
     # raw 查不到股票对复核日的影响（按 5 年窗口内 2018-2020 估值行计）
-    signals = review_signals()
+    signals = review_signals(args.calendar_db)
     affected_review_dates: list[dict[str, Any]] = []
     unavailable_set = set(unavailable_codes)
     for sig in signals:

@@ -1,0 +1,27 @@
+{
+  "scope": "沪深 A 股交易过户费（中国结算收取，买卖双向按成交金额计）",
+  "status": "公开来源已核对，待陆核独立复核后写死",
+  "schedule": [
+    {
+      "effective_start": "2015-08-01",
+      "effective_end": "2022-04-28",
+      "rate_both_sides": 0.00002,
+      "rate_text": "按成交金额 0.02‰ 双向收取",
+      "source": "上海证券交易所《沪、深证券交易所和中国证券登记结算公司负责人就降低A股交易结算收费标准答记者问》",
+      "source_url": "http://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988866.shtml"
+    },
+    {
+      "effective_start": "2022-04-29",
+      "effective_end": "2026-12-18",
+      "rate_both_sides": 0.00001,
+      "rate_text": "由沪深市场 A 股 0.02‰ 统一下调为按成交金额 0.01‰ 双向收取",
+      "source": "中国证券登记结算有限责任公司《关于降低股票交易过户费收费标准的通知》（2022-04-28）",
+      "source_url": "http://www.news.cn/fortune/2022-04/28/c_1128605983.htm",
+      "secondary_url": "https://one.sse.com.cn/onething/gptz/"
+    }
+  ],
+  "backtest_window_rules": [
+    {"start": "2021-01-04", "end": "2022-04-28", "rate_both_sides": 0.00002},
+    {"start": "2022-04-29", "end": "2026-12-18", "rate_both_sides": 0.00001}
+  ]
+}
