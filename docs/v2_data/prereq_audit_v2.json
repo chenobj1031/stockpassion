@@ -1,0 +1,348 @@
+{
+  "rule_card": "rules/value_investing_v2.md",
+  "rule_card_sha256": "9de4787d78ba63907b175069fcd6097687e7cbd3999f5c81be291dfce4fb2240",
+  "falsification_sha256": "a66509414e7c00667cee1bdbf7a807c136fd6aea05f72f1be6c68cb36566ea7c",
+  "prerequisites": {
+    "H00300_H00922_official": {
+      "status": "ok",
+      "detail": {
+        "H00300": {
+          "path": "/workspace/stockpassion-wkv9kc0b/docs/v2_data/H00300_2021_2026.json",
+          "sha256": "f5b8aef0564050c951e1e1ec4c0c65361383f9f2e0e8607fc28caa3684902753",
+          "index_name": "沪深300全收益指数",
+          "source": "csindex_official_perf",
+          "fetched_on": "2026-12-22",
+          "window": [
+            "2021-01-04",
+            "2026-12-18"
+          ],
+          "rows": 1445,
+          "first_close": 6863.92,
+          "last_close": 6020.46,
+          "total_return": -0.122883,
+          "total_return_pct": -12.29,
+          "status": "ok"
+        },
+        "H00922": {
+          "path": "/workspace/stockpassion-wkv9kc0b/docs/v2_data/H00922_2021_2026.json",
+          "sha256": "ddce3df615c521dfe46b2a060a2d45f7283cba1e960d808f7cb070b0c72a3bd5",
+          "index_name": "中证红利全收益指数",
+          "source": "csindex_official_perf",
+          "fetched_on": "2026-12-22",
+          "window": [
+            "2021-01-04",
+            "2026-12-18"
+          ],
+          "rows": 1445,
+          "first_close": 7493.02,
+          "last_close": 12159.99,
+          "total_return": 0.622842,
+          "total_return_pct": 62.28,
+          "status": "ok"
+        }
+      },
+      "note": "官方中证指数 perf 接口，冻结窗口 2021-01-04~2026-12-18：H00300 -12.29%、H00922 +62.28%（corrected 规则卡引用一致）"
+    },
+    "industry_current_coverage": {
+      "total": 5438,
+      "status_counts": {
+        "ok": 5438
+      },
+      "industry_l1_nonnull": 5438,
+      "coverage_pct": 100.0,
+      "missing_codes": [],
+      "industry_l1_distinct_count": 27,
+      "industry_l1_distribution": [
+        [
+          "机械设备",
+          599
+        ],
+        [
+          "电子设备",
+          575
+        ],
+        [
+          "医药生物",
+          509
+        ],
+        [
+          "基础化工",
+          489
+        ],
+        [
+          "信息技术",
+          436
+        ],
+        [
+          "电气设备",
+          320
+        ],
+        [
+          "交运设备",
+          310
+        ],
+        [
+          "公用事业",
+          229
+        ],
+        [
+          "有色金属",
+          201
+        ],
+        [
+          "轻工制造",
+          151
+        ],
+        [
+          "食品饮料",
+          142
+        ],
+        [
+          "交通运输",
+          125
+        ],
+        [
+          "金融",
+          123
+        ],
+        [
+          "建筑",
+          122
+        ],
+        [
+          "互联网",
+          119
+        ],
+        [
+          "休闲、生活及专业服务",
+          118
+        ],
+        [
+          "文化传媒",
+          112
+        ],
+        [
+          "商贸零售",
+          110
+        ],
+        [
+          "房地产",
+          100
+        ],
+        [
+          "纺织服装",
+          99
+        ],
+        [
+          "农林牧渔",
+          99
+        ],
+        [
+          "国防与装备",
+          85
+        ],
+        [
+          "化石能源",
+          81
+        ],
+        [
+          "建材",
+          69
+        ],
+        [
+          "家电",
+          65
+        ],
+        [
+          "钢铁",
+          42
+        ],
+        [
+          "综合",
+          8
+        ]
+      ],
+      "financial_l1_count": 123,
+      "stocks_table": {
+        "total": 5438,
+        "industry_nonnull": 5438,
+        "industry_l1_distinct": 27,
+        "is_financial_total": 123,
+        "is_financial_listed": 114,
+        "is_financial_delisted": 9,
+        "is_financial_nonempty": 5438
+      },
+      "mismatch_with_v2_inputs": 0,
+      "source": "eastmoney_f10_company_survey.EM2016(当前分类,非PIT)",
+      "is_pit": false,
+      "status": "ok"
+    },
+    "delisted_events": {
+      "delist_consolidation": {
+        "total": 216,
+        "status_counts": {
+          "entered": 120,
+          "not_applicable_confirmed": 87,
+          "no_announcement_found": 9
+        },
+        "entered": 120,
+        "entered_inconsistent_codes": [],
+        "not_applicable_confirmed": 87,
+        "no_announcement_found_codes": [
+          "000016.SZ",
+          "000627.SZ",
+          "000666.SZ",
+          "000780.SZ",
+          "002013.SZ",
+          "600068.SH",
+          "600317.SH",
+          "600677.SH",
+          "600723.SH"
+        ],
+        "no_announcement_found_detail": [
+          {
+            "code": "000016.SZ",
+            "delist_date": "2026-10-23",
+            "termination_announcement_date": "2026-10-23",
+            "termination_announcement_title": "关于股票终止上市暨摘牌的公告"
+          },
+          {
+            "code": "000627.SZ",
+            "delist_date": "2025-09-30",
+            "termination_announcement_date": "2025-09-29",
+            "termination_announcement_title": "2025-065-关于股票终止上市暨摘牌的公告"
+          },
+          {
+            "code": "000666.SZ",
+            "delist_date": "2023-10-26",
+            "termination_announcement_date": "2023-10-25",
+            "termination_announcement_title": "关于股票终止上市暨摘牌的公告"
+          },
+          {
+            "code": "000780.SZ",
+            "delist_date": "2022-01-24",
+            "termination_announcement_date": "2022-01-21",
+            "termination_announcement_title": "关于公司股票终止上市并摘牌的公告"
+          },
+          {
+            "code": "002013.SZ",
+            "delist_date": "2023-03-17",
+            "termination_announcement_date": "2023-03-17",
+            "termination_announcement_title": "关于公司股票终止上市并摘牌的公告"
+          },
+          {
+            "code": "600068.SH",
+            "delist_date": "2021-09-13",
+            "termination_announcement_date": "2021-09-10",
+            "termination_announcement_title": "中国葛洲坝集团股份有限公司关于公司股票终止上市的公告"
+          },
+          {
+            "code": "600317.SH",
+            "delist_date": "2021-01-29",
+            "termination_announcement_date": "2021-01-26",
+            "termination_announcement_title": "关于公司股票终止上市的公告"
+          },
+          {
+            "code": "600677.SH",
+            "delist_date": "2021-03-18",
+            "termination_announcement_date": "2021-03-12",
+            "termination_announcement_title": "关于公司股票终止上市的公告"
+          },
+          {
+            "code": "600723.SH",
+            "delist_date": "2021-10-22",
+            "termination_announcement_date": "2021-10-15",
+            "termination_announcement_title": "北京首商集团股份有限公司关于公司股票终止上市的公告"
+          }
+        ],
+        "impact": "R2-53/R2-55：120 只可执行“进入退市整理期公告日 T+1 → 首个可成交日收盘卖出”；87 只终止上市公告明确不进入退市整理期，不适用 R2-55；9 只查不到（巨潮无“进入退市整理期”公告且终止上市公告未明确不进入），无法判定是否触发整理期卖出，按 R2-17 缺陷数据保守处理并单列只数。",
+        "status": "ok_with_residual_gaps"
+      },
+      "st_supplement": {
+        "missing_before": 18,
+        "status_counts": {
+          "no_announcement_found": 15,
+          "parsed_intervals": 3
+        },
+        "parsed_codes": [
+          "600145.SH",
+          "600321.SH",
+          "600705.SH"
+        ],
+        "no_announcement_found_codes": [
+          "000666.SZ",
+          "000861.SZ",
+          "002013.SZ",
+          "002505.SZ",
+          "300362.SZ",
+          "600068.SH",
+          "600297.SH",
+          "600317.SH",
+          "600723.SH",
+          "600837.SH",
+          "601028.SH",
+          "601059.SH",
+          "601198.SH",
+          "601989.SH",
+          "603056.SH"
+        ],
+        "impact": "R2-11/R2-53：3 只（600145.SH、600321.SH、600705.SH）已从巨潮公告补齐 ST/*ST 区间（其中 600145.SH 在 2021-2026 为 *ST；600321.SH/600705.SH 区间在 2021 年前已结束）；其余 15 只巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，标“查不到”；不能证明其从未 ST，按 R2-17 缺陷数据不买入处理并在报告列出影响只数。",
+        "status": "ok_with_residual_gaps"
+      }
+    },
+    "delisted_data_policies": {
+      "post_delist_reports_count": 816,
+      "restructuring_transfer_share_count": 5,
+      "interim_missing_balance_sheet_count": 4,
+      "annual_reports_lt3_count": 7,
+      "detail_file": "/workspace/stockpassion-wkv9kc0b/docs/v2_data/delisted_data_policies_v1.json"
+    },
+    "transfer_fee_history": {
+      "status": "ok_confirmed_by_luhe",
+      "schedule": [
+        {
+          "start": "2021-01-01",
+          "end": "2022-04-28",
+          "rate_both_sides": 2e-05,
+          "rate_text": "成交金额 0.002%（0.02‰）双向",
+          "source": "上海证券交易所《沪、深证券交易所和中国证券登记结算公司负责人就降低A股交易结算收费标准答记者问》 http://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20150912_3988866.shtml"
+        },
+        {
+          "start": "2022-04-29",
+          "end": "2026-12-18",
+          "rate_both_sides": 1e-05,
+          "rate_text": "成交金额 0.001%（0.01‰）双向",
+          "source": "中国结算《关于降低股票交易过户费收费标准的通知》（2022-04-28）；新华社报道 http://www.news.cn/fortune/2022-04/28/c_1128605983.htm"
+        }
+      ],
+      "other_costs_per_rule_card_R2_49": {
+        "commission_both_sides": 0.00025,
+        "commission_min_yuan": 5.0,
+        "stamp_duty_sell": [
+          {
+            "start": "2021-01-01",
+            "end": "2023-08-27",
+            "rate": 0.001
+          },
+          {
+            "start": "2023-08-28",
+            "end": "2026-12-18",
+            "rate": 0.0005
+          }
+        ],
+        "slippage": {
+          "buy_multiplier": 1.001,
+          "sell_multiplier": 0.999
+        }
+      },
+      "note": "陆核 2026-12-22 复核确认过户费两段；印花税/佣金按规则卡 R2-49。"
+    }
+  },
+  "blockers": [],
+  "residual_gaps": [
+    "退市整理期查不到 9 只：000016.SZ,000627.SZ,000666.SZ,000780.SZ,002013.SZ,600068.SH,600317.SH,600677.SH,600723.SH",
+    "ST 历史查不到 15 只：000666.SZ,000861.SZ,002013.SZ,002505.SZ,300362.SZ,600068.SH,600297.SH,600317.SH,600723.SH,600837.SH,601028.SH,601059.SH,601198.SH,601989.SH,603056.SH"
+  ],
+  "review_gate": "数据已按陆核 2026-12-22 意见补齐；待陆核独立复核通过后再跑最终全市场 v2 回测",
+  "conclusion": "数据前提已补齐，剩余查不到项已标注并按 R2-17 保守处理；待陆核复核通过后开跑"
+}

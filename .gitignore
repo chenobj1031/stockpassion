@@ -10,5 +10,7 @@ data/*.db-shm
 data/reports/
 data/*.json
 data/pit_cache/
+data/v2_cninfo_cache/
+data/backups/
 data/*.zst
 data/*.sha256

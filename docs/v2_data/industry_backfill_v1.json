@@ -1,0 +1,37 @@
+{
+  "applied_on": "2026-12-22",
+  "backup_path": "/workspace/stockpassion-wkv9kc0b/data/backups/value_market_before_v2_data_fixes_20261222.db",
+  "backup_sha256": "57b2a325f2ef78a536873a7ca829839be21819f003afbb7a8029846d49e8a209",
+  "industry": {
+    "updated": 5438,
+    "filled": 5438,
+    "l1_distinct": 27,
+    "financial_total": 123,
+    "total_stocks": 5438,
+    "industry_nonnull": 5438,
+    "industry_l1_distinct": 27,
+    "is_financial_total": 123,
+    "is_financial_listed": 114,
+    "is_financial_delisted": 9,
+    "source": "eastmoney_f10_company_survey.EM2016(当前分类,非PIT)",
+    "is_pit": false,
+    "standard": "东财 F10 EM2016 一级行业（27 个）"
+  },
+  "risk_status_supplement": {
+    "inserted_rows": 5,
+    "codes": [
+      "600145.SH",
+      "600321.SH",
+      "600705.SH"
+    ],
+    "st_supplement_status_counts": {
+      "no_announcement_found": 15,
+      "parsed_intervals": 3
+    },
+    "delisted_covered_after": 201,
+    "risk_status_types": {
+      "*ST": 592,
+      "ST": 433
+    }
+  }
+}
