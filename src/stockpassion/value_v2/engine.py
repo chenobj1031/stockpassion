@@ -19,7 +19,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
-from statistics import mean
+from math import sqrt
+from statistics import mean, pstdev
 from typing import Any, Mapping
 
 from stockpassion.value_v2 import config as C
@@ -821,6 +822,12 @@ class V2BacktestEngine:
             if dd > max_dd:
                 max_dd = dd
         avg_pos = mean([row["stock_value"] / row["equity"] for row in self.daily if row["equity"] > 0])
+        daily_returns = [row["daily_return"] for row in self.daily[1:]]
+        sharpe = 0.0
+        if len(daily_returns) > 1:
+            sd = pstdev(daily_returns)
+            if sd > 0:
+                sharpe = mean(daily_returns) / sd * sqrt(252)
         # 基准
         def bench_stats(bench: dict[str, float]) -> dict[str, Any]:
             vals = [(d, bench[d]) for d in self.calendar if d in bench]
@@ -890,7 +897,7 @@ class V2BacktestEngine:
             "start_date": start, "end_date": end, "trading_days": len(self.daily),
             "years": years,
             "total_return": total_return, "annual_return": annual_return,
-            "max_drawdown": max_dd, "avg_stock_position": avg_pos,
+            "max_drawdown": max_dd, "sharpe": sharpe, "avg_stock_position": avg_pos,
             "benchmark_h00300": b_h00300, "benchmark_h00922": b_h00922,
             "mechanical_36div_64cash": mechanical,
             "top3_contribution": top3_share, "single_contribution": single_share,

@@ -8,6 +8,7 @@
     "total_return": 0.3469779799999999,
     "annual_return": 0.051316872436139915,
     "max_drawdown": 0.27414264889405904,
+    "sharpe": 0.37386850126692267,
     "avg_stock_position": 0.9453611443557466,
     "benchmark_h00300": {
       "total_return": -0.12288313383605864,

@@ -124,7 +124,8 @@ def build_v2_report(
     lines.append("")
     lines.append(f"- 全区间总收益：{_pct(m.get('total_return'))}；年化：{_pct(m.get('annual_return'))}"
                  f"（{_num(m.get('years'), 2)} 年）")
-    lines.append(f"- 最大回撤：{_pct(m.get('max_drawdown'))}；日均股票仓位：{_pct(m.get('avg_stock_position'))}")
+    lines.append(f"- 最大回撤：{_pct(m.get('max_drawdown'))}；夏普：{_num(m.get('sharpe'), 2)}；"
+                 f"日均股票仓位：{_pct(m.get('avg_stock_position'))}")
     lines.append(f"- H00300：总收益 {_pct((m.get('benchmark_h00300') or {}).get('total_return'))}，"
                  f"年化 {_pct((m.get('benchmark_h00300') or {}).get('annual_return'))}")
     lines.append(f"- H00922：总收益 {_pct((m.get('benchmark_h00922') or {}).get('total_return'))}，"
