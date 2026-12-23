@@ -45,8 +45,9 @@ def test_trial_payload_20261222_initial_empty_no_real_orders():
     assert accounts["total"]["equity"] == 100_000_000.0 and accounts["total"]["positions"] == []
     assert accounts["v2_leg"]["cash"] == 50_000_000.0 and accounts["v2_leg"]["positions"] == []
     assert accounts["a_leg"]["a_budget"] == 50_000_000.0 and accounts["a_leg"]["tier"] == 0
-    assert payload["start_plan"]["start_date"] == "2027-01-04"
-    assert payload["start_plan"]["v2_first_rebalance_date"] == "2027-03-31"
+    assert payload["start_plan"]["start_date"] == "2026-12-24"
+    assert payload["start_plan"]["v2_first_rebalance_date"] == "2026-12-31"
+    assert payload["start_plan"]["a_next_evaluation_date"] == "2027-01-04"
     assert "查不到" in payload["start_plan"]["a_next_signal_status"]
     snap = payload["a_snapshot_20261222"]
     assert snap["rankable_count"] == 6
@@ -83,7 +84,7 @@ def test_trial_markdown_contains_disclaimer_and_no_orders(tmp_path):
     md = out_md.read_text(encoding="utf-8")
     assert "模拟盘、非实盘、不构成投资建议" in md
     assert "不接实盘、不下单、不产生真实委托" in md
-    assert "2027-01-04" in md and "2027-03-31" in md
+    assert "2026-12-24" in md and "2026-12-31" in md and "2027-01-04" in md
     assert "45.9660%" in md or "45.97%" in md
     # 渲染函数可重入且包含所有关键章节
     again = render_markdown(payload)

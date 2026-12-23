@@ -260,12 +260,12 @@ def test_two_legs_separate_ledgers_no_cross_funding():
     assert {t["code"] for t in v2_res.trades} and all(t["code"].endswith(".SZ") for t in v2_res.trades)
     assert {t["asset"] for t in a_res.trades} <= set(ASSET_SPECS)
     assert v2_res.daily[0]["equity"] == 50_000_000.0
-    assert a_res.daily[0]["a_budget"] == 50_000_000.0
+    assert a_res.daily[0]["a_budget"] == pytest.approx(49_994_000.0)  # 建仓佣金 4×1,500
     total0 = v2_res.daily[0]["equity"] + a_res.daily[0]["a_budget"]
-    assert total0 == 100_000_000.0
+    assert total0 == pytest.approx(99_994_000.0)  # A 腿 4×1,500 佣金计入现金
     # 合并总资产 = 两腿各自账本之和（不互相补钱）
     last_v2 = v2_res.daily[-1]["equity"]
     last_a = a_res.daily[-1]["a_budget"]
     assert last_v2 <= 50_000_000.0 + 1e-6  # 只有交易成本，无跨腿注入
-    assert last_a == pytest.approx(50_000_000.0, abs=0.01)
+    assert last_a <= 50_000_000.0 and last_a > 49_900_000.0
     assert last_v2 + last_a < 100_000_000.0 + 1e-6

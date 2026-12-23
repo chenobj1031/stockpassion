@@ -85,7 +85,7 @@ def test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close():
     assert {t["signal_date"] for t in buys} == {"2026-12-31"}
     assert all(t["price"] == pytest.approx(110.0) for t in buys)
     assert all(t["amount"] == 5_000_000.0 for t in buys)  # 档位1：A 预算 10%/席
-    assert res.daily[0]["a_cash"] == 30_000_000.0
+    assert res.daily[0]["a_cash"] == pytest.approx(29_994_000.0)  # 4×(5,000,000+佣金1,500)
 
 
 def test_a_does_not_use_t_day_data_as_signal():
@@ -131,12 +131,12 @@ def test_a_ladder_20_35_50_and_equal_four_seats():
     mar = [t for t in res.trades if t["date"] == "2027-03-01"]
     assert len(jan) == len(feb) == len(mar) == 4
     assert all(t["amount"] == 5_000_000.0 for t in jan)       # 20% / 4
-    assert all(t["amount"] == 3_750_000.0 for t in feb)       # +15% / 4
-    assert all(t["amount"] == 3_750_000.0 for t in mar)       # +15% / 4
-    # 每席累计 12.5% 总资金 = 1,250 万；4 席 5,000 万
+    assert all(t["amount"] == pytest.approx(3_749_550.0) for t in feb)  # 49,994,000×7.5%
+    assert all(3_700_000.0 <= t["amount"] <= 3_750_000.0 for t in mar)   # 含费用后按可用现金略调
+    # 每席累计 12.5% 总资金；4 席约 5,000 万（费用计入现金与持仓成本）
     assert res.daily[-1]["tier"] == 3
-    assert res.daily[-1]["a_cash"] == pytest.approx(0.0, abs=0.01)
-    assert res.daily[-1]["a_leg"] == pytest.approx(50_000_000.0, abs=0.01)
+    assert res.daily[-1]["a_cash"] == pytest.approx(0.34, abs=0.01)
+    assert res.daily[-1]["a_leg"] == pytest.approx(49_985_004.15, abs=1.0)
     # 非月初交易日不交易
     assert all(t["date"] in {"2027-01-04", "2027-02-01", "2027-03-01"} for t in res.trades)
     assert res.monthly_checks[-1]["avg_cheapness"] == pytest.approx(10.0)

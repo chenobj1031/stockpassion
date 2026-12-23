@@ -192,8 +192,11 @@ def test_config_constants_match_frozen_values():
     assert C.V2_LEG_CAPITAL == 50_000_000.0
     assert C.A_LEG_BUDGET == 50_000_000.0
     assert C.A_FULL_SEAT_TARGET == 12_500_000.0
-    assert C.START_DATE == "2027-01-04"
-    assert C.V2_FIRST_REBALANCE_DATE == "2027-03-31"
+    assert C.START_DATE == "2026-12-24"
+    assert C.INITIAL_BUILD_DATE == "2026-12-24"
+    assert C.V2_FIRST_REBALANCE_DATE == "2026-12-31"
+    assert C.A_FIRST_EVAL_DATE == "2027-01-04"
+    assert (C.A_COMMISSION_RATE, C.A_COMMISSION_MIN, C.A_STAMP_DUTY_RATE, C.A_TRANSFER_FEE_RATE, C.A_SLIPPAGE, C.A_CASH_YIELD) == (0.0003, 5.0, 0.0, 0.0, 0.0, 0.0)
     assert C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET == {0: 0.0, 1: 0.10, 2: 0.175, 3: 0.25}
     assert C.V2_BENCHMARKS == ("H00300", "H00922")
     assert C.A_BENCHMARKS == ("H00300",)
