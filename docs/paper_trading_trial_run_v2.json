@@ -197,6 +197,21 @@
         "corporate_actions",
         "share_capital"
       ]
+    },
+    "start_date": "2026-12-24",
+    "initial_build_date": "2026-12-24",
+    "v2_first_rebalance_date": "2026-12-31",
+    "a_first_eval_date": "2027-01-04",
+    "cash_interest_policy": "空仓现金不计利息（现金收益 0%）",
+    "a_cost_schedule": {
+      "note": "A 腿按场内 ETF 实际交易规则：佣金万三（0.03%）、单笔最低 5 元、买卖双边；印花税 0；过户费 0；不计滑点；现金不计息。",
+      "commission_rate": 0.0003,
+      "commission_min": 5.0,
+      "stamp_duty_rate": 0.0,
+      "transfer_fee_rate": 0.0,
+      "slippage": 0.0,
+      "cash_yield": 0.0,
+      "cash_interest": "空仓现金不计利息（现金收益 0%）"
     }
   },
   "v2_trial": {
@@ -1114,7 +1129,7 @@
     ],
     "missing_assets": [],
     "informational_only": true,
-    "note": "A 50% 0 档数据快照；不是 2027-01-04 信号（首次评估需 2026-12-31 T-1 数据，当前查不到，不估算不回填）。",
+    "note": "A 50% 0 档数据快照；不是 2027-01-04 常规月首评估信号（2026-12-24 为使用者拍板的一次性初始化建仓例外，按分位阶梯够档才建）。",
     "a_budget": 50000000.0,
     "a_leg_value": 0.0,
     "a_budget_cash": 50000000.0,
