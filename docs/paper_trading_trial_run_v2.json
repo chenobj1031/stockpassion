@@ -30,16 +30,22 @@
     "db_verification": {
       "value_db": {
         "path": "data/value_market.db",
-        "sha256_expected": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
-        "sha256_actual": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
-        "matches": true,
-        "size_bytes": 2880573440
+        "sha256_release_expected": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+        "sha256_release_actual": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+        "release_matches": true,
+        "sha256_post_backfill_actual": "e47bd97a448e4c9a480d27410212ca9fa5a2b471734f00277e143dbb360a0de7",
+        "post_backfill_changed": true,
+        "backup_path": "data/value_market_before_backfill_20261222.db",
+        "backup_sha256": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+        "size_bytes": 2882613248
       },
       "inputs_db": {
         "path": "data/v2_inputs.db",
-        "sha256_expected": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
-        "sha256_actual": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
-        "matches": true,
+        "sha256_release_expected": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "sha256_release_actual": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "release_matches": true,
+        "sha256_post_backfill_actual": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "backup_path": "data/v2_inputs_before_backfill_20261222.db",
         "size_bytes": 1433600
       },
       "zstd_archives": [
@@ -67,52 +73,837 @@
       "coverage": {
         "stocks": 5438,
         "raw_bars_min": "2016-01-04",
+        "raw_bars_max": "2026-12-22",
+        "valuation_daily_min": "2018-01-02",
+        "valuation_daily_max": "2026-12-21",
+        "raw_bars_at_signal_date": 5214,
+        "raw_bars_at_trade_date": 5214,
+        "valuation_daily_at_signal_date": 5214,
+        "valuation_daily_at_trade_date": 0
+      },
+      "latest_required_dates_present": true,
+      "missing": []
+    },
+    "backfill": {
+      "generated_at": "2026-12-23T14:23:01",
+      "db_path": "/workspace/stockpassion-zyuael0l/data/value_market.db",
+      "db_backup": "/workspace/stockpassion-zyuael0l/data/value_market_before_backfill_20261222.db",
+      "window": [
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "valuation_date": "2026-12-21",
+      "active_universe_n": 5222,
+      "dry_run": false,
+      "sources": {
+        "raw_primary": "ths 2026 year line (stockpassion.sources.ths.url_for/parse_payload)",
+        "raw_fallback_1": "tencent proxy (stockpassion.sources.tencent)",
+        "raw_fallback_2": "sina kline (stockpassion.sources.sina)",
+        "valuation": "eastmoney RPT_VALUEANALYSIS_DET (stockpassion.value_poc.sources)"
+      },
+      "raw_bars": {
+        "rows_written": 10428,
+        "rows_by_date": {
+          "2026-12-21": 5214,
+          "2026-12-22": 5214
+        },
+        "source_counts": {
+          "ths_2026_year": 9112,
+          "tencent_proxy": 1316
+        },
+        "no_data": [
+          {
+            "code": "301073.SZ",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          },
+          {
+            "code": "600180.SH",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          },
+          {
+            "code": "600491.SH",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          },
+          {
+            "code": "603213.SH",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          },
+          {
+            "code": "603359.SH",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          },
+          {
+            "code": "688311.SH",
+            "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+          }
+        ],
+        "no_data_n": 6,
+        "partial_missing": [
+          {
+            "code": "603159.SH",
+            "missing_date": "2026-12-21",
+            "source": "ths_2026_year"
+          },
+          {
+            "code": "603360.SH",
+            "missing_date": "2026-12-22",
+            "source": "ths_2026_year"
+          }
+        ],
+        "partial_missing_n": 2,
+        "failed": [
+          {
+            "code": "301611.SZ",
+            "errors": [
+              "ths:FetchFailedError:服务端错误重试耗尽（HTTP 502，3 次尝试）: https://d.10jqka.com.cn/v6/line/hs_301611/00/2026.js"
+            ]
+          }
+        ],
+        "failed_n": 1
+      },
+      "valuation": {
+        "fetch_error": null,
+        "rows_written": 5214,
+        "source_counts": {
+          "eastmoney_rpt_valueanalysis_det": 5214
+        },
+        "suspension_removed_rows": 8,
+        "missing": [],
+        "missing_n": 0,
+        "close_mismatch": [],
+        "close_mismatch_n": 0
+      },
+      "db_counts_pre": {
+        "raw_bars_min": "2016-01-04",
         "raw_bars_max": "2026-12-18",
         "valuation_daily_min": "2018-01-02",
         "valuation_daily_max": "2026-12-18",
-        "raw_bars_at_signal_date": 0,
-        "raw_bars_at_trade_date": 0,
-        "valuation_daily_at_signal_date": 0,
-        "valuation_daily_at_trade_date": 0
+        "raw_bars_existing_window": 0,
+        "valuation_existing_signal_date": 0
       },
-      "latest_required_dates_present": false,
-      "missing": [
-        {
-          "item": "valuation_daily",
-          "date": "2026-12-21",
-          "detail": "信号日 T-1=2026-12-21 无估值/收盘/总股本数据（查不到）"
-        },
-        {
-          "item": "raw_bars",
-          "date": "2026-12-21",
-          "detail": "信号日 T-1=2026-12-21 无日线（查不到）"
-        },
-        {
-          "item": "raw_bars",
-          "date": "2026-12-22",
-          "detail": "成交日 T=2026-12-22 无收盘虚拟价（查不到）"
-        }
+      "db_counts_post": {
+        "raw_bars_min": "2016-01-04",
+        "raw_bars_max": "2026-12-22",
+        "valuation_daily_min": "2018-01-02",
+        "valuation_daily_max": "2026-12-21",
+        "raw_bars_start": 5214,
+        "raw_bars_end": 5214,
+        "valuation_daily_signal_date": 5214,
+        "valuation_removed_signal_date": 8
+      },
+      "not_refetched": [
+        "financial_reports",
+        "risk_status(ST)",
+        "corporate_actions",
+        "share_capital"
       ]
     }
   },
   "v2_trial": {
-    "status": "查不到（指定日期数据缺失，未计算信号；不使用旧交易日数据替代，不估算）",
+    "status": "ok",
     "non_rebalance_dry_run": true,
-    "note": "非调仓日、仅试算；v2 季度调仓规则未改变；因 T-1=2026-12-21 与 T=2026-12-22 数据不在库内，不计算任何信号、不生成目标名单。",
+    "note": "非调仓日、仅试算；v2 季度调仓规则（3/6/9/12 月最后交易日）未改变；0 笔模拟成交、0 笔真实委托。",
     "signal_date": "2026-12-21",
     "trade_date": "2026-12-22",
-    "eligible_pool_n": "查不到",
-    "hard_pass_n": "查不到",
-    "threshold_fail": "查不到",
-    "score_ge_60_n": "查不到",
-    "top30_n": "查不到",
-    "top30": "查不到",
-    "target_list": "查不到",
-    "target_weight": "查不到",
-    "industry_constraint": "规则约束：行业权重 ≤25%；无目标名单可校验（查不到）",
-    "single_weight_constraint": "规则约束：单票权重 ≤5%（min(1/N,5%)）；无目标名单可校验（查不到）",
-    "cash_ratio": null,
-    "cash_ratio_note": "无信号/无目标名单，现金比例无法按规则计算；v2 腿维持初始空仓（现金 50,000,000 元，占 v2 腿 100%），非信号结果。",
+    "n_pool": 3289,
+    "hard_pass_n": 498,
+    "threshold_fail": {
+      "G1": 2035,
+      "G2": 2041,
+      "G3": 717,
+      "G4": 2212
+    },
+    "score_ge_60_n": 496,
+    "top30_n": 30,
+    "top30": [
+      {
+        "rank": 1,
+        "code": "002772.SZ",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "score": 89.21435086652477,
+        "hard_pass": true
+      },
+      {
+        "rank": 2,
+        "code": "000612.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "score": 88.62633019154758,
+        "hard_pass": true
+      },
+      {
+        "rank": 3,
+        "code": "601600.SH",
+        "name": "查不到",
+        "industry": "有色金属",
+        "score": 87.04773487382184,
+        "hard_pass": true
+      },
+      {
+        "rank": 4,
+        "code": "002758.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "score": 86.69717239282457,
+        "hard_pass": true
+      },
+      {
+        "rank": 5,
+        "code": "000672.SZ",
+        "name": "查不到",
+        "industry": "建材",
+        "score": 86.66007905138339,
+        "hard_pass": true
+      },
+      {
+        "rank": 6,
+        "code": "600219.SH",
+        "name": "查不到",
+        "industry": "有色金属",
+        "score": 86.53238066281546,
+        "hard_pass": true
+      },
+      {
+        "rank": 7,
+        "code": "002545.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "score": 86.52417148069321,
+        "hard_pass": true
+      },
+      {
+        "rank": 8,
+        "code": "002532.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "score": 86.41593189419277,
+        "hard_pass": true
+      },
+      {
+        "rank": 9,
+        "code": "600873.SH",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "score": 86.24475524475524,
+        "hard_pass": true
+      },
+      {
+        "rank": 10,
+        "code": "000807.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "score": 86.1438127090301,
+        "hard_pass": true
+      },
+      {
+        "rank": 11,
+        "code": "002734.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "score": 86.14290057768318,
+        "hard_pass": true
+      },
+      {
+        "rank": 12,
+        "code": "603365.SH",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "score": 85.82547886895713,
+        "hard_pass": true
+      },
+      {
+        "rank": 13,
+        "code": "300970.SZ",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "score": 85.19276375798114,
+        "hard_pass": true
+      },
+      {
+        "rank": 14,
+        "code": "002154.SZ",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "score": 85.07236242018851,
+        "hard_pass": true
+      },
+      {
+        "rank": 15,
+        "code": "000600.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 85.07205837640619,
+        "hard_pass": true
+      },
+      {
+        "rank": 16,
+        "code": "000404.SZ",
+        "name": "查不到",
+        "industry": "机械设备",
+        "score": 85.04165399817573,
+        "hard_pass": true
+      },
+      {
+        "rank": 17,
+        "code": "600351.SH",
+        "name": "查不到",
+        "industry": "医药生物",
+        "score": 84.90422620857404,
+        "hard_pass": true
+      },
+      {
+        "rank": 18,
+        "code": "600578.SH",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 84.87138948008513,
+        "hard_pass": true
+      },
+      {
+        "rank": 19,
+        "code": "600210.SH",
+        "name": "查不到",
+        "industry": "轻工制造",
+        "score": 84.68501064153237,
+        "hard_pass": true
+      },
+      {
+        "rank": 20,
+        "code": "601991.SH",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 84.66220735785953,
+        "hard_pass": true
+      },
+      {
+        "rank": 21,
+        "code": "600987.SH",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "score": 84.65065369413195,
+        "hard_pass": true
+      },
+      {
+        "rank": 22,
+        "code": "000543.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 84.63636363636363,
+        "hard_pass": true
+      },
+      {
+        "rank": 23,
+        "code": "600741.SH",
+        "name": "查不到",
+        "industry": "交运设备",
+        "score": 84.62480997263606,
+        "hard_pass": true
+      },
+      {
+        "rank": 24,
+        "code": "000719.SZ",
+        "name": "查不到",
+        "industry": "文化传媒",
+        "score": 84.47491638795987,
+        "hard_pass": true
+      },
+      {
+        "rank": 25,
+        "code": "000791.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 84.31924597141987,
+        "hard_pass": true
+      },
+      {
+        "rank": 26,
+        "code": "002215.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "score": 84.22985709942232,
+        "hard_pass": true
+      },
+      {
+        "rank": 27,
+        "code": "600938.SH",
+        "name": "查不到",
+        "industry": "化石能源",
+        "score": 84.19185162663425,
+        "hard_pass": true
+      },
+      {
+        "rank": 28,
+        "code": "688330.SH",
+        "name": "查不到",
+        "industry": "电气设备",
+        "score": 84.1170568561873,
+        "hard_pass": true
+      },
+      {
+        "rank": 29,
+        "code": "000690.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "score": 84.10276679841897,
+        "hard_pass": true
+      },
+      {
+        "rank": 30,
+        "code": "001218.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "score": 84.00729705077532,
+        "hard_pass": true
+      }
+    ],
+    "entry_candidates_n": 30,
+    "selected_n": 30,
+    "target_weight": 0.03333333333333333,
+    "target_list": [
+      {
+        "code": "002772.SZ",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "rank": 1,
+        "score": 89.21435086652477,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 7.59,
+        "t_close": 7.5,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000612.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "rank": 2,
+        "score": 88.62633019154758,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 8.05,
+        "t_close": 8.01,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "601600.SH",
+        "name": "查不到",
+        "industry": "有色金属",
+        "rank": 3,
+        "score": 87.04773487382184,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 7.73,
+        "t_close": 7.74,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002758.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "rank": 4,
+        "score": 86.69717239282457,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 7.39,
+        "t_close": 7.37,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000672.SZ",
+        "name": "查不到",
+        "industry": "建材",
+        "rank": 5,
+        "score": 86.66007905138339,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 12.48,
+        "t_close": 12.33,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600219.SH",
+        "name": "查不到",
+        "industry": "有色金属",
+        "rank": 6,
+        "score": 86.53238066281546,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 4.16,
+        "t_close": 4.17,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002545.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "rank": 7,
+        "score": 86.52417148069321,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 11.04,
+        "t_close": 10.98,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002532.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "rank": 8,
+        "score": 86.41593189419277,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 10.32,
+        "t_close": 10.33,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600873.SH",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "rank": 9,
+        "score": 86.24475524475524,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.67,
+        "t_close": 6.66,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000807.SZ",
+        "name": "查不到",
+        "industry": "有色金属",
+        "rank": 10,
+        "score": 86.1438127090301,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 20.17,
+        "t_close": 20.28,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002734.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "rank": 11,
+        "score": 86.14290057768318,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 10.09,
+        "t_close": 10.01,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "603365.SH",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "rank": 12,
+        "score": 85.82547886895713,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 16.69,
+        "t_close": 16.66,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "300970.SZ",
+        "name": "查不到",
+        "industry": "农林牧渔",
+        "rank": 13,
+        "score": 85.19276375798114,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 11.3,
+        "t_close": 11.07,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002154.SZ",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "rank": 14,
+        "score": 85.07236242018851,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 3.41,
+        "t_close": 3.34,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000600.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 15,
+        "score": 85.07205837640619,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 5.93,
+        "t_close": 5.88,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000404.SZ",
+        "name": "查不到",
+        "industry": "机械设备",
+        "rank": 16,
+        "score": 85.04165399817573,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.41,
+        "t_close": 6.38,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600351.SH",
+        "name": "查不到",
+        "industry": "医药生物",
+        "rank": 17,
+        "score": 84.90422620857404,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.44,
+        "t_close": 6.49,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600578.SH",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 18,
+        "score": 84.87138948008513,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 4.73,
+        "t_close": 4.67,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600210.SH",
+        "name": "查不到",
+        "industry": "轻工制造",
+        "rank": 19,
+        "score": 84.68501064153237,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.75,
+        "t_close": 6.7,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "601991.SH",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 20,
+        "score": 84.66220735785953,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 4.38,
+        "t_close": 4.27,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600987.SH",
+        "name": "查不到",
+        "industry": "纺织服装",
+        "rank": 21,
+        "score": 84.65065369413195,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.95,
+        "t_close": 7.01,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000543.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 22,
+        "score": 84.63636363636363,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 7.47,
+        "t_close": 7.42,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600741.SH",
+        "name": "查不到",
+        "industry": "交运设备",
+        "rank": 23,
+        "score": 84.62480997263606,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 16.29,
+        "t_close": 16.44,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000719.SZ",
+        "name": "查不到",
+        "industry": "文化传媒",
+        "rank": 24,
+        "score": 84.47491638795987,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 13.74,
+        "t_close": 13.55,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000791.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 25,
+        "score": 84.31924597141987,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.45,
+        "t_close": 6.37,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "002215.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "rank": 26,
+        "score": 84.22985709942232,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 6.73,
+        "t_close": 6.73,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "600938.SH",
+        "name": "查不到",
+        "industry": "化石能源",
+        "rank": 27,
+        "score": 84.19185162663425,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 29.68,
+        "t_close": 30.18,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "688330.SH",
+        "name": "查不到",
+        "industry": "电气设备",
+        "rank": 28,
+        "score": 84.1170568561873,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 29.4,
+        "t_close": 28.73,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "000690.SZ",
+        "name": "查不到",
+        "industry": "公用事业",
+        "rank": 29,
+        "score": 84.10276679841897,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 5.73,
+        "t_close": 5.65,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      },
+      {
+        "code": "001218.SZ",
+        "name": "查不到",
+        "industry": "基础化工",
+        "rank": 30,
+        "score": 84.00729705077532,
+        "target_weight": 0.03333333333333333,
+        "target_value": 1666666.67,
+        "signal_close": 19.56,
+        "t_close": 19.66,
+        "tradable_at_t": true,
+        "buy_blocked_reason": null
+      }
+    ],
+    "industry_weights": {
+      "交运设备": 0.033333,
+      "公用事业": 0.2,
+      "农林牧渔": 0.1,
+      "化石能源": 0.033333,
+      "医药生物": 0.033333,
+      "基础化工": 0.166667,
+      "建材": 0.033333,
+      "文化传媒": 0.033333,
+      "有色金属": 0.166667,
+      "机械设备": 0.033333,
+      "电气设备": 0.033333,
+      "纺织服装": 0.1,
+      "轻工制造": 0.033333
+    },
+    "industry_cap": 0.25,
+    "single_weight_cap": 0.05,
+    "constraints_ok": true,
+    "cash_ratio": 0.0,
+    "excluded_top": [
+      [
+        "PE/PB <= 0（归母净利或归母净资产非正）",
+        1386
+      ],
+      [
+        "上市不足 36 个自然月",
+        240
+      ],
+      [
+        "信号日不存在（未上市/已退市）",
+        197
+      ],
+      [
+        "ST/*ST 排除",
+        189
+      ],
+      [
+        "金融排除（当前分类，非 PIT）",
+        114
+      ],
+      [
+        "v2_exclusions 19 只排除",
+        19
+      ],
+      [
+        "T-1 估值/收盘价缺失",
+        4
+      ]
+    ],
+    "initial_cash": 50000000.0,
+    "trades_executed": 0,
+    "real_orders": 0,
     "exclusions_19": {
       "count": 19,
       "codes": [
@@ -135,39 +926,77 @@
         "601198.SH",
         "601989.SH",
         "603056.SH"
-      ],
-      "source": "v2_exclusions.csv（静态排除名单，与是否计算信号无关）"
+      ]
     },
-    "data_missing": [
-      {
-        "item": "valuation_daily",
-        "date": "2026-12-21",
-        "detail": "信号日 T-1=2026-12-21 无估值/收盘/总股本数据（查不到）"
-      },
-      {
-        "item": "raw_bars",
-        "date": "2026-12-21",
-        "detail": "信号日 T-1=2026-12-21 无日线（查不到）"
-      },
-      {
-        "item": "raw_bars",
-        "date": "2026-12-22",
-        "detail": "成交日 T=2026-12-22 无收盘虚拟价（查不到）"
-      }
-    ],
     "coverage": {
       "stocks": 5438,
       "raw_bars_min": "2016-01-04",
-      "raw_bars_max": "2026-12-18",
+      "raw_bars_max": "2026-12-22",
       "valuation_daily_min": "2018-01-02",
-      "valuation_daily_max": "2026-12-18",
-      "raw_bars_at_signal_date": 0,
-      "raw_bars_at_trade_date": 0,
-      "valuation_daily_at_signal_date": 0,
+      "valuation_daily_max": "2026-12-21",
+      "raw_bars_at_signal_date": 5214,
+      "raw_bars_at_trade_date": 5214,
+      "valuation_daily_at_signal_date": 5214,
       "valuation_daily_at_trade_date": 0
     },
-    "trades_executed": 0,
-    "real_orders": 0
+    "data_missing": {
+      "raw_failed": [
+        {
+          "code": "301611.SZ",
+          "errors": [
+            "ths:FetchFailedError:服务端错误重试耗尽（HTTP 502，3 次尝试）: https://d.10jqka.com.cn/v6/line/hs_301611/00/2026.js"
+          ]
+        }
+      ],
+      "raw_failed_n": 1,
+      "raw_partial": [
+        {
+          "code": "603159.SH",
+          "missing_date": "2026-12-21",
+          "source": "ths_2026_year"
+        },
+        {
+          "code": "603360.SH",
+          "missing_date": "2026-12-22",
+          "source": "ths_2026_year"
+        }
+      ],
+      "raw_partial_n": 2,
+      "raw_no_data": [
+        {
+          "code": "301073.SZ",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        },
+        {
+          "code": "600180.SH",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        },
+        {
+          "code": "600491.SH",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        },
+        {
+          "code": "603213.SH",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        },
+        {
+          "code": "603359.SH",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        },
+        {
+          "code": "688311.SH",
+          "detail": "来源成功但两日均无数据（停牌/无交易，查不到）"
+        }
+      ],
+      "raw_no_data_n": 6,
+      "valuation_removed_suspension_n": 8,
+      "valuation_missing": [],
+      "valuation_missing_n": 0,
+      "note": "失败/无数据逐项标查不到，不估算、不回填；停牌日估值行按既有口径进 valuation_suspension_removed。"
+    },
+    "industry_constraint": "规则约束：行业权重 ≤25.00%；实际最大行业权重 20.00%；校验通过",
+    "single_weight_constraint": "规则约束：单票权重 ≤5.00%（min(1/N,5%)）；实际最大单票权重 3.33%；校验通过",
+    "cash_ratio_note": "目标权重合计 100.00%，现金比例 0.00%（仅试算目标，不执行成交）。"
   },
   "a_trial": {
     "status": "ok",
@@ -299,13 +1128,14 @@
       {
         "leg": "v2 进攻腿",
         "capital": 50000000.0,
-        "status": "查不到（指定日期数据缺失，未计算信号；不使用旧交易日数据替代，不估算）",
+        "status": "ok（试算信号已出；非调仓日、0 成交）",
         "signal_date": "2026-12-21",
         "trade_date": "2026-12-22",
         "positions_value": 0.0,
         "cash": 50000000.0,
         "trades": 0,
-        "real_orders": 0
+        "real_orders": 0,
+        "selected_n": 30
       },
       {
         "leg": "A 50% 防守腿",
