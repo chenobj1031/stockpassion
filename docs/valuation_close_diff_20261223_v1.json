@@ -1,0 +1,3653 @@
+{
+  "source_report": "/home/trae/stockpassion/data/reports/daily_update_2026-12-23.json",
+  "generated_at_report": "2026-12-23T23:01:25",
+  "mismatch_n": 485,
+  "deviation_definition": "相对偏差 = |估值表收盘价 - raw_bars收盘价| / raw_bars收盘价",
+  "deviation_pct": {
+    "median": 1.8141,
+    "p90": 3.851,
+    "max": 8.7822,
+    "min": 0.2278
+  },
+  "deviation_buckets": {
+    "<=0.5%": 33,
+    "0.5%-1%": 75,
+    "1%-2%": 162,
+    "2%-5%": 194,
+    ">5%": 21
+  },
+  "classification": {
+    "suspended": 0,
+    "suspended_note": "485只均有raw_bars且12-23 volume>0，无停牌；raw_no_data/valuation_removed不在其中",
+    "st_active": 14,
+    "st_codes": [
+      "000056.SZ",
+      "000821.SZ",
+      "002082.SZ",
+      "002175.SZ",
+      "002198.SZ",
+      "002932.SZ",
+      "300663.SZ",
+      "300716.SZ",
+      "301117.SZ",
+      "600624.SH",
+      "600730.SH",
+      "600889.SH",
+      "688089.SH",
+      "688270.SH"
+    ],
+    "delisting_period": 0,
+    "all_listed": true
+  },
+  "signal_test": {
+    "signal_date": "2026-12-23",
+    "trade_date": "2026-12-23",
+    "method": "同一12-23截面，只把 valuation_daily.close_price 换成 raw_bars.close；只读计算，不写库",
+    "changed_close_inputs": 513,
+    "mismatch_over_threshold": 485,
+    "within_threshold_also_changed": 28,
+    "base_scalars": {
+      "n_pool": 3289,
+      "hard_pass_n": 507,
+      "score_ge_60_n": 503,
+      "top30_n": 30,
+      "entry_candidates_n": 30,
+      "selected_n": 30,
+      "cash_ratio": 0.0,
+      "constraints_ok": true
+    },
+    "raw_scalars": {
+      "n_pool": 3289,
+      "hard_pass_n": 506,
+      "score_ge_60_n": 502,
+      "top30_n": 30,
+      "entry_candidates_n": 30,
+      "selected_n": 30,
+      "cash_ratio": 0.0,
+      "constraints_ok": true
+    },
+    "threshold_fail_base": {
+      "G1": 1995,
+      "G2": 2042,
+      "G3": 716,
+      "G4": 2177
+    },
+    "threshold_fail_raw": {
+      "G1": 1999,
+      "G2": 2042,
+      "G3": 716,
+      "G4": 2180
+    },
+    "target_codes_set_same": true,
+    "target_order_same": false,
+    "target_swaps": [
+      {
+        "base_rank": 3,
+        "base_code": "000672.SZ",
+        "raw_rank": 3,
+        "raw_code": "601600.SH"
+      },
+      {
+        "base_rank": 4,
+        "base_code": "601600.SH",
+        "raw_rank": 4,
+        "raw_code": "000672.SZ"
+      },
+      {
+        "base_rank": 19,
+        "base_code": "000543.SZ",
+        "raw_rank": 19,
+        "raw_code": "600351.SH"
+      },
+      {
+        "base_rank": 20,
+        "base_code": "600351.SH",
+        "raw_rank": 20,
+        "raw_code": "000543.SZ"
+      }
+    ],
+    "target_weight_changes": 0,
+    "target_score_changed_by_code_n": 23,
+    "target_score_changes": [
+      {
+        "code": "000612.SZ",
+        "base_score": 88.61508057160232,
+        "raw_score": 88.63210702341138,
+        "diff": 0.017026
+      },
+      {
+        "code": "000672.SZ",
+        "base_score": 86.81878990574643,
+        "raw_score": 86.82487078139252,
+        "diff": 0.006081
+      },
+      {
+        "code": "000690.SZ",
+        "base_score": 84.26391000304044,
+        "raw_score": 84.26938279112193,
+        "diff": 0.005473
+      },
+      {
+        "code": "000719.SZ",
+        "base_score": 84.18333840072971,
+        "raw_score": 84.19489206445728,
+        "diff": 0.011554
+      },
+      {
+        "code": "000791.SZ",
+        "base_score": 84.42870173304956,
+        "raw_score": 84.43478260869566,
+        "diff": 0.006081
+      },
+      {
+        "code": "000807.SZ",
+        "base_score": 85.98479781088477,
+        "raw_score": 85.78595317725754,
+        "diff": -0.198845
+      },
+      {
+        "code": "001218.SZ",
+        "base_score": 83.87777439951353,
+        "raw_score": 83.89540893888719,
+        "diff": 0.017635
+      },
+      {
+        "code": "002215.SZ",
+        "base_score": 84.32532684706598,
+        "raw_score": 84.33748859835816,
+        "diff": 0.012162
+      },
+      {
+        "code": "002532.SZ",
+        "base_score": 86.28853754940711,
+        "raw_score": 86.2946184250532,
+        "diff": 0.006081
+      },
+      {
+        "code": "002545.SZ",
+        "base_score": 86.57707509881422,
+        "raw_score": 86.58862876254179,
+        "diff": 0.011554
+      },
+      {
+        "code": "002734.SZ",
+        "base_score": 86.3070842201277,
+        "raw_score": 86.32532684706598,
+        "diff": 0.018243
+      },
+      {
+        "code": "002758.SZ",
+        "base_score": 86.70203709334145,
+        "raw_score": 86.70811796898754,
+        "diff": 0.006081
+      },
+      {
+        "code": "300970.SZ",
+        "base_score": 85.75737306172088,
+        "raw_score": 85.76284584980237,
+        "diff": 0.005473
+      },
+      {
+        "code": "600210.SH",
+        "base_score": 84.56643356643357,
+        "raw_score": 84.59075706901794,
+        "diff": 0.024324
+      },
+      {
+        "code": "600219.SH",
+        "base_score": 86.3727576771055,
+        "raw_score": 86.37883855275159,
+        "diff": 0.006081
+      },
+      {
+        "code": "600351.SH",
+        "base_score": 84.62572210398297,
+        "raw_score": 84.63788385527516,
+        "diff": 0.012162
+      },
+      {
+        "code": "600578.SH",
+        "base_score": 85.03648525387656,
+        "raw_score": 84.90635451505017,
+        "diff": -0.130131
+      },
+      {
+        "code": "600873.SH",
+        "base_score": 86.14654910307084,
+        "raw_score": 86.15262997871693,
+        "diff": 0.006081
+      },
+      {
+        "code": "600987.SH",
+        "base_score": 84.2940103374886,
+        "raw_score": 84.30617208878078,
+        "diff": 0.012162
+      },
+      {
+        "code": "601600.SH",
+        "base_score": 86.8172696868349,
+        "raw_score": 86.8294314381271,
+        "diff": 0.012162
+      },
+      {
+        "code": "601991.SH",
+        "base_score": 85.16418364244451,
+        "raw_score": 85.1702645180906,
+        "diff": 0.006081
+      },
+      {
+        "code": "603365.SH",
+        "base_score": 85.72605655214352,
+        "raw_score": 85.73213742778961,
+        "diff": 0.006081
+      },
+      {
+        "code": "688330.SH",
+        "base_score": 84.37154150197628,
+        "raw_score": 84.38248707813925,
+        "diff": 0.010946
+      }
+    ],
+    "target_rows_any_diff_n": 24,
+    "top30_set_same": true,
+    "max_abs_score_diff": 0.198845,
+    "industry_weights_same": true
+  },
+  "rows_485": [
+    {
+      "code": "000021.SZ",
+      "valuation_close": 23.81,
+      "raw_close": 24.5,
+      "rel_diff_pct": 2.8163,
+      "is_active_st": false
+    },
+    {
+      "code": "000036.SZ",
+      "valuation_close": 3.05,
+      "raw_close": 3.09,
+      "rel_diff_pct": 1.2945,
+      "is_active_st": false
+    },
+    {
+      "code": "000056.SZ",
+      "valuation_close": 2.25,
+      "raw_close": 2.2,
+      "rel_diff_pct": 2.2727,
+      "is_active_st": true
+    },
+    {
+      "code": "000060.SZ",
+      "valuation_close": 4.6,
+      "raw_close": 4.65,
+      "rel_diff_pct": 1.0753,
+      "is_active_st": false
+    },
+    {
+      "code": "000155.SZ",
+      "valuation_close": 8.61,
+      "raw_close": 8.18,
+      "rel_diff_pct": 5.2567,
+      "is_active_st": false
+    },
+    {
+      "code": "000410.SZ",
+      "valuation_close": 5.54,
+      "raw_close": 5.73,
+      "rel_diff_pct": 3.3159,
+      "is_active_st": false
+    },
+    {
+      "code": "000422.SZ",
+      "valuation_close": 8.62,
+      "raw_close": 8.75,
+      "rel_diff_pct": 1.4857,
+      "is_active_st": false
+    },
+    {
+      "code": "000429.SZ",
+      "valuation_close": 14.08,
+      "raw_close": 14.0,
+      "rel_diff_pct": 0.5714,
+      "is_active_st": false
+    },
+    {
+      "code": "000430.SZ",
+      "valuation_close": 5.67,
+      "raw_close": 5.77,
+      "rel_diff_pct": 1.7331,
+      "is_active_st": false
+    },
+    {
+      "code": "000501.SZ",
+      "valuation_close": 6.4,
+      "raw_close": 6.48,
+      "rel_diff_pct": 1.2346,
+      "is_active_st": false
+    },
+    {
+      "code": "000526.SZ",
+      "valuation_close": 35.35,
+      "raw_close": 35.21,
+      "rel_diff_pct": 0.3976,
+      "is_active_st": false
+    },
+    {
+      "code": "000533.SZ",
+      "valuation_close": 10.15,
+      "raw_close": 9.85,
+      "rel_diff_pct": 3.0457,
+      "is_active_st": false
+    },
+    {
+      "code": "000538.SZ",
+      "valuation_close": 57.71,
+      "raw_close": 57.43,
+      "rel_diff_pct": 0.4876,
+      "is_active_st": false
+    },
+    {
+      "code": "000558.SZ",
+      "valuation_close": 2.89,
+      "raw_close": 2.98,
+      "rel_diff_pct": 3.0201,
+      "is_active_st": false
+    },
+    {
+      "code": "000758.SZ",
+      "valuation_close": 5.1,
+      "raw_close": 5.18,
+      "rel_diff_pct": 1.5444,
+      "is_active_st": false
+    },
+    {
+      "code": "000807.SZ",
+      "valuation_close": 20.04,
+      "raw_close": 20.4,
+      "rel_diff_pct": 1.7647,
+      "is_active_st": false
+    },
+    {
+      "code": "000812.SZ",
+      "valuation_close": 3.94,
+      "raw_close": 3.72,
+      "rel_diff_pct": 5.914,
+      "is_active_st": false
+    },
+    {
+      "code": "000821.SZ",
+      "valuation_close": 5.77,
+      "raw_close": 5.86,
+      "rel_diff_pct": 1.5358,
+      "is_active_st": true
+    },
+    {
+      "code": "000823.SZ",
+      "valuation_close": 18.52,
+      "raw_close": 18.98,
+      "rel_diff_pct": 2.4236,
+      "is_active_st": false
+    },
+    {
+      "code": "000876.SZ",
+      "valuation_close": 6.58,
+      "raw_close": 6.63,
+      "rel_diff_pct": 0.7541,
+      "is_active_st": false
+    },
+    {
+      "code": "000895.SZ",
+      "valuation_close": 26.95,
+      "raw_close": 26.76,
+      "rel_diff_pct": 0.71,
+      "is_active_st": false
+    },
+    {
+      "code": "001205.SZ",
+      "valuation_close": 11.4,
+      "raw_close": 11.54,
+      "rel_diff_pct": 1.2132,
+      "is_active_st": false
+    },
+    {
+      "code": "001207.SZ",
+      "valuation_close": 16.8,
+      "raw_close": 16.91,
+      "rel_diff_pct": 0.6505,
+      "is_active_st": false
+    },
+    {
+      "code": "001222.SZ",
+      "valuation_close": 13.23,
+      "raw_close": 13.46,
+      "rel_diff_pct": 1.7088,
+      "is_active_st": false
+    },
+    {
+      "code": "001226.SZ",
+      "valuation_close": 43.56,
+      "raw_close": 44.49,
+      "rel_diff_pct": 2.0904,
+      "is_active_st": false
+    },
+    {
+      "code": "001266.SZ",
+      "valuation_close": 29.37,
+      "raw_close": 30.13,
+      "rel_diff_pct": 2.5224,
+      "is_active_st": false
+    },
+    {
+      "code": "001269.SZ",
+      "valuation_close": 13.94,
+      "raw_close": 14.36,
+      "rel_diff_pct": 2.9248,
+      "is_active_st": false
+    },
+    {
+      "code": "001270.SZ",
+      "valuation_close": 80.42,
+      "raw_close": 83.23,
+      "rel_diff_pct": 3.3762,
+      "is_active_st": false
+    },
+    {
+      "code": "001288.SZ",
+      "valuation_close": 19.9,
+      "raw_close": 20.66,
+      "rel_diff_pct": 3.6786,
+      "is_active_st": false
+    },
+    {
+      "code": "001298.SZ",
+      "valuation_close": 14.8,
+      "raw_close": 15.05,
+      "rel_diff_pct": 1.6611,
+      "is_active_st": false
+    },
+    {
+      "code": "001317.SZ",
+      "valuation_close": 47.64,
+      "raw_close": 44.6,
+      "rel_diff_pct": 6.8161,
+      "is_active_st": false
+    },
+    {
+      "code": "001338.SZ",
+      "valuation_close": 8.98,
+      "raw_close": 8.82,
+      "rel_diff_pct": 1.8141,
+      "is_active_st": false
+    },
+    {
+      "code": "001367.SZ",
+      "valuation_close": 17.44,
+      "raw_close": 17.65,
+      "rel_diff_pct": 1.1898,
+      "is_active_st": false
+    },
+    {
+      "code": "002022.SZ",
+      "valuation_close": 4.51,
+      "raw_close": 4.63,
+      "rel_diff_pct": 2.5918,
+      "is_active_st": false
+    },
+    {
+      "code": "002023.SZ",
+      "valuation_close": 7.76,
+      "raw_close": 7.98,
+      "rel_diff_pct": 2.7569,
+      "is_active_st": false
+    },
+    {
+      "code": "002039.SZ",
+      "valuation_close": 19.9,
+      "raw_close": 19.79,
+      "rel_diff_pct": 0.5558,
+      "is_active_st": false
+    },
+    {
+      "code": "002046.SZ",
+      "valuation_close": 31.56,
+      "raw_close": 33.61,
+      "rel_diff_pct": 6.0994,
+      "is_active_st": false
+    },
+    {
+      "code": "002053.SZ",
+      "valuation_close": 7.85,
+      "raw_close": 7.89,
+      "rel_diff_pct": 0.507,
+      "is_active_st": false
+    },
+    {
+      "code": "002082.SZ",
+      "valuation_close": 6.33,
+      "raw_close": 6.9,
+      "rel_diff_pct": 8.2609,
+      "is_active_st": true
+    },
+    {
+      "code": "002135.SZ",
+      "valuation_close": 3.69,
+      "raw_close": 3.81,
+      "rel_diff_pct": 3.1496,
+      "is_active_st": false
+    },
+    {
+      "code": "002136.SZ",
+      "valuation_close": 9.21,
+      "raw_close": 9.48,
+      "rel_diff_pct": 2.8481,
+      "is_active_st": false
+    },
+    {
+      "code": "002160.SZ",
+      "valuation_close": 3.07,
+      "raw_close": 3.14,
+      "rel_diff_pct": 2.2293,
+      "is_active_st": false
+    },
+    {
+      "code": "002164.SZ",
+      "valuation_close": 23.21,
+      "raw_close": 24.58,
+      "rel_diff_pct": 5.5736,
+      "is_active_st": false
+    },
+    {
+      "code": "002170.SZ",
+      "valuation_close": 10.16,
+      "raw_close": 10.25,
+      "rel_diff_pct": 0.878,
+      "is_active_st": false
+    },
+    {
+      "code": "002175.SZ",
+      "valuation_close": 2.34,
+      "raw_close": 2.32,
+      "rel_diff_pct": 0.8621,
+      "is_active_st": true
+    },
+    {
+      "code": "002179.SZ",
+      "valuation_close": 33.77,
+      "raw_close": 34.42,
+      "rel_diff_pct": 1.8884,
+      "is_active_st": false
+    },
+    {
+      "code": "002198.SZ",
+      "valuation_close": 2.67,
+      "raw_close": 2.73,
+      "rel_diff_pct": 2.1978,
+      "is_active_st": true
+    },
+    {
+      "code": "002237.SZ",
+      "valuation_close": 10.18,
+      "raw_close": 10.35,
+      "rel_diff_pct": 1.6425,
+      "is_active_st": false
+    },
+    {
+      "code": "002241.SZ",
+      "valuation_close": 22.76,
+      "raw_close": 23.28,
+      "rel_diff_pct": 2.2337,
+      "is_active_st": false
+    },
+    {
+      "code": "002256.SZ",
+      "valuation_close": 2.07,
+      "raw_close": 2.14,
+      "rel_diff_pct": 3.271,
+      "is_active_st": false
+    },
+    {
+      "code": "002264.SZ",
+      "valuation_close": 5.19,
+      "raw_close": 5.32,
+      "rel_diff_pct": 2.4436,
+      "is_active_st": false
+    },
+    {
+      "code": "002270.SZ",
+      "valuation_close": 20.05,
+      "raw_close": 20.64,
+      "rel_diff_pct": 2.8585,
+      "is_active_st": false
+    },
+    {
+      "code": "002273.SZ",
+      "valuation_close": 21.25,
+      "raw_close": 22.32,
+      "rel_diff_pct": 4.7939,
+      "is_active_st": false
+    },
+    {
+      "code": "002274.SZ",
+      "valuation_close": 4.25,
+      "raw_close": 4.34,
+      "rel_diff_pct": 2.0737,
+      "is_active_st": false
+    },
+    {
+      "code": "002287.SZ",
+      "valuation_close": 18.06,
+      "raw_close": 18.21,
+      "rel_diff_pct": 0.8237,
+      "is_active_st": false
+    },
+    {
+      "code": "002291.SZ",
+      "valuation_close": 4.72,
+      "raw_close": 4.84,
+      "rel_diff_pct": 2.4793,
+      "is_active_st": false
+    },
+    {
+      "code": "002295.SZ",
+      "valuation_close": 6.93,
+      "raw_close": 7.15,
+      "rel_diff_pct": 3.0769,
+      "is_active_st": false
+    },
+    {
+      "code": "002296.SZ",
+      "valuation_close": 8.6,
+      "raw_close": 8.69,
+      "rel_diff_pct": 1.0357,
+      "is_active_st": false
+    },
+    {
+      "code": "002385.SZ",
+      "valuation_close": 2.85,
+      "raw_close": 2.9,
+      "rel_diff_pct": 1.7241,
+      "is_active_st": false
+    },
+    {
+      "code": "002387.SZ",
+      "valuation_close": 6.06,
+      "raw_close": 6.19,
+      "rel_diff_pct": 2.1002,
+      "is_active_st": false
+    },
+    {
+      "code": "002416.SZ",
+      "valuation_close": 6.58,
+      "raw_close": 6.73,
+      "rel_diff_pct": 2.2288,
+      "is_active_st": false
+    },
+    {
+      "code": "002428.SZ",
+      "valuation_close": 63.56,
+      "raw_close": 63.04,
+      "rel_diff_pct": 0.8249,
+      "is_active_st": false
+    },
+    {
+      "code": "002456.SZ",
+      "valuation_close": 5.27,
+      "raw_close": 5.49,
+      "rel_diff_pct": 4.0073,
+      "is_active_st": false
+    },
+    {
+      "code": "002490.SZ",
+      "valuation_close": 5.94,
+      "raw_close": 6.05,
+      "rel_diff_pct": 1.8182,
+      "is_active_st": false
+    },
+    {
+      "code": "002493.SZ",
+      "valuation_close": 11.28,
+      "raw_close": 11.2,
+      "rel_diff_pct": 0.7143,
+      "is_active_st": false
+    },
+    {
+      "code": "002707.SZ",
+      "valuation_close": 4.93,
+      "raw_close": 4.96,
+      "rel_diff_pct": 0.6048,
+      "is_active_st": false
+    },
+    {
+      "code": "002723.SZ",
+      "valuation_close": 8.34,
+      "raw_close": 8.29,
+      "rel_diff_pct": 0.6031,
+      "is_active_st": false
+    },
+    {
+      "code": "002748.SZ",
+      "valuation_close": 10.36,
+      "raw_close": 10.5,
+      "rel_diff_pct": 1.3333,
+      "is_active_st": false
+    },
+    {
+      "code": "002774.SZ",
+      "valuation_close": 10.9,
+      "raw_close": 11.34,
+      "rel_diff_pct": 3.8801,
+      "is_active_st": false
+    },
+    {
+      "code": "002813.SZ",
+      "valuation_close": 22.27,
+      "raw_close": 22.64,
+      "rel_diff_pct": 1.6343,
+      "is_active_st": false
+    },
+    {
+      "code": "002815.SZ",
+      "valuation_close": 14.98,
+      "raw_close": 15.34,
+      "rel_diff_pct": 2.3468,
+      "is_active_st": false
+    },
+    {
+      "code": "002820.SZ",
+      "valuation_close": 9.19,
+      "raw_close": 9.29,
+      "rel_diff_pct": 1.0764,
+      "is_active_st": false
+    },
+    {
+      "code": "002823.SZ",
+      "valuation_close": 11.52,
+      "raw_close": 11.66,
+      "rel_diff_pct": 1.2007,
+      "is_active_st": false
+    },
+    {
+      "code": "002826.SZ",
+      "valuation_close": 15.34,
+      "raw_close": 15.51,
+      "rel_diff_pct": 1.0961,
+      "is_active_st": false
+    },
+    {
+      "code": "002827.SZ",
+      "valuation_close": 46.29,
+      "raw_close": 47.71,
+      "rel_diff_pct": 2.9763,
+      "is_active_st": false
+    },
+    {
+      "code": "002828.SZ",
+      "valuation_close": 7.94,
+      "raw_close": 8.1,
+      "rel_diff_pct": 1.9753,
+      "is_active_st": false
+    },
+    {
+      "code": "002830.SZ",
+      "valuation_close": 11.15,
+      "raw_close": 11.43,
+      "rel_diff_pct": 2.4497,
+      "is_active_st": false
+    },
+    {
+      "code": "002835.SZ",
+      "valuation_close": 13.26,
+      "raw_close": 13.44,
+      "rel_diff_pct": 1.3393,
+      "is_active_st": false
+    },
+    {
+      "code": "002836.SZ",
+      "valuation_close": 8.59,
+      "raw_close": 8.74,
+      "rel_diff_pct": 1.7162,
+      "is_active_st": false
+    },
+    {
+      "code": "002846.SZ",
+      "valuation_close": 9.06,
+      "raw_close": 9.11,
+      "rel_diff_pct": 0.5488,
+      "is_active_st": false
+    },
+    {
+      "code": "002847.SZ",
+      "valuation_close": 40.51,
+      "raw_close": 40.79,
+      "rel_diff_pct": 0.6864,
+      "is_active_st": false
+    },
+    {
+      "code": "002851.SZ",
+      "valuation_close": 60.47,
+      "raw_close": 62.2,
+      "rel_diff_pct": 2.7814,
+      "is_active_st": false
+    },
+    {
+      "code": "002855.SZ",
+      "valuation_close": 9.73,
+      "raw_close": 9.91,
+      "rel_diff_pct": 1.8163,
+      "is_active_st": false
+    },
+    {
+      "code": "002860.SZ",
+      "valuation_close": 13.7,
+      "raw_close": 14.03,
+      "rel_diff_pct": 2.3521,
+      "is_active_st": false
+    },
+    {
+      "code": "002862.SZ",
+      "valuation_close": 11.12,
+      "raw_close": 11.4,
+      "rel_diff_pct": 2.4561,
+      "is_active_st": false
+    },
+    {
+      "code": "002864.SZ",
+      "valuation_close": 18.91,
+      "raw_close": 19.26,
+      "rel_diff_pct": 1.8172,
+      "is_active_st": false
+    },
+    {
+      "code": "002870.SZ",
+      "valuation_close": 34.24,
+      "raw_close": 35.44,
+      "rel_diff_pct": 3.386,
+      "is_active_st": false
+    },
+    {
+      "code": "002872.SZ",
+      "valuation_close": 7.11,
+      "raw_close": 6.93,
+      "rel_diff_pct": 2.5974,
+      "is_active_st": false
+    },
+    {
+      "code": "002876.SZ",
+      "valuation_close": 26.16,
+      "raw_close": 26.73,
+      "rel_diff_pct": 2.1324,
+      "is_active_st": false
+    },
+    {
+      "code": "002896.SZ",
+      "valuation_close": 60.1,
+      "raw_close": 61.42,
+      "rel_diff_pct": 2.1491,
+      "is_active_st": false
+    },
+    {
+      "code": "002900.SZ",
+      "valuation_close": 9.29,
+      "raw_close": 9.41,
+      "rel_diff_pct": 1.2752,
+      "is_active_st": false
+    },
+    {
+      "code": "002909.SZ",
+      "valuation_close": 4.76,
+      "raw_close": 4.82,
+      "rel_diff_pct": 1.2448,
+      "is_active_st": false
+    },
+    {
+      "code": "002911.SZ",
+      "valuation_close": 12.36,
+      "raw_close": 12.45,
+      "rel_diff_pct": 0.7229,
+      "is_active_st": false
+    },
+    {
+      "code": "002913.SZ",
+      "valuation_close": 59.63,
+      "raw_close": 62.11,
+      "rel_diff_pct": 3.9929,
+      "is_active_st": false
+    },
+    {
+      "code": "002915.SZ",
+      "valuation_close": 14.1,
+      "raw_close": 14.26,
+      "rel_diff_pct": 1.122,
+      "is_active_st": false
+    },
+    {
+      "code": "002916.SZ",
+      "valuation_close": 177.17,
+      "raw_close": 187.44,
+      "rel_diff_pct": 5.4791,
+      "is_active_st": false
+    },
+    {
+      "code": "002920.SZ",
+      "valuation_close": 79.32,
+      "raw_close": 79.67,
+      "rel_diff_pct": 0.4393,
+      "is_active_st": false
+    },
+    {
+      "code": "002921.SZ",
+      "valuation_close": 15.58,
+      "raw_close": 15.63,
+      "rel_diff_pct": 0.3199,
+      "is_active_st": false
+    },
+    {
+      "code": "002925.SZ",
+      "valuation_close": 19.69,
+      "raw_close": 19.84,
+      "rel_diff_pct": 0.756,
+      "is_active_st": false
+    },
+    {
+      "code": "002932.SZ",
+      "valuation_close": 15.3,
+      "raw_close": 15.46,
+      "rel_diff_pct": 1.0349,
+      "is_active_st": true
+    },
+    {
+      "code": "002933.SZ",
+      "valuation_close": 22.04,
+      "raw_close": 22.4,
+      "rel_diff_pct": 1.6071,
+      "is_active_st": false
+    },
+    {
+      "code": "002939.SZ",
+      "valuation_close": 6.97,
+      "raw_close": 7.06,
+      "rel_diff_pct": 1.2748,
+      "is_active_st": false
+    },
+    {
+      "code": "002948.SZ",
+      "valuation_close": 6.75,
+      "raw_close": 6.72,
+      "rel_diff_pct": 0.4464,
+      "is_active_st": false
+    },
+    {
+      "code": "002951.SZ",
+      "valuation_close": 11.78,
+      "raw_close": 11.88,
+      "rel_diff_pct": 0.8418,
+      "is_active_st": false
+    },
+    {
+      "code": "002957.SZ",
+      "valuation_close": 22.61,
+      "raw_close": 23.67,
+      "rel_diff_pct": 4.4782,
+      "is_active_st": false
+    },
+    {
+      "code": "002960.SZ",
+      "valuation_close": 8.71,
+      "raw_close": 8.75,
+      "rel_diff_pct": 0.4571,
+      "is_active_st": false
+    },
+    {
+      "code": "003021.SZ",
+      "valuation_close": 109.72,
+      "raw_close": 110.24,
+      "rel_diff_pct": 0.4717,
+      "is_active_st": false
+    },
+    {
+      "code": "300139.SZ",
+      "valuation_close": 33.24,
+      "raw_close": 34.3,
+      "rel_diff_pct": 3.0904,
+      "is_active_st": false
+    },
+    {
+      "code": "300321.SZ",
+      "valuation_close": 25.5,
+      "raw_close": 26.75,
+      "rel_diff_pct": 4.6729,
+      "is_active_st": false
+    },
+    {
+      "code": "300323.SZ",
+      "valuation_close": 6.47,
+      "raw_close": 6.71,
+      "rel_diff_pct": 3.5768,
+      "is_active_st": false
+    },
+    {
+      "code": "300359.SZ",
+      "valuation_close": 3.38,
+      "raw_close": 3.42,
+      "rel_diff_pct": 1.1696,
+      "is_active_st": false
+    },
+    {
+      "code": "300360.SZ",
+      "valuation_close": 11.12,
+      "raw_close": 11.18,
+      "rel_diff_pct": 0.5367,
+      "is_active_st": false
+    },
+    {
+      "code": "300374.SZ",
+      "valuation_close": 7.96,
+      "raw_close": 8.1,
+      "rel_diff_pct": 1.7284,
+      "is_active_st": false
+    },
+    {
+      "code": "300380.SZ",
+      "valuation_close": 24.9,
+      "raw_close": 25.2,
+      "rel_diff_pct": 1.1905,
+      "is_active_st": false
+    },
+    {
+      "code": "300382.SZ",
+      "valuation_close": 11.43,
+      "raw_close": 12.1,
+      "rel_diff_pct": 5.5372,
+      "is_active_st": false
+    },
+    {
+      "code": "300390.SZ",
+      "valuation_close": 32.04,
+      "raw_close": 33.2,
+      "rel_diff_pct": 3.494,
+      "is_active_st": false
+    },
+    {
+      "code": "300417.SZ",
+      "valuation_close": 9.26,
+      "raw_close": 9.45,
+      "rel_diff_pct": 2.0106,
+      "is_active_st": false
+    },
+    {
+      "code": "300420.SZ",
+      "valuation_close": 4.92,
+      "raw_close": 5.17,
+      "rel_diff_pct": 4.8356,
+      "is_active_st": false
+    },
+    {
+      "code": "300427.SZ",
+      "valuation_close": 3.61,
+      "raw_close": 3.8,
+      "rel_diff_pct": 5.0,
+      "is_active_st": false
+    },
+    {
+      "code": "300436.SZ",
+      "valuation_close": 67.19,
+      "raw_close": 68.31,
+      "rel_diff_pct": 1.6396,
+      "is_active_st": false
+    },
+    {
+      "code": "300442.SZ",
+      "valuation_close": 44.58,
+      "raw_close": 45.77,
+      "rel_diff_pct": 2.6,
+      "is_active_st": false
+    },
+    {
+      "code": "300445.SZ",
+      "valuation_close": 16.13,
+      "raw_close": 16.48,
+      "rel_diff_pct": 2.1238,
+      "is_active_st": false
+    },
+    {
+      "code": "300450.SZ",
+      "valuation_close": 30.13,
+      "raw_close": 30.3,
+      "rel_diff_pct": 0.5611,
+      "is_active_st": false
+    },
+    {
+      "code": "300453.SZ",
+      "valuation_close": 9.81,
+      "raw_close": 9.78,
+      "rel_diff_pct": 0.3067,
+      "is_active_st": false
+    },
+    {
+      "code": "300454.SZ",
+      "valuation_close": 151.08,
+      "raw_close": 153.15,
+      "rel_diff_pct": 1.3516,
+      "is_active_st": false
+    },
+    {
+      "code": "300466.SZ",
+      "valuation_close": 6.96,
+      "raw_close": 7.07,
+      "rel_diff_pct": 1.5559,
+      "is_active_st": false
+    },
+    {
+      "code": "300468.SZ",
+      "valuation_close": 17.06,
+      "raw_close": 17.31,
+      "rel_diff_pct": 1.4443,
+      "is_active_st": false
+    },
+    {
+      "code": "300471.SZ",
+      "valuation_close": 8.31,
+      "raw_close": 8.48,
+      "rel_diff_pct": 2.0047,
+      "is_active_st": false
+    },
+    {
+      "code": "300482.SZ",
+      "valuation_close": 14.77,
+      "raw_close": 14.96,
+      "rel_diff_pct": 1.2701,
+      "is_active_st": false
+    },
+    {
+      "code": "300492.SZ",
+      "valuation_close": 14.58,
+      "raw_close": 15.41,
+      "rel_diff_pct": 5.3861,
+      "is_active_st": false
+    },
+    {
+      "code": "300499.SZ",
+      "valuation_close": 19.88,
+      "raw_close": 20.48,
+      "rel_diff_pct": 2.9297,
+      "is_active_st": false
+    },
+    {
+      "code": "300501.SZ",
+      "valuation_close": 10.7,
+      "raw_close": 11.13,
+      "rel_diff_pct": 3.8634,
+      "is_active_st": false
+    },
+    {
+      "code": "300502.SZ",
+      "valuation_close": 163.45,
+      "raw_close": 168.26,
+      "rel_diff_pct": 2.8587,
+      "is_active_st": false
+    },
+    {
+      "code": "300506.SZ",
+      "valuation_close": 2.69,
+      "raw_close": 2.77,
+      "rel_diff_pct": 2.8881,
+      "is_active_st": false
+    },
+    {
+      "code": "300509.SZ",
+      "valuation_close": 7.42,
+      "raw_close": 7.61,
+      "rel_diff_pct": 2.4967,
+      "is_active_st": false
+    },
+    {
+      "code": "300510.SZ",
+      "valuation_close": 2.74,
+      "raw_close": 2.8,
+      "rel_diff_pct": 2.1429,
+      "is_active_st": false
+    },
+    {
+      "code": "300546.SZ",
+      "valuation_close": 16.88,
+      "raw_close": 17.19,
+      "rel_diff_pct": 1.8034,
+      "is_active_st": false
+    },
+    {
+      "code": "300552.SZ",
+      "valuation_close": 16.9,
+      "raw_close": 17.26,
+      "rel_diff_pct": 2.0857,
+      "is_active_st": false
+    },
+    {
+      "code": "300557.SZ",
+      "valuation_close": 18.08,
+      "raw_close": 18.36,
+      "rel_diff_pct": 1.5251,
+      "is_active_st": false
+    },
+    {
+      "code": "300560.SZ",
+      "valuation_close": 12.63,
+      "raw_close": 12.59,
+      "rel_diff_pct": 0.3177,
+      "is_active_st": false
+    },
+    {
+      "code": "300566.SZ",
+      "valuation_close": 16.44,
+      "raw_close": 16.92,
+      "rel_diff_pct": 2.8369,
+      "is_active_st": false
+    },
+    {
+      "code": "300570.SZ",
+      "valuation_close": 105.81,
+      "raw_close": 109.07,
+      "rel_diff_pct": 2.9889,
+      "is_active_st": false
+    },
+    {
+      "code": "300571.SZ",
+      "valuation_close": 21.53,
+      "raw_close": 22.55,
+      "rel_diff_pct": 4.5233,
+      "is_active_st": false
+    },
+    {
+      "code": "300572.SZ",
+      "valuation_close": 19.27,
+      "raw_close": 19.71,
+      "rel_diff_pct": 2.2324,
+      "is_active_st": false
+    },
+    {
+      "code": "300575.SZ",
+      "valuation_close": 5.01,
+      "raw_close": 5.06,
+      "rel_diff_pct": 0.9881,
+      "is_active_st": false
+    },
+    {
+      "code": "300579.SZ",
+      "valuation_close": 27.18,
+      "raw_close": 28.19,
+      "rel_diff_pct": 3.5828,
+      "is_active_st": false
+    },
+    {
+      "code": "300583.SZ",
+      "valuation_close": 10.9,
+      "raw_close": 10.77,
+      "rel_diff_pct": 1.2071,
+      "is_active_st": false
+    },
+    {
+      "code": "300584.SZ",
+      "valuation_close": 26.85,
+      "raw_close": 27.3,
+      "rel_diff_pct": 1.6484,
+      "is_active_st": false
+    },
+    {
+      "code": "300588.SZ",
+      "valuation_close": 17.46,
+      "raw_close": 17.39,
+      "rel_diff_pct": 0.4025,
+      "is_active_st": false
+    },
+    {
+      "code": "300595.SZ",
+      "valuation_close": 9.56,
+      "raw_close": 9.66,
+      "rel_diff_pct": 1.0352,
+      "is_active_st": false
+    },
+    {
+      "code": "300605.SZ",
+      "valuation_close": 8.04,
+      "raw_close": 8.18,
+      "rel_diff_pct": 1.7115,
+      "is_active_st": false
+    },
+    {
+      "code": "300606.SZ",
+      "valuation_close": 27.53,
+      "raw_close": 27.88,
+      "rel_diff_pct": 1.2554,
+      "is_active_st": false
+    },
+    {
+      "code": "300609.SZ",
+      "valuation_close": 17.55,
+      "raw_close": 17.97,
+      "rel_diff_pct": 2.3372,
+      "is_active_st": false
+    },
+    {
+      "code": "300610.SZ",
+      "valuation_close": 8.49,
+      "raw_close": 8.64,
+      "rel_diff_pct": 1.7361,
+      "is_active_st": false
+    },
+    {
+      "code": "300616.SZ",
+      "valuation_close": 8.38,
+      "raw_close": 8.59,
+      "rel_diff_pct": 2.4447,
+      "is_active_st": false
+    },
+    {
+      "code": "300619.SZ",
+      "valuation_close": 19.41,
+      "raw_close": 19.8,
+      "rel_diff_pct": 1.9697,
+      "is_active_st": false
+    },
+    {
+      "code": "300621.SZ",
+      "valuation_close": 5.02,
+      "raw_close": 5.15,
+      "rel_diff_pct": 2.5243,
+      "is_active_st": false
+    },
+    {
+      "code": "300623.SZ",
+      "valuation_close": 24.5,
+      "raw_close": 25.09,
+      "rel_diff_pct": 2.3515,
+      "is_active_st": false
+    },
+    {
+      "code": "300634.SZ",
+      "valuation_close": 18.95,
+      "raw_close": 19.16,
+      "rel_diff_pct": 1.096,
+      "is_active_st": false
+    },
+    {
+      "code": "300639.SZ",
+      "valuation_close": 5.11,
+      "raw_close": 5.18,
+      "rel_diff_pct": 1.3514,
+      "is_active_st": false
+    },
+    {
+      "code": "300645.SZ",
+      "valuation_close": 11.74,
+      "raw_close": 11.92,
+      "rel_diff_pct": 1.5101,
+      "is_active_st": false
+    },
+    {
+      "code": "300648.SZ",
+      "valuation_close": 22.5,
+      "raw_close": 23.22,
+      "rel_diff_pct": 3.1008,
+      "is_active_st": false
+    },
+    {
+      "code": "300649.SZ",
+      "valuation_close": 16.5,
+      "raw_close": 16.81,
+      "rel_diff_pct": 1.8441,
+      "is_active_st": false
+    },
+    {
+      "code": "300652.SZ",
+      "valuation_close": 39.4,
+      "raw_close": 39.82,
+      "rel_diff_pct": 1.0547,
+      "is_active_st": false
+    },
+    {
+      "code": "300657.SZ",
+      "valuation_close": 26.61,
+      "raw_close": 27.39,
+      "rel_diff_pct": 2.8478,
+      "is_active_st": false
+    },
+    {
+      "code": "300662.SZ",
+      "valuation_close": 21.67,
+      "raw_close": 21.92,
+      "rel_diff_pct": 1.1405,
+      "is_active_st": false
+    },
+    {
+      "code": "300663.SZ",
+      "valuation_close": 3.41,
+      "raw_close": 3.47,
+      "rel_diff_pct": 1.7291,
+      "is_active_st": true
+    },
+    {
+      "code": "300666.SZ",
+      "valuation_close": 204.99,
+      "raw_close": 210.79,
+      "rel_diff_pct": 2.7516,
+      "is_active_st": false
+    },
+    {
+      "code": "300668.SZ",
+      "valuation_close": 17.86,
+      "raw_close": 18.54,
+      "rel_diff_pct": 3.6677,
+      "is_active_st": false
+    },
+    {
+      "code": "300669.SZ",
+      "valuation_close": 17.71,
+      "raw_close": 18.27,
+      "rel_diff_pct": 3.0651,
+      "is_active_st": false
+    },
+    {
+      "code": "300678.SZ",
+      "valuation_close": 19.95,
+      "raw_close": 20.25,
+      "rel_diff_pct": 1.4815,
+      "is_active_st": false
+    },
+    {
+      "code": "300687.SZ",
+      "valuation_close": 24.26,
+      "raw_close": 24.84,
+      "rel_diff_pct": 2.3349,
+      "is_active_st": false
+    },
+    {
+      "code": "300695.SZ",
+      "valuation_close": 67.87,
+      "raw_close": 69.01,
+      "rel_diff_pct": 1.6519,
+      "is_active_st": false
+    },
+    {
+      "code": "300698.SZ",
+      "valuation_close": 17.84,
+      "raw_close": 18.24,
+      "rel_diff_pct": 2.193,
+      "is_active_st": false
+    },
+    {
+      "code": "300699.SZ",
+      "valuation_close": 20.04,
+      "raw_close": 20.44,
+      "rel_diff_pct": 1.9569,
+      "is_active_st": false
+    },
+    {
+      "code": "300716.SZ",
+      "valuation_close": 14.53,
+      "raw_close": 14.64,
+      "rel_diff_pct": 0.7514,
+      "is_active_st": true
+    },
+    {
+      "code": "300719.SZ",
+      "valuation_close": 9.16,
+      "raw_close": 9.38,
+      "rel_diff_pct": 2.3454,
+      "is_active_st": false
+    },
+    {
+      "code": "300720.SZ",
+      "valuation_close": 34.21,
+      "raw_close": 35.55,
+      "rel_diff_pct": 3.7693,
+      "is_active_st": false
+    },
+    {
+      "code": "300721.SZ",
+      "valuation_close": 17.32,
+      "raw_close": 17.56,
+      "rel_diff_pct": 1.3667,
+      "is_active_st": false
+    },
+    {
+      "code": "300723.SZ",
+      "valuation_close": 26.41,
+      "raw_close": 26.89,
+      "rel_diff_pct": 1.7851,
+      "is_active_st": false
+    },
+    {
+      "code": "300726.SZ",
+      "valuation_close": 36.9,
+      "raw_close": 37.91,
+      "rel_diff_pct": 2.6642,
+      "is_active_st": false
+    },
+    {
+      "code": "300730.SZ",
+      "valuation_close": 9.8,
+      "raw_close": 9.94,
+      "rel_diff_pct": 1.4085,
+      "is_active_st": false
+    },
+    {
+      "code": "300732.SZ",
+      "valuation_close": 4.34,
+      "raw_close": 4.39,
+      "rel_diff_pct": 1.139,
+      "is_active_st": false
+    },
+    {
+      "code": "300736.SZ",
+      "valuation_close": 26.64,
+      "raw_close": 27.61,
+      "rel_diff_pct": 3.5132,
+      "is_active_st": false
+    },
+    {
+      "code": "300737.SZ",
+      "valuation_close": 3.64,
+      "raw_close": 3.69,
+      "rel_diff_pct": 1.355,
+      "is_active_st": false
+    },
+    {
+      "code": "300762.SZ",
+      "valuation_close": 18.92,
+      "raw_close": 19.47,
+      "rel_diff_pct": 2.8249,
+      "is_active_st": false
+    },
+    {
+      "code": "300769.SZ",
+      "valuation_close": 31.05,
+      "raw_close": 31.58,
+      "rel_diff_pct": 1.6783,
+      "is_active_st": false
+    },
+    {
+      "code": "300775.SZ",
+      "valuation_close": 16.02,
+      "raw_close": 16.2,
+      "rel_diff_pct": 1.1111,
+      "is_active_st": false
+    },
+    {
+      "code": "300779.SZ",
+      "valuation_close": 22.33,
+      "raw_close": 22.55,
+      "rel_diff_pct": 0.9756,
+      "is_active_st": false
+    },
+    {
+      "code": "300788.SZ",
+      "valuation_close": 27.89,
+      "raw_close": 28.3,
+      "rel_diff_pct": 1.4488,
+      "is_active_st": false
+    },
+    {
+      "code": "300791.SZ",
+      "valuation_close": 15.73,
+      "raw_close": 15.79,
+      "rel_diff_pct": 0.38,
+      "is_active_st": false
+    },
+    {
+      "code": "300792.SZ",
+      "valuation_close": 20.29,
+      "raw_close": 20.78,
+      "rel_diff_pct": 2.358,
+      "is_active_st": false
+    },
+    {
+      "code": "300808.SZ",
+      "valuation_close": 16.7,
+      "raw_close": 16.9,
+      "rel_diff_pct": 1.1834,
+      "is_active_st": false
+    },
+    {
+      "code": "300812.SZ",
+      "valuation_close": 15.09,
+      "raw_close": 15.44,
+      "rel_diff_pct": 2.2668,
+      "is_active_st": false
+    },
+    {
+      "code": "300813.SZ",
+      "valuation_close": 17.19,
+      "raw_close": 17.51,
+      "rel_diff_pct": 1.8275,
+      "is_active_st": false
+    },
+    {
+      "code": "300814.SZ",
+      "valuation_close": 85.51,
+      "raw_close": 89.66,
+      "rel_diff_pct": 4.6286,
+      "is_active_st": false
+    },
+    {
+      "code": "300921.SZ",
+      "valuation_close": 15.48,
+      "raw_close": 15.57,
+      "rel_diff_pct": 0.578,
+      "is_active_st": false
+    },
+    {
+      "code": "300957.SZ",
+      "valuation_close": 26.11,
+      "raw_close": 26.39,
+      "rel_diff_pct": 1.061,
+      "is_active_st": false
+    },
+    {
+      "code": "300965.SZ",
+      "valuation_close": 31.67,
+      "raw_close": 32.55,
+      "rel_diff_pct": 2.7035,
+      "is_active_st": false
+    },
+    {
+      "code": "300977.SZ",
+      "valuation_close": 20.75,
+      "raw_close": 21.21,
+      "rel_diff_pct": 2.1688,
+      "is_active_st": false
+    },
+    {
+      "code": "300988.SZ",
+      "valuation_close": 14.06,
+      "raw_close": 14.67,
+      "rel_diff_pct": 4.1581,
+      "is_active_st": false
+    },
+    {
+      "code": "300992.SZ",
+      "valuation_close": 23.61,
+      "raw_close": 24.35,
+      "rel_diff_pct": 3.039,
+      "is_active_st": false
+    },
+    {
+      "code": "300994.SZ",
+      "valuation_close": 8.89,
+      "raw_close": 9.01,
+      "rel_diff_pct": 1.3319,
+      "is_active_st": false
+    },
+    {
+      "code": "300995.SZ",
+      "valuation_close": 19.09,
+      "raw_close": 19.71,
+      "rel_diff_pct": 3.1456,
+      "is_active_st": false
+    },
+    {
+      "code": "300997.SZ",
+      "valuation_close": 14.21,
+      "raw_close": 14.39,
+      "rel_diff_pct": 1.2509,
+      "is_active_st": false
+    },
+    {
+      "code": "301001.SZ",
+      "valuation_close": 19.44,
+      "raw_close": 19.93,
+      "rel_diff_pct": 2.4586,
+      "is_active_st": false
+    },
+    {
+      "code": "301006.SZ",
+      "valuation_close": 10.9,
+      "raw_close": 11.08,
+      "rel_diff_pct": 1.6245,
+      "is_active_st": false
+    },
+    {
+      "code": "301027.SZ",
+      "valuation_close": 13.03,
+      "raw_close": 13.36,
+      "rel_diff_pct": 2.4701,
+      "is_active_st": false
+    },
+    {
+      "code": "301037.SZ",
+      "valuation_close": 9.44,
+      "raw_close": 9.67,
+      "rel_diff_pct": 2.3785,
+      "is_active_st": false
+    },
+    {
+      "code": "301043.SZ",
+      "valuation_close": 36.45,
+      "raw_close": 37.51,
+      "rel_diff_pct": 2.8259,
+      "is_active_st": false
+    },
+    {
+      "code": "301058.SZ",
+      "valuation_close": 7.45,
+      "raw_close": 7.52,
+      "rel_diff_pct": 0.9309,
+      "is_active_st": false
+    },
+    {
+      "code": "301061.SZ",
+      "valuation_close": 53.18,
+      "raw_close": 53.71,
+      "rel_diff_pct": 0.9868,
+      "is_active_st": false
+    },
+    {
+      "code": "301066.SZ",
+      "valuation_close": 10.24,
+      "raw_close": 10.41,
+      "rel_diff_pct": 1.633,
+      "is_active_st": false
+    },
+    {
+      "code": "301082.SZ",
+      "valuation_close": 8.38,
+      "raw_close": 8.42,
+      "rel_diff_pct": 0.4751,
+      "is_active_st": false
+    },
+    {
+      "code": "301117.SZ",
+      "valuation_close": 9.5,
+      "raw_close": 9.68,
+      "rel_diff_pct": 1.8595,
+      "is_active_st": true
+    },
+    {
+      "code": "301125.SZ",
+      "valuation_close": 15.37,
+      "raw_close": 15.8,
+      "rel_diff_pct": 2.7215,
+      "is_active_st": false
+    },
+    {
+      "code": "301137.SZ",
+      "valuation_close": 26.4,
+      "raw_close": 26.34,
+      "rel_diff_pct": 0.2278,
+      "is_active_st": false
+    },
+    {
+      "code": "301138.SZ",
+      "valuation_close": 25.1,
+      "raw_close": 26.0,
+      "rel_diff_pct": 3.4615,
+      "is_active_st": false
+    },
+    {
+      "code": "301152.SZ",
+      "valuation_close": 16.21,
+      "raw_close": 16.53,
+      "rel_diff_pct": 1.9359,
+      "is_active_st": false
+    },
+    {
+      "code": "301163.SZ",
+      "valuation_close": 18.04,
+      "raw_close": 18.54,
+      "rel_diff_pct": 2.6969,
+      "is_active_st": false
+    },
+    {
+      "code": "301169.SZ",
+      "valuation_close": 35.78,
+      "raw_close": 36.9,
+      "rel_diff_pct": 3.0352,
+      "is_active_st": false
+    },
+    {
+      "code": "301171.SZ",
+      "valuation_close": 27.54,
+      "raw_close": 28.32,
+      "rel_diff_pct": 2.7542,
+      "is_active_st": false
+    },
+    {
+      "code": "301190.SZ",
+      "valuation_close": 24.54,
+      "raw_close": 24.65,
+      "rel_diff_pct": 0.4462,
+      "is_active_st": false
+    },
+    {
+      "code": "301212.SZ",
+      "valuation_close": 18.96,
+      "raw_close": 19.25,
+      "rel_diff_pct": 1.5065,
+      "is_active_st": false
+    },
+    {
+      "code": "301229.SZ",
+      "valuation_close": 11.41,
+      "raw_close": 11.68,
+      "rel_diff_pct": 2.3116,
+      "is_active_st": false
+    },
+    {
+      "code": "301257.SZ",
+      "valuation_close": 34.06,
+      "raw_close": 34.72,
+      "rel_diff_pct": 1.9009,
+      "is_active_st": false
+    },
+    {
+      "code": "301258.SZ",
+      "valuation_close": 22.76,
+      "raw_close": 22.92,
+      "rel_diff_pct": 0.6981,
+      "is_active_st": false
+    },
+    {
+      "code": "301276.SZ",
+      "valuation_close": 15.09,
+      "raw_close": 15.19,
+      "rel_diff_pct": 0.6583,
+      "is_active_st": false
+    },
+    {
+      "code": "301287.SZ",
+      "valuation_close": 38.53,
+      "raw_close": 39.95,
+      "rel_diff_pct": 3.5544,
+      "is_active_st": false
+    },
+    {
+      "code": "301288.SZ",
+      "valuation_close": 19.28,
+      "raw_close": 18.25,
+      "rel_diff_pct": 5.6438,
+      "is_active_st": false
+    },
+    {
+      "code": "301292.SZ",
+      "valuation_close": 36.6,
+      "raw_close": 37.26,
+      "rel_diff_pct": 1.7713,
+      "is_active_st": false
+    },
+    {
+      "code": "301332.SZ",
+      "valuation_close": 7.36,
+      "raw_close": 7.43,
+      "rel_diff_pct": 0.9421,
+      "is_active_st": false
+    },
+    {
+      "code": "301362.SZ",
+      "valuation_close": 53.0,
+      "raw_close": 55.06,
+      "rel_diff_pct": 3.7414,
+      "is_active_st": false
+    },
+    {
+      "code": "301380.SZ",
+      "valuation_close": 30.45,
+      "raw_close": 30.36,
+      "rel_diff_pct": 0.2964,
+      "is_active_st": false
+    },
+    {
+      "code": "301418.SZ",
+      "valuation_close": 26.06,
+      "raw_close": 26.57,
+      "rel_diff_pct": 1.9195,
+      "is_active_st": false
+    },
+    {
+      "code": "301468.SZ",
+      "valuation_close": 22.78,
+      "raw_close": 23.32,
+      "rel_diff_pct": 2.3156,
+      "is_active_st": false
+    },
+    {
+      "code": "301469.SZ",
+      "valuation_close": 22.04,
+      "raw_close": 22.51,
+      "rel_diff_pct": 2.088,
+      "is_active_st": false
+    },
+    {
+      "code": "301498.SZ",
+      "valuation_close": 32.74,
+      "raw_close": 32.97,
+      "rel_diff_pct": 0.6976,
+      "is_active_st": false
+    },
+    {
+      "code": "301512.SZ",
+      "valuation_close": 31.09,
+      "raw_close": 31.86,
+      "rel_diff_pct": 2.4168,
+      "is_active_st": false
+    },
+    {
+      "code": "301516.SZ",
+      "valuation_close": 13.0,
+      "raw_close": 13.35,
+      "rel_diff_pct": 2.6217,
+      "is_active_st": false
+    },
+    {
+      "code": "301559.SZ",
+      "valuation_close": 12.22,
+      "raw_close": 12.25,
+      "rel_diff_pct": 0.2449,
+      "is_active_st": false
+    },
+    {
+      "code": "301578.SZ",
+      "valuation_close": 33.28,
+      "raw_close": 33.84,
+      "rel_diff_pct": 1.6548,
+      "is_active_st": false
+    },
+    {
+      "code": "301631.SZ",
+      "valuation_close": 46.91,
+      "raw_close": 47.64,
+      "rel_diff_pct": 1.5323,
+      "is_active_st": false
+    },
+    {
+      "code": "600212.SH",
+      "valuation_close": 3.59,
+      "raw_close": 3.69,
+      "rel_diff_pct": 2.71,
+      "is_active_st": false
+    },
+    {
+      "code": "600217.SH",
+      "valuation_close": 2.48,
+      "raw_close": 2.57,
+      "rel_diff_pct": 3.5019,
+      "is_active_st": false
+    },
+    {
+      "code": "600226.SH",
+      "valuation_close": 3.54,
+      "raw_close": 3.7,
+      "rel_diff_pct": 4.3243,
+      "is_active_st": false
+    },
+    {
+      "code": "600232.SH",
+      "valuation_close": 5.12,
+      "raw_close": 5.27,
+      "rel_diff_pct": 2.8463,
+      "is_active_st": false
+    },
+    {
+      "code": "600237.SH",
+      "valuation_close": 7.05,
+      "raw_close": 7.25,
+      "rel_diff_pct": 2.7586,
+      "is_active_st": false
+    },
+    {
+      "code": "600241.SH",
+      "valuation_close": 6.98,
+      "raw_close": 7.21,
+      "rel_diff_pct": 3.19,
+      "is_active_st": false
+    },
+    {
+      "code": "600250.SH",
+      "valuation_close": 7.34,
+      "raw_close": 7.45,
+      "rel_diff_pct": 1.4765,
+      "is_active_st": false
+    },
+    {
+      "code": "600266.SH",
+      "valuation_close": 3.38,
+      "raw_close": 3.52,
+      "rel_diff_pct": 3.9773,
+      "is_active_st": false
+    },
+    {
+      "code": "600348.SH",
+      "valuation_close": 8.72,
+      "raw_close": 8.6,
+      "rel_diff_pct": 1.3953,
+      "is_active_st": false
+    },
+    {
+      "code": "600366.SH",
+      "valuation_close": 9.98,
+      "raw_close": 10.48,
+      "rel_diff_pct": 4.771,
+      "is_active_st": false
+    },
+    {
+      "code": "600390.SH",
+      "valuation_close": 4.27,
+      "raw_close": 4.32,
+      "rel_diff_pct": 1.1574,
+      "is_active_st": false
+    },
+    {
+      "code": "600408.SH",
+      "valuation_close": 3.26,
+      "raw_close": 3.46,
+      "rel_diff_pct": 5.7803,
+      "is_active_st": false
+    },
+    {
+      "code": "600433.SH",
+      "valuation_close": 2.73,
+      "raw_close": 2.77,
+      "rel_diff_pct": 1.444,
+      "is_active_st": false
+    },
+    {
+      "code": "600493.SH",
+      "valuation_close": 4.58,
+      "raw_close": 4.8,
+      "rel_diff_pct": 4.5833,
+      "is_active_st": false
+    },
+    {
+      "code": "600578.SH",
+      "valuation_close": 4.6,
+      "raw_close": 4.65,
+      "rel_diff_pct": 1.0753,
+      "is_active_st": false
+    },
+    {
+      "code": "600617.SH",
+      "valuation_close": 2.75,
+      "raw_close": 2.79,
+      "rel_diff_pct": 1.4337,
+      "is_active_st": false
+    },
+    {
+      "code": "600624.SH",
+      "valuation_close": 5.12,
+      "raw_close": 5.16,
+      "rel_diff_pct": 0.7752,
+      "is_active_st": true
+    },
+    {
+      "code": "600671.SH",
+      "valuation_close": 12.26,
+      "raw_close": 12.69,
+      "rel_diff_pct": 3.3885,
+      "is_active_st": false
+    },
+    {
+      "code": "600718.SH",
+      "valuation_close": 8.61,
+      "raw_close": 8.7,
+      "rel_diff_pct": 1.0345,
+      "is_active_st": false
+    },
+    {
+      "code": "600725.SH",
+      "valuation_close": 2.49,
+      "raw_close": 2.56,
+      "rel_diff_pct": 2.7344,
+      "is_active_st": false
+    },
+    {
+      "code": "600730.SH",
+      "valuation_close": 6.42,
+      "raw_close": 6.79,
+      "rel_diff_pct": 5.4492,
+      "is_active_st": true
+    },
+    {
+      "code": "600738.SH",
+      "valuation_close": 3.93,
+      "raw_close": 3.95,
+      "rel_diff_pct": 0.5063,
+      "is_active_st": false
+    },
+    {
+      "code": "600743.SH",
+      "valuation_close": 1.68,
+      "raw_close": 1.73,
+      "rel_diff_pct": 2.8902,
+      "is_active_st": false
+    },
+    {
+      "code": "600782.SH",
+      "valuation_close": 2.36,
+      "raw_close": 2.39,
+      "rel_diff_pct": 1.2552,
+      "is_active_st": false
+    },
+    {
+      "code": "600807.SH",
+      "valuation_close": 2.05,
+      "raw_close": 2.12,
+      "rel_diff_pct": 3.3019,
+      "is_active_st": false
+    },
+    {
+      "code": "600809.SH",
+      "valuation_close": 152.04,
+      "raw_close": 149.88,
+      "rel_diff_pct": 1.4412,
+      "is_active_st": false
+    },
+    {
+      "code": "600819.SH",
+      "valuation_close": 4.18,
+      "raw_close": 4.31,
+      "rel_diff_pct": 3.0162,
+      "is_active_st": false
+    },
+    {
+      "code": "600846.SH",
+      "valuation_close": 8.5,
+      "raw_close": 8.69,
+      "rel_diff_pct": 2.1864,
+      "is_active_st": false
+    },
+    {
+      "code": "600858.SH",
+      "valuation_close": 4.25,
+      "raw_close": 4.37,
+      "rel_diff_pct": 2.746,
+      "is_active_st": false
+    },
+    {
+      "code": "600864.SH",
+      "valuation_close": 4.49,
+      "raw_close": 4.58,
+      "rel_diff_pct": 1.9651,
+      "is_active_st": false
+    },
+    {
+      "code": "600871.SH",
+      "valuation_close": 1.92,
+      "raw_close": 1.94,
+      "rel_diff_pct": 1.0309,
+      "is_active_st": false
+    },
+    {
+      "code": "600889.SH",
+      "valuation_close": 14.34,
+      "raw_close": 14.95,
+      "rel_diff_pct": 4.0803,
+      "is_active_st": true
+    },
+    {
+      "code": "600925.SH",
+      "valuation_close": 3.84,
+      "raw_close": 3.87,
+      "rel_diff_pct": 0.7752,
+      "is_active_st": false
+    },
+    {
+      "code": "600926.SH",
+      "valuation_close": 18.18,
+      "raw_close": 18.04,
+      "rel_diff_pct": 0.7761,
+      "is_active_st": false
+    },
+    {
+      "code": "600933.SH",
+      "valuation_close": 18.08,
+      "raw_close": 18.42,
+      "rel_diff_pct": 1.8458,
+      "is_active_st": false
+    },
+    {
+      "code": "600935.SH",
+      "valuation_close": 1.69,
+      "raw_close": 1.73,
+      "rel_diff_pct": 2.3121,
+      "is_active_st": false
+    },
+    {
+      "code": "600992.SH",
+      "valuation_close": 7.7,
+      "raw_close": 7.91,
+      "rel_diff_pct": 2.6549,
+      "is_active_st": false
+    },
+    {
+      "code": "600995.SH",
+      "valuation_close": 11.43,
+      "raw_close": 11.48,
+      "rel_diff_pct": 0.4355,
+      "is_active_st": false
+    },
+    {
+      "code": "601006.SH",
+      "valuation_close": 4.74,
+      "raw_close": 4.72,
+      "rel_diff_pct": 0.4237,
+      "is_active_st": false
+    },
+    {
+      "code": "601009.SH",
+      "valuation_close": 13.09,
+      "raw_close": 12.82,
+      "rel_diff_pct": 2.1061,
+      "is_active_st": false
+    },
+    {
+      "code": "601021.SH",
+      "valuation_close": 45.85,
+      "raw_close": 46.07,
+      "rel_diff_pct": 0.4775,
+      "is_active_st": false
+    },
+    {
+      "code": "601066.SH",
+      "valuation_close": 20.93,
+      "raw_close": 21.18,
+      "rel_diff_pct": 1.1804,
+      "is_active_st": false
+    },
+    {
+      "code": "601069.SH",
+      "valuation_close": 20.88,
+      "raw_close": 21.19,
+      "rel_diff_pct": 1.463,
+      "is_active_st": false
+    },
+    {
+      "code": "601098.SH",
+      "valuation_close": 11.87,
+      "raw_close": 11.71,
+      "rel_diff_pct": 1.3664,
+      "is_active_st": false
+    },
+    {
+      "code": "601138.SH",
+      "valuation_close": 36.44,
+      "raw_close": 37.08,
+      "rel_diff_pct": 1.726,
+      "is_active_st": false
+    },
+    {
+      "code": "601212.SH",
+      "valuation_close": 4.26,
+      "raw_close": 4.34,
+      "rel_diff_pct": 1.8433,
+      "is_active_st": false
+    },
+    {
+      "code": "601233.SH",
+      "valuation_close": 19.63,
+      "raw_close": 19.84,
+      "rel_diff_pct": 1.0585,
+      "is_active_st": false
+    },
+    {
+      "code": "601279.SH",
+      "valuation_close": 2.5,
+      "raw_close": 2.53,
+      "rel_diff_pct": 1.1858,
+      "is_active_st": false
+    },
+    {
+      "code": "601615.SH",
+      "valuation_close": 6.92,
+      "raw_close": 6.97,
+      "rel_diff_pct": 0.7174,
+      "is_active_st": false
+    },
+    {
+      "code": "601698.SH",
+      "valuation_close": 19.8,
+      "raw_close": 19.95,
+      "rel_diff_pct": 0.7519,
+      "is_active_st": false
+    },
+    {
+      "code": "601816.SH",
+      "valuation_close": 5.47,
+      "raw_close": 5.42,
+      "rel_diff_pct": 0.9225,
+      "is_active_st": false
+    },
+    {
+      "code": "601857.SH",
+      "valuation_close": 12.78,
+      "raw_close": 12.6,
+      "rel_diff_pct": 1.4286,
+      "is_active_st": false
+    },
+    {
+      "code": "601878.SH",
+      "valuation_close": 8.26,
+      "raw_close": 8.36,
+      "rel_diff_pct": 1.1962,
+      "is_active_st": false
+    },
+    {
+      "code": "603032.SH",
+      "valuation_close": 14.16,
+      "raw_close": 14.33,
+      "rel_diff_pct": 1.1863,
+      "is_active_st": false
+    },
+    {
+      "code": "603037.SH",
+      "valuation_close": 11.02,
+      "raw_close": 11.26,
+      "rel_diff_pct": 2.1314,
+      "is_active_st": false
+    },
+    {
+      "code": "603043.SH",
+      "valuation_close": 14.91,
+      "raw_close": 14.98,
+      "rel_diff_pct": 0.4673,
+      "is_active_st": false
+    },
+    {
+      "code": "603051.SH",
+      "valuation_close": 34.3,
+      "raw_close": 34.96,
+      "rel_diff_pct": 1.8879,
+      "is_active_st": false
+    },
+    {
+      "code": "603053.SH",
+      "valuation_close": 7.87,
+      "raw_close": 7.92,
+      "rel_diff_pct": 0.6313,
+      "is_active_st": false
+    },
+    {
+      "code": "603080.SH",
+      "valuation_close": 37.69,
+      "raw_close": 39.08,
+      "rel_diff_pct": 3.5568,
+      "is_active_st": false
+    },
+    {
+      "code": "603086.SH",
+      "valuation_close": 4.44,
+      "raw_close": 4.48,
+      "rel_diff_pct": 0.8929,
+      "is_active_st": false
+    },
+    {
+      "code": "603090.SH",
+      "valuation_close": 25.39,
+      "raw_close": 26.02,
+      "rel_diff_pct": 2.4212,
+      "is_active_st": false
+    },
+    {
+      "code": "603096.SH",
+      "valuation_close": 14.66,
+      "raw_close": 14.78,
+      "rel_diff_pct": 0.8119,
+      "is_active_st": false
+    },
+    {
+      "code": "603106.SH",
+      "valuation_close": 6.72,
+      "raw_close": 6.75,
+      "rel_diff_pct": 0.4444,
+      "is_active_st": false
+    },
+    {
+      "code": "603109.SH",
+      "valuation_close": 18.76,
+      "raw_close": 18.33,
+      "rel_diff_pct": 2.3459,
+      "is_active_st": false
+    },
+    {
+      "code": "603132.SH",
+      "valuation_close": 15.96,
+      "raw_close": 16.18,
+      "rel_diff_pct": 1.3597,
+      "is_active_st": false
+    },
+    {
+      "code": "603137.SH",
+      "valuation_close": 12.66,
+      "raw_close": 12.35,
+      "rel_diff_pct": 2.5101,
+      "is_active_st": false
+    },
+    {
+      "code": "603138.SH",
+      "valuation_close": 12.99,
+      "raw_close": 13.16,
+      "rel_diff_pct": 1.2918,
+      "is_active_st": false
+    },
+    {
+      "code": "603177.SH",
+      "valuation_close": 7.5,
+      "raw_close": 7.59,
+      "rel_diff_pct": 1.1858,
+      "is_active_st": false
+    },
+    {
+      "code": "603178.SH",
+      "valuation_close": 16.29,
+      "raw_close": 16.65,
+      "rel_diff_pct": 2.1622,
+      "is_active_st": false
+    },
+    {
+      "code": "603183.SH",
+      "valuation_close": 3.65,
+      "raw_close": 3.68,
+      "rel_diff_pct": 0.8152,
+      "is_active_st": false
+    },
+    {
+      "code": "603186.SH",
+      "valuation_close": 117.21,
+      "raw_close": 122.36,
+      "rel_diff_pct": 4.2089,
+      "is_active_st": false
+    },
+    {
+      "code": "603192.SH",
+      "valuation_close": 16.7,
+      "raw_close": 17.05,
+      "rel_diff_pct": 2.0528,
+      "is_active_st": false
+    },
+    {
+      "code": "603195.SH",
+      "valuation_close": 42.87,
+      "raw_close": 42.71,
+      "rel_diff_pct": 0.3746,
+      "is_active_st": false
+    },
+    {
+      "code": "603196.SH",
+      "valuation_close": 17.13,
+      "raw_close": 17.23,
+      "rel_diff_pct": 0.5804,
+      "is_active_st": false
+    },
+    {
+      "code": "603203.SH",
+      "valuation_close": 37.78,
+      "raw_close": 38.0,
+      "rel_diff_pct": 0.5789,
+      "is_active_st": false
+    },
+    {
+      "code": "603208.SH",
+      "valuation_close": 8.03,
+      "raw_close": 8.35,
+      "rel_diff_pct": 3.8323,
+      "is_active_st": false
+    },
+    {
+      "code": "603215.SH",
+      "valuation_close": 15.57,
+      "raw_close": 15.3,
+      "rel_diff_pct": 1.7647,
+      "is_active_st": false
+    },
+    {
+      "code": "603218.SH",
+      "valuation_close": 8.29,
+      "raw_close": 8.37,
+      "rel_diff_pct": 0.9558,
+      "is_active_st": false
+    },
+    {
+      "code": "603220.SH",
+      "valuation_close": 14.2,
+      "raw_close": 14.5,
+      "rel_diff_pct": 2.069,
+      "is_active_st": false
+    },
+    {
+      "code": "603228.SH",
+      "valuation_close": 49.05,
+      "raw_close": 50.54,
+      "rel_diff_pct": 2.9482,
+      "is_active_st": false
+    },
+    {
+      "code": "603230.SH",
+      "valuation_close": 8.8,
+      "raw_close": 8.88,
+      "rel_diff_pct": 0.9009,
+      "is_active_st": false
+    },
+    {
+      "code": "603236.SH",
+      "valuation_close": 79.0,
+      "raw_close": 81.15,
+      "rel_diff_pct": 2.6494,
+      "is_active_st": false
+    },
+    {
+      "code": "603239.SH",
+      "valuation_close": 12.42,
+      "raw_close": 12.51,
+      "rel_diff_pct": 0.7194,
+      "is_active_st": false
+    },
+    {
+      "code": "603258.SH",
+      "valuation_close": 12.8,
+      "raw_close": 12.89,
+      "rel_diff_pct": 0.6982,
+      "is_active_st": false
+    },
+    {
+      "code": "603261.SH",
+      "valuation_close": 48.64,
+      "raw_close": 51.84,
+      "rel_diff_pct": 6.1728,
+      "is_active_st": false
+    },
+    {
+      "code": "603283.SH",
+      "valuation_close": 36.39,
+      "raw_close": 37.37,
+      "rel_diff_pct": 2.6224,
+      "is_active_st": false
+    },
+    {
+      "code": "603296.SH",
+      "valuation_close": 67.6,
+      "raw_close": 69.32,
+      "rel_diff_pct": 2.4812,
+      "is_active_st": false
+    },
+    {
+      "code": "603298.SH",
+      "valuation_close": 27.0,
+      "raw_close": 26.51,
+      "rel_diff_pct": 1.8484,
+      "is_active_st": false
+    },
+    {
+      "code": "603313.SH",
+      "valuation_close": 5.43,
+      "raw_close": 5.03,
+      "rel_diff_pct": 7.9523,
+      "is_active_st": false
+    },
+    {
+      "code": "603317.SH",
+      "valuation_close": 15.73,
+      "raw_close": 15.93,
+      "rel_diff_pct": 1.2555,
+      "is_active_st": false
+    },
+    {
+      "code": "603320.SH",
+      "valuation_close": 14.93,
+      "raw_close": 15.21,
+      "rel_diff_pct": 1.8409,
+      "is_active_st": false
+    },
+    {
+      "code": "603326.SH",
+      "valuation_close": 5.91,
+      "raw_close": 6.11,
+      "rel_diff_pct": 3.2733,
+      "is_active_st": false
+    },
+    {
+      "code": "603332.SH",
+      "valuation_close": 11.39,
+      "raw_close": 11.66,
+      "rel_diff_pct": 2.3156,
+      "is_active_st": false
+    },
+    {
+      "code": "603336.SH",
+      "valuation_close": 7.98,
+      "raw_close": 8.2,
+      "rel_diff_pct": 2.6829,
+      "is_active_st": false
+    },
+    {
+      "code": "603345.SH",
+      "valuation_close": 90.6,
+      "raw_close": 91.16,
+      "rel_diff_pct": 0.6143,
+      "is_active_st": false
+    },
+    {
+      "code": "603356.SH",
+      "valuation_close": 11.12,
+      "raw_close": 11.61,
+      "rel_diff_pct": 4.2205,
+      "is_active_st": false
+    },
+    {
+      "code": "603380.SH",
+      "valuation_close": 24.48,
+      "raw_close": 24.89,
+      "rel_diff_pct": 1.6472,
+      "is_active_st": false
+    },
+    {
+      "code": "603385.SH",
+      "valuation_close": 4.37,
+      "raw_close": 4.41,
+      "rel_diff_pct": 0.907,
+      "is_active_st": false
+    },
+    {
+      "code": "603458.SH",
+      "valuation_close": 8.73,
+      "raw_close": 8.8,
+      "rel_diff_pct": 0.7955,
+      "is_active_st": false
+    },
+    {
+      "code": "603489.SH",
+      "valuation_close": 23.04,
+      "raw_close": 23.17,
+      "rel_diff_pct": 0.5611,
+      "is_active_st": false
+    },
+    {
+      "code": "603496.SH",
+      "valuation_close": 20.18,
+      "raw_close": 20.49,
+      "rel_diff_pct": 1.5129,
+      "is_active_st": false
+    },
+    {
+      "code": "603518.SH",
+      "valuation_close": 6.36,
+      "raw_close": 6.42,
+      "rel_diff_pct": 0.9346,
+      "is_active_st": false
+    },
+    {
+      "code": "603538.SH",
+      "valuation_close": 17.4,
+      "raw_close": 17.77,
+      "rel_diff_pct": 2.0822,
+      "is_active_st": false
+    },
+    {
+      "code": "603569.SH",
+      "valuation_close": 5.17,
+      "raw_close": 5.19,
+      "rel_diff_pct": 0.3854,
+      "is_active_st": false
+    },
+    {
+      "code": "603577.SH",
+      "valuation_close": 7.49,
+      "raw_close": 7.55,
+      "rel_diff_pct": 0.7947,
+      "is_active_st": false
+    },
+    {
+      "code": "603579.SH",
+      "valuation_close": 13.19,
+      "raw_close": 13.33,
+      "rel_diff_pct": 1.0503,
+      "is_active_st": false
+    },
+    {
+      "code": "603602.SH",
+      "valuation_close": 10.0,
+      "raw_close": 10.38,
+      "rel_diff_pct": 3.6609,
+      "is_active_st": false
+    },
+    {
+      "code": "603610.SH",
+      "valuation_close": 9.6,
+      "raw_close": 9.66,
+      "rel_diff_pct": 0.6211,
+      "is_active_st": false
+    },
+    {
+      "code": "603619.SH",
+      "valuation_close": 16.76,
+      "raw_close": 17.15,
+      "rel_diff_pct": 2.2741,
+      "is_active_st": false
+    },
+    {
+      "code": "603657.SH",
+      "valuation_close": 25.25,
+      "raw_close": 26.98,
+      "rel_diff_pct": 6.4122,
+      "is_active_st": false
+    },
+    {
+      "code": "603698.SH",
+      "valuation_close": 15.58,
+      "raw_close": 15.9,
+      "rel_diff_pct": 2.0126,
+      "is_active_st": false
+    },
+    {
+      "code": "603706.SH",
+      "valuation_close": 18.53,
+      "raw_close": 18.67,
+      "rel_diff_pct": 0.7499,
+      "is_active_st": false
+    },
+    {
+      "code": "603707.SH",
+      "valuation_close": 8.65,
+      "raw_close": 8.71,
+      "rel_diff_pct": 0.6889,
+      "is_active_st": false
+    },
+    {
+      "code": "603716.SH",
+      "valuation_close": 12.74,
+      "raw_close": 12.94,
+      "rel_diff_pct": 1.5456,
+      "is_active_st": false
+    },
+    {
+      "code": "603722.SH",
+      "valuation_close": 21.49,
+      "raw_close": 21.84,
+      "rel_diff_pct": 1.6026,
+      "is_active_st": false
+    },
+    {
+      "code": "603727.SH",
+      "valuation_close": 19.1,
+      "raw_close": 18.56,
+      "rel_diff_pct": 2.9095,
+      "is_active_st": false
+    },
+    {
+      "code": "603728.SH",
+      "valuation_close": 62.18,
+      "raw_close": 62.66,
+      "rel_diff_pct": 0.766,
+      "is_active_st": false
+    },
+    {
+      "code": "603755.SH",
+      "valuation_close": 29.2,
+      "raw_close": 28.38,
+      "rel_diff_pct": 2.8894,
+      "is_active_st": false
+    },
+    {
+      "code": "603758.SH",
+      "valuation_close": 8.89,
+      "raw_close": 8.97,
+      "rel_diff_pct": 0.8919,
+      "is_active_st": false
+    },
+    {
+      "code": "603766.SH",
+      "valuation_close": 17.96,
+      "raw_close": 17.88,
+      "rel_diff_pct": 0.4474,
+      "is_active_st": false
+    },
+    {
+      "code": "603776.SH",
+      "valuation_close": 18.58,
+      "raw_close": 17.08,
+      "rel_diff_pct": 8.7822,
+      "is_active_st": false
+    },
+    {
+      "code": "603803.SH",
+      "valuation_close": 7.99,
+      "raw_close": 8.25,
+      "rel_diff_pct": 3.1515,
+      "is_active_st": false
+    },
+    {
+      "code": "603868.SH",
+      "valuation_close": 37.5,
+      "raw_close": 37.78,
+      "rel_diff_pct": 0.7411,
+      "is_active_st": false
+    },
+    {
+      "code": "603876.SH",
+      "valuation_close": 11.58,
+      "raw_close": 11.76,
+      "rel_diff_pct": 1.5306,
+      "is_active_st": false
+    },
+    {
+      "code": "603880.SH",
+      "valuation_close": 9.47,
+      "raw_close": 9.15,
+      "rel_diff_pct": 3.4973,
+      "is_active_st": false
+    },
+    {
+      "code": "603881.SH",
+      "valuation_close": 18.0,
+      "raw_close": 18.33,
+      "rel_diff_pct": 1.8003,
+      "is_active_st": false
+    },
+    {
+      "code": "603890.SH",
+      "valuation_close": 11.72,
+      "raw_close": 12.5,
+      "rel_diff_pct": 6.24,
+      "is_active_st": false
+    },
+    {
+      "code": "603931.SH",
+      "valuation_close": 27.62,
+      "raw_close": 27.72,
+      "rel_diff_pct": 0.3608,
+      "is_active_st": false
+    },
+    {
+      "code": "603960.SH",
+      "valuation_close": 14.54,
+      "raw_close": 14.79,
+      "rel_diff_pct": 1.6903,
+      "is_active_st": false
+    },
+    {
+      "code": "603966.SH",
+      "valuation_close": 6.76,
+      "raw_close": 6.82,
+      "rel_diff_pct": 0.8798,
+      "is_active_st": false
+    },
+    {
+      "code": "603970.SH",
+      "valuation_close": 9.27,
+      "raw_close": 9.33,
+      "rel_diff_pct": 0.6431,
+      "is_active_st": false
+    },
+    {
+      "code": "603976.SH",
+      "valuation_close": 19.27,
+      "raw_close": 19.57,
+      "rel_diff_pct": 1.533,
+      "is_active_st": false
+    },
+    {
+      "code": "603977.SH",
+      "valuation_close": 9.02,
+      "raw_close": 9.25,
+      "rel_diff_pct": 2.4865,
+      "is_active_st": false
+    },
+    {
+      "code": "603985.SH",
+      "valuation_close": 12.36,
+      "raw_close": 12.77,
+      "rel_diff_pct": 3.2106,
+      "is_active_st": false
+    },
+    {
+      "code": "603986.SH",
+      "valuation_close": 206.89,
+      "raw_close": 211.58,
+      "rel_diff_pct": 2.2167,
+      "is_active_st": false
+    },
+    {
+      "code": "603991.SH",
+      "valuation_close": 109.02,
+      "raw_close": 110.6,
+      "rel_diff_pct": 1.4286,
+      "is_active_st": false
+    },
+    {
+      "code": "603995.SH",
+      "valuation_close": 21.77,
+      "raw_close": 22.15,
+      "rel_diff_pct": 1.7156,
+      "is_active_st": false
+    },
+    {
+      "code": "605003.SH",
+      "valuation_close": 24.04,
+      "raw_close": 24.12,
+      "rel_diff_pct": 0.3317,
+      "is_active_st": false
+    },
+    {
+      "code": "605009.SH",
+      "valuation_close": 22.75,
+      "raw_close": 22.82,
+      "rel_diff_pct": 0.3067,
+      "is_active_st": false
+    },
+    {
+      "code": "605033.SH",
+      "valuation_close": 16.48,
+      "raw_close": 16.53,
+      "rel_diff_pct": 0.3025,
+      "is_active_st": false
+    },
+    {
+      "code": "605060.SH",
+      "valuation_close": 28.13,
+      "raw_close": 29.16,
+      "rel_diff_pct": 3.5322,
+      "is_active_st": false
+    },
+    {
+      "code": "605066.SH",
+      "valuation_close": 6.46,
+      "raw_close": 6.61,
+      "rel_diff_pct": 2.2693,
+      "is_active_st": false
+    },
+    {
+      "code": "605069.SH",
+      "valuation_close": 8.31,
+      "raw_close": 8.7,
+      "rel_diff_pct": 4.4828,
+      "is_active_st": false
+    },
+    {
+      "code": "605080.SH",
+      "valuation_close": 24.3,
+      "raw_close": 24.45,
+      "rel_diff_pct": 0.6135,
+      "is_active_st": false
+    },
+    {
+      "code": "605100.SH",
+      "valuation_close": 16.45,
+      "raw_close": 17.26,
+      "rel_diff_pct": 4.6929,
+      "is_active_st": false
+    },
+    {
+      "code": "605117.SH",
+      "valuation_close": 61.86,
+      "raw_close": 62.05,
+      "rel_diff_pct": 0.3062,
+      "is_active_st": false
+    },
+    {
+      "code": "605122.SH",
+      "valuation_close": 11.1,
+      "raw_close": 11.23,
+      "rel_diff_pct": 1.1576,
+      "is_active_st": false
+    },
+    {
+      "code": "605123.SH",
+      "valuation_close": 66.39,
+      "raw_close": 66.57,
+      "rel_diff_pct": 0.2704,
+      "is_active_st": false
+    },
+    {
+      "code": "605155.SH",
+      "valuation_close": 11.44,
+      "raw_close": 11.8,
+      "rel_diff_pct": 3.0508,
+      "is_active_st": false
+    },
+    {
+      "code": "605166.SH",
+      "valuation_close": 7.12,
+      "raw_close": 7.19,
+      "rel_diff_pct": 0.9736,
+      "is_active_st": false
+    },
+    {
+      "code": "605167.SH",
+      "valuation_close": 11.25,
+      "raw_close": 11.53,
+      "rel_diff_pct": 2.4284,
+      "is_active_st": false
+    },
+    {
+      "code": "605177.SH",
+      "valuation_close": 15.0,
+      "raw_close": 15.36,
+      "rel_diff_pct": 2.3437,
+      "is_active_st": false
+    },
+    {
+      "code": "605178.SH",
+      "valuation_close": 49.42,
+      "raw_close": 50.08,
+      "rel_diff_pct": 1.3179,
+      "is_active_st": false
+    },
+    {
+      "code": "605288.SH",
+      "valuation_close": 60.41,
+      "raw_close": 61.02,
+      "rel_diff_pct": 0.9997,
+      "is_active_st": false
+    },
+    {
+      "code": "605296.SH",
+      "valuation_close": 32.4,
+      "raw_close": 32.89,
+      "rel_diff_pct": 1.4898,
+      "is_active_st": false
+    },
+    {
+      "code": "605337.SH",
+      "valuation_close": 8.16,
+      "raw_close": 8.23,
+      "rel_diff_pct": 0.8505,
+      "is_active_st": false
+    },
+    {
+      "code": "605378.SH",
+      "valuation_close": 16.59,
+      "raw_close": 16.38,
+      "rel_diff_pct": 1.2821,
+      "is_active_st": false
+    },
+    {
+      "code": "605588.SH",
+      "valuation_close": 34.07,
+      "raw_close": 35.64,
+      "rel_diff_pct": 4.4052,
+      "is_active_st": false
+    },
+    {
+      "code": "688002.SH",
+      "valuation_close": 118.9,
+      "raw_close": 123.0,
+      "rel_diff_pct": 3.3333,
+      "is_active_st": false
+    },
+    {
+      "code": "688003.SH",
+      "valuation_close": 52.87,
+      "raw_close": 56.5,
+      "rel_diff_pct": 6.4248,
+      "is_active_st": false
+    },
+    {
+      "code": "688004.SH",
+      "valuation_close": 23.56,
+      "raw_close": 24.35,
+      "rel_diff_pct": 3.2444,
+      "is_active_st": false
+    },
+    {
+      "code": "688013.SH",
+      "valuation_close": 17.82,
+      "raw_close": 18.51,
+      "rel_diff_pct": 3.7277,
+      "is_active_st": false
+    },
+    {
+      "code": "688021.SH",
+      "valuation_close": 15.02,
+      "raw_close": 15.31,
+      "rel_diff_pct": 1.8942,
+      "is_active_st": false
+    },
+    {
+      "code": "688039.SH",
+      "valuation_close": 31.01,
+      "raw_close": 32.18,
+      "rel_diff_pct": 3.6358,
+      "is_active_st": false
+    },
+    {
+      "code": "688051.SH",
+      "valuation_close": 18.9,
+      "raw_close": 19.34,
+      "rel_diff_pct": 2.2751,
+      "is_active_st": false
+    },
+    {
+      "code": "688055.SH",
+      "valuation_close": 3.07,
+      "raw_close": 3.13,
+      "rel_diff_pct": 1.9169,
+      "is_active_st": false
+    },
+    {
+      "code": "688056.SH",
+      "valuation_close": 34.7,
+      "raw_close": 35.95,
+      "rel_diff_pct": 3.4771,
+      "is_active_st": false
+    },
+    {
+      "code": "688060.SH",
+      "valuation_close": 32.43,
+      "raw_close": 33.51,
+      "rel_diff_pct": 3.2229,
+      "is_active_st": false
+    },
+    {
+      "code": "688061.SH",
+      "valuation_close": 40.4,
+      "raw_close": 42.32,
+      "rel_diff_pct": 4.5369,
+      "is_active_st": false
+    },
+    {
+      "code": "688084.SH",
+      "valuation_close": 29.99,
+      "raw_close": 30.74,
+      "rel_diff_pct": 2.4398,
+      "is_active_st": false
+    },
+    {
+      "code": "688089.SH",
+      "valuation_close": 6.98,
+      "raw_close": 7.12,
+      "rel_diff_pct": 1.9663,
+      "is_active_st": true
+    },
+    {
+      "code": "688098.SH",
+      "valuation_close": 6.05,
+      "raw_close": 6.14,
+      "rel_diff_pct": 1.4658,
+      "is_active_st": false
+    },
+    {
+      "code": "688099.SH",
+      "valuation_close": 82.99,
+      "raw_close": 84.65,
+      "rel_diff_pct": 1.961,
+      "is_active_st": false
+    },
+    {
+      "code": "688101.SH",
+      "valuation_close": 12.33,
+      "raw_close": 12.57,
+      "rel_diff_pct": 1.9093,
+      "is_active_st": false
+    },
+    {
+      "code": "688105.SH",
+      "valuation_close": 19.84,
+      "raw_close": 20.2,
+      "rel_diff_pct": 1.7822,
+      "is_active_st": false
+    },
+    {
+      "code": "688106.SH",
+      "valuation_close": 16.86,
+      "raw_close": 17.32,
+      "rel_diff_pct": 2.6559,
+      "is_active_st": false
+    },
+    {
+      "code": "688122.SH",
+      "valuation_close": 46.86,
+      "raw_close": 46.71,
+      "rel_diff_pct": 0.3211,
+      "is_active_st": false
+    },
+    {
+      "code": "688123.SH",
+      "valuation_close": 72.35,
+      "raw_close": 75.69,
+      "rel_diff_pct": 4.4127,
+      "is_active_st": false
+    },
+    {
+      "code": "688129.SH",
+      "valuation_close": 18.24,
+      "raw_close": 19.4,
+      "rel_diff_pct": 5.9794,
+      "is_active_st": false
+    },
+    {
+      "code": "688166.SH",
+      "valuation_close": 25.26,
+      "raw_close": 25.65,
+      "rel_diff_pct": 1.5205,
+      "is_active_st": false
+    },
+    {
+      "code": "688168.SH",
+      "valuation_close": 26.33,
+      "raw_close": 27.26,
+      "rel_diff_pct": 3.4116,
+      "is_active_st": false
+    },
+    {
+      "code": "688170.SH",
+      "valuation_close": 39.6,
+      "raw_close": 40.42,
+      "rel_diff_pct": 2.0287,
+      "is_active_st": false
+    },
+    {
+      "code": "688178.SH",
+      "valuation_close": 21.18,
+      "raw_close": 21.46,
+      "rel_diff_pct": 1.3048,
+      "is_active_st": false
+    },
+    {
+      "code": "688193.SH",
+      "valuation_close": 38.58,
+      "raw_close": 39.27,
+      "rel_diff_pct": 1.7571,
+      "is_active_st": false
+    },
+    {
+      "code": "688203.SH",
+      "valuation_close": 24.4,
+      "raw_close": 22.74,
+      "rel_diff_pct": 7.2999,
+      "is_active_st": false
+    },
+    {
+      "code": "688220.SH",
+      "valuation_close": 72.77,
+      "raw_close": 73.9,
+      "rel_diff_pct": 1.5291,
+      "is_active_st": false
+    },
+    {
+      "code": "688233.SH",
+      "valuation_close": 50.5,
+      "raw_close": 52.47,
+      "rel_diff_pct": 3.7545,
+      "is_active_st": false
+    },
+    {
+      "code": "688237.SH",
+      "valuation_close": 53.98,
+      "raw_close": 54.9,
+      "rel_diff_pct": 1.6758,
+      "is_active_st": false
+    },
+    {
+      "code": "688256.SH",
+      "valuation_close": 895.0,
+      "raw_close": 913.35,
+      "rel_diff_pct": 2.0091,
+      "is_active_st": false
+    },
+    {
+      "code": "688266.SH",
+      "valuation_close": 77.33,
+      "raw_close": 78.04,
+      "rel_diff_pct": 0.9098,
+      "is_active_st": false
+    },
+    {
+      "code": "688270.SH",
+      "valuation_close": 46.75,
+      "raw_close": 48.0,
+      "rel_diff_pct": 2.6042,
+      "is_active_st": true
+    },
+    {
+      "code": "688272.SH",
+      "valuation_close": 20.21,
+      "raw_close": 21.14,
+      "rel_diff_pct": 4.3992,
+      "is_active_st": false
+    },
+    {
+      "code": "688277.SH",
+      "valuation_close": 11.19,
+      "raw_close": 11.68,
+      "rel_diff_pct": 4.1952,
+      "is_active_st": false
+    },
+    {
+      "code": "688285.SH",
+      "valuation_close": 6.63,
+      "raw_close": 6.68,
+      "rel_diff_pct": 0.7485,
+      "is_active_st": false
+    },
+    {
+      "code": "688288.SH",
+      "valuation_close": 18.3,
+      "raw_close": 18.59,
+      "rel_diff_pct": 1.56,
+      "is_active_st": false
+    },
+    {
+      "code": "688289.SH",
+      "valuation_close": 14.14,
+      "raw_close": 14.3,
+      "rel_diff_pct": 1.1189,
+      "is_active_st": false
+    },
+    {
+      "code": "688310.SH",
+      "valuation_close": 10.61,
+      "raw_close": 10.87,
+      "rel_diff_pct": 2.3919,
+      "is_active_st": false
+    },
+    {
+      "code": "688314.SH",
+      "valuation_close": 22.43,
+      "raw_close": 22.81,
+      "rel_diff_pct": 1.6659,
+      "is_active_st": false
+    },
+    {
+      "code": "688317.SH",
+      "valuation_close": 14.17,
+      "raw_close": 14.32,
+      "rel_diff_pct": 1.0475,
+      "is_active_st": false
+    },
+    {
+      "code": "688319.SH",
+      "valuation_close": 22.16,
+      "raw_close": 22.53,
+      "rel_diff_pct": 1.6423,
+      "is_active_st": false
+    },
+    {
+      "code": "688339.SH",
+      "valuation_close": 12.23,
+      "raw_close": 12.33,
+      "rel_diff_pct": 0.811,
+      "is_active_st": false
+    },
+    {
+      "code": "688348.SH",
+      "valuation_close": 24.2,
+      "raw_close": 24.56,
+      "rel_diff_pct": 1.4658,
+      "is_active_st": false
+    },
+    {
+      "code": "688353.SH",
+      "valuation_close": 57.22,
+      "raw_close": 58.73,
+      "rel_diff_pct": 2.5711,
+      "is_active_st": false
+    },
+    {
+      "code": "688357.SH",
+      "valuation_close": 26.4,
+      "raw_close": 26.68,
+      "rel_diff_pct": 1.0495,
+      "is_active_st": false
+    },
+    {
+      "code": "688360.SH",
+      "valuation_close": 17.35,
+      "raw_close": 17.73,
+      "rel_diff_pct": 2.1433,
+      "is_active_st": false
+    },
+    {
+      "code": "688379.SH",
+      "valuation_close": 33.28,
+      "raw_close": 34.81,
+      "rel_diff_pct": 4.3953,
+      "is_active_st": false
+    },
+    {
+      "code": "688380.SH",
+      "valuation_close": 26.71,
+      "raw_close": 27.4,
+      "rel_diff_pct": 2.5182,
+      "is_active_st": false
+    },
+    {
+      "code": "688383.SH",
+      "valuation_close": 63.08,
+      "raw_close": 66.66,
+      "rel_diff_pct": 5.3705,
+      "is_active_st": false
+    },
+    {
+      "code": "688386.SH",
+      "valuation_close": 50.0,
+      "raw_close": 50.8,
+      "rel_diff_pct": 1.5748,
+      "is_active_st": false
+    },
+    {
+      "code": "688389.SH",
+      "valuation_close": 10.85,
+      "raw_close": 10.9,
+      "rel_diff_pct": 0.4587,
+      "is_active_st": false
+    },
+    {
+      "code": "688390.SH",
+      "valuation_close": 38.44,
+      "raw_close": 39.16,
+      "rel_diff_pct": 1.8386,
+      "is_active_st": false
+    },
+    {
+      "code": "688391.SH",
+      "valuation_close": 23.59,
+      "raw_close": 23.93,
+      "rel_diff_pct": 1.4208,
+      "is_active_st": false
+    },
+    {
+      "code": "688396.SH",
+      "valuation_close": 45.6,
+      "raw_close": 46.39,
+      "rel_diff_pct": 1.703,
+      "is_active_st": false
+    },
+    {
+      "code": "688399.SH",
+      "valuation_close": 17.96,
+      "raw_close": 18.15,
+      "rel_diff_pct": 1.0468,
+      "is_active_st": false
+    },
+    {
+      "code": "688448.SH",
+      "valuation_close": 35.28,
+      "raw_close": 35.98,
+      "rel_diff_pct": 1.9455,
+      "is_active_st": false
+    },
+    {
+      "code": "688468.SH",
+      "valuation_close": 5.06,
+      "raw_close": 5.1,
+      "rel_diff_pct": 0.7843,
+      "is_active_st": false
+    },
+    {
+      "code": "688469.SH",
+      "valuation_close": 6.47,
+      "raw_close": 6.64,
+      "rel_diff_pct": 2.5602,
+      "is_active_st": false
+    },
+    {
+      "code": "688502.SH",
+      "valuation_close": 478.54,
+      "raw_close": 481.7,
+      "rel_diff_pct": 0.656,
+      "is_active_st": false
+    },
+    {
+      "code": "688508.SH",
+      "valuation_close": 49.3,
+      "raw_close": 48.9,
+      "rel_diff_pct": 0.818,
+      "is_active_st": false
+    },
+    {
+      "code": "688511.SH",
+      "valuation_close": 10.16,
+      "raw_close": 10.34,
+      "rel_diff_pct": 1.7408,
+      "is_active_st": false
+    },
+    {
+      "code": "688513.SH",
+      "valuation_close": 38.02,
+      "raw_close": 38.3,
+      "rel_diff_pct": 0.7311,
+      "is_active_st": false
+    },
+    {
+      "code": "688515.SH",
+      "valuation_close": 97.75,
+      "raw_close": 100.33,
+      "rel_diff_pct": 2.5715,
+      "is_active_st": false
+    },
+    {
+      "code": "688516.SH",
+      "valuation_close": 33.67,
+      "raw_close": 34.25,
+      "rel_diff_pct": 1.6934,
+      "is_active_st": false
+    },
+    {
+      "code": "688519.SH",
+      "valuation_close": 158.5,
+      "raw_close": 161.95,
+      "rel_diff_pct": 2.1303,
+      "is_active_st": false
+    },
+    {
+      "code": "688530.SH",
+      "valuation_close": 38.0,
+      "raw_close": 39.04,
+      "rel_diff_pct": 2.6639,
+      "is_active_st": false
+    },
+    {
+      "code": "688552.SH",
+      "valuation_close": 26.2,
+      "raw_close": 26.67,
+      "rel_diff_pct": 1.7623,
+      "is_active_st": false
+    },
+    {
+      "code": "688559.SH",
+      "valuation_close": 32.06,
+      "raw_close": 32.58,
+      "rel_diff_pct": 1.5961,
+      "is_active_st": false
+    },
+    {
+      "code": "688563.SH",
+      "valuation_close": 45.05,
+      "raw_close": 45.59,
+      "rel_diff_pct": 1.1845,
+      "is_active_st": false
+    },
+    {
+      "code": "688566.SH",
+      "valuation_close": 23.85,
+      "raw_close": 24.03,
+      "rel_diff_pct": 0.7491,
+      "is_active_st": false
+    },
+    {
+      "code": "688579.SH",
+      "valuation_close": 6.71,
+      "raw_close": 6.77,
+      "rel_diff_pct": 0.8863,
+      "is_active_st": false
+    },
+    {
+      "code": "688584.SH",
+      "valuation_close": 18.63,
+      "raw_close": 19.18,
+      "rel_diff_pct": 2.8676,
+      "is_active_st": false
+    },
+    {
+      "code": "688589.SH",
+      "valuation_close": 15.51,
+      "raw_close": 15.83,
+      "rel_diff_pct": 2.0215,
+      "is_active_st": false
+    },
+    {
+      "code": "688593.SH",
+      "valuation_close": 22.14,
+      "raw_close": 22.89,
+      "rel_diff_pct": 3.2765,
+      "is_active_st": false
+    },
+    {
+      "code": "688595.SH",
+      "valuation_close": 22.07,
+      "raw_close": 22.51,
+      "rel_diff_pct": 1.9547,
+      "is_active_st": false
+    },
+    {
+      "code": "688597.SH",
+      "valuation_close": 4.69,
+      "raw_close": 4.76,
+      "rel_diff_pct": 1.4706,
+      "is_active_st": false
+    },
+    {
+      "code": "688598.SH",
+      "valuation_close": 21.05,
+      "raw_close": 21.52,
+      "rel_diff_pct": 2.184,
+      "is_active_st": false
+    },
+    {
+      "code": "688600.SH",
+      "valuation_close": 24.97,
+      "raw_close": 25.99,
+      "rel_diff_pct": 3.9246,
+      "is_active_st": false
+    },
+    {
+      "code": "688633.SH",
+      "valuation_close": 17.9,
+      "raw_close": 18.16,
+      "rel_diff_pct": 1.4317,
+      "is_active_st": false
+    },
+    {
+      "code": "688680.SH",
+      "valuation_close": 29.87,
+      "raw_close": 30.53,
+      "rel_diff_pct": 2.1618,
+      "is_active_st": false
+    },
+    {
+      "code": "688696.SH",
+      "valuation_close": 116.9,
+      "raw_close": 118.08,
+      "rel_diff_pct": 0.9993,
+      "is_active_st": false
+    },
+    {
+      "code": "688697.SH",
+      "valuation_close": 13.7,
+      "raw_close": 13.76,
+      "rel_diff_pct": 0.436,
+      "is_active_st": false
+    },
+    {
+      "code": "688711.SH",
+      "valuation_close": 16.47,
+      "raw_close": 16.85,
+      "rel_diff_pct": 2.2552,
+      "is_active_st": false
+    }
+  ]
+}

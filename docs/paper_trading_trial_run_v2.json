@@ -350,6 +350,25 @@
         }
       },
       "warning_phrase": "不含分红、收益被低估"
+    },
+    "valuation_close_diff_20261223": {
+      "mismatch_n": 485,
+      "median_rel_pct": 1.8141,
+      "p90_rel_pct": 3.851,
+      "max_rel_pct": 8.7822,
+      "st_n": 14,
+      "suspended_n": 0,
+      "delisting_period_n": 0,
+      "target_codes_set_same": true,
+      "target_order_swaps": 2,
+      "target_score_changed_codes": 23,
+      "max_abs_score_diff": 0.198845,
+      "target_weight_changed": 0,
+      "hard_pass_n": {
+        "valuation": 507,
+        "raw": 506
+      },
+      "report": "docs/valuation_close_diff_20261223_v1.md"
     }
   },
   "v2_trial": {
