@@ -135,3 +135,82 @@ def test_fail_db_validation_mismatch(tmp_path, monkeypatch):
                             log_dir=tmp_path / "logs", workers=4)
     assert rc == 1
     assert any(f["code"] == "db_validation_mismatch" for f in rep["failure_list"])
+
+
+def test_cross_check_deviation_triggers_tencent_switch(tmp_path, monkeypatch):
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"; _make_db(db)
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code, 10.0))
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c, 10.1 if c == "000001.SZ" else 10.0)
+                                            for c in active], None))
+    monkeypatch.setattr(du, "fetch_tencent_raw_one",
+                        lambda code, d: {"ok": True, "error": None, "bar": {
+                            "trade_date": day, "open": 10.1, "high": 10.2, "low": 10.0,
+                            "close": 10.1, "volume": 2000, "amount": 20200}})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 0
+    cc = rep["cross_check"]
+    assert cc["checked_ths_rows"] == 100 and cc["initial_deviation_n"] == 1
+    assert cc["switched_to_tencent_n"] == 1 and cc["unresolved_n"] == 0
+    assert cc["final_source_distribution"]["tencent_proxy"] == 1
+    assert cc["switched"][0]["code"] == "000001.SZ"
+    c = sqlite3.connect(db)
+    row = c.execute("SELECT close,source FROM raw_bars WHERE code='000001.SZ' AND trade_date=?",
+                    (day,)).fetchone()
+    c.close()
+    assert row == (10.1, "tencent_proxy")
+
+
+def test_cross_check_tencent_still_mismatch_marks_not_found(tmp_path, monkeypatch):
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"; _make_db(db)
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code, 10.0))
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c, 10.1 if c == "000001.SZ" else 10.0)
+                                            for c in active], None))
+    monkeypatch.setattr(du, "fetch_tencent_raw_one",
+                        lambda code, d: {"ok": True, "error": None, "bar": {
+                            "trade_date": day, "open": 10.3, "high": 10.4, "low": 10.2,
+                            "close": 10.3, "volume": 2000, "amount": 20600}})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 1
+    cc = rep["cross_check"]
+    assert cc["switched_to_tencent_n"] == 0 and cc["unresolved_n"] == 1
+    assert cc["unresolved"][0]["status"] == "查不到"
+    assert any(f["code"] == "cross_check_unresolved" for f in rep["failure_list"])
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT COUNT(*) FROM raw_bars WHERE code='000001.SZ' AND trade_date=?",
+                     (day,)).fetchone()[0] == 0
+    assert c.execute("SELECT COUNT(*) FROM valuation_daily WHERE code='000001.SZ' AND trade_date=?",
+                     (day,)).fetchone()[0] == 0
+    c.close()
+
+
+def test_cross_check_batch_deviation_exceeds_1pct_fails(tmp_path, monkeypatch):
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"; _make_db(db)
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code, 10.0))
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c, 10.1 if c in ("000001.SZ", "000002.SZ") else 10.0)
+                                            for c in active], None))
+    monkeypatch.setattr(du, "fetch_tencent_raw_one",
+                        lambda code, d: {"ok": True, "error": None, "bar": {
+                            "trade_date": day, "open": 10.1, "high": 10.2, "low": 10.0,
+                            "close": 10.1, "volume": 2000, "amount": 20200}})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 1
+    cc = rep["cross_check"]
+    assert cc["checked_ths_rows"] == 100 and cc["initial_deviation_n"] == 2
+    assert cc["batch_deviation_rate"] == pytest.approx(0.02)
+    assert cc["switched_to_tencent_n"] == 2 and cc["unresolved_n"] == 0
+    assert any(f["code"] == "ths_batch_deviation_rate_exceeded" for f in rep["failure_list"])

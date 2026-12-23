@@ -33,11 +33,16 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from paper_trading import config as PC  # noqa: E402
 
 import backfill_v2_20261222 as bf  # noqa: E402
+from stockpassion import http as http_client  # noqa: E402
+from stockpassion.models import ADJUST_RAW  # noqa: E402
+from stockpassion.sources import tencent  # noqa: E402
 from stockpassion.value_poc import sources as em_sources  # noqa: E402
 
 RAW_COVERAGE_MIN = 0.95
 RAW_MISSING_RATE_MAX = 0.05
 VALUATION_MISSING_RATE_MAX = 0.05
+CROSS_CHECK_SINGLE_MAX = 0.005   # 同花顺 vs 东财估值 单只偏差阈值 0.5%
+CROSS_CHECK_BATCH_MAX = 0.01     # 整批偏差率阈值 1%
 DISCLAIMER = PC.DISCLAIMER
 
 
@@ -119,6 +124,35 @@ def fetch_valuation(day: str, active_codes: list[str]) -> tuple[list[dict[str, A
         return [], f"{type(exc).__name__}: {exc}"
 
 
+def fetch_tencent_raw_one(code: str, day: str) -> dict[str, Any]:
+    """单只腾讯日线重抓（日线交叉校验换源用）；失败返回 ok=False，不抛异常。"""
+    d = dt.date.fromisoformat(day)
+    headers = {"Referer": "https://gu.qq.com/"}
+    try:
+        txt = http_client.fetch_text(
+            tencent.url_for(code, ADJUST_RAW, d, d),
+            headers=headers, timeout=20, retries=2, backoff=0.5,
+        )
+        parsed = tencent.parse_payload(txt, code=code, adjust=ADJUST_RAW)
+        bars = [b for b in parsed if b.trade_date == d]
+        if not bars:
+            return {"ok": False, "error": "腾讯返回无当日数据", "bar": None}
+        b = bars[0]
+        if b.close is None or b.close <= 0:
+            return {"ok": False, "error": "腾讯收盘价无效", "bar": None}
+        return {"ok": True, "error": None, "bar": {
+            "trade_date": day,
+            "open": float(b.open) if b.open is not None else None,
+            "high": float(b.high) if b.high is not None else None,
+            "low": float(b.low) if b.low is not None else None,
+            "close": float(b.close),
+            "volume": int(b.volume) if b.volume is not None else None,
+            "amount": float(b.amount) if b.amount is not None else None,
+        }}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "bar": None}
+
+
 def db_integrity(conn: sqlite3.Connection) -> str:
     """轻量库校验：可打开/可读 schema；配合当日行数与重复行校验，避免每日全库 integrity_check 过慢。"""
     try:
@@ -172,6 +206,7 @@ def run_update(
         },
         "failure_list": [],
         "backup_path": None,
+        "cross_check": None,
         "db_post": {},
         "elapsed_sec": None,
         "exit_code": None,
@@ -263,6 +298,7 @@ def run_update(
 
     raw_rows_to_write: list[tuple] = []
     raw_by_code: dict[str, dict[str, Any]] = {}
+    raw_source_by_code: dict[str, str] = {}
     source_counts: Counter = Counter()
     raw_no_data: list[dict[str, Any]] = []
     raw_failed: list[dict[str, Any]] = []
@@ -284,6 +320,7 @@ def run_update(
             raw_partial.append({"code": code, "detail": f"返回日期 {b['trade_date']} 与请求 {day} 不一致"})
             continue
         raw_by_code[code] = b
+        raw_source_by_code[code] = res.get("source") or "unknown"
         source_counts[res.get("source") or "unknown"] += 1
         raw_rows_to_write.append((
             code, day, b["open"], b["high"], b["low"], b["close"],
@@ -303,6 +340,102 @@ def run_update(
     else:
         logger.log(f"[valuation] 匹配活跃股 {len(val_rows_all)} 只")
 
+    # ---------- 2.5) 交叉校验：同花顺来源行 vs 东财估值表收盘价 ----------
+    checked_ths_n = 0
+    initial_deviation: list[str] = []
+    switched: list[dict[str, Any]] = []
+    unresolved_cross: list[dict[str, Any]] = []
+    unresolved_codes: set[str] = set()
+    if not val_err:
+        val_by_code_check = {r["code"]: r for r in val_rows_all}
+        for code in sorted(list(raw_by_code)):
+            src = raw_source_by_code.get(code, "unknown")
+            if not str(src).startswith("ths"):
+                continue
+            bar = raw_by_code[code]
+            vrow = val_by_code_check.get(code)
+            vclose = None
+            try:
+                if vrow is not None and vrow.get("close_price") is not None:
+                    vclose = float(vrow["close_price"])
+            except (TypeError, ValueError):
+                vclose = None
+            if vclose is None or vclose <= 0:
+                unresolved_codes.add(code)
+                unresolved_cross.append({
+                    "code": code, "status": "查不到", "raw_source": src,
+                    "ths_close": bar.get("close"), "valuation_close": None,
+                    "tencent_close": None, "reason": "东财估值收盘价查不到，无法交叉校验",
+                })
+                raw_by_code.pop(code, None)
+                continue
+            checked_ths_n += 1
+            raw_close = bar.get("close")
+            rel = (abs(float(raw_close) - vclose) / abs(vclose)
+                   if raw_close is not None else 1.0)
+            if rel <= CROSS_CHECK_SINGLE_MAX:
+                continue
+            initial_deviation.append(code)
+            tx = fetch_tencent_raw_one(code, day)
+            tx_bar = tx.get("bar") if tx.get("ok") else None
+            if tx_bar is not None and tx_bar.get("close") is not None:
+                tclose = float(tx_bar["close"])
+                trel = abs(tclose - vclose) / abs(vclose)
+                if trel <= CROSS_CHECK_SINGLE_MAX:
+                    raw_by_code[code] = {
+                        "trade_date": day, "open": tx_bar.get("open"), "high": tx_bar.get("high"),
+                        "low": tx_bar.get("low"), "close": tclose,
+                        "volume": tx_bar.get("volume"), "amount": tx_bar.get("amount"),
+                    }
+                    raw_source_by_code[code] = "tencent_proxy"
+                    switched.append({
+                        "code": code, "status": "switched_to_tencent", "raw_source": "tencent_proxy",
+                        "ths_close": raw_close, "valuation_close": vclose,
+                        "tencent_close": tclose,
+                    })
+                    continue
+                reason = f"腾讯重抓后仍与东财估值偏差 {trel:.4%} > 0.5%"
+            else:
+                reason = f"腾讯重抓失败：{tx.get('error')}"
+            unresolved_codes.add(code)
+            unresolved_cross.append({
+                "code": code, "status": "查不到", "raw_source": src,
+                "ths_close": raw_close, "valuation_close": vclose,
+                "tencent_close": (float(tx_bar["close"]) if tx_bar and tx_bar.get("close") is not None else None),
+                "reason": reason,
+            })
+            raw_by_code.pop(code, None)
+        # 用交叉校验后的存活行重建写库列表与来源分布
+        raw_rows_to_write = []
+        source_counts = Counter()
+        for code in sorted(raw_by_code):
+            b = raw_by_code[code]
+            src = raw_source_by_code.get(code, "unknown")
+            source_counts[src] += 1
+            raw_rows_to_write.append((code, day, b["open"], b["high"], b["low"], b["close"],
+                                      b["volume"], b["amount"], src))
+        raw_rows = len(raw_rows_to_write)
+        raw_coverage = raw_rows / active_n if active_n else 0.0
+        raw_missing_rate = (active_n - raw_rows) / active_n if active_n else 0.0
+    batch_dev_rate = len(initial_deviation) / checked_ths_n if checked_ths_n else 0.0
+    cross_check = {
+        "single_threshold": CROSS_CHECK_SINGLE_MAX,
+        "batch_threshold": CROSS_CHECK_BATCH_MAX,
+        "checked_ths_rows": checked_ths_n,
+        "initial_deviation_n": len(initial_deviation),
+        "batch_deviation_rate": round(batch_dev_rate, 6),
+        "switched_to_tencent_n": len(switched),
+        "unresolved_n": len(unresolved_cross),
+        "switched": switched,
+        "unresolved": unresolved_cross,
+        "final_source_distribution": dict(source_counts) if not val_err else None,
+        "note": "同花顺来源行逐只比对东财估值收盘价；单只>0.5%自动腾讯重抓一次，仍对不上记查不到、不进写库。",
+    }
+    report["cross_check"] = cross_check
+    logger.log(f"[cross-check] checked_ths={checked_ths_n} initial_deviation={len(initial_deviation)} "
+               f"rate={batch_dev_rate:.4%} switched={len(switched)} unresolved={len(unresolved_cross)} "
+               f"sources={dict(source_counts)}")
+
     val_rows_to_write: list[tuple] = []
     val_removed_to_write: list[tuple] = []
     val_missing_codes: list[dict[str, Any]] = []
@@ -310,6 +443,8 @@ def run_update(
     if not val_err:
         val_by_code = {r["code"]: r for r in val_rows_all}
         for code in active_codes:
+            if code in unresolved_codes:
+                continue
             row = val_by_code.get(code)
             if row is None:
                 val_missing_codes.append({"code": code, "detail": f"{day} 估值查不到"})
@@ -408,6 +543,19 @@ def run_update(
             "code": "valuation_missing_rate_exceeded",
             "reason": f"估值缺失率 {val_missing_rate:.4%} > {VALUATION_MISSING_RATE_MAX:.0%}"
                       f"（缺失 {len(val_missing_codes)} 只）",
+        })
+    if unresolved_cross:
+        failures.append({
+            "code": "cross_check_unresolved",
+            "reason": f"{len(unresolved_cross)} 只同花顺行换源后仍与东财估值对不上/查不到，"
+                      f"已记查不到且未写入错价：{'、'.join(x['code'] for x in unresolved_cross[:20])}"
+                      + ("…" if len(unresolved_cross) > 20 else ""),
+        })
+    if batch_dev_rate > CROSS_CHECK_BATCH_MAX:
+        failures.append({
+            "code": "ths_batch_deviation_rate_exceeded",
+            "reason": f"同花顺来源行与东财估值偏差>0.5% 的整批比率为 {batch_dev_rate:.4%}"
+                      f"（{len(initial_deviation)}/{checked_ths_n}）> 1%",
         })
     db_checks: list[str] = []
     if integrity != "ok":
