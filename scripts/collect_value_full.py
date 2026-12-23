@@ -106,9 +106,17 @@ def copy_reference_tables(conn: sqlite3.Connection, sample: dict[str, Any]) -> N
     raw.close()
     if bench:
         store.upsert_benchmark(conn, bench)
-    # stocks 骨架
+    # stocks 骨架：不得用骨架里的空名称覆盖已有 stocks.name（如 F10 已写入的名称）
+    existing_names = {row[0]: row[1] for row in conn.execute("SELECT code, name FROM stocks")}
+
+    def _preserved_name(code: str, fallback: str | None) -> str | None:
+        current = existing_names.get(code)
+        if current is not None and str(current).strip():
+            return current
+        return fallback
+
     stock_rows = [{
-        "code": s["code"], "name": s.get("name"), "board": s["board"],
+        "code": s["code"], "name": _preserved_name(s["code"], s.get("name")), "board": s["board"],
         "list_date": s["list_date"], "delist_date": s["delist_date"], "status": s["status"],
         "is_financial": 0, "financial_subtype": None, "industry": None, "industry_csrc": None,
         "org_type": None, "org_id": None, "strata_json": s["strata"], "notes_json": s["notes"],
