@@ -1,0 +1,589 @@
+"""A 50% 防守腿模拟记账引擎（v0.4 口径，T-1 信号、T 收盘虚拟成交、先卖后买）。
+
+规则来源：docs/a_simulation_50_draft_v1.md v0.4（分支 trae/agent-3013e471a53ba114, commit 05f3dd4）。
+- 6 个候选品种，只持最便宜的 4 个；国债正常参与排名；
+- 建仓阶梯：最便宜 4 个平均 5 年分位 <=40% 建 20%、<=30% 加 15%、<=20% 加 15%；
+  四席等权（初始 A 预算 5,000 万 -> 单席累计 500/875/1250 万）；
+- 只在某品种被全部卖出（清仓）后补位，补位时点为下一个月第一个交易日；部分卖出不补位；
+  不做定期调仓/再平衡；
+- 牛市卖出：+100% 卖一半；卖出后 15 个交易日内破 60 日线加仓 20%；加仓后 30 个交易日内
+  跌破 99 日线全卖 / 相对加仓价涨 35% 卖 50%；剩余破 60 日线卖完；未加仓剩余破 60 日线卖完；
+- 全部 T-1 收盘出信号、T 收盘虚拟成交；同日先卖后买；交易成本 v0.4 未定义（按 0 记账并披露）。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any
+
+from . import config as C
+from .common import (
+    D, ZERO, dec, money, units as q_units, parse_day,
+    month_first_dates, next_month, prev_trading_day, trading_day_index,
+)
+from .data_a import AMarketData, ASSET_SPECS
+
+EPS = 1e-12
+
+STATE_ACTIVE = "ACTIVE"
+STATE_WAIT_ADDON = "WAIT_ADDON"
+STATE_WAIT_60_NOADDON = "WAIT_60_NOADDON"
+STATE_IN_ADDON_WINDOW = "IN_ADDON_WINDOW"
+STATE_POST_ADDON_30 = "POST_ADDON_30"
+
+
+@dataclass
+class ASeat:
+    asset: str
+    units: Decimal = ZERO
+    cost_total: Decimal = ZERO
+    state: str = STATE_ACTIVE
+    sell_half_date: str | None = None
+    addon_date: str | None = None
+    addon_price: Decimal | None = None
+    half_sold_35: bool = False
+    first_buy_date: str | None = None
+    last_price: Decimal | None = None
+    total_bought: Decimal = ZERO
+    total_sold: Decimal = ZERO
+    realized_pnl: Decimal = ZERO
+    buy_count: int = 0
+    sell_count: int = 0
+
+    @property
+    def avg_cost(self) -> Decimal | None:
+        if self.units <= dec("1e-8"):
+            return None
+        return self.cost_total / self.units
+
+
+@dataclass
+class ALegResult:
+    daily: list[dict[str, Any]]
+    trades: list[dict[str, Any]]
+    events: list[dict[str, Any]]
+    monthly_checks: list[dict[str, Any]]
+    initial_budget: float
+    start_date: str
+    end_date: str | None
+    final_positions: list[dict[str, Any]]
+    counters: dict[str, int]
+    data_as_of: str | None = None
+    config: dict[str, Any] = field(default_factory=dict)
+
+
+class ALeg:
+    def __init__(self, data: AMarketData, *, start_date: str = C.START_DATE,
+                 initial_budget: float = C.A_LEG_BUDGET,
+                 transaction_cost: float = C.A_TRANSACTION_COST):
+        self.data = data
+        self.start_date = start_date
+        self.initial_budget = money(initial_budget)
+        self.cash = self.initial_budget
+        self.transaction_cost = dec(transaction_cost)
+        self.full_calendar = list(data.calendar)
+        self.cal_idx = trading_day_index(self.full_calendar)
+        self.trade_dates = [d for d in self.full_calendar if d >= start_date]
+        self.month_first = set(month_first_dates(self.trade_dates, start_date))
+        self.slots: list[ASeat | None] = [None] * C.A_SEAT_COUNT
+        self.seats_initialized = False
+        self.current_tier = 0
+        self.pending_refills: list[dict[str, Any]] = []
+        self.trades: list[dict[str, Any]] = []
+        self.events: list[dict[str, Any]] = []
+        self.monthly_checks: list[dict[str, Any]] = []
+        self.daily: list[dict[str, Any]] = []
+        self.counters: dict[str, int] = {
+            "build_events": 0, "staircase_add_events": 0, "refill_events": 0,
+            "trigger_100pct_half_sell": 0, "addon_20pct": 0,
+            "no_addon_15d_expired": 0, "addon_30d_ma99_full_sell": 0,
+            "addon_30d_ma60_full_sell": 0, "addon_30d_35pct_half_sell": 0,
+            "addon_30d_expired": 0, "remaining_ma60_full_sell_no_addon": 0,
+            "remaining_ma60_full_sell_post_30d": 0, "full_clear_events": 0,
+            "same_day_multi_condition": 0, "missing_price_events": 0,
+        }
+        self.held_since: dict[str, str] = {}
+        self._missing_logged: set[tuple[str, str, str]] = set()
+
+    # ---------- 辅助 ----------
+    def _price(self, asset: str, day: str) -> float | None:
+        return self.data.levels.get(asset, {}).get(day)
+
+    def _ma(self, which: str, asset: str, day: str) -> float | None:
+        table = self.data.ma60 if which == "ma60" else self.data.ma99
+        return table.get(asset, {}).get(day)
+
+    def _log_missing(self, day: str, signal_day: str, asset: str, what: str) -> None:
+        key = (day, asset, what)
+        if key in self._missing_logged:
+            return
+        self._missing_logged.add(key)
+        self.counters["missing_price_events"] += 1
+        self.events.append({
+            "date": day, "signal_date": signal_day, "type": "data_missing",
+            "asset": asset, "name": ASSET_SPECS[asset]["name"], "detail": f"{what} 查不到，当日不交易/不估算",
+        })
+
+    def held_assets(self) -> set[str]:
+        return {p.asset for p in self.slots if p is not None and p.units > dec("1e-8")}
+
+    def _position_value(self, day: str) -> Decimal:
+        total = ZERO
+        for pos in self.slots:
+            if pos is None or pos.units <= dec("1e-8"):
+                continue
+            px = self._price(pos.asset, day)
+            if px is not None:
+                pos.last_price = dec(px)
+            last = pos.last_price if pos.last_price is not None else ZERO
+            total += pos.units * last
+        return money(total)
+
+    def _a_equity(self, day: str) -> Decimal:
+        return money(self.cash + self._position_value(day))
+
+    def _record_trade(self, *, date: str, signal_date: str, asset: str, side: str,
+                      amount: Decimal, px: Decimal, units_traded: Decimal,
+                      reason: str) -> None:
+        self.trades.append({
+            "date": date, "signal_date": signal_date, "asset": asset,
+            "name": ASSET_SPECS[asset]["name"], "side": side,
+            "amount": float(money(amount)), "price": float(px), "units": float(units_traded),
+            "reason": reason,
+        })
+
+    def _buy(self, date: str, signal_date: str, pos: ASeat, target_amount: Decimal,
+             px: Decimal, reason: str) -> Decimal:
+        if target_amount <= ZERO or px <= ZERO:
+            return ZERO
+        spend = min(money(target_amount), self.cash)
+        if spend <= ZERO:
+            return ZERO
+        net = money(spend * (D("1") - self.transaction_cost))
+        if net <= ZERO:
+            return ZERO
+        bought_units = q_units(net / px)
+        if bought_units <= dec("1e-8"):
+            return ZERO
+        pos.units = q_units(pos.units + bought_units)
+        pos.cost_total = money(pos.cost_total + spend)
+        pos.total_bought = money(pos.total_bought + spend)
+        pos.buy_count += 1
+        pos.last_price = px
+        if pos.first_buy_date is None:
+            pos.first_buy_date = date
+        self.cash = money(self.cash - spend)
+        self._record_trade(date=date, signal_date=signal_date, asset=pos.asset,
+                           side="BUY", amount=spend, px=px,
+                           units_traded=bought_units, reason=reason)
+        return spend
+
+    def _sell(self, date: str, signal_date: str, pos: ASeat, fraction: Decimal,
+              px: Decimal, reason: str) -> Decimal:
+        if pos.units <= dec("1e-8") or px <= ZERO:
+            return ZERO
+        frac = max(D("0"), min(D("1"), fraction))
+        if frac >= D("1"):
+            sold_units = pos.units
+            cost_removed = pos.cost_total
+        else:
+            sold_units = q_units(pos.units * frac)
+            cost_removed = money(pos.cost_total * frac)
+        if sold_units <= dec("1e-8"):
+            return ZERO
+        gross = money(sold_units * px)
+        net = money(gross * (D("1") - self.transaction_cost))
+        realized = money(net - cost_removed)
+        pos.units = q_units(pos.units - sold_units)
+        pos.cost_total = money(pos.cost_total - cost_removed)
+        if frac >= D("1") or pos.units <= dec("1e-8"):
+            pos.units = ZERO
+            pos.cost_total = ZERO
+        pos.total_sold = money(pos.total_sold + net)
+        pos.realized_pnl = money(pos.realized_pnl + realized)
+        pos.sell_count += 1
+        pos.last_price = px
+        self.cash = money(self.cash + net)
+        self._record_trade(date=date, signal_date=signal_date, asset=pos.asset,
+                           side="SELL", amount=net, px=px,
+                           units_traded=sold_units, reason=reason)
+        return net
+
+    def _clear_slot(self, idx: int, date: str, signal_date: str, reason: str) -> None:
+        pos = self.slots[idx]
+        if pos is None:
+            return
+        asset = pos.asset
+        self.counters["full_clear_events"] += 1
+        self.events.append({
+            "date": date, "signal_date": signal_date, "type": "full_clear",
+            "asset": asset, "name": ASSET_SPECS[asset]["name"], "reason": reason,
+            "realized_pnl": float(money(pos.realized_pnl)),
+            "total_sold": float(money(pos.total_sold)),
+        })
+        self.slots[idx] = None
+        self.held_since.pop(asset, None)
+        self.pending_refills.append({
+            "cleared_asset": asset, "cleared_date": date,
+            "earliest_month": next_month(date[:7]),
+            "reason": reason,
+        })
+
+    def _elapsed_days(self, since_date: str, day: str) -> int:
+        i0 = self.cal_idx.get(since_date)
+        i1 = self.cal_idx.get(day)
+        if i0 is None or i1 is None:
+            return 0
+        return i1 - i0
+
+    # ---------- 日度卖出阶梯（T-1 信号，T 收盘成交） ----------
+    def _daily_sell_routine(self, trade_day: str, signal_day: str) -> None:
+        for idx, pos in enumerate(list(self.slots)):
+            if pos is None or pos.units <= dec("1e-8"):
+                continue
+            asset = pos.asset
+            sig_px = self._price(asset, signal_day)
+            fill_px = self._price(asset, trade_day)
+            if sig_px is None or fill_px is None:
+                self._log_missing(trade_day, signal_day, asset,
+                                  "信号日/成交日价格" if sig_px is None or fill_px is None else "")
+                continue
+            px_s = dec(sig_px)
+            px_t = dec(fill_px)
+            m60 = self._ma("ma60", asset, signal_day)
+            m99 = self._ma("ma99", asset, signal_day)
+            avg_cost = pos.avg_cost
+            if avg_cost is None or avg_cost <= ZERO:
+                continue
+
+            if pos.state == STATE_ACTIVE:
+                if px_s >= avg_cost * dec(C.A_BULL_SELL_GAIN_MULT):
+                    self._sell(trade_day, signal_day, pos, D("0.5"), px_t, "牛市+100%卖一半")
+                    pos.state = STATE_WAIT_ADDON
+                    pos.sell_half_date = trade_day
+                    self.counters["trigger_100pct_half_sell"] += 1
+                    self.events.append({
+                        "date": trade_day, "signal_date": signal_day,
+                        "type": "trigger_100pct_half_sell", "asset": asset,
+                        "name": ASSET_SPECS[asset]["name"],
+                        "signal_price": float(px_s), "avg_cost": float(avg_cost),
+                        "fill_price": float(px_t),
+                    })
+
+            elif pos.state == STATE_WAIT_ADDON:
+                elapsed = self._elapsed_days(pos.sell_half_date or trade_day, trade_day)
+                cond60 = m60 is not None and px_s < dec(m60)
+                if elapsed <= C.A_ADDON_WINDOW_DAYS and cond60:
+                    cur_mv = pos.units * px_t
+                    want = money(cur_mv * dec(C.A_ADDON_FRACTION))
+                    bought = self._buy(trade_day, signal_day, pos, want, px_t,
+                                       "卖出后15日内破60日线加仓20%")
+                    pos.addon_date = trade_day
+                    pos.addon_price = px_t
+                    pos.state = STATE_IN_ADDON_WINDOW
+                    self.counters["addon_20pct"] += 1
+                    self.events.append({
+                        "date": trade_day, "signal_date": signal_day, "type": "addon_20pct",
+                        "asset": asset, "name": ASSET_SPECS[asset]["name"],
+                        "signal_price": float(px_s), "ma60": m60,
+                        "fill_price": float(px_t), "bought": float(bought),
+                        "days_after_sell_half": elapsed,
+                    })
+                elif elapsed >= C.A_ADDON_WINDOW_DAYS:
+                    pos.state = STATE_WAIT_60_NOADDON
+                    self.counters["no_addon_15d_expired"] += 1
+                    self.events.append({
+                        "date": trade_day, "signal_date": signal_day,
+                        "type": "no_addon_15d_expired", "asset": asset,
+                        "name": ASSET_SPECS[asset]["name"],
+                    })
+
+            elif pos.state == STATE_WAIT_60_NOADDON:
+                if m60 is not None and px_s < dec(m60):
+                    self._sell(trade_day, signal_day, pos, D("1"), px_t,
+                               "剩余仓位破60日线卖完(未加仓)")
+                    self.counters["remaining_ma60_full_sell_no_addon"] += 1
+                    self._clear_slot(idx, trade_day, signal_day, "未加仓-破60日线卖完")
+
+            elif pos.state == STATE_IN_ADDON_WINDOW:
+                elapsed = self._elapsed_days(pos.addon_date or trade_day, trade_day)
+                within30 = elapsed <= C.A_POST_ADDON_WINDOW_DAYS
+                cond99 = m99 is not None and px_s < dec(m99)
+                cond60 = m60 is not None and px_s < dec(m60)
+                addon_px = pos.addon_price or px_t
+                cond35 = (not pos.half_sold_35) and (
+                    px_s >= addon_px * dec(C.A_POST_ADDON_GAIN_MULT))
+                conds = sum(1 for c in (cond99, cond60, cond35) if c)
+                if within30 and conds > 1:
+                    self.counters["same_day_multi_condition"] += 1
+                # 同日多条件：全卖（99日线）> 破60卖完 > 涨35%卖50%
+                if within30 and cond99:
+                    self._sell(trade_day, signal_day, pos, D("1"), px_t,
+                               "加仓后30日内跌破99日线全卖")
+                    self.counters["addon_30d_ma99_full_sell"] += 1
+                    self._clear_slot(idx, trade_day, signal_day, "加仓后30日内跌破99日线全卖")
+                elif within30 and cond60:
+                    self._sell(trade_day, signal_day, pos, D("1"), px_t,
+                               "加仓后30日内破60日线卖完")
+                    self.counters["addon_30d_ma60_full_sell"] += 1
+                    self._clear_slot(idx, trade_day, signal_day, "加仓后30日内破60日线卖完")
+                elif within30 and cond35:
+                    self._sell(trade_day, signal_day, pos, D("0.5"), px_t,
+                               "加仓后30日内相对加仓价涨35%卖50%")
+                    pos.half_sold_35 = True
+                    self.counters["addon_30d_35pct_half_sell"] += 1
+                    self.events.append({
+                        "date": trade_day, "signal_date": signal_day,
+                        "type": "sell_35pct_half", "asset": asset,
+                        "name": ASSET_SPECS[asset]["name"],
+                        "signal_price": float(px_s),
+                        "addon_price": float(addon_px),
+                        "fill_price": float(px_t), "days_after_addon": elapsed,
+                    })
+                    if elapsed >= C.A_POST_ADDON_WINDOW_DAYS:
+                        pos.state = STATE_POST_ADDON_30
+                        self.counters["addon_30d_expired"] += 1
+                elif within30 and elapsed >= C.A_POST_ADDON_WINDOW_DAYS:
+                    pos.state = STATE_POST_ADDON_30
+                    self.counters["addon_30d_expired"] += 1
+                    self.events.append({
+                        "date": trade_day, "signal_date": signal_day,
+                        "type": "addon_30d_expired", "asset": asset,
+                        "name": ASSET_SPECS[asset]["name"],
+                    })
+                elif not within30:
+                    pos.state = STATE_POST_ADDON_30
+
+            elif pos.state == STATE_POST_ADDON_30:
+                if m60 is not None and px_s < dec(m60):
+                    self._sell(trade_day, signal_day, pos, D("1"), px_t,
+                               "剩余仓位破60日线卖完(加仓30日后)")
+                    self.counters["remaining_ma60_full_sell_post_30d"] += 1
+                    self._clear_slot(idx, trade_day, signal_day, "剩余仓位破60日线卖完(加仓30日后)")
+
+    # ---------- 月度：阶梯与补位（T-1 信号，T 收盘成交；先卖后买由主循环保证） ----------
+    def _monthly_routine(self, trade_day: str, signal_day: str) -> None:
+        rank = self.data.ranking(signal_day, self.held_assets())
+        top4 = rank[:4]
+        avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
+        mixed = any(x["substitute"] for x in top4) if top4 else False
+        triggered = 0
+        if avg is not None:
+            for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
+                if avg <= threshold + 1e-9:
+                    triggered = tier
+                    break
+        new_tier = max(self.current_tier, triggered)
+        equity = self._a_equity(trade_day)
+        check: dict[str, Any] = {
+            "trade_date": trade_day, "signal_date": signal_day,
+            "rankable_assets": [x["asset"] for x in rank],
+            "top4": [{
+                "asset": x["asset"], "name": x["name"],
+                "cheapness": round(x["cheapness"], 4),
+                "basis": x["basis"], "substitute": x["substitute"],
+                "main": x["main"],
+            } for x in top4],
+            "avg_cheapness": round(avg, 6) if avg is not None else None,
+            "mixed_basis": mixed,
+            "basis_label": ("混合口径（含替代，非主指标）" if mixed else "主指标平均分位"),
+            "triggered_tier": triggered,
+            "new_tier": new_tier,
+            "a_equity_before": float(money(equity)),
+            "actions": [],
+        }
+
+        def ref_price(asset: str) -> Decimal | None:
+            px = self._price(asset, trade_day)
+            if px is None:
+                self._log_missing(trade_day, signal_day, asset, "成交日价格")
+                return None
+            return dec(px)
+
+        if not self.seats_initialized:
+            if new_tier > 0 and top4:
+                chosen = top4[:min(C.A_SEAT_COUNT, len(top4))]
+                for i, item in enumerate(chosen):
+                    self.slots[i] = ASeat(asset=item["asset"])
+                    self.held_since[item["asset"]] = trade_day
+                self.seats_initialized = True
+                self.current_tier = new_tier
+                self.counters["build_events"] += 1
+                target_each = money(equity * dec(C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET[new_tier]))
+                for i, item in enumerate(chosen):
+                    pos = self.slots[i]
+                    assert pos is not None
+                    px = ref_price(item["asset"])
+                    bought = self._buy(trade_day, signal_day, pos, target_each, px,
+                                       f"首次建仓-档位{new_tier}") if px else ZERO
+                    check["actions"].append({
+                        "type": "build", "asset": item["asset"],
+                        "target": float(target_each), "bought": float(money(bought)),
+                    })
+                self.events.append({
+                    "date": trade_day, "signal_date": signal_day,
+                    "type": "staircase_build", "tier": new_tier,
+                    "avg_cheapness": round(avg, 6) if avg is not None else None,
+                    "mixed_basis": mixed,
+                    "assets": [x["asset"] for x in chosen],
+                    "target_each": float(target_each),
+                })
+            else:
+                self.monthly_checks.append(check)
+                return
+
+        refilled_indices: set[int] = set()
+        target_each = money(equity * dec(C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET[new_tier]))
+
+        # 1) 仅对已清仓空席补位（下一个月第一个交易日；部分卖出不产生 pending）
+        if self.pending_refills:
+            held_now = self.held_assets()
+            unheld = [x for x in rank if x["asset"] not in held_now]
+            kept_pending: list[dict[str, Any]] = []
+            for pending in self.pending_refills:
+                if pending["earliest_month"] > trade_day[:7]:
+                    kept_pending.append(pending)
+                    continue
+                empty_idx = next((i for i, s in enumerate(self.slots) if s is None), None)
+                if empty_idx is None or not unheld:
+                    kept_pending.append(pending)
+                    check["actions"].append({
+                        "type": "refill_skipped", "cleared_asset": pending["cleared_asset"],
+                        "reason": "无空席或无可排名未持有品种",
+                    })
+                    continue
+                item = unheld.pop(0)
+                px = ref_price(item["asset"])
+                if px is None:
+                    kept_pending.append(pending)
+                    continue
+                pos = ASeat(asset=item["asset"])
+                self.slots[empty_idx] = pos
+                self.held_since[item["asset"]] = trade_day
+                bought = self._buy(trade_day, signal_day, pos, target_each, px,
+                                   "清仓后补位")
+                if bought <= ZERO:
+                    self.slots[empty_idx] = None
+                    kept_pending.append(pending)
+                    check["actions"].append({
+                        "type": "refill_skipped", "asset": item["asset"],
+                        "reason": "现金不足",
+                    })
+                    continue
+                refilled_indices.add(empty_idx)
+                self.counters["refill_events"] += 1
+                check["actions"].append({
+                    "type": "refill", "asset": item["asset"],
+                    "target": float(target_each), "bought": float(money(bought)),
+                    "from_cleared": pending["cleared_asset"],
+                })
+                self.events.append({
+                    "date": trade_day, "signal_date": signal_day,
+                    "type": "refill", "asset": item["asset"],
+                    "name": ASSET_SPECS[item["asset"]]["name"],
+                    "target": float(target_each), "bought": float(money(bought)),
+                    "from_cleared": pending["cleared_asset"],
+                })
+            self.pending_refills = kept_pending
+
+        # 2) 阶梯升级：给已有非空席位等额加仓
+        if new_tier > self.current_tier:
+            inc = (dec(C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET[new_tier])
+                   - dec(C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET[self.current_tier]))
+            add_each = money(equity * inc)
+            for idx, pos in enumerate(self.slots):
+                if idx in refilled_indices:
+                    continue
+                if pos is None or pos.units <= dec("1e-8"):
+                    continue
+                px = ref_price(pos.asset)
+                bought = self._buy(trade_day, signal_day, pos, add_each, px,
+                                   f"阶梯加仓-档位{new_tier}") if px else ZERO
+                self.counters["staircase_add_events"] += 1
+                check["actions"].append({
+                    "type": "staircase_add", "asset": pos.asset,
+                    "target": float(add_each), "bought": float(money(bought)),
+                })
+            self.events.append({
+                "date": trade_day, "signal_date": signal_day,
+                "type": "staircase_add", "from_tier": self.current_tier,
+                "to_tier": new_tier, "add_each": float(add_each),
+                "assets": [p.asset for p in self.slots
+                           if p is not None and p.units > dec("1e-8")],
+            })
+            self.current_tier = new_tier
+
+        self.monthly_checks.append(check)
+
+    # ---------- 主循环 ----------
+    def run(self) -> ALegResult:
+        for trade_day in self.trade_dates:
+            signal_day = prev_trading_day(self.full_calendar, trade_day)
+            if signal_day is None:
+                self.events.append({
+                    "date": trade_day, "type": "no_signal_day",
+                    "detail": "缺少 T-1 交易日数据，不交易",
+                })
+                continue
+
+            # 1) 先卖：日度牛市卖出阶梯（T-1 信号 -> T 收盘）
+            self._daily_sell_routine(trade_day, signal_day)
+            # 2) 后买：月初第一个交易日评估阶梯与清仓补位（T-1 信号 -> T 收盘）
+            if trade_day in self.month_first:
+                self._monthly_routine(trade_day, signal_day)
+
+            a_leg = self._position_value(trade_day)
+            a_budget = money(self.cash + a_leg)
+            h00300 = self._price("hs300", trade_day)
+            self.daily.append({
+                "date": trade_day, "signal_date": signal_day,
+                "a_budget": float(a_budget), "a_leg": float(a_leg),
+                "a_cash": float(self.cash),
+                "tier": self.current_tier,
+                "a_leg_util_a_budget": float(a_leg / a_budget) if a_budget > ZERO else 0.0,
+                "h00300": h00300,
+                "positions": {
+                    p.asset: float(money(p.units * (p.last_price or ZERO)))
+                    for p in self.slots if p is not None and p.units > dec("1e-8")
+                },
+                "units": {
+                    p.asset: float(p.units) for p in self.slots
+                    if p is not None and p.units > dec("1e-8")
+                },
+                "states": {
+                    p.asset: p.state for p in self.slots
+                    if p is not None and p.units > dec("1e-8")
+                },
+                "pending_refills": len(self.pending_refills),
+            })
+
+        final_positions = []
+        for idx, pos in enumerate(self.slots):
+            if pos is None:
+                continue
+            final_positions.append({
+                "seat": idx, "asset": pos.asset, "name": ASSET_SPECS[pos.asset]["name"],
+                "units": float(pos.units), "cost_total": float(money(pos.cost_total)),
+                "avg_cost": float(pos.avg_cost) if pos.avg_cost is not None else None,
+                "state": pos.state, "buy_count": pos.buy_count,
+                "sell_count": pos.sell_count,
+                "realized_pnl": float(money(pos.realized_pnl)),
+                "pending_refills": list(self.pending_refills),
+            })
+        return ALegResult(
+            daily=self.daily, trades=self.trades, events=self.events,
+            monthly_checks=self.monthly_checks, initial_budget=float(self.initial_budget),
+            start_date=self.start_date,
+            end_date=self.daily[-1]["date"] if self.daily else None,
+            final_positions=final_positions, counters=dict(self.counters),
+            data_as_of=self.data.data_as_of,
+            config={
+                "rule_path": C.A_RULE_PATH, "rule_version": C.A_RULE_VERSION,
+                "rule_commit": C.A_RULE_COMMIT, "rule_sha256": C.A_RULE_SHA256,
+                "transaction_cost": float(self.transaction_cost),
+                "cash_yield": C.A_CASH_YIELD,
+                "cum_seat_weight_of_a_budget": C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET,
+                "tier_thresholds": C.A_LADDER_TIERS,
+            },
+        )
