@@ -14,3 +14,4 @@ data/v2_cninfo_cache/
 data/backups/
 data/*.zst
 data/*.sha256
+data/paper_trading/
