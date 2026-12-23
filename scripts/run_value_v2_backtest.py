@@ -15,6 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion.value_v2 import config as C  # noqa: E402
 from stockpassion.value_v2.acceptance import evaluate_acceptance  # noqa: E402
@@ -22,8 +24,8 @@ from stockpassion.value_v2.data import load_v2_market_data  # noqa: E402
 from stockpassion.value_v2.engine import run_v2_backtest  # noqa: E402
 from stockpassion.value_v2.report import build_v2_report  # noqa: E402
 
-DEFAULT_VALUE_DB = ROOT / "data" / "value_market.db"
-DEFAULT_INPUTS_DB = ROOT / "data" / "v2_inputs.db"
+DEFAULT_VALUE_DB = PC.VALUE_MARKET_DB_PATH
+DEFAULT_INPUTS_DB = PC.V2_INPUTS_DB_PATH
 DEFAULT_H00300 = ROOT / "docs" / "v2_data" / "H00300_2021_2026.json"
 DEFAULT_H00922 = ROOT / "docs" / "v2_data" / "H00922_2021_2026.json"
 DEFAULT_EXCLUSIONS = ROOT / "v2_exclusions.csv"

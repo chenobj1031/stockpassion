@@ -13,11 +13,14 @@ import argparse
 import hashlib
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VALUE_DB = ROOT / "data" / "value_market.db"
-V2_INPUTS_DB = ROOT / "data" / "v2_inputs.db"
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
+VALUE_DB = PC.VALUE_MARKET_DB_PATH
+V2_INPUTS_DB = PC.V2_INPUTS_DB_PATH
 INDICES_DIR = ROOT / "docs" / "v2_data"
 OUT = ROOT / "docs" / "v2_data" / "prereq_audit_v2.json"
 POLICY_OUT = ROOT / "docs" / "v2_data" / "delisted_data_policies_v1.json"

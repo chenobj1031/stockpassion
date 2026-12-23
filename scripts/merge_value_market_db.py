@@ -13,12 +13,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion.value_pilot import store  # noqa: E402
 
 ACTIVE_DB = ROOT / "data" / "value_full.db"
 DELISTED_DB = ROOT / "data" / "value_delisted.db"
-MARKET_DB = ROOT / "data" / "value_market.db"
+MARKET_DB = PC.VALUE_MARKET_DB_PATH
 RAW18_DB = ROOT / "data" / "raw_2018_2020.db"
 
 TABLES = (

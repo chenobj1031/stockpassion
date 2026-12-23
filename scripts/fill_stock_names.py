@@ -13,12 +13,15 @@ import argparse
 import json
 import shutil
 import sqlite3
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DB = ROOT / "data" / "value_market.db"
-DEFAULT_INPUTS = ROOT / "data" / "v2_inputs.db"
-DEFAULT_BACKUP = ROOT / "data" / "value_market_before_name_fill_20261223.db"
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
+DEFAULT_DB = PC.VALUE_MARKET_DB_PATH
+DEFAULT_INPUTS = PC.V2_INPUTS_DB_PATH
+DEFAULT_BACKUP = PC.DATA_DIR / "value_market_before_name_fill_20261223.db"
 DEFAULT_REPORT = ROOT / "data" / "reports" / "name_fill_20261223.json"
 
 

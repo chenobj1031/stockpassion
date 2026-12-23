@@ -295,3 +295,27 @@
 ---
 
 > **模拟盘、非实盘、不构成投资建议。** 本手册仅用于内部运行值守与核对；不构成投资建议，不产生真实委托。
+
+## 数据与账本位置、迁移步骤与回滚（2026-12-23）
+
+### 位置（唯一配置项）
+
+- 唯一配置项：`paper_trading.config.PERSISTENT_ROOT`（默认 `/home/trae/stockpassion`，可用环境变量 `STOCKPASSION_DATA_ROOT` 覆盖）。
+- 由它派生的固定路径：
+  - v2 个股库 `value_market.db`：`{PERSISTENT_ROOT}/data/value_market.db`
+  - v2 输入库 `v2_inputs.db`：`{PERSISTENT_ROOT}/data/v2_inputs.db`
+  - 模拟盘账本/状态：`{PERSISTENT_ROOT}/paper_trading/state.json`
+- 代码中不再散落硬编码：`paper_trading/config.py` 导出 `VALUE_MARKET_DB_PATH`、`V2_INPUTS_DB_PATH`、`PAPER_STATE_PATH`；`store.py`、`trial_run_v2.py` 与 `scripts/` 下相关脚本统一引用。
+
+### 迁移步骤
+
+1. 先记录源文件清单：路径、SHA256、大小、SQLite 关键表行数（`stocks/raw_bars/valuation_daily/financial_reports/corporate_actions/risk_status/index_membership` 与 `stock_industry_current/delist_consolidation/delisted_st_supplement`）。
+2. 运行 `python3 scripts/migrate_paper_data_to_persistent.py --apply`：复制到持久目录并逐项核对 SHA256、大小、可打开、关键表行数；报告写入 `docs/paper_data_migration_v1.json`。
+3. 缺失文件（源路径不存在）如实记录“查不到/文件不存在”，不创建空库、不估算。
+4. 旧副本保留，不自动删除；清理前列出清单并取得确认后再删（报告 `cleanup_candidates_old_copies`）。
+
+### 回滚方式
+
+- 旧副本保留期间：把程序路径指回环境变量 `STOCKPASSION_DATA_ROOT` 指向的旧目录，或直接把旧副本复制回原位置即可回滚；本次迁移未覆盖或删除旧文件。
+- 确认新路径 SHA256 一致、能打开、关键表行数一致后再清理旧副本；清理前必须列出待删清单给使用者确认。
+

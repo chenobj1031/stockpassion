@@ -27,6 +27,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion import http as http_client  # noqa: E402
 from stockpassion.models import ADJUST_RAW  # noqa: E402
@@ -105,7 +107,7 @@ def fetch_raw_one(code: str, start: dt.date, end: dt.date, fetcher: ThrottledFet
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="补抓 2026-12-21/22 两日数据到本地 value_market.db 副本")
-    parser.add_argument("--db", default=str(ROOT / "data" / "value_market.db"))
+    parser.add_argument("--db", default=str(PC.VALUE_MARKET_DB_PATH))
     parser.add_argument("--start", default="2026-12-21")
     parser.add_argument("--end", default="2026-12-22")
     parser.add_argument("--valuation-date", default="2026-12-21")

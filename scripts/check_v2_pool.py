@@ -15,13 +15,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion.value_v2 import config as C  # noqa: E402
 from stockpassion.value_v2 import rules  # noqa: E402
 from stockpassion.value_v2.data import load_exclusions, next_trading_day  # noqa: E402
 
-DEFAULT_DB = ROOT / "data" / "value_market.db"
-DEFAULT_INPUTS = ROOT / "data" / "v2_inputs.db"
+DEFAULT_DB = PC.VALUE_MARKET_DB_PATH
+DEFAULT_INPUTS = PC.V2_INPUTS_DB_PATH
 DEFAULT_EXCLUSIONS = ROOT / "v2_exclusions.csv"
 DEFAULT_OUT = ROOT / "docs" / "v2_data" / "v2_pool_check.json"
 

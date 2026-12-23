@@ -17,11 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion.value_poc import sources  # noqa: E402
 
-DEFAULT_DB = ROOT / "data" / "value_market.db"
-DEFAULT_OUT_DB = ROOT / "data" / "v2_inputs.db"
+DEFAULT_DB = PC.VALUE_MARKET_DB_PATH
+DEFAULT_OUT_DB = PC.V2_INPUTS_DB_PATH
 DEFAULT_REPORT = ROOT / "data" / "reports" / "v2_industry_coverage.json"
 
 DDL = """

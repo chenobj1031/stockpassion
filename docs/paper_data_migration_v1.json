@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "generated_on": "2026-12-23",
+  "config_root": "/home/trae/stockpassion",
+  "env_var": "STOCKPASSION_DATA_ROOT",
+  "source_data": "/workspace/stockpassion-zyuael0l/data",
+  "target_root": "/home/trae/stockpassion",
+  "entries": [
+    {
+      "name": "value_market.db",
+      "source": {
+        "path": "/workspace/stockpassion-zyuael0l/data/value_market.db",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "target": "/home/trae/stockpassion/data/value_market.db",
+      "target_pre": {
+        "path": "/home/trae/stockpassion/data/value_market.db",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "status": "missing_source"
+    },
+    {
+      "name": "v2_inputs.db",
+      "source": {
+        "path": "/workspace/stockpassion-zyuael0l/data/v2_inputs.db",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "target": "/home/trae/stockpassion/data/v2_inputs.db",
+      "target_pre": {
+        "path": "/home/trae/stockpassion/data/v2_inputs.db",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "status": "missing_source"
+    },
+    {
+      "name": "paper_state.json",
+      "source": {
+        "path": "/workspace/stockpassion-zyuael0l/data/paper_trading/state.json",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "target": "/home/trae/stockpassion/paper_trading/state.json",
+      "target_pre": {
+        "path": "/home/trae/stockpassion/paper_trading/state.json",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "status": "missing_source"
+    },
+    {
+      "name": "data/universe_snapshot_20261220.csv",
+      "source": {
+        "path": "/workspace/stockpassion-zyuael0l/data/universe_snapshot_20261220.csv",
+        "exists": true,
+        "size_bytes": 293714,
+        "sha256": "98b4bbcec552f72a3115336065f61ff612a4d9a81382ad219a967fd8e62fbe61"
+      },
+      "target": "/home/trae/stockpassion/data/universe_snapshot_20261220.csv",
+      "target_pre": {
+        "path": "/home/trae/stockpassion/data/universe_snapshot_20261220.csv",
+        "exists": false,
+        "status": "查不到（文件不存在）"
+      },
+      "target_post": {
+        "path": "/home/trae/stockpassion/data/universe_snapshot_20261220.csv",
+        "exists": true,
+        "size_bytes": 293714,
+        "sha256": "98b4bbcec552f72a3115336065f61ff612a4d9a81382ad219a967fd8e62fbe61"
+      },
+      "sha256_match": true,
+      "size_match": true,
+      "opened_ok": true,
+      "row_counts_match": null,
+      "status": "migrated_verified"
+    }
+  ],
+  "summary": {
+    "total_checked": 4,
+    "migrated_verified": 1,
+    "missing_source": [
+      "value_market.db",
+      "v2_inputs.db",
+      "paper_state.json"
+    ],
+    "mismatches": [],
+    "note": "缺失文件如实标查不到，不创建空库、不估算；旧副本全部保留，未删除。"
+  },
+  "cleanup_candidates_old_copies": [
+    "/workspace/stockpassion-zyuael0l/data/universe_snapshot_20261220.csv"
+  ]
+}

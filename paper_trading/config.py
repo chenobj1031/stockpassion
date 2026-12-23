@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # ---------- 总账户与两条腿（使用者 2026-12-23 指定） ----------
@@ -82,7 +83,15 @@ A_FAIL_ROLLING_YEARS = 5
 
 DISCLAIMER = "模拟盘、非实盘、不构成投资建议"
 NOT_REAL_ORDER_NOTE = "全部为模拟记账，不接实盘、不下单、不产生真实委托；模拟盘、非实盘、不构成投资建议。"
-STATE_DIR_DEFAULT = "data/paper_trading"
+# ---------- 持久化数据与账本路径（唯一配置项：STOCKPASSION_DATA_ROOT） ----------
+PERSISTENT_ROOT_ENV = "STOCKPASSION_DATA_ROOT"
+PERSISTENT_ROOT = Path(os.environ.get(PERSISTENT_ROOT_ENV, "/home/trae/stockpassion")).expanduser()
+DATA_DIR = PERSISTENT_ROOT / "data"
+PAPER_STATE_DIR = PERSISTENT_ROOT / "paper_trading"
+VALUE_MARKET_DB_PATH = DATA_DIR / "value_market.db"
+V2_INPUTS_DB_PATH = DATA_DIR / "v2_inputs.db"
+PAPER_STATE_PATH = PAPER_STATE_DIR / "state.json"
+STATE_DIR_DEFAULT = str(PAPER_STATE_DIR)
 
 # 披露清单（设计文档与试运行报告共用）
 DATA_GAPS = [

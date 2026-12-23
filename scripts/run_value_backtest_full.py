@@ -17,6 +17,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
+from paper_trading import config as PC  # noqa: E402
 
 from stockpassion.value_pilot import engine  # noqa: E402
 from stockpassion.value_pilot.engine import BacktestConfig  # noqa: E402
@@ -28,7 +30,7 @@ from run_value_backtest_pit import (  # noqa: E402
     pp,
 )
 
-DEFAULT_DB = ROOT / "data" / "value_market.db"
+DEFAULT_DB = PC.VALUE_MARKET_DB_PATH
 ACTIVE_SAMPLE = ROOT / "pilot" / "value_active5222.json"
 DELISTED_SAMPLE = ROOT / "pilot" / "value_delisted216.json"
 PIT_DB = ROOT / "data" / "pit.db"

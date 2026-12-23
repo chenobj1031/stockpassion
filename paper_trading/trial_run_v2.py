@@ -499,11 +499,11 @@ def run_trial_v2(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="v2 个股库试运行信号（2026-12-22 数据请求）")
-    parser.add_argument("--value-db", default="data/value_market.db")
-    parser.add_argument("--inputs-db", default="data/v2_inputs.db")
+    parser.add_argument("--value-db", default=str(C.VALUE_MARKET_DB_PATH))
+    parser.add_argument("--inputs-db", default=str(C.V2_INPUTS_DB_PATH))
     parser.add_argument("--backup-value-db", default=None)
     parser.add_argument("--backup-inputs-db", default=None)
-    parser.add_argument("--backfill-report", default="data/reports/backfill_v2_20261222.json")
+    parser.add_argument("--backfill-report", default=str(C.DATA_DIR / "reports" / "backfill_v2_20261222.json"))
     parser.add_argument("--exclusions-csv", default=C.V2_EXCLUSIONS_VERSIONED_PATH)
     parser.add_argument("--raw-dir", default="tests/fixtures/paper_trading/raw")
     parser.add_argument("--signal-date", default=DEFAULT_SIGNAL_DATE)
