@@ -16,7 +16,7 @@ from stockpassion.value_v2.data import (
     ConsolidationEvent, MarketData, StockInfo, load_benchmark, load_exclusions,
 )
 
-from .common import quarter_end_dates
+from .common import prev_trading_day, quarter_end_dates
 
 
 def load_paper_v2_market_data(
@@ -29,6 +29,7 @@ def load_paper_v2_market_data(
     start_date: str,
     end_date: str | None = None,
     h20269_json: Path | str | None = None,
+    initial_build_date: str | None = None,
 ) -> MarketData:
     for label, p in (("value_db", value_db), ("inputs_db", inputs_db),
                      ("h00300_json", h00300_json), ("h00922_json", h00922_json)):
@@ -39,10 +40,17 @@ def load_paper_v2_market_data(
     if not h00300:
         raise ValueError("H00300 为空，无法确定交易日历")
     end = end_date or max(h00300)
-    calendar = sorted(d for d in h00300 if start_date <= d <= end)
+    all_dates = sorted(h00300)
+    window_calendar = sorted(d for d in all_dates if start_date <= d <= end)
+    window_index = {d: i for i, d in enumerate(window_calendar)}
+    init_signal = prev_trading_day(all_dates, initial_build_date) if initial_build_date else None
+    calendar = sorted(set(window_calendar) | ({init_signal} if init_signal else set()))
     cal_index = {d: i for i, d in enumerate(calendar)}
-    rb = quarter_end_dates(calendar, start=start_date, end=end)
-    signal_dates = sorted({calendar[cal_index[d] - 1] for d in rb if cal_index[d] > 0})
+    rb = quarter_end_dates(window_calendar, start=start_date, end=end)
+    signal_dates = sorted({window_calendar[window_index[d] - 1]
+                           for d in rb if window_index[d] > 0})
+    if init_signal:
+        signal_dates = sorted(set(signal_dates) | {init_signal})
 
     conn = sqlite3.connect(f"file:{value_db}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
@@ -96,7 +104,8 @@ def load_paper_v2_market_data(
     raw: dict[str, dict[str, tuple[float | None, float | None, int | None]]] = defaultdict(dict)
     for r in conn.execute(
             "SELECT code, trade_date, open, close, volume FROM raw_bars "
-            "WHERE trade_date >= ? ORDER BY code, trade_date", (start_date,)):
+            "WHERE trade_date >= ? ORDER BY code, trade_date",
+            (min(calendar) if calendar else start_date,)):
         vol = int(r["volume"]) if r["volume"] is not None else None
         raw[r["code"]][r["trade_date"]] = (r["open"], r["close"], vol)
     conn.close()

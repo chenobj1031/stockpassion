@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from stockpassion.value_v2 import config as V2C
+from . import config as C
 
 D = Decimal
 Q2 = D("0.01")
@@ -168,6 +169,16 @@ def v2_exec_price(close: float, side: str) -> Decimal:
     if side == "buy":
         return price(base * (D("1") + dec(V2C.SLIPPAGE)))
     return price(base * (D("1") - dec(V2C.SLIPPAGE)))
+
+
+def a_fees(amount: Decimal, side: str) -> tuple[Decimal, Decimal, Decimal]:
+    """A 腿 ETF 费用：佣金万三最低 5 元双边；印花税 0；过户费 0；不计滑点。"""
+    if amount <= 0:
+        return ZERO, ZERO, ZERO
+    commission = max(money(amount * dec(C.A_COMMISSION_RATE)), money(C.A_COMMISSION_MIN))
+    transfer = money(amount * dec(C.A_TRANSFER_FEE_RATE))
+    stamp = money(amount * dec(C.A_STAMP_DUTY_RATE)) if side == "sell" else ZERO
+    return commission, transfer, stamp
 
 
 def dividend_tax_rate(buy_date: str, sell_date: str) -> float:

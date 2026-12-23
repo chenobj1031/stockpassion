@@ -20,7 +20,7 @@ from typing import Any
 from . import config as C
 from .common import (
     D, ZERO, dec, money, units as q_units, parse_day,
-    month_first_dates, next_month, prev_trading_day, trading_day_index,
+    month_first_dates, next_month, prev_trading_day, trading_day_index, a_fees,
 )
 from .data_a import AMarketData, ASSET_SPECS
 
@@ -76,12 +76,13 @@ class ALegResult:
 class ALeg:
     def __init__(self, data: AMarketData, *, start_date: str = C.START_DATE,
                  initial_budget: float = C.A_LEG_BUDGET,
-                 transaction_cost: float = C.A_TRANSACTION_COST):
+                 initial_build_date: str | None = C.INITIAL_BUILD_DATE):
         self.data = data
         self.start_date = start_date
+        self.initial_build_date = initial_build_date
+        self._initial_build_done = False
         self.initial_budget = money(initial_budget)
         self.cash = self.initial_budget
-        self.transaction_cost = dec(transaction_cost)
         self.full_calendar = list(data.calendar)
         self.cal_idx = trading_day_index(self.full_calendar)
         self.trade_dates = [d for d in self.full_calendar if d >= start_date]
@@ -102,6 +103,7 @@ class ALeg:
             "addon_30d_expired": 0, "remaining_ma60_full_sell_no_addon": 0,
             "remaining_ma60_full_sell_post_30d": 0, "full_clear_events": 0,
             "same_day_multi_condition": 0, "missing_price_events": 0,
+            "initial_build_events": 0, "initial_build_trades": 0,
         }
         self.held_since: dict[str, str] = {}
         self._missing_logged: set[tuple[str, str, str]] = set()
@@ -145,11 +147,16 @@ class ALeg:
 
     def _record_trade(self, *, date: str, signal_date: str, asset: str, side: str,
                       amount: Decimal, px: Decimal, units_traded: Decimal,
-                      reason: str) -> None:
+                      reason: str, commission: Decimal = ZERO, transfer: Decimal = ZERO,
+                      stamp: Decimal = ZERO, fees: Decimal = ZERO,
+                      net_amount: Decimal | None = None) -> None:
         self.trades.append({
             "date": date, "signal_date": signal_date, "asset": asset,
             "name": ASSET_SPECS[asset]["name"], "side": side,
             "amount": float(money(amount)), "price": float(px), "units": float(units_traded),
+            "commission": float(money(commission)), "transfer": float(money(transfer)),
+            "stamp": float(money(stamp)), "fees": float(money(fees)),
+            "net_amount": float(money(net_amount if net_amount is not None else amount)),
             "reason": reason,
         })
 
@@ -157,27 +164,41 @@ class ALeg:
              px: Decimal, reason: str) -> Decimal:
         if target_amount <= ZERO or px <= ZERO:
             return ZERO
-        spend = min(money(target_amount), self.cash)
-        if spend <= ZERO:
+        notional = min(money(target_amount), self.cash)
+        if notional <= ZERO:
             return ZERO
-        net = money(spend * (D("1") - self.transaction_cost))
-        if net <= ZERO:
+        # 费用计入现金与持仓成本：先解出含佣金后不超过现金的成交金额
+        for _ in range(6):
+            commission, transfer, stamp = a_fees(notional, "buy")
+            fees = commission + transfer + stamp
+            total = notional + fees
+            if total <= self.cash:
+                break
+            notional = money(notional - (total - self.cash))
+            if notional <= ZERO:
+                return ZERO
+        commission, transfer, stamp = a_fees(notional, "buy")
+        fees = commission + transfer + stamp
+        total_cash_out = money(notional + fees)
+        if total_cash_out > self.cash or notional <= ZERO:
             return ZERO
-        bought_units = q_units(net / px)
+        bought_units = q_units(notional / px)
         if bought_units <= dec("1e-8"):
             return ZERO
         pos.units = q_units(pos.units + bought_units)
-        pos.cost_total = money(pos.cost_total + spend)
-        pos.total_bought = money(pos.total_bought + spend)
+        pos.cost_total = money(pos.cost_total + notional + fees)
+        pos.total_bought = money(pos.total_bought + notional + fees)
         pos.buy_count += 1
         pos.last_price = px
         if pos.first_buy_date is None:
             pos.first_buy_date = date
-        self.cash = money(self.cash - spend)
+        self.cash = money(self.cash - total_cash_out)
         self._record_trade(date=date, signal_date=signal_date, asset=pos.asset,
-                           side="BUY", amount=spend, px=px,
-                           units_traded=bought_units, reason=reason)
-        return spend
+                           side="BUY", amount=notional, px=px,
+                           units_traded=bought_units, reason=reason,
+                           commission=commission, transfer=transfer, stamp=stamp,
+                           fees=fees, net_amount=total_cash_out)
+        return total_cash_out
 
     def _sell(self, date: str, signal_date: str, pos: ASeat, fraction: Decimal,
               px: Decimal, reason: str) -> Decimal:
@@ -193,7 +214,9 @@ class ALeg:
         if sold_units <= dec("1e-8"):
             return ZERO
         gross = money(sold_units * px)
-        net = money(gross * (D("1") - self.transaction_cost))
+        commission, transfer, stamp = a_fees(gross, "sell")
+        fees = commission + transfer + stamp
+        net = money(gross - fees)
         realized = money(net - cost_removed)
         pos.units = q_units(pos.units - sold_units)
         pos.cost_total = money(pos.cost_total - cost_removed)
@@ -206,8 +229,10 @@ class ALeg:
         pos.last_price = px
         self.cash = money(self.cash + net)
         self._record_trade(date=date, signal_date=signal_date, asset=pos.asset,
-                           side="SELL", amount=net, px=px,
-                           units_traded=sold_units, reason=reason)
+                           side="SELL", amount=gross, px=px,
+                           units_traded=sold_units, reason=reason,
+                           commission=commission, transfer=transfer, stamp=stamp,
+                           fees=fees, net_amount=net)
         return net
 
     def _clear_slot(self, idx: int, date: str, signal_date: str, reason: str) -> None:
@@ -516,6 +541,75 @@ class ALeg:
 
         self.monthly_checks.append(check)
 
+    # ---------- 一次性初始化建仓（2026-12-24 使用者拍板例外） ----------
+    def _initial_build_routine(self, trade_day: str, signal_day: str) -> None:
+        """初始化建仓日事件：用 T-1 信号按 A 分位阶梯，够档才建；未达档 0 建仓不报错。"""
+        rank = self.data.ranking(signal_day, self.held_assets())
+        top4 = rank[:4]
+        avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
+        mixed = any(x["substitute"] for x in top4) if top4 else False
+        triggered = 0
+        if avg is not None:
+            for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
+                if avg <= threshold + 1e-9:
+                    triggered = tier
+                    break
+        equity = self._a_equity(trade_day)
+        self.counters["initial_build_events"] += 1
+        base = {
+            "date": trade_day, "signal_date": signal_day, "type": "initial_build",
+            "avg_cheapness": round(avg, 6) if avg is not None else None,
+            "mixed_basis": mixed,
+            "triggered_tier": triggered,
+            "a_equity_before": float(money(equity)),
+        }
+        if avg is None:
+            self.events.append({**base, "status": "blocked_by_rules",
+                                "detail": "可排名品种查不到/无可用信号，不建仓", "actions": []})
+            return
+        if triggered == 0:
+            self.events.append({**base, "status": "no_signal",
+                                "detail": "最便宜 4 个平均分位 >40%，未达档位，0 建仓",
+                                "assets": [], "target_each": 0.0, "actions": []})
+            return
+        chosen = top4[:min(C.A_SEAT_COUNT, len(top4))]
+        if not chosen:
+            self.events.append({**base, "status": "blocked_by_rules",
+                                "detail": "无可建品种，0 建仓", "actions": []})
+            return
+        for i, item in enumerate(chosen):
+            self.slots[i] = ASeat(asset=item["asset"])
+            self.held_since[item["asset"]] = trade_day
+        self.seats_initialized = True
+        self.current_tier = triggered
+        target_each = money(equity * dec(C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET[triggered]))
+        actions: list[dict[str, Any]] = []
+        for i, item in enumerate(chosen):
+            pos = self.slots[i]
+            assert pos is not None
+            px = self._price(item["asset"], trade_day)
+            if px is None:
+                self._log_missing(trade_day, signal_day, item["asset"], "初始化建仓成交日价格")
+                bought = ZERO
+            else:
+                bought = self._buy(trade_day, signal_day, pos, target_each, dec(px),
+                                   f"初始化建仓-档位{triggered}")
+            if bought > ZERO:
+                self.counters["initial_build_trades"] += 1
+            actions.append({
+                "type": "initial_build", "asset": item["asset"], "seat": i,
+                "target": float(target_each), "bought": float(money(bought)),
+            })
+        self.counters["build_events"] += 1
+        self.events.append({
+            **base,
+            "status": "built",
+            "assets": [x["asset"] for x in chosen],
+            "target_each": float(target_each),
+            "actions": actions,
+            "detail": "2026-12-24 一次性初始化建仓（使用者拍板一次性例外，不改变后续规则）",
+        })
+
     # ---------- 主循环 ----------
     def run(self) -> ALegResult:
         for trade_day in self.trade_dates:
@@ -529,8 +623,12 @@ class ALeg:
 
             # 1) 先卖：日度牛市卖出阶梯（T-1 信号 -> T 收盘）
             self._daily_sell_routine(trade_day, signal_day)
-            # 2) 后买：月初第一个交易日评估阶梯与清仓补位（T-1 信号 -> T 收盘）
-            if trade_day in self.month_first:
+            # 2) 后买：初始化建仓日（一次性例外）优先；其后回到每月首个交易日评估
+            if (self.initial_build_date and trade_day == self.initial_build_date
+                    and not self._initial_build_done):
+                self._initial_build_routine(trade_day, signal_day)
+                self._initial_build_done = True
+            elif trade_day in self.month_first:
                 self._monthly_routine(trade_day, signal_day)
 
             a_leg = self._position_value(trade_day)
@@ -581,8 +679,15 @@ class ALeg:
             config={
                 "rule_path": C.A_RULE_PATH, "rule_version": C.A_RULE_VERSION,
                 "rule_commit": C.A_RULE_COMMIT, "rule_sha256": C.A_RULE_SHA256,
-                "transaction_cost": float(self.transaction_cost),
+                "initial_build_date": self.initial_build_date,
+                "a_commission_rate": C.A_COMMISSION_RATE,
+                "a_commission_min": C.A_COMMISSION_MIN,
+                "a_stamp_duty_rate": C.A_STAMP_DUTY_RATE,
+                "a_transfer_fee_rate": C.A_TRANSFER_FEE_RATE,
+                "a_slippage": C.A_SLIPPAGE,
                 "cash_yield": C.A_CASH_YIELD,
+                "cost_schedule_note": C.A_COST_SCHEDULE_NOTE,
+                "cash_interest_note": C.A_CASH_INTEREST_NOTE,
                 "cum_seat_weight_of_a_budget": C.A_CUM_SEAT_WEIGHT_OF_A_BUDGET,
                 "tier_thresholds": C.A_LADDER_TIERS,
             },

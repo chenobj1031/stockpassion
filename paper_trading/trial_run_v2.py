@@ -215,7 +215,7 @@ def build_trial_v2_payload(
         "top4": a_snap["top4"],
         "missing_assets": a_snap["missing_assets"],
         "informational_only": True,
-        "note": "A 50% 0 档数据快照；不是 2027-01-04 信号（首次评估需 2026-12-31 T-1 数据，当前查不到，不估算不回填）。",
+        "note": "A 50% 0 档数据快照；不是 2027-01-04 常规月首评估信号（2026-12-24 为使用者拍板的一次性初始化建仓例外，按分位阶梯够档才建）。",
         "a_budget": C.A_LEG_BUDGET,
         "a_leg_value": 0.0,
         "a_budget_cash": C.A_LEG_BUDGET,
@@ -263,6 +263,21 @@ def build_trial_v2_payload(
             "not_real_orders": True,
             "not_real_order_note": C.NOT_REAL_ORDER_NOTE,
             "nature": "非调仓日、仅试算；v2 季度调仓规则未改变；不接实盘、不下单、0 笔模拟成交、0 笔真实委托。",
+            "start_date": C.START_DATE,
+            "initial_build_date": C.INITIAL_BUILD_DATE,
+            "v2_first_rebalance_date": C.V2_FIRST_REBALANCE_DATE,
+            "a_first_eval_date": C.A_FIRST_EVAL_DATE,
+            "cash_interest_policy": C.A_CASH_INTEREST_NOTE,
+            "a_cost_schedule": {
+                "note": C.A_COST_SCHEDULE_NOTE,
+                "commission_rate": C.A_COMMISSION_RATE,
+                "commission_min": C.A_COMMISSION_MIN,
+                "stamp_duty_rate": C.A_STAMP_DUTY_RATE,
+                "transfer_fee_rate": C.A_TRANSFER_FEE_RATE,
+                "slippage": C.A_SLIPPAGE,
+                "cash_yield": C.A_CASH_YIELD,
+                "cash_interest": C.A_CASH_INTEREST_NOTE,
+            },
             "rule_documents": rule_check,
             "db_verification": {
                 "value_db": {
@@ -339,7 +354,7 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
         a("2. **未找到补抓记录**；数据覆盖如下。")
         a(f"3. **v2 试运行信号：{v2['status']}**")
     a(f"4. **A 50% 在 2026-12-22 为 0 档**：平均分位 **{a_trial['avg_cheapness']:.4f}%**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。")
-    a("5. **0 笔模拟成交、0 笔真实委托**；v2 季度调仓规则未改变（真实首个调仓日仍为 2027-03-31）。")
+    a(f"5. **0 笔模拟成交、0 笔真实委托**；v2 季度调仓规则未改变（2026-12-24 为使用者拍板的一次性初始化建仓例外；v2 首个常规调仓日 {C.V2_FIRST_REBALANCE_DATE}，A 首次常规评估 {C.A_FIRST_EVAL_DATE}）。")
     a("")
     a("## 1. v2 试运行信号字段（T-1=2026-12-21 信号，T=2026-12-22 收盘虚拟价）")
     a("")
@@ -436,7 +451,8 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a("")
     a("## 6. 口径与约束")
     a("")
-    a("- 非调仓日、仅试算：v2 真实调仓规则仍是 2027-01-04 起、首个调仓日 2027-03-31，每季末最后交易日；本次没有改规则、没有下单。")
+    a("- 非调仓日、仅试算：起始日 2026-12-24（当天开账、空仓起算），2026-12-24 一次性初始化建仓为使用者拍板的一次性例外；之后 v2 首个常规调仓日 2026-12-31、每季末最后交易日，A 首次常规评估 2027-01-04、每月首个交易日；本次没有改规则、没有下单。")
+    a(f"- 口径：{C.A_COST_SCHEDULE_NOTE}；{C.A_CASH_INTEREST_NOTE}。")
     a("- 财务、ST/风险状态、公司行为沿用库内 2026-12-18 最新数据，未重抓；补抓失败/无数据项均标“查不到”，不估算、不回填。")
     a("- 停牌日估值行按既有管线口径进 `valuation_suspension_removed`，不进 `valuation_daily`。")
     a("- 目标名单为“若当日调仓”的试算，T 收盘虚拟价仅用于核对可买性；0 笔模拟成交、0 笔真实委托。")

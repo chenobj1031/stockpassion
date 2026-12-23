@@ -19,7 +19,7 @@ from stockpassion.value_v2.data import MarketData
 from stockpassion.value_v2.engine import V2BacktestEngine, _dec
 
 from . import config as C
-from .common import quarter_end_dates
+from .common import prev_trading_day, quarter_end_dates
 
 
 @dataclass
@@ -38,7 +38,8 @@ class V2PaperResult:
 
 class V2PaperLeg(V2BacktestEngine):
     def __init__(self, data: MarketData, *, start_date: str = C.START_DATE,
-                 initial_cash: float = C.V2_LEG_CAPITAL):
+                 initial_cash: float = C.V2_LEG_CAPITAL,
+                 initial_build_date: str | None = C.INITIAL_BUILD_DATE):
         # 不调用父类 __init__：父类固定 100 万初始资金与 2021-2026 窗口。
         self.data = data
         self.rolling_segments = None
@@ -51,10 +52,12 @@ class V2PaperLeg(V2BacktestEngine):
         self.daily = []
         self.pnl_ledger = defaultdict(lambda: _dec("0"))
         self.last_close = {}
-        self.calendar = [d for d in data.calendar if d >= start_date]
+        self.full_calendar = sorted(data.calendar)
+        self.calendar = [d for d in self.full_calendar if d >= start_date]
         self.cal_index = {d: i for i, d in enumerate(self.calendar)}
         self.rebalance_set = set(quarter_end_dates(self.calendar, start=start_date))
         self.start_date = start_date
+        self.initial_build_date = initial_build_date
 
     def run(self) -> V2PaperResult:
         prev_equity = self.initial_cash
@@ -71,8 +74,24 @@ class V2PaperLeg(V2BacktestEngine):
                     pos.last_price = float(bar[1])
             self._check_held_events(day, prev_close_map)
             self._process_pending_sells(day, prev_close_map)
-            if day in self.rebalance_set and idx > 0:
-                signal_day = self.calendar[idx - 1]
+            if self.initial_build_date and day == self.initial_build_date:
+                signal_day = prev_trading_day(self.full_calendar, day)
+                if signal_day is None:
+                    self.events.append({
+                        "date": day, "type": "initial_build_skipped",
+                        "detail": "缺少 T-1 交易日，环境不允许",
+                    })
+                else:
+                    self._rebalance(day, signal_day, prev_close_map)
+                    if self.rebalance_stats:
+                        self.rebalance_stats[-1]["kind"] = "initial_build"
+                    self.events.append({
+                        "date": day, "type": "initial_build",
+                        "signal_date": signal_day,
+                        "detail": "2026-12-24 一次性初始化建仓（使用者拍板一次性例外，不改变后续规则）",
+                    })
+            elif day in self.rebalance_set and idx > 0:
+                signal_day = prev_trading_day(self.full_calendar, day) or self.calendar[idx - 1]
                 self._rebalance(day, signal_day, prev_close_map)
             equity = self._equity()
             stock_value = self._stock_value()
@@ -112,6 +131,8 @@ class V2PaperLeg(V2BacktestEngine):
                 "rule_approved_date": C.V2_RULE_APPROVED_DATE,
                 "initial_cash": float(self.initial_cash),
                 "start_date": self.start_date,
+                "initial_build_date": self.initial_build_date,
+                "cash_interest_note": C.A_CASH_INTEREST_NOTE,
                 "rebalance_dates": sorted(self.rebalance_set),
                 "thresholds_from_rule_card": {
                     "entry_score_min": C2.ENTRY_SCORE_MIN,

@@ -15,8 +15,10 @@ V2_LEG_CAPITAL = 50_000_000.0
 A_LEG_BUDGET = 50_000_000.0
 A_SEAT_COUNT = 4
 A_FULL_SEAT_TARGET = 12_500_000.0  # 满档单席 12.5% × 总资金 1 亿元
-START_DATE = "2027-01-04"
-V2_FIRST_REBALANCE_DATE = "2027-03-31"
+START_DATE = "2026-12-24"
+INITIAL_BUILD_DATE = "2026-12-24"       # 使用者拍板：2026-12-24 一次性初始化建仓（一次性例外）
+V2_FIRST_REBALANCE_DATE = "2026-12-31"
+A_FIRST_EVAL_DATE = "2027-01-04"
 
 # 两条腿分开记账：A 腿阶梯按 A 自身预算净值计。
 # 初始 A 预算 5,000 万时，单席累计 10%/17.5%/25% ↔ 总资金 5%/8.75%/12.5%（即 500/875/1250 万）。
@@ -41,10 +43,19 @@ A_PERCENTILE_MIN_YEARS = 3
 A_PERCENTILE_MIN_OBS = 500
 A_DRAWDOWN_YEARS = 3
 
-# A 规则未定义的成本与现金收益（v0.4 §7.2 / §9 #42/#43，标“查不到/未定义”）
-# 前向跟踪按 0 记账并显著披露，不套用 v2 成本常量。
-A_TRANSACTION_COST = 0.0
+# A 腿成本口径（使用者 2026-12-23 拍板：按场内 ETF 实际交易规则）
+# 佣金万三、单笔最低 5 元、买卖双边；印花税 0；过户费 0；不计滑点；现金不计息。
+A_COMMISSION_RATE = 0.0003
+A_COMMISSION_MIN = 5.0
+A_STAMP_DUTY_RATE = 0.0
+A_TRANSFER_FEE_RATE = 0.0
+A_SLIPPAGE = 0.0
 A_CASH_YIELD = 0.0
+A_CASH_INTEREST_NOTE = "空仓现金不计利息（现金收益 0%）"
+A_COST_SCHEDULE_NOTE = (
+    "A 腿按场内 ETF 实际交易规则：佣金万三（0.03%）、单笔最低 5 元、买卖双边；"
+    "印花税 0；过户费 0；不计滑点；现金不计息。"
+)
 
 # ---------- 规则文件与版本 ----------
 V2_RULE_PATH = "rules/value_investing_v2.md"
@@ -79,9 +90,9 @@ DATA_GAPS = [
         "detail": "工作区无该库文件；按约定 data/ 不入库，试运行日 2026-12-22 距 v2 首个信号日 2027-03-30 尚早，未据此估算任何个股信号。",
     },
     {
-        "item": "A 交易成本",
-        "status": "查不到（v0.4 未定义）",
-        "detail": "v0.4 §7.2 / §9 #42 明确交易成本未定义；前向跟踪按 0 记账并披露，不套用 v2 成本常量。",
+        "item": "A 交易成本口径（ETF 实际规则）",
+        "status": "已按使用者拍板口径",
+        "detail": "佣金万三（0.03%）、单笔最低 5 元、买卖双边；印花税 0；过户费 0；不计滑点；现金不计息。",
     },
     {
         "item": "A 现金/短债收益",

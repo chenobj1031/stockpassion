@@ -90,7 +90,7 @@ def build_trial_payload(
             "disclaimer": C.DISCLAIMER,
             "not_real_orders": True,
             "not_real_order_note": C.NOT_REAL_ORDER_NOTE,
-            "trial_nature": "起点 2027-01-04 之前的启动前数据快照试运行；不是回测，不产生真实委托，不改变任何现有仓位。",
+            "trial_nature": f"起点 {C.START_DATE} 之前的启动前数据快照试运行；不是回测，不产生真实委托，不改变任何现有仓位。",
             "rule_documents": rule_check,
             "data_source": {
                 "a_raw_dir": str(raw_dir),
@@ -124,11 +124,11 @@ def build_trial_payload(
             "start_date": C.START_DATE,
             "initial_positions": "空仓",
             "v2_first_rebalance_date": C.V2_FIRST_REBALANCE_DATE,
-            "v2_first_signal": "2027-03-31 的上一交易日（T-1；以实际交易日历为准）",
+            "v2_first_signal": f"{C.V2_FIRST_REBALANCE_DATE} 的上一交易日（T-1；以实际交易日历为准）",
             "v2_rebalance_rule": "每年 3/6/9/12 月最后一个交易日 T，T-1 信号，T 收盘虚拟成交，先卖后买",
             "a_evaluation_rule": "每月首个交易日评估（T-1 信号，T 收盘虚拟成交）；只在有品种清仓后于下一个月第一个交易日补位；不做定期调仓",
-            "a_next_evaluation_date": "2027-01-04",
-            "a_next_signal_date": "2027-01-04 的上一交易日（T-1）",
+            "a_next_evaluation_date": C.A_FIRST_EVAL_DATE,
+            "a_next_signal_date": f"{C.A_FIRST_EVAL_DATE} 的上一交易日（T-1）",
             "a_next_signal_status": "查不到：试运行数据截止 2026-12-22，无法计算 2027-01-04 的 T-1 信号；不用 2026-12-22 快照冒充，不估算不回填",
         },
         "accounts_as_of_data_cutoff": {
@@ -139,7 +139,7 @@ def build_trial_payload(
             "v2_leg": {
                 "equity": C.V2_LEG_CAPITAL, "cash": C.V2_LEG_CAPITAL,
                 "positions": [], "first_rebalance_date": C.V2_FIRST_REBALANCE_DATE,
-                "note": "起点 2027-01-04 前为空仓现金；首个信号日未到",
+                "note": f"起点 {C.START_DATE} 前为空仓现金；首个信号日未到",
             },
             "a_leg": {
                 "a_budget": a_initial_equity, "a_budget_cash": a_initial_equity,
@@ -150,7 +150,7 @@ def build_trial_payload(
         },
         "a_snapshot_20261222": {
             "informational_only": True,
-            "note": "仅 2026-12-22 数据快照，用于验证便宜度/排名/阶梯计算；不作为 2027-01-04 信号。",
+            "note": f"仅 2026-12-22 数据快照，用于验证便宜度/排名/阶梯计算；不作为 {C.A_FIRST_EVAL_DATE} 信号。",
             **snap,
             "last_month_first_check": {
                 "signal_date": last_mf,
@@ -164,7 +164,7 @@ def build_trial_payload(
             "source": "raw_levels.csv（2018-2026 与 H00300 日历对齐的同日值）",
             "v2_leg_benchmarks": list(C.V2_BENCHMARKS),
             "a_leg_benchmarks": list(C.A_BENCHMARKS),
-            "note": "基准起点净值待 2027-01-04 实际数据到位后按当日收盘归一；当前仅登记 2026-12-22 水平。",
+            "note": f"基准起点净值待 {C.START_DATE} 实际数据到位后按当日收盘归一；当前仅登记 2026-12-22 水平。",
         },
         "failure_criteria": {
             "v2": {
@@ -206,9 +206,9 @@ def render_markdown(payload: dict[str, Any]) -> str:
     a("")
     a("## 结论先行（白话）")
     a("")
-    a("1. **启动前试运行，还没有产生任何模拟成交，更没有真实委托。** 起点 2027-01-04，两条腿初始均空仓；当前总模拟资金 1 亿元：v2 进攻腿 5,000 万、A 50% 防守腿 5,000 万（满档 4 席各 1,250 万）。")
-    a(f"2. **v2 首个动作在 2027-03-31 季末调仓日**（T-1 信号、T 收盘虚拟成交）；2026-12-22 尚未到首个信号日，且工作区查不到个股级原始库（value_market.db 不入库），故 v2 侧不做任何选股或估算。")
-    a(f"3. **A 用 2026-12-22 数据算出的便宜度快照**：可排名 {snap['rankable_count']} 个品种，最便宜 4 个平均分位 **{snap['avg_cheapness']:.2f}%**（{snap['basis_label']}），触发档位 **{snap['triggered_tier']}**。这只是数据快照，**不是 2027-01-04 的信号**；2027-01-04 的信号要用 T-1（上一交易日）数据，当前查不到，不估算不回填。")
+    a(f"1. **启动前试运行，还没有产生任何模拟成交，更没有真实委托。** 起点 {C.START_DATE}；两条腿初始均空仓；当前总模拟资金 1 亿元：v2 进攻腿 5,000 万、A 50% 防守腿 5,000 万（满档 4 席各 1,250 万）。")
+    a(f"2. **v2 首个动作在 {C.V2_FIRST_REBALANCE_DATE} 季末调仓日**（T-1 信号、T 收盘虚拟成交）；2026-12-22 尚未到首个信号日，且工作区查不到个股级原始库（value_market.db 不入库），故 v2 侧不做任何选股或估算。")
+    a(f"3. **A 用 2026-12-22 数据算出的便宜度快照**：可排名 {snap['rankable_count']} 个品种，最便宜 4 个平均分位 **{snap['avg_cheapness']:.2f}%**（{snap['basis_label']}），触发档位 **{snap['triggered_tier']}**。这只是数据快照，**不是 {C.A_FIRST_EVAL_DATE} 的信号**；{C.A_FIRST_EVAL_DATE} 的信号要用 T-1（上一交易日）数据，当前查不到，不估算不回填。")
     a(f"4. **失败判据**：前向跟踪尚无交易日，v2 的 R2-60/60A/61/62/63/64 与 A 的 5 年滚动判据均为**样本不足，不能判**；没有宣布任何成功，也没有放宽容错。")
     a("")
     a("## 1. 资金分配与开始日")
