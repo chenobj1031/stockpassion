@@ -19,7 +19,27 @@
         "exists": false,
         "status": "查不到（文件不存在）"
       },
-      "status": "missing_source"
+      "status": "rebuilt_verified",
+      "target_post": {
+        "path": "/home/trae/stockpassion/data/value_market.db",
+        "exists": true,
+        "size_bytes": 2882711552,
+        "sha256": "1965508b9e255bb9b938c83cb313614f3b396f7a59b34970ffd4356ba23151da",
+        "row_counts": {
+          "opened": true,
+          "tables": {
+            "stocks": 5438,
+            "raw_bars": 7341744,
+            "valuation_daily": 9748014,
+            "financial_reports": 87664,
+            "corporate_actions": 35644,
+            "risk_status": 1025,
+            "index_membership": "查不到（表不存在）"
+          },
+          "error": null
+        }
+      },
+      "note": "缺失后按 Release 原样重建 + 两日补抓 + 名称补全"
     },
     {
       "name": "v2_inputs.db",
@@ -34,7 +54,23 @@
         "exists": false,
         "status": "查不到（文件不存在）"
       },
-      "status": "missing_source"
+      "status": "rebuilt_verified",
+      "target_post": {
+        "path": "/home/trae/stockpassion/data/v2_inputs.db",
+        "exists": true,
+        "size_bytes": 1433600,
+        "sha256": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "row_counts": {
+          "opened": true,
+          "tables": {
+            "stock_industry_current": 5438,
+            "delist_consolidation": 216,
+            "delisted_st_supplement": 18
+          },
+          "error": null
+        }
+      },
+      "note": "缺失后按 Release 原样重建"
     },
     {
       "name": "paper_state.json",
@@ -80,16 +116,86 @@
   ],
   "summary": {
     "total_checked": 4,
-    "migrated_verified": 1,
+    "migrated_verified": 3,
     "missing_source": [
-      "value_market.db",
-      "v2_inputs.db",
       "paper_state.json"
     ],
     "mismatches": [],
-    "note": "缺失文件如实标查不到，不创建空库、不估算；旧副本全部保留，未删除。"
+    "note": "缺失文件如实标查不到，不创建空库、不估算；旧副本全部保留，未删除。",
+    "rebuilt_20261223": [
+      "value_market.db",
+      "v2_inputs.db"
+    ]
   },
   "cleanup_candidates_old_copies": [
     "/workspace/stockpassion-zyuael0l/data/universe_snapshot_20261220.csv"
-  ]
+  ],
+  "rebuild_20261223": {
+    "release": "data-value-market-v2-20261222",
+    "download_dir": "/home/trae/stockpassion/data/_release_download",
+    "release_sha256_expected": {
+      "value_market.db": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+      "v2_inputs.db": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05"
+    },
+    "release_sha256_verified": true,
+    "zstd_test": "passed",
+    "after_backfill_and_name_fill": {
+      "value_market.db": {
+        "path": "/home/trae/stockpassion/data/value_market.db",
+        "exists": true,
+        "size_bytes": 2882711552,
+        "sha256": "1965508b9e255bb9b938c83cb313614f3b396f7a59b34970ffd4356ba23151da",
+        "row_counts": {
+          "opened": true,
+          "tables": {
+            "stocks": 5438,
+            "raw_bars": 7341744,
+            "valuation_daily": 9748014,
+            "financial_reports": 87664,
+            "corporate_actions": 35644,
+            "risk_status": 1025,
+            "index_membership": "查不到（表不存在）"
+          },
+          "error": null
+        }
+      },
+      "v2_inputs.db": {
+        "path": "/home/trae/stockpassion/data/v2_inputs.db",
+        "exists": true,
+        "size_bytes": 1433600,
+        "sha256": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "row_counts": {
+          "opened": true,
+          "tables": {
+            "stock_industry_current": 5438,
+            "delist_consolidation": 216,
+            "delisted_st_supplement": 18
+          },
+          "error": null
+        }
+      },
+      "verified_counts": {
+        "raw_bars_2026-12-21": 5214,
+        "raw_bars_2026-12-22": 5214,
+        "valuation_daily_2026-12-21": 5214,
+        "stocks_total": 5438,
+        "stocks_name_null": 0,
+        "stocks_name_empty": 0
+      }
+    },
+    "scripts": [
+      "scripts/backfill_v2_20261222.py",
+      "scripts/fill_stock_names.py"
+    ],
+    "reports": {
+      "backfill": "/home/trae/stockpassion/data/reports/backfill_v2_20261222.json",
+      "name_fill": "/home/trae/stockpassion/data/reports/name_fill_20261223.json"
+    },
+    "trial_v2_comparison_with_3a47e3d": {
+      "codes_order_score_weight_industry_identical": true,
+      "only_name_field_changed_from_查不到_to_real_names": true,
+      "selected_n": 30,
+      "auxiliary_data_missing_note": "301611.SZ 本次补抓来源返回但两日无数据（归入 raw_no_data），旧报告为抓取失败；两日行数仍各 5,214，30 只名单/顺序/分数/权重/行业全部一致，未影响信号结果。"
+    }
+  }
 }

@@ -22,7 +22,7 @@ from paper_trading import config as PC  # noqa: E402
 DEFAULT_DB = PC.VALUE_MARKET_DB_PATH
 DEFAULT_INPUTS = PC.V2_INPUTS_DB_PATH
 DEFAULT_BACKUP = PC.DATA_DIR / "value_market_before_name_fill_20261223.db"
-DEFAULT_REPORT = ROOT / "data" / "reports" / "name_fill_20261223.json"
+DEFAULT_REPORT = PC.DATA_DIR / "reports" / "name_fill_20261223.json"
 
 
 def load_source_names(inputs_db: Path) -> dict[str, str]:

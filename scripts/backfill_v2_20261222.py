@@ -115,7 +115,7 @@ def main() -> int:
     parser.add_argument("--interval", type=float, default=0.02)
     parser.add_argument("--limit", type=int, default=None, help="仅冒烟前 N 只（不用于正式全量）")
     parser.add_argument("--dry-run", action="store_true", help="只抓取不写库")
-    parser.add_argument("--out-report", default=str(ROOT / "data" / "reports" / "backfill_v2_20261222.json"))
+    parser.add_argument("--out-report", default=str(PC.DATA_DIR / "reports" / "backfill_v2_20261222.json"))
     args = parser.parse_args()
 
     db_path = Path(args.db)
