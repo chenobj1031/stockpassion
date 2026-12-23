@@ -22,6 +22,7 @@ PAPER_TESTS = [
     "tests/test_paper_trading_v2.py",
     "tests/test_paper_trading_benchmarks.py",
     "tests/test_paper_trading_trial.py",
+    "tests/test_paper_trading_v2_trial.py",
 ]
 
 
@@ -166,6 +167,7 @@ def prepare_sandbox(sandbox: Path) -> None:
     (sandbox / "tests").mkdir(parents=True, exist_ok=True)
     for name in ["conftest.py", *[Path(p).name for p in PAPER_TESTS]]:
         shutil.copy2(ROOT / "tests" / name, sandbox / "tests" / name)
+    shutil.copy2(ROOT / "v2_exclusions.csv", sandbox / "v2_exclusions.csv")
     shutil.copytree(ROOT / "tests" / "fixtures" / "paper_trading",
                     sandbox / "tests" / "fixtures" / "paper_trading")
 

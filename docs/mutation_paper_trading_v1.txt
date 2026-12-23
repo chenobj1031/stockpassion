@@ -1,7 +1,7 @@
 ==== 模拟盘 v1 变异验证（临时副本执行，不改工作区） ====
 基线（未变异）全量模拟盘测试：exit=0
-...............................                                          [100%]
-31 passed in 4.79s
+....................................                                     [100%]
+36 passed in 6.37s
 
 ==== PT-M1 v2 把 T-1 信号改成 T 日信号（paper_trading/v2_leg.py） ====
 定向测试：tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
@@ -59,12 +59,12 @@ ______ test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end ______
 >       assert not any(t["date"] in ("2027-01-04", "2027-03-30", "2027-04-30", "2027-05-31")
                        for t in res.trades)
 E       assert not True
-E        +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7f6e91ce9d80>)
+E        +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7fed75a65d80>)
 
 tests/test_paper_trading_v2.py:122: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end - assert not True
- +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7f6e91ce9d80>)
+ +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7fed75a65d80>)
 1 failed in 0.10s
 
 ==== PT-M3 v2 调仓把先卖后买改成先买后卖（src/stockpassion/value_v2/engine.py _rebalance） ====
@@ -87,7 +87,7 @@ E       AssertionError: assert ([{'date': '2027-06-30', 'code': '000001.SZ', 'si
 tests/test_paper_trading_v2.py:158: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_paper_trading_v2.py::test_v2_sell_before_buy_and_proceeds_fund_buys - AssertionError: assert ([{'date': '2027-06-30', 'code': '000001.SZ', 'side': 'sell', 'shares': 227000, ...}] and [])
-1 failed in 0.10s
+1 failed in 0.11s
 
 ==== PT-M4 v2 红利税持股<=1月税率 20% 改成 10%（engine.py _dividend_tax_rate） ====
 定向测试：tests/test_paper_trading_v2.py::test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage
@@ -125,15 +125,15 @@ _________ test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage __________
         assert eng._exec_price(10.0, "sell") == Decimal("9.9900")
 >       assert eng._dividend_tax_rate("2027-01-04", "2027-01-20") == 0.20
 E       AssertionError: assert 0.1 == 0.2
-E        +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0>('2027-01-04', '2027-01-20')
-E        +    where <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7f43f62c7e00>._dividend_tax_rate
+E        +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7fc31b27b4c0>('2027-01-04', '2027-01-20')
+E        +    where <function V2BacktestEngine._dividend_tax_rate at 0x7fc31b27b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7fc31b3fbe00>._dividend_tax_rate
 
 tests/test_paper_trading_v2.py:228: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_paper_trading_v2.py::test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage - AssertionError: assert 0.1 == 0.2
- +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0>('2027-01-04', '2027-01-20')
- +    where <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7f43f62c7e00>._dividend_tax_rate
-1 failed in 0.09s
+ +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7fc31b27b4c0>('2027-01-04', '2027-01-20')
+ +    where <function V2BacktestEngine._dividend_tax_rate at 0x7fc31b27b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7fc31b3fbe00>._dividend_tax_rate
+1 failed in 0.10s
 
 ==== PT-M5 v2 取消一字涨停买入拦截（engine.py _tradable） ====
 定向测试：tests/test_paper_trading_v2.py::test_v2_limit_up_buy_blocked_and_not_chased
@@ -238,7 +238,7 @@ FAILED tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seat
   -     '2027-02-01',
   -     '2027-03-01',
     ]
-1 failed in 0.08s
+1 failed in 0.07s
 
 ==== PT-M8 A 清仓后当月就补位（earliest_month 改为当月且每日跑月首流程） ====
 定向测试：tests/test_paper_trading_a.py::test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month
@@ -441,8 +441,8 @@ FAILED tests/test_paper_trading_benchmarks.py::test_v2_failure_criteria_all_pass
 1 failed in 0.05s
 
 ==== 还原后全量模拟盘测试：exit=0 ====
-...............................                                          [100%]
-31 passed in 4.78s
+....................................                                     [100%]
+36 passed in 6.40s
 
 ==== 变异汇总 ====
 PT-M1 | RED（符合预期） | v2 把 T-1 信号改成 T 日信号（paper_trading/v2_leg.py） | tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
