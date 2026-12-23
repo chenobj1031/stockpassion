@@ -15,3 +15,7 @@ data/backups/
 data/*.zst
 data/*.sha256
 data/paper_trading/
+# 持久目录/运行期数据与日志不入库
+data/
+logs/
+*.log
