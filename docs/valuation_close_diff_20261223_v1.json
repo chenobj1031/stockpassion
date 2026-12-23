@@ -3649,5 +3649,49 @@
       "rel_diff_pct": 2.2552,
       "is_active_st": false
     }
-  ]
+  ],
+  "cause_analysis": {
+    "classification": {
+      "total": 485,
+      "class1_eastmoney_used_prev_close": {
+        "n": 9,
+        "pct": 1.86,
+        "codes": [
+          "002170.SZ",
+          "300360.SZ",
+          "300583.SZ",
+          "300779.SZ",
+          "301559.SZ",
+          "600738.SH",
+          "600995.SH",
+          "603043.SH",
+          "603766.SH"
+        ]
+      },
+      "class2_ex_right_adjustment": {
+        "n": 0,
+        "pct": 0.0,
+        "note": "无12-23除权事件；9只近期分红事件中3只幅度接近但时点/连续性不吻合，不归入复权口径差异"
+      },
+      "unexplained": {
+        "n": 476,
+        "pct": 98.14,
+        "sub_note": "其中30只 raw12-23≈raw12-22(<0.1%)，446只三价均不同"
+      }
+    },
+    "evidence": {
+      "raw12_23_eq_raw12_22_pct": "30/485=6.19%",
+      "all_485_raw_source": "ths_2026_year（4287只中485只超阈值=11.31%；tencent_proxy 926只0只超阈值）",
+      "raw_volume_ratio_median": "0.4135（raw12-23/raw12-22）",
+      "raw_high_eq_low_n": 63
+    },
+    "sample_12_22_50": {
+      "method": "active 5222 中固定随机种子 20261223 抽样50只，完整50只",
+      "e22_eq_r22_lt_0.1pct": 50,
+      "e22_eq_r21_lt_0.1pct": 3,
+      "e22_vs_r22_gt_0.2pct": 0,
+      "full_12_22_report_mismatch_n": 0,
+      "conclusion": "12-22 未发现同类未更新；12-23 属单日集中异常，不支持跨日系统性复权口径差异"
+    }
+  }
 }
