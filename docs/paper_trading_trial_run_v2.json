@@ -1,0 +1,335 @@
+{
+  "meta": {
+    "title": "两条腿模拟盘试运行 v2（2026-12-22 数据请求）",
+    "generated_on": "2026-12-23",
+    "requested_data_as_of": "2026-12-22",
+    "signal_date": "2026-12-21",
+    "trade_date": "2026-12-22",
+    "disclaimer": "模拟盘、非实盘、不构成投资建议",
+    "not_real_orders": true,
+    "not_real_order_note": "全部为模拟记账，不接实盘、不下单、不产生真实委托；模拟盘、非实盘、不构成投资建议。",
+    "nature": "非调仓日、仅试算；v2 季度调仓规则未改变；不接实盘、不下单、0 笔模拟成交、0 笔真实委托。",
+    "rule_documents": {
+      "v2": {
+        "path": "rules/value_investing_v2.md",
+        "sha256_expected": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+        "sha256_actual": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+        "matches": true,
+        "approved_date": "2026-12-22"
+      },
+      "a": {
+        "path": "docs/a_simulation_50_draft_v1.md",
+        "version": "v0.4",
+        "branch": "trae/agent-3013e471a53ba114",
+        "commit": "05f3dd43b251ba1620947b3bb5a0a8264cf3e2b2",
+        "sha256_expected": "8f1264599a44bb86f6bb7136b6ffcc41e9aec79ef6049547a68d7472fd95788b",
+        "sha256_actual": "8f1264599a44bb86f6bb7136b6ffcc41e9aec79ef6049547a68d7472fd95788b",
+        "matches": true
+      }
+    },
+    "db_verification": {
+      "value_db": {
+        "path": "data/value_market.db",
+        "sha256_expected": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+        "sha256_actual": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+        "matches": true,
+        "size_bytes": 2880573440
+      },
+      "inputs_db": {
+        "path": "data/v2_inputs.db",
+        "sha256_expected": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "sha256_actual": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+        "matches": true,
+        "size_bytes": 1433600
+      },
+      "zstd_archives": [
+        {
+          "file": "data/stockpassion-value-market-v2-20261222.db.zst",
+          "exists": true,
+          "compressed_sha256": "8bba88d57ac31716eb30b66bdce8dcb9c812db0a6dbd8404a96bef17b44288d0",
+          "sidecar_sha256": "8bba88d57ac31716eb30b66bdce8dcb9c812db0a6dbd8404a96bef17b44288d0",
+          "sidecar_match": true,
+          "expected_db_sha256": "21cff7943a51d541ee38096c647397641981e0f5dae880472f15da13ae214e5e",
+          "zstd_test_exit": 0,
+          "zstd_test_ok": true
+        },
+        {
+          "file": "data/stockpassion-v2-inputs-20261222.db.zst",
+          "exists": true,
+          "compressed_sha256": "83b0fc8cd7155e0409f65c449a5c6e0e53fcf0e3449c5557f3420a91843b7311",
+          "sidecar_sha256": "83b0fc8cd7155e0409f65c449a5c6e0e53fcf0e3449c5557f3420a91843b7311",
+          "sidecar_match": true,
+          "expected_db_sha256": "d8b0bbc30d5accbd75b008b700f53d38ede5c94be584e6c574d7216563c26f05",
+          "zstd_test_exit": 0,
+          "zstd_test_ok": true
+        }
+      ],
+      "coverage": {
+        "stocks": 5438,
+        "raw_bars_min": "2016-01-04",
+        "raw_bars_max": "2026-12-18",
+        "valuation_daily_min": "2018-01-02",
+        "valuation_daily_max": "2026-12-18",
+        "raw_bars_at_signal_date": 0,
+        "raw_bars_at_trade_date": 0,
+        "valuation_daily_at_signal_date": 0,
+        "valuation_daily_at_trade_date": 0
+      },
+      "latest_required_dates_present": false,
+      "missing": [
+        {
+          "item": "valuation_daily",
+          "date": "2026-12-21",
+          "detail": "信号日 T-1=2026-12-21 无估值/收盘/总股本数据（查不到）"
+        },
+        {
+          "item": "raw_bars",
+          "date": "2026-12-21",
+          "detail": "信号日 T-1=2026-12-21 无日线（查不到）"
+        },
+        {
+          "item": "raw_bars",
+          "date": "2026-12-22",
+          "detail": "成交日 T=2026-12-22 无收盘虚拟价（查不到）"
+        }
+      ]
+    }
+  },
+  "v2_trial": {
+    "status": "查不到（指定日期数据缺失，未计算信号；不使用旧交易日数据替代，不估算）",
+    "non_rebalance_dry_run": true,
+    "note": "非调仓日、仅试算；v2 季度调仓规则未改变；因 T-1=2026-12-21 与 T=2026-12-22 数据不在库内，不计算任何信号、不生成目标名单。",
+    "signal_date": "2026-12-21",
+    "trade_date": "2026-12-22",
+    "eligible_pool_n": "查不到",
+    "hard_pass_n": "查不到",
+    "threshold_fail": "查不到",
+    "score_ge_60_n": "查不到",
+    "top30_n": "查不到",
+    "top30": "查不到",
+    "target_list": "查不到",
+    "target_weight": "查不到",
+    "industry_constraint": "规则约束：行业权重 ≤25%；无目标名单可校验（查不到）",
+    "single_weight_constraint": "规则约束：单票权重 ≤5%（min(1/N,5%)）；无目标名单可校验（查不到）",
+    "cash_ratio": null,
+    "cash_ratio_note": "无信号/无目标名单，现金比例无法按规则计算；v2 腿维持初始空仓（现金 50,000,000 元，占 v2 腿 100%），非信号结果。",
+    "exclusions_19": {
+      "count": 19,
+      "codes": [
+        "000016.SZ",
+        "000627.SZ",
+        "000666.SZ",
+        "000780.SZ",
+        "000861.SZ",
+        "002013.SZ",
+        "002505.SZ",
+        "300362.SZ",
+        "600068.SH",
+        "600297.SH",
+        "600317.SH",
+        "600677.SH",
+        "600723.SH",
+        "600837.SH",
+        "601028.SH",
+        "601059.SH",
+        "601198.SH",
+        "601989.SH",
+        "603056.SH"
+      ],
+      "source": "v2_exclusions.csv（静态排除名单，与是否计算信号无关）"
+    },
+    "data_missing": [
+      {
+        "item": "valuation_daily",
+        "date": "2026-12-21",
+        "detail": "信号日 T-1=2026-12-21 无估值/收盘/总股本数据（查不到）"
+      },
+      {
+        "item": "raw_bars",
+        "date": "2026-12-21",
+        "detail": "信号日 T-1=2026-12-21 无日线（查不到）"
+      },
+      {
+        "item": "raw_bars",
+        "date": "2026-12-22",
+        "detail": "成交日 T=2026-12-22 无收盘虚拟价（查不到）"
+      }
+    ],
+    "coverage": {
+      "stocks": 5438,
+      "raw_bars_min": "2016-01-04",
+      "raw_bars_max": "2026-12-18",
+      "valuation_daily_min": "2018-01-02",
+      "valuation_daily_max": "2026-12-18",
+      "raw_bars_at_signal_date": 0,
+      "raw_bars_at_trade_date": 0,
+      "valuation_daily_at_signal_date": 0,
+      "valuation_daily_at_trade_date": 0
+    },
+    "trades_executed": 0,
+    "real_orders": 0
+  },
+  "a_trial": {
+    "status": "ok",
+    "data_as_of": "2026-12-22",
+    "date_available": true,
+    "tier": 0,
+    "tier_note": "0 档（平均分位 >40%，未触发建仓；A 腿 0%，A 预算 5,000 万全部留 A 外现金/短债口径）",
+    "avg_cheapness": 45.96604727296561,
+    "mixed_basis": true,
+    "basis_label": "混合口径（含替代，非主指标）",
+    "rankable_count": 6,
+    "rankable": [
+      {
+        "asset": "growth",
+        "name": "成长",
+        "code_order": 3,
+        "cheapness": 23.4927234927235,
+        "basis": "替代:3年回撤5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "cycle",
+        "name": "周期",
+        "code_order": 4,
+        "cheapness": 37.021630615640596,
+        "basis": "PB 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "zz1000",
+        "name": "中证1000",
+        "code_order": 1,
+        "cheapness": 53.960396039603964,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hs300",
+        "name": "沪深300",
+        "code_order": 0,
+        "cheapness": 69.38943894389439,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hongli",
+        "name": "红利",
+        "code_order": 2,
+        "cheapness": 97.60726072607261,
+        "basis": "替代:PE_TTM 5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "bond",
+        "name": "国债",
+        "code_order": 5,
+        "cheapness": 99.33993399339934,
+        "basis": "10年收益率5年分位(高=便宜)",
+        "substitute": false,
+        "main": true,
+        "held": false
+      }
+    ],
+    "top4": [
+      {
+        "asset": "growth",
+        "name": "成长",
+        "code_order": 3,
+        "cheapness": 23.4927234927235,
+        "basis": "替代:3年回撤5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "cycle",
+        "name": "周期",
+        "code_order": 4,
+        "cheapness": 37.021630615640596,
+        "basis": "PB 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "zz1000",
+        "name": "中证1000",
+        "code_order": 1,
+        "cheapness": 53.960396039603964,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hs300",
+        "name": "沪深300",
+        "code_order": 0,
+        "cheapness": 69.38943894389439,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      }
+    ],
+    "missing_assets": [],
+    "informational_only": true,
+    "note": "A 50% 0 档数据快照；不是 2027-01-04 信号（首次评估需 2026-12-31 T-1 数据，当前查不到，不估算不回填）。",
+    "a_budget": 50000000.0,
+    "a_leg_value": 0.0,
+    "a_budget_cash": 50000000.0,
+    "trades_executed": 0
+  },
+  "combined_snapshot": {
+    "as_of": "2026-12-22",
+    "disclaimer": "模拟盘、非实盘、不构成投资建议",
+    "total_capital": 100000000.0,
+    "legs": [
+      {
+        "leg": "v2 进攻腿",
+        "capital": 50000000.0,
+        "status": "查不到（指定日期数据缺失，未计算信号；不使用旧交易日数据替代，不估算）",
+        "signal_date": "2026-12-21",
+        "trade_date": "2026-12-22",
+        "positions_value": 0.0,
+        "cash": 50000000.0,
+        "trades": 0,
+        "real_orders": 0
+      },
+      {
+        "leg": "A 50% 防守腿",
+        "capital": 50000000.0,
+        "status": "ok（0 档）",
+        "signal_date": "2026-12-22",
+        "trade_date": "2026-12-22",
+        "positions_value": 0.0,
+        "cash": 50000000.0,
+        "tier": 0,
+        "avg_cheapness": 45.96604727296561,
+        "trades": 0,
+        "real_orders": 0
+      }
+    ],
+    "total_positions_value": 0.0,
+    "total_cash": 100000000.0,
+    "trades_executed": 0,
+    "real_orders": 0
+  },
+  "no_orders": {
+    "simulated_trades": 0,
+    "real_orders": 0,
+    "broker_connected": false,
+    "note": "全部为模拟记账，不接实盘、不下单、不产生真实委托；模拟盘、非实盘、不构成投资建议。"
+  }
+}

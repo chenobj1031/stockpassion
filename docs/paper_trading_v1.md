@@ -230,6 +230,7 @@
   - 失败判据：两条腿均“样本不足，不能判”；A 不宣布成功。
   - 基准水平 2026-12-22：H00300 5969.06、H00922 12158.47。
 - 详细报告与 JSON 见 `docs/paper_trading_trial_run_v1.md`、`docs/paper_trading_trial_run_v1.json`。
+- v2 个股库补跑（2026-12-22 数据请求）：已下载并校验 `data-value-market-v2-20261222` 的 `value_market.db`（SHA256 `21cff794…`）与 `v2_inputs.db`（SHA256 `d8b0bbc3…`），`zstd -t` 通过；解压后入库到 `data/`（不入库）。**库内 `raw_bars`/`valuation_daily` 最新只到 2026-12-18**，没有请求的 T-1=2026-12-21 与 T=2026-12-22 数据，因此 v2 试运行信号按“不使用旧数据替代、不估算”标“查不到”，未生成目标名单；A 50% 仍为 0 档。详见 `docs/paper_trading_trial_run_v2.md` / `.json`。
 
 ---
 
@@ -240,6 +241,7 @@
   - `tests/test_paper_trading_v2.py`：v2 初始 5,000 万空仓、首个调仓 2027-03-31 与 T-1 信号、季度调仓、涨停不买不追、一字跌停顺延、先卖后买且买盘依赖卖回款、成本/红利税/印花/过户/滑点、R2-53 ST 卖出、两腿账本隔离。
   - `tests/test_paper_trading_benchmarks.py`：基准收益/回撤/仓位、v2 R2-60/60A/61/62/63/64 逐条 pass/fail/样本不足、A 5 年滚动只判失败不判成功。
   - `tests/test_paper_trading_trial.py`：规则文件 SHA、试运行 JSON/报告的免责声明与零委托、初始资金分配、数据缺口“查不到”、状态 JSON 落盘。
+  - `tests/test_paper_trading_v2_trial.py`：v2 个股库缺失日期拦截（查不到、不用旧数据替代）、有数据时综合分/20 只目标/行业 25% 与单票 5%/现金比例试算、与 A 0 档合并快照。
 - 变异验证：`docs/mutation_paper_trading_v1.txt`（每次故意改坏一处生产逻辑→对应测试必须变红→还原后变绿；在临时副本上执行，不污染工作区）。
 
 ---
