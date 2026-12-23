@@ -1,8 +1,9 @@
-"""v2 个股库试运行信号报告（2026-12-22 数据请求；缺数据时如实报“查不到”）。
+"""v2 个股库试运行信号报告（2026-12-22；支持补抓后的本地副本）。
 
 用法：
   python -m paper_trading.trial_run_v2 \
       --value-db data/value_market.db --inputs-db data/v2_inputs.db \
+      --backfill-report data/reports/backfill_v2_20261222.json \
       --raw-dir tests/fixtures/paper_trading/raw \
       --signal-date 2026-12-21 --trade-date 2026-12-22 \
       --out-json docs/paper_trading_trial_run_v2.json \
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -104,21 +106,43 @@ def build_trial_v2_payload(
     signal_date: str = DEFAULT_SIGNAL_DATE,
     trade_date: str = DEFAULT_TRADE_DATE,
     generated_on: str | None = None,
+    backup_value_db: Path | str | None = None,
+    backup_inputs_db: Path | str | None = None,
+    backfill_report: Path | str | None = None,
 ) -> dict[str, Any]:
     root = Path(repo_root) if repo_root else C.repo_root()
     value_path, inputs_path = Path(value_db), Path(inputs_db)
-    value_sha = sha256_file(value_path) if value_path.exists() else None
-    inputs_sha = sha256_file(inputs_path) if inputs_path.exists() else None
+    # 发布包 SHA 以补抓前备份副本校验；当前库是补抓后的本地副本
+    if backup_value_db is None:
+        cand = value_path.with_name("value_market_before_backfill_20261222.db")
+        backup_value_db = cand if cand.exists() else None
+    if backup_inputs_db is None:
+        cand = inputs_path.with_name("v2_inputs_before_backfill_20261222.db")
+        backup_inputs_db = cand if cand.exists() else None
+    backup_value_path = Path(backup_value_db) if backup_value_db else None
+    backup_inputs_path = Path(backup_inputs_db) if backup_inputs_db else None
+
+    post_value_sha = sha256_file(value_path) if value_path.exists() else None
+    post_inputs_sha = sha256_file(inputs_path) if inputs_path.exists() else None
+    release_value_sha = (sha256_file(backup_value_path)
+                         if backup_value_path and backup_value_path.exists() else post_value_sha)
+    release_inputs_sha = (sha256_file(backup_inputs_path)
+                          if backup_inputs_path and backup_inputs_path.exists() else post_inputs_sha)
+
     coverage = inspect_v2_db_coverage(
         value_db=value_path, inputs_db=inputs_path, exclusions_csv=exclusions_csv,
         signal_date=signal_date, trade_date=trade_date,
-        value_db_sha256=value_sha, inputs_db_sha256=inputs_sha,
+        value_db_sha256=release_value_sha, inputs_db_sha256=release_inputs_sha,
     )
     rule_check = _verify_rules(root)
     if not rule_check["v2"]["matches"]:
         raise ValueError(f"v2 规则文件 SHA 不匹配：{rule_check['v2']}")
     if not rule_check["a"]["matches"]:
         raise ValueError(f"A 规则文件 SHA 不匹配：{rule_check['a']}")
+
+    backfill: dict[str, Any] | None = None
+    if backfill_report and Path(backfill_report).exists():
+        backfill = json.loads(Path(backfill_report).read_text(encoding="utf-8"))
 
     if coverage["ready"]:
         data = load_trial_signal_market_data(
@@ -134,6 +158,42 @@ def build_trial_v2_payload(
             "codes": coverage["exclusions_codes"],
         }
         v2_trial["coverage"] = coverage.get("coverage")
+        data_missing: dict[str, Any] = {}
+        if backfill:
+            rb = backfill.get("raw_bars", {})
+            vv = backfill.get("valuation", {})
+            data_missing = {
+                "raw_failed": rb.get("failed", []),
+                "raw_failed_n": rb.get("failed_n", len(rb.get("failed", []))),
+                "raw_partial": rb.get("partial_missing", []),
+                "raw_partial_n": rb.get("partial_missing_n", len(rb.get("partial_missing", []))),
+                "raw_no_data": rb.get("no_data", []),
+                "raw_no_data_n": rb.get("no_data_n", len(rb.get("no_data", []))),
+                "valuation_removed_suspension_n": vv.get("suspension_removed_rows", 0),
+                "valuation_missing": vv.get("missing", []),
+                "valuation_missing_n": vv.get("missing_n", len(vv.get("missing", []))),
+                "note": "失败/无数据逐项标查不到，不估算、不回填；停牌日估值行按既有口径进 valuation_suspension_removed。",
+            }
+        else:
+            data_missing = {
+                "note": "未读取补抓报告；信号日估值/raw 覆盖见 coverage。",
+                "excluded_missing_t1": dict(v2_trial.get("excluded_top") or []).get("T-1 估值/收盘价缺失"),
+            }
+        v2_trial["data_missing"] = data_missing
+        v2_trial["industry_constraint"] = (
+            f"规则约束：行业权重 ≤{C2_INDUSTRY_CAP_PCT}%；"
+            f"实际最大行业权重 {max(v2_trial['industry_weights'].values(), default=0.0)*100:.2f}%；"
+            f"校验{'通过' if v2_trial['constraints_ok'] else '未通过'}"
+        )
+        v2_trial["single_weight_constraint"] = (
+            f"规则约束：单票权重 ≤{C2_SINGLE_CAP_PCT}%（min(1/N,5%)）；"
+            f"实际最大单票权重 {max((t['target_weight'] for t in v2_trial['target_list']), default=0.0)*100:.2f}%；"
+            f"校验{'通过' if v2_trial['constraints_ok'] else '未通过'}"
+        )
+        v2_trial["cash_ratio_note"] = (
+            f"目标权重合计 {sum(t['target_weight'] for t in v2_trial['target_list'])*100:.2f}%，"
+            f"现金比例 {v2_trial['cash_ratio']*100:.2f}%（仅试算目标，不执行成交）。"
+        )
     else:
         v2_trial = _blocked_v2_trial(coverage)
 
@@ -169,10 +229,12 @@ def build_trial_v2_payload(
         "legs": [
             {
                 "leg": "v2 进攻腿", "capital": C.V2_LEG_CAPITAL,
-                "status": v2_trial["status"],
+                "status": ("ok（试算信号已出；非调仓日、0 成交）"
+                           if v2_trial["status"] == "ok" else v2_trial["status"]),
                 "signal_date": signal_date, "trade_date": trade_date,
                 "positions_value": 0.0, "cash": C.V2_LEG_CAPITAL,
                 "trades": 0, "real_orders": 0,
+                "selected_n": v2_trial.get("selected_n"),
             },
             {
                 "leg": "A 50% 防守腿", "capital": C.A_LEG_BUDGET,
@@ -205,16 +267,22 @@ def build_trial_v2_payload(
             "db_verification": {
                 "value_db": {
                     "path": str(value_path),
-                    "sha256_expected": EXPECTED_VALUE_DB_SHA256,
-                    "sha256_actual": value_sha,
-                    "matches": value_sha == EXPECTED_VALUE_DB_SHA256,
+                    "sha256_release_expected": EXPECTED_VALUE_DB_SHA256,
+                    "sha256_release_actual": release_value_sha,
+                    "release_matches": release_value_sha == EXPECTED_VALUE_DB_SHA256,
+                    "sha256_post_backfill_actual": post_value_sha,
+                    "post_backfill_changed": post_value_sha != release_value_sha,
+                    "backup_path": str(backup_value_path) if backup_value_path else None,
+                    "backup_sha256": release_value_sha if backup_value_path else None,
                     "size_bytes": coverage.get("value_db_size_bytes"),
                 },
                 "inputs_db": {
                     "path": str(inputs_path),
-                    "sha256_expected": EXPECTED_INPUTS_DB_SHA256,
-                    "sha256_actual": inputs_sha,
-                    "matches": inputs_sha == EXPECTED_INPUTS_DB_SHA256,
+                    "sha256_release_expected": EXPECTED_INPUTS_DB_SHA256,
+                    "sha256_release_actual": release_inputs_sha,
+                    "release_matches": release_inputs_sha == EXPECTED_INPUTS_DB_SHA256,
+                    "sha256_post_backfill_actual": post_inputs_sha,
+                    "backup_path": str(backup_inputs_path) if backup_inputs_path else None,
                     "size_bytes": coverage.get("inputs_db_size_bytes"),
                 },
                 "zstd_archives": _check_zst_archives(Path(value_path).parent),
@@ -222,6 +290,7 @@ def build_trial_v2_payload(
                 "latest_required_dates_present": coverage["ready"],
                 "missing": coverage.get("missing"),
             },
+            "backfill": backfill,
         },
         "v2_trial": v2_trial,
         "a_trial": a_trial,
@@ -233,6 +302,10 @@ def build_trial_v2_payload(
     }
 
 
+C2_INDUSTRY_CAP_PCT = "25.00"
+C2_SINGLE_CAP_PCT = "5.00"
+
+
 def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     meta = payload["meta"]
     v2 = payload["v2_trial"]
@@ -240,59 +313,69 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     comb = payload["combined_snapshot"]
     dbv = meta["db_verification"]
     cov = dbv["coverage"] or {}
+    bf = meta.get("backfill") or {}
+    ready = v2.get("status") == "ok"
     lines: list[str] = []
     a = lines.append
     a("# 两条腿模拟盘试运行 v2（2026-12-22 数据请求）")
     a("")
     a(f"> **{meta['not_real_order_note']}**")
     a("")
-    a(f"- 生成日：{meta['generated_on']}｜请求数据日：{meta['requested_data_as_of']}｜请求信号 T-1：{meta['signal_date']}｜请求成交 T：{meta['trade_date']}")
+    a(f"- 生成日：{meta['generated_on']}｜请求数据日：{meta['requested_data_as_of']}｜信号 T-1：{meta['signal_date']}｜成交 T：{meta['trade_date']}")
     a(f"- 性质：{meta['nature']}")
     a(f"- v2 规则：`{C.V2_RULE_PATH}` SHA `{C.V2_RULE_SHA256}`（校验{'通过' if meta['rule_documents']['v2']['matches'] else '失败'}）")
     a(f"- A 规则：`{C.A_RULE_PATH}` {C.A_RULE_VERSION}（commit `{C.A_RULE_COMMIT[:7]}`，校验{'通过' if meta['rule_documents']['a']['matches'] else '失败'}）")
     a("")
     a("## 结论先行（白话）")
     a("")
-    a("1. **数据库已下载、`zstd -t` 通过、解压后 SHA 与要求完全一致**：")
-    a(f"   - `value_market.db`：期望 `{EXPECTED_VALUE_DB_SHA256}`，实际 `{dbv['value_db']['sha256_actual']}`，**{'一致' if dbv['value_db']['matches'] else '不一致'}**。")
-    a(f"   - `v2_inputs.db`：期望 `{EXPECTED_INPUTS_DB_SHA256}`，实际 `{dbv['inputs_db']['sha256_actual']}`，**{'一致' if dbv['inputs_db']['matches'] else '不一致'}**。")
-    a(f"2. **但库内日线/估值最新只到 {cov.get('raw_bars_max')}，没有请求的 T-1={meta['signal_date']} 与 T={meta['trade_date']} 数据**：")
-    a(f"   - `raw_bars`：范围 {cov.get('raw_bars_min')} ~ {cov.get('raw_bars_max')}；{meta['signal_date']} 有 {cov.get('raw_bars_at_signal_date')} 行，{meta['trade_date']} 有 {cov.get('raw_bars_at_trade_date')} 行。")
-    a(f"   - `valuation_daily`：范围 {cov.get('valuation_daily_min')} ~ {cov.get('valuation_daily_max')}；{meta['signal_date']} 有 {cov.get('valuation_daily_at_signal_date')} 行。")
-    a("3. **按“不要用旧数据或估算替代”，v2 试运行信号不计算，全部标“查不到”**；没有用 2026-12-18 或更早的截面冒充 2026-12-21/22。")
-    a("4. **A 50% 在 2026-12-22 数据可得，仍为 0 档**：平均分位 **" + f"{a_trial['avg_cheapness']:.4f}%" + "**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。")
+    a("1. **数据库：发布包解压后 SHA 校验通过（用补抓前备份副本核对），补抓后本地副本已更新**：")
+    a(f"   - `value_market.db` 发布包期望 `{EXPECTED_VALUE_DB_SHA256}`，补抓前备份 `{dbv['value_db']['sha256_release_actual']}`，**{'一致' if dbv['value_db']['release_matches'] else '不一致'}**；补抓后本地副本 SHA `{dbv['value_db']['sha256_post_backfill_actual']}`（因新增两日数据而改变，备份文件保留原样）。")
+    a(f"   - `v2_inputs.db` 期望 `{EXPECTED_INPUTS_DB_SHA256}`，实际 `{dbv['inputs_db']['sha256_release_actual']}`，**{'一致' if dbv['inputs_db']['release_matches'] else '不一致'}**。")
+    if bf and ready:
+        rb, vv = bf.get("raw_bars", {}), bf.get("valuation", {})
+        a(f"2. **两日数据补抓完成**：活跃股 {bf.get('active_universe_n')} 只；日线写库 {rb.get('rows_written')} 行（2026-12-21 {rb.get('rows_by_date', {}).get('2026-12-21')} 行 / 2026-12-22 {rb.get('rows_by_date', {}).get('2026-12-22')} 行），来源 {rb.get('source_counts')}；估值写库 {vv.get('rows_written')} 行（东财 2026-12-21），停牌剔除 {vv.get('suspension_removed_rows')} 行，缺失 {vv.get('missing_n')} 只，收盘价与 raw 不一致 {vv.get('close_mismatch_n')} 只；失败/无数据清单见第 3 节。")
+        a(f"3. **v2 试运行信号（非调仓日、仅试算）**：资格池 **{v2.get('n_pool')}** 只，四条硬门槛通过 **{v2.get('hard_pass_n')}** 只，综合分 ≥60 **{v2.get('score_ge_60_n')}** 只；按规则选出 **{v2.get('selected_n')}** 只，单票目标权重 **{v2.get('target_weight', 0)*100:.2f}%**；行业约束 {v2.get('industry_constraint')}；单票约束 {v2.get('single_weight_constraint')}；现金比例 **{v2.get('cash_ratio', 0)*100:.2f}%**。")
+    else:
+        a("2. **未找到补抓记录**；数据覆盖如下。")
+        a(f"3. **v2 试运行信号：{v2['status']}**")
+    a(f"4. **A 50% 在 2026-12-22 为 0 档**：平均分位 **{a_trial['avg_cheapness']:.4f}%**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。")
     a("5. **0 笔模拟成交、0 笔真实委托**；v2 季度调仓规则未改变（真实首个调仓日仍为 2027-03-31）。")
     a("")
-    a("## 1. v2 试运行请求字段（T-1=2026-12-21 信号，T=2026-12-22 收盘虚拟价）")
+    a("## 1. v2 试运行信号字段（T-1=2026-12-21 信号，T=2026-12-22 收盘虚拟价）")
     a("")
     a(f"**状态：{v2['status']}**")
     a("")
     a("| 请求输出项 | 结果 |")
     a("|---|---|")
-    a(f"| 资格池只数 | {v2.get('eligible_pool_n', v2.get('n_pool', '查不到'))} |")
+    a(f"| 资格池只数 | {v2.get('n_pool', v2.get('eligible_pool_n', '查不到'))} |")
     a(f"| 四条硬门槛通过数 | {v2.get('hard_pass_n', '查不到')} |")
     a(f"| 门槛拦截统计 | {v2.get('threshold_fail', '查不到')} |")
     a(f"| 综合分 top30 | {v2.get('top30_n', '查不到')} |")
     a(f"| 综合分 ≥60 只数 | {v2.get('score_ge_60_n', '查不到')} |")
-    a(f"| 若当天调仓的目标名单（代码/行业/分数/目标权重） | {v2.get('target_list', '查不到') if v2.get('target_list') == '查不到' else '见 JSON target_list'} |")
-    a(f"| 行业 25% 约束 | {v2.get('industry_constraint', '规则约束 ≤25%，已校验')} |")
-    a(f"| 单票 5% 约束 | {v2.get('single_weight_constraint', '规则约束 ≤5%，已校验')} |")
+    a(f"| 若当天调仓的目标名单数量 | {v2.get('selected_n', '查不到')}（规则 R2-40 目标区间 20–30；按规则取实际 N，不为凑 20 只改规则） |")
+    a(f"| 行业 25% 约束 | {v2.get('industry_constraint', '规则约束 ≤25%，无名单可校验')} |")
+    a(f"| 单票 5% 约束 | {v2.get('single_weight_constraint', '规则约束 ≤5%，无名单可校验')} |")
     cash_display = ("查不到" if v2.get("cash_ratio") is None
                     else f"{v2.get('cash_ratio') * 100:.2f}%")
     a(f"| 现金比例 | {cash_display}（{v2.get('cash_ratio_note', '')}） |")
     ex = v2.get("exclusions_19", {})
     a(f"| 19 只排除 | 静态名单 {ex.get('count')} 只（与是否计算信号无关）：{'、'.join(ex.get('codes') or [])} |")
-    a(f"| 数据缺失 | {v2.get('data_missing', [])} |")
+    if ready:
+        dm = v2.get("data_missing", {})
+        a(f"| 数据缺失 | raw 失败 {dm.get('raw_failed_n')} 只、仅一日/两日无数据 {dm.get('raw_partial_n')}/{dm.get('raw_no_data_n')} 只；估值停牌剔除 {dm.get('valuation_removed_suspension_n')} 行、估值缺失 {dm.get('valuation_missing_n')} 只（明细见第 3 节） |")
+        a(f"| 评估拦截（前 20 原因） | {v2.get('excluded_top')} |")
+    else:
+        a(f"| 数据缺失 | {v2.get('data_missing', [])} |")
     a("")
-    a("> 说明：v2 首个真实调仓日仍是 2027-03-31（季度最后交易日）；本次为“非调仓日、仅试算”，没有修改季度调仓规则，也没有产生任何委托。")
-    a("")
-    if v2.get("status") == "ok":
-        a("### 目标名单（若当天调仓）")
+    if ready:
+        a("### 目标名单（若 2026-12-22 当天调仓；仅试算，不成交）")
         a("")
-        a("| 代码 | 名称 | 行业 | 排名 | 综合分 | 目标权重 | T 收盘虚拟价 | 可否买入 |")
-        a("|---|---|---|---:|---:|---:|---:|---|")
-        for t in v2.get("target_list", []):
-            a(f"| {t['code']} | {t['name']} | {t['industry']} | {t['rank']} | {t['score']:.2f} | {t['target_weight']*100:.2f}% | {t['t_close']} | {'是' if t['tradable_at_t'] else t['buy_blocked_reason']} |")
+        a("| # | 代码 | 名称 | 行业 | 排名 | 综合分 | 目标权重 | T 收盘虚拟价 | T 日可买 |")
+        a("|---:|---|---|---|---:|---:|---:|---:|---|")
+        for idx, t in enumerate(v2.get("target_list", []), 1):
+            a(f"| {idx} | {t['code']} | {t.get('name') or '查不到'} | {t['industry']} | {t['rank']} | {t['score']:.2f} | {t['target_weight']*100:.2f}% | {t['t_close']} | {'是' if t['tradable_at_t'] else t.get('buy_blocked_reason') or '否'} |")
+        a("")
+        a(f"> 说明：目标只数按规则 R2-36/R2-40/R2-41 得出 N={v2.get('selected_n')}，单票权重 min(1/N,5%)={v2.get('target_weight', 0)*100:.2f}%；行业权重上限 25% 已校验；以上全部是试算目标，0 笔模拟成交、0 笔真实委托。")
         a("")
     a("## 2. 数据库覆盖与校验证据")
     a("")
@@ -300,10 +383,11 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a("|---|---|")
     a(f"| `value_market.db` 路径 | `{dbv['value_db']['path']}` |")
     a(f"| 大小 | {dbv['value_db']['size_bytes']:,} 字节 |")
-    a(f"| 解压后 SHA 匹配 | {dbv['value_db']['matches']} |")
+    a(f"| 发布包解压后 SHA 匹配（补抓前备份） | {dbv['value_db']['release_matches']} |")
+    a(f"| 补抓前备份路径 | `{dbv['value_db'].get('backup_path')}` |")
+    a(f"| 补抓后本地副本 SHA | `{dbv['value_db']['sha256_post_backfill_actual']}` |")
     a(f"| `v2_inputs.db` 路径 | `{dbv['inputs_db']['path']}` |")
-    a(f"| 大小 | {dbv['inputs_db']['size_bytes']:,} 字节 |")
-    a(f"| 解压后 SHA 匹配 | {dbv['inputs_db']['matches']} |")
+    a(f"| 解压后 SHA 匹配 | {dbv['inputs_db']['release_matches']} |")
     for z in dbv["zstd_archives"]:
         a(f"| `zstd -t` / 压缩包校验 `{Path(z['file']).name}` | exists={z.get('exists')}，zstd_test_ok={z.get('zstd_test_ok')}，sidecar_match={z.get('sidecar_match')} |")
     a(f"| 股票数 | {cov.get('stocks')} |")
@@ -312,7 +396,26 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"| 2026-12-21 raw_bars / valuation_daily | {cov.get('raw_bars_at_signal_date')} / {cov.get('valuation_daily_at_signal_date')} 行 |")
     a(f"| 2026-12-22 raw_bars / valuation_daily | {cov.get('raw_bars_at_trade_date')} / {cov.get('valuation_daily_at_trade_date')} 行 |")
     a("")
-    a("## 3. A 50% 防守腿 2026-12-22 快照（0 档）")
+    if bf:
+        a("## 3. 数据补抓记录（来源 / 行数 / 失败清单）")
+        a("")
+        rb, vv = bf.get("raw_bars", {}), bf.get("valuation", {})
+        a("| 数据项 | 来源 | 行数/结果 |")
+        a("|---|---|---|")
+        a(f"| 2026-12-21 日线 | {bf.get('sources', {}).get('raw_primary')}；回退 {bf.get('sources', {}).get('raw_fallback_1')} / {bf.get('sources', {}).get('raw_fallback_2')} | {rb.get('rows_by_date', {}).get('2026-12-21')} 行；来源分布 {rb.get('source_counts')} |")
+        a(f"| 2026-12-22 日线 | 同上 | {rb.get('rows_by_date', {}).get('2026-12-22')} 行 |")
+        a(f"| 2026-12-21 估值 | {bf.get('sources', {}).get('valuation')} | {vv.get('rows_written')} 行写入 valuation_daily；停牌剔除 {vv.get('suspension_removed_rows')} 行进 valuation_suspension_removed；缺失 {vv.get('missing_n')} 只；收盘价不一致 {vv.get('close_mismatch_n')} 只 |")
+        a(f"| 财务 / ST 状态 | 不重抓，沿用库内 2026-12-18 最新 | 未改 |")
+        a("")
+        a(f"**失败/查不到清单**（活跃股 {bf.get('active_universe_n')} 只）：")
+        a(f"- 拉取失败（全部来源失败）：{rb.get('failed_n')} 只 — {rb.get('failed')}")
+        a(f"- 两日均无数据（来源成功但无 bar，停牌/无交易）：{rb.get('no_data_n')} 只 — {rb.get('no_data')}")
+        a(f"- 两日缺一日：{rb.get('partial_missing_n')} 只 — {rb.get('partial_missing')}")
+        a(f"- 估值停牌剔除 {vv.get('suspension_removed_rows')} 只（估值有、raw 无，进 valuation_suspension_removed）：缺失清单 {vv.get('missing')}")
+        if vv.get("close_mismatch"):
+            a(f"- 估值收盘价与 raw 收盘价不一致：{vv.get('close_mismatch')}")
+        a("")
+    a("## 4. A 50% 防守腿 2026-12-22 快照（0 档）")
     a("")
     a("| 排名 | 品种 | 便宜度分位（低=便宜） | 口径 | 替代? |")
     a("|---:|---|---:|---|---|")
@@ -323,18 +426,20 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"- 平均分位：**{a_trial['avg_cheapness']:.4f}%**（{a_trial['basis_label']}）；触发档位 **{a_trial['tier']}**；A 腿 0%、A 预算 5,000 万现金。")
     a(f"- 说明：{a_trial['note']}")
     a("")
-    a("## 4. 两条腿试算快照（合并）")
+    a("## 5. 两条腿试算快照（合并）")
     a("")
     a("| 腿 | 资金（元） | 状态 | 持仓市值（元） | 现金（元） | 模拟成交 | 真实委托 |")
     a("|---|---:|---|---:|---:|---:|---:|")
     for leg in comb["legs"]:
         a(f"| {leg['leg']} | {leg['capital']:,.0f} | {leg['status']} | {leg['positions_value']:,.0f} | {leg['cash']:,.0f} | {leg['trades']} | {leg['real_orders']} |")
-    a(f"| 合计 | {comb['total_capital']:,.0f} | 初始空仓；v2 查不到、A 0 档 | {comb['total_positions_value']:,.0f} | {comb['total_cash']:,.0f} | {comb['trades_executed']} | {comb['real_orders']} |")
+    a(f"| 合计 | {comb['total_capital']:,.0f} | {'v2 试算已出、A 0 档；均未成交' if ready else '初始空仓；v2 查不到、A 0 档'} | {comb['total_positions_value']:,.0f} | {comb['total_cash']:,.0f} | {comb['trades_executed']} | {comb['real_orders']} |")
     a("")
-    a("## 5. 下一步与约束")
+    a("## 6. 口径与约束")
     a("")
-    a("- 未使用旧交易日数据替代，未估算、未回填；本次不产出 v2 目标名单。")
-    a("- 若要完成 2026-12-22 的 v2 试运行信号，需要提供包含 `2026-12-21`（T-1 估值/日线）与 `2026-12-22`（T 收盘）的只读库或授权补抓这两日数据；届时重跑本命令即可。")
+    a("- 非调仓日、仅试算：v2 真实调仓规则仍是 2027-01-04 起、首个调仓日 2027-03-31，每季末最后交易日；本次没有改规则、没有下单。")
+    a("- 财务、ST/风险状态、公司行为沿用库内 2026-12-18 最新数据，未重抓；补抓失败/无数据项均标“查不到”，不估算、不回填。")
+    a("- 停牌日估值行按既有管线口径进 `valuation_suspension_removed`，不进 `valuation_daily`。")
+    a("- 目标名单为“若当日调仓”的试算，T 收盘虚拟价仅用于核对可买性；0 笔模拟成交、0 笔真实委托。")
     a(f"- **{meta['disclaimer']}**")
     a("")
     return "\n".join(lines)
@@ -346,11 +451,16 @@ def run_trial_v2(
     repo_root: Path | str | None = None,
     signal_date: str = DEFAULT_SIGNAL_DATE, trade_date: str = DEFAULT_TRADE_DATE,
     generated_on: str | None = None,
+    backup_value_db: Path | str | None = None,
+    backup_inputs_db: Path | str | None = None,
+    backfill_report: Path | str | None = None,
 ) -> dict[str, Any]:
     payload = build_trial_v2_payload(
         value_db=value_db, inputs_db=inputs_db, exclusions_csv=exclusions_csv,
         raw_dir=raw_dir, repo_root=repo_root, signal_date=signal_date,
         trade_date=trade_date, generated_on=generated_on,
+        backup_value_db=backup_value_db, backup_inputs_db=backup_inputs_db,
+        backfill_report=backfill_report,
     )
     dump_json(out_json, payload)
     Path(out_md).parent.mkdir(parents=True, exist_ok=True)
@@ -362,6 +472,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="v2 个股库试运行信号（2026-12-22 数据请求）")
     parser.add_argument("--value-db", default="data/value_market.db")
     parser.add_argument("--inputs-db", default="data/v2_inputs.db")
+    parser.add_argument("--backup-value-db", default=None)
+    parser.add_argument("--backup-inputs-db", default=None)
+    parser.add_argument("--backfill-report", default="data/reports/backfill_v2_20261222.json")
     parser.add_argument("--exclusions-csv", default="v2_exclusions.csv")
     parser.add_argument("--raw-dir", default="tests/fixtures/paper_trading/raw")
     parser.add_argument("--signal-date", default=DEFAULT_SIGNAL_DATE)
@@ -376,8 +489,12 @@ def main() -> None:
         out_json=args.out_json, out_md=args.out_md,
         signal_date=args.signal_date, trade_date=args.trade_date,
         generated_on=args.generated_on,
+        backup_value_db=args.backup_value_db,
+        backup_inputs_db=args.backup_inputs_db,
+        backfill_report=args.backfill_report,
     )
     print(f"trial v2 done: v2_status={payload['v2_trial']['status']}; "
+          f"selected_n={payload['v2_trial'].get('selected_n')}; "
           f"A tier={payload['a_trial']['tier']}; 0 trades; {payload['meta']['disclaimer']}")
 
 

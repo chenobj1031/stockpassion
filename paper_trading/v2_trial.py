@@ -275,7 +275,7 @@ def compute_v2_trial_signal(
             tradable, block_reason = ok, why
         t_close = float(bar_t[1]) if bar_t is not None and bar_t[1] is not None else None
         target_list.append({
-            "code": code, "name": info.name, "industry": ind,
+            "code": code, "name": info.name or "查不到", "industry": ind,
             "rank": item.get("rank"), "score": item.get("score"),
             "target_weight": weight,
             "target_value": round(initial_cash * weight, 2),
@@ -291,7 +291,7 @@ def compute_v2_trial_signal(
         code = item["code"]
         info = evals[code]["info"]
         top30.append({
-            "rank": item.get("rank"), "code": code, "name": info.name,
+            "rank": item.get("rank"), "code": code, "name": info.name or "查不到",
             "industry": info.industry or "未分类", "score": item.get("score"),
             "hard_pass": item.get("hard", {}).get("hard_pass"),
         })
