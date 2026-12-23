@@ -28,38 +28,72 @@ ASSET_SPECS: dict[str, dict[str, Any]] = {
     "hs300": {
         "name": "沪深300", "code_order": 0,
         "return_col": "H00300_total_return", "price_col": "000300_price",
+        "return_basis": "total_return", "return_basis_label": "全收益（H00300_total_return）",
+        "understates_return": False,
         "pe_col": "H00300_PE_TTM", "pb_col": None,
         "main_name": "PE_TTM 5年分位",
     },
     "zz1000": {
         "name": "中证1000", "code_order": 1,
         "return_col": "H00852_total_return", "price_col": "000852_price",
+        "return_basis": "total_return", "return_basis_label": "全收益（H00852_total_return）",
+        "understates_return": False,
         "pe_col": "H00852_PE_TTM", "pb_col": None,
         "main_name": "PE_TTM 5年分位",
     },
     "hongli": {
         "name": "红利", "code_order": 2,
         "return_col": "H00922_total_return", "price_col": "000922_price",
+        "return_basis": "total_return", "return_basis_label": "全收益（H00922_total_return）",
+        "understates_return": False,
         "pe_col": "H00922_PE_TTM", "pb_col": None,
         "main_name": "股息率分位（高=便宜）",
     },
     "growth": {
         "name": "成长", "code_order": 3,
         "return_col": "growth_composite_price", "price_col": "growth_composite_price",
+        "return_basis": "price_index", "return_basis_label": "价格指数（全收益序列查不到）",
+        "understates_return": True,
+        "understatement_note": "不含分红、收益被低估",
         "pe_col": None, "pb_col": None,
         "main_name": "PS/估值分位",
     },
     "cycle": {
         "name": "周期", "code_order": 4,
         "return_col": "period_composite_price", "price_col": "period_composite_price",
+        "return_basis": "price_index", "return_basis_label": "价格指数（全收益序列查不到）",
+        "understates_return": True,
+        "understatement_note": "不含分红、收益被低估",
         "pe_col": "period_composite_PE_TTM", "pb_col": "period_composite_PB",
         "main_name": "PB 5年分位",
     },
     "bond": {
         "name": "国债", "code_order": 5,
         "return_col": "bond_synthetic_tr", "price_col": "bond_synthetic_tr",
+        "return_basis": "synthetic_total_return", "return_basis_label": "国债合成总回报（bond_synthetic_tr）",
+        "understates_return": False,
         "pe_col": None, "pb_col": None,
         "main_name": "10年国债收益率5年分位（高=便宜）",
+    },
+}
+
+BENCHMARK_RETURN_AUDIT: dict[str, dict[str, Any]] = {
+    "H00300": {
+        "name": "沪深300全收益", "current_usage": "A 腿唯一基准 + v2 主基准",
+        "total_return_available": True, "total_return_series": "H00300_total_return",
+        "used_basis": "total_return", "note": "当前基准使用全收益序列，不是价格指数",
+    },
+    "H00922": {
+        "name": "中证红利全收益", "current_usage": "v2 硬失败对照（R2-64）",
+        "total_return_available": True, "total_return_series": "H00922_total_return",
+        "used_basis": "total_return", "note": "当前使用全收益序列，不是价格指数",
+    },
+    "H00985": {
+        "name": "中证全指全收益", "current_usage": "当前 A/v2 模拟盘基准配置未使用（H00985 为 v1 旧基准）",
+        "total_return_available": None, "total_return_series": None,
+        "used_basis": "查不到",
+        "note": "当前 paper 数据 raw_levels.csv 无 H00985 序列；官方中证指数全收益接口历史可得（docs 记录 2023-2026 共 960 行），但 2021-2026 全序列未加载，按查不到处理，不估算",
+        "status": "查不到",
     },
 }
 
@@ -253,6 +287,60 @@ class AMarketData:
             ],
         }
 
+    def return_basis_report(self, start: str = "2021-01-04", end: str | None = None) -> dict[str, Any]:
+        """各品种收益口径、全收益/价格差额；拿不到全收益的显式标注“不含分红、收益被低估”。"""
+        end = end or (self.calendar[-1] if self.calendar else None)
+        assets: dict[str, Any] = {}
+        for asset, spec in ASSET_SPECS.items():
+            lv = self.levels.get(asset, {})
+            pr = self.prices.get(asset, {})
+            dates = [d for d in sorted(lv) if (start <= d) and (end is None or d <= end) and d in pr]
+            total_available = spec["return_basis"] in ("total_return", "synthetic_total_return")
+            price_available = spec["price_col"] != spec["return_col"]
+            diff_pp = None
+            tr_pct = pv_pct = None
+            diff_status = "查不到"
+            if dates:
+                a, b = dates[0], dates[-1]
+                if total_available and lv.get(a) and lv.get(b):
+                    tr_pct = round((lv[b] / lv[a] - 1.0) * 100.0, 2)
+                if spec["return_basis"] == "price_index" and lv.get(a) and lv.get(b):
+                    pv_pct = round((lv[b] / lv[a] - 1.0) * 100.0, 2)
+                elif price_available and pr.get(a) and pr.get(b):
+                    pv_pct = round((pr[b] / pr[a] - 1.0) * 100.0, 2)
+                if tr_pct is not None and pv_pct is not None:
+                    diff_pp = round(tr_pct - pv_pct, 2)
+                    diff_status = "ok"
+            entry: dict[str, Any] = {
+                "name": spec["name"],
+                "used_return_col": spec["return_col"],
+                "price_col": spec["price_col"],
+                "return_basis": spec["return_basis"],
+                "return_basis_label": spec["return_basis_label"],
+                "understates_return": bool(spec["understates_return"]),
+                "period": [start, dates[-1] if dates else None],
+                "total_return_pct": tr_pct,
+                "price_return_pct": pv_pct,
+                "total_minus_price_pp": diff_pp,
+                "diff_status": diff_status,
+                "note": "",
+            }
+            if spec["understates_return"]:
+                entry["warning"] = "不含分红、收益被低估"
+                entry["note"] = "全收益序列查不到；全收益与价格差额查不到；不估算、不用股息率硬凑。"
+            elif spec["return_basis"] == "total_return":
+                entry["note"] = "持仓与基准统一用全收益；均线/回撤仍按规则用价格指数。"
+            else:
+                entry["note"] = "国债使用合成总回报；无独立价格指数序列，差额查不到。"
+            assets[asset] = entry
+        return {
+            "period_start": start,
+            "period_end": end,
+            "assets": assets,
+            "benchmarks": BENCHMARK_RETURN_AUDIT,
+            "warning_phrase": "不含分红、收益被低估",
+        }
+
     def month_first_dates(self, start: str, end: str | None = None) -> list[str]:
         months: dict[str, str] = {}
         for d in self.calendar:
@@ -373,15 +461,46 @@ class AMarketData:
             "percentile_window": "过去5个自然年，最少3个自然年且窗口内有效观测>=500",
             "no_interpolation": True,
         }
+        basis_audit = cls(
+            calendar=calendar, levels=levels, prices=prices, cheapness=cheapness,
+            ma60=ma60, ma99=ma99, data_notes=notes, data_gaps=gaps,
+            file_hashes=hashes, data_as_of=data_as_of,
+        ).return_basis_report(start="2021-01-04", end=data_as_of)
+        notes["return_basis"] = basis_audit
+        for asset, entry in basis_audit["assets"].items():
+            if entry["understates_return"]:
+                gaps.append({
+                    "item": f"{entry['name']}收益口径（价格指数）",
+                    "status": "不含分红、收益被低估",
+                    "detail": "全收益序列查不到；全收益与价格差额查不到；不估算、不用股息率硬凑。",
+                })
+            elif entry["return_basis"] == "total_return":
+                gaps.append({
+                    "item": f"{entry['name']}全收益/价格差额",
+                    "status": "全收益可用（已采用全收益）",
+                    "detail": f"{entry['period'][0]}~{entry['period'][1]}：全收益 {entry['total_return_pct']}% vs 价格指数 {entry['price_return_pct']}%，差额 +{entry['total_minus_price_pp']}pp。",
+                })
+            else:
+                gaps.append({
+                    "item": f"{entry['name']}全收益/价格差额",
+                    "status": "查不到（国债合成总回报，无独立价格指数）",
+                    "detail": entry["note"],
+                })
         gaps.extend([
+            {"item": "基准 H00300 口径", "status": "全收益（已采用）",
+             "detail": "raw_levels.csv H00300_total_return；不是价格指数 000300_price。"},
+            {"item": "基准 H00922 口径", "status": "全收益（已采用）",
+             "detail": "raw_levels.csv H00922_total_return；不是价格指数 000922_price。"},
+            {"item": "基准 H00985 口径", "status": "查不到",
+             "detail": "当前 A/v2 基准配置不使用 H00985（v1 旧基准）；paper raw_levels 无 H00985 序列，2021-2026 全序列查不到，不估算。"},
             {"item": "红利股息率", "status": "查不到",
              "detail": "2018-2026 全缺；按已拍板替代顺序用 PE_TTM 5年分位（替代，非主指标）。"},
             {"item": "成长 PS/组合估值", "status": "查不到",
              "detail": "创业板50/组合估值历史查不到；按已拍板顺序用 3 年价格回撤（替代，非主指标）。"},
             {"item": "周期 PB", "status": "2024-12-13 前不足 3 年",
              "detail": "申万四行业 PB 2021-12-13 起；此前用 PE_TTM 5年分位、再不行用 3 年回撤（替代，非主指标）。"},
-            {"item": "A 交易成本/现金收益", "status": "查不到（v0.4 未定义）",
-             "detail": "按 0 记账并披露，不套用 v2 成本。"},
+            {"item": "A 交易成本/现金收益", "status": "已按使用者拍板口径",
+             "detail": C.A_COST_SCHEDULE_NOTE + "；" + C.A_CASH_INTEREST_NOTE},
         ])
         return cls(
             calendar=calendar, levels=levels, prices=prices, cheapness=cheapness,

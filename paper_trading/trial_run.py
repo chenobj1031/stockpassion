@@ -104,6 +104,7 @@ def build_trial_payload(
                 "v2_official_index_json_in_repo": "docs/v2_data/H00300_2021_2026.json / H00922_2021_2026.json 截止 2026-12-18；2026-12-22 基准取 A 原始数据 raw_levels.csv 同日值并已列哈希",
             },
         },
+        "a_return_basis": data.return_basis_report("2021-01-04", as_of),
         "capital_allocation": {
             "total": C.TOTAL_CAPITAL,
             "v2_leg": C.V2_LEG_CAPITAL,

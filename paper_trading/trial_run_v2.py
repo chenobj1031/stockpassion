@@ -220,6 +220,7 @@ def build_trial_v2_payload(
         "a_leg_value": 0.0,
         "a_budget_cash": C.A_LEG_BUDGET,
         "trades_executed": 0,
+        "return_basis": a_data.return_basis_report("2021-01-04", a_as_of),
     }
 
     combined = {
@@ -440,6 +441,18 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"- 最便宜 4 个：{'、'.join(x['name'] + ' ' + format(x['cheapness'], '.2f') + '%' for x in a_trial['top4'])}")
     a(f"- 平均分位：**{a_trial['avg_cheapness']:.4f}%**（{a_trial['basis_label']}）；触发档位 **{a_trial['tier']}**；A 腿 0%、A 预算 5,000 万现金。")
     a(f"- 说明：{a_trial['note']}")
+    rb = a_trial.get("return_basis") or {}
+    if rb.get("assets"):
+        a("- 收益口径：")
+        for asset, e in rb["assets"].items():
+            if e.get("understates_return"):
+                a(f"  - {e['name']}：**价格指数，{e['warning']}**；全收益与价格差额查不到（不估算、不用股息率硬凑）。")
+            elif e.get("diff_status") == "ok":
+                a(f"  - {e['name']}：全收益（{e['used_return_col']}）；2021-01-04~{e['period'][1]} 全收益 {e['total_return_pct']}% vs 价格指数 {e['price_return_pct']}%，差额 +{e['total_minus_price_pp']}pp。")
+            else:
+                a(f"  - {e['name']}：{e['return_basis_label']}；全收益/价格差额查不到。")
+        b = rb.get("benchmarks") or {}
+        a(f"  - 基准：H00300={b.get('H00300',{}).get('used_basis')}（全收益）；H00922={b.get('H00922',{}).get('used_basis')}（全收益）；H00985={b.get('H00985',{}).get('status','查不到')}（当前基准配置未使用）。")
     a("")
     a("## 5. 两条腿试算快照（合并）")
     a("")
@@ -491,7 +504,7 @@ def main() -> None:
     parser.add_argument("--backup-value-db", default=None)
     parser.add_argument("--backup-inputs-db", default=None)
     parser.add_argument("--backfill-report", default="data/reports/backfill_v2_20261222.json")
-    parser.add_argument("--exclusions-csv", default="v2_exclusions.csv")
+    parser.add_argument("--exclusions-csv", default=C.V2_EXCLUSIONS_VERSIONED_PATH)
     parser.add_argument("--raw-dir", default="tests/fixtures/paper_trading/raw")
     parser.add_argument("--signal-date", default=DEFAULT_SIGNAL_DATE)
     parser.add_argument("--trade-date", default=DEFAULT_TRADE_DATE)

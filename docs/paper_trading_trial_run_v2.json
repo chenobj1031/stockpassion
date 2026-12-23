@@ -212,6 +212,144 @@
       "slippage": 0.0,
       "cash_yield": 0.0,
       "cash_interest": "空仓现金不计利息（现金收益 0%）"
+    },
+    "a_return_basis": {
+      "period_start": "2021-01-04",
+      "period_end": "2026-12-22",
+      "assets": {
+        "hs300": {
+          "name": "沪深300",
+          "used_return_col": "H00300_total_return",
+          "price_col": "000300_price",
+          "return_basis": "total_return",
+          "return_basis_label": "全收益（H00300_total_return）",
+          "understates_return": false,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": -13.04,
+          "price_return_pct": -24.89,
+          "total_minus_price_pp": 11.85,
+          "diff_status": "ok",
+          "note": "持仓与基准统一用全收益；均线/回撤仍按规则用价格指数。"
+        },
+        "zz1000": {
+          "name": "中证1000",
+          "used_return_col": "H00852_total_return",
+          "price_col": "000852_price",
+          "return_basis": "total_return",
+          "return_basis_label": "全收益（H00852_total_return）",
+          "understates_return": false,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": -3.58,
+          "price_return_pct": -9.8,
+          "total_minus_price_pp": 6.22,
+          "diff_status": "ok",
+          "note": "持仓与基准统一用全收益；均线/回撤仍按规则用价格指数。"
+        },
+        "hongli": {
+          "name": "红利",
+          "used_return_col": "H00922_total_return",
+          "price_col": "000922_price",
+          "return_basis": "total_return",
+          "return_basis_label": "全收益（H00922_total_return）",
+          "understates_return": false,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": 62.26,
+          "price_return_pct": 20.67,
+          "total_minus_price_pp": 41.59,
+          "diff_status": "ok",
+          "note": "持仓与基准统一用全收益；均线/回撤仍按规则用价格指数。"
+        },
+        "growth": {
+          "name": "成长",
+          "used_return_col": "growth_composite_price",
+          "price_col": "growth_composite_price",
+          "return_basis": "price_index",
+          "return_basis_label": "价格指数（全收益序列查不到）",
+          "understates_return": true,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": null,
+          "price_return_pct": -15.19,
+          "total_minus_price_pp": null,
+          "diff_status": "查不到",
+          "note": "全收益序列查不到；全收益与价格差额查不到；不估算、不用股息率硬凑。",
+          "warning": "不含分红、收益被低估"
+        },
+        "cycle": {
+          "name": "周期",
+          "used_return_col": "period_composite_price",
+          "price_col": "period_composite_price",
+          "return_basis": "price_index",
+          "return_basis_label": "价格指数（全收益序列查不到）",
+          "understates_return": true,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": null,
+          "price_return_pct": 17.15,
+          "total_minus_price_pp": null,
+          "diff_status": "查不到",
+          "note": "全收益序列查不到；全收益与价格差额查不到；不估算、不用股息率硬凑。",
+          "warning": "不含分红、收益被低估"
+        },
+        "bond": {
+          "name": "国债",
+          "used_return_col": "bond_synthetic_tr",
+          "price_col": "bond_synthetic_tr",
+          "return_basis": "synthetic_total_return",
+          "return_basis_label": "国债合成总回报（bond_synthetic_tr）",
+          "understates_return": false,
+          "period": [
+            "2021-01-04",
+            "2026-12-22"
+          ],
+          "total_return_pct": 32.79,
+          "price_return_pct": null,
+          "total_minus_price_pp": null,
+          "diff_status": "查不到",
+          "note": "国债使用合成总回报；无独立价格指数序列，差额查不到。"
+        }
+      },
+      "benchmarks": {
+        "H00300": {
+          "name": "沪深300全收益",
+          "current_usage": "A 腿唯一基准 + v2 主基准",
+          "total_return_available": true,
+          "total_return_series": "H00300_total_return",
+          "used_basis": "total_return",
+          "note": "当前基准使用全收益序列，不是价格指数"
+        },
+        "H00922": {
+          "name": "中证红利全收益",
+          "current_usage": "v2 硬失败对照（R2-64）",
+          "total_return_available": true,
+          "total_return_series": "H00922_total_return",
+          "used_basis": "total_return",
+          "note": "当前使用全收益序列，不是价格指数"
+        },
+        "H00985": {
+          "name": "中证全指全收益",
+          "current_usage": "当前 A/v2 模拟盘基准配置未使用（H00985 为 v1 旧基准）",
+          "total_return_available": null,
+          "total_return_series": null,
+          "used_basis": "查不到",
+          "note": "当前 paper 数据 raw_levels.csv 无 H00985 序列；官方中证指数全收益接口历史可得（docs 记录 2023-2026 共 960 行），但 2021-2026 全序列未加载，按查不到处理，不估算",
+          "status": "查不到"
+        }
+      },
+      "warning_phrase": "不含分红、收益被低估"
     }
   },
   "v2_trial": {
