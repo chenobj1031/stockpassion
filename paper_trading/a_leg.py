@@ -18,9 +18,10 @@ from decimal import Decimal
 from typing import Any
 
 from . import config as C
+from .trading_calendar import month_first_trading_dates as official_month_first_dates
 from .common import (
     D, ZERO, dec, money, units as q_units, parse_day,
-    month_first_dates, next_month, prev_trading_day, trading_day_index, a_fees,
+    next_month, prev_trading_day, trading_day_index, a_fees,
 )
 from .data_a import AMarketData, ASSET_SPECS
 
@@ -86,7 +87,9 @@ class ALeg:
         self.full_calendar = list(data.calendar)
         self.cal_idx = trading_day_index(self.full_calendar)
         self.trade_dates = [d for d in self.full_calendar if d >= start_date]
-        self.month_first = set(month_first_dates(self.trade_dates, start_date))
+        # 每月首个交易日：2027 年使用官方来源交易日历（trading_calendar_2027.json）；
+        # 未覆盖年份仅历史回测使用数据日历，不用于 2027 判定。
+        self.month_first = set(official_month_first_dates(self.trade_dates, start_date))
         self.slots: list[ASeat | None] = [None] * C.A_SEAT_COUNT
         self.seats_initialized = False
         self.current_tier = 0

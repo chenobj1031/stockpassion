@@ -1,0 +1,2708 @@
+{
+  "calendar_year": 2027,
+  "generated_on": "2026-12-23",
+  "status": "部分官方来源：国务院办公厅节假日通知已发布；交易所2027年休市安排公告查不到",
+  "sources": {
+    "state_council": {
+      "title": "国务院办公厅关于2027年部分节假日安排的通知",
+      "doc_no": "国办发明电〔2026〕10号",
+      "url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "status": "已发布并已核对"
+    },
+    "sse_2027": {
+      "title": "上海证券交易所2027年休市安排公告",
+      "url": "https://www.sse.com.cn/disclosure/dealinstruc/closed/",
+      "status": "查不到",
+      "checked_on": "2026-12-23",
+      "detail": "页面仅见2026年及以前休市安排，未见2027年公告"
+    },
+    "szse_2027": {
+      "title": "深圳证券交易所2027年交易日历/休市安排",
+      "url": "https://www.szse.cn/www/aboutus/calendar/",
+      "status": "查不到",
+      "checked_on": "2026-12-23",
+      "detail": "页面仅展示2026年交易日历，未见2027年公告"
+    }
+  },
+  "rule_note": "交易日=周一至周五且不属于国务院办公厅通知列出的法定节假日；周六周日（含调休上班的周末）休市。未用往年惯例或第三方日历；交易所2027年休市公告尚未发布，相关确认标“查不到”。",
+  "holidays": [
+    {
+      "name": "元旦",
+      "start": "2027-01-01",
+      "end": "2027-01-03",
+      "dates": [
+        "2027-01-01",
+        "2027-01-02",
+        "2027-01-03"
+      ],
+      "detail": "共3天",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    },
+    {
+      "name": "春节",
+      "start": "2027-02-05",
+      "end": "2027-02-13",
+      "dates": [
+        "2027-02-05",
+        "2027-02-06",
+        "2027-02-07",
+        "2027-02-08",
+        "2027-02-09",
+        "2027-02-10",
+        "2027-02-11",
+        "2027-02-12",
+        "2027-02-13"
+      ],
+      "detail": "共9天；1月31日（周日）、2月14日（周日）上班（周末休市）",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": "原文写作“2月5日（农历除夕、周日）”，官方更正：周日应为周五"
+    },
+    {
+      "name": "清明节",
+      "start": "2027-04-03",
+      "end": "2027-04-05",
+      "dates": [
+        "2027-04-03",
+        "2027-04-04",
+        "2027-04-05"
+      ],
+      "detail": "共3天",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    },
+    {
+      "name": "劳动节",
+      "start": "2027-05-01",
+      "end": "2027-05-05",
+      "dates": [
+        "2027-05-01",
+        "2027-05-02",
+        "2027-05-03",
+        "2027-05-04",
+        "2027-05-05"
+      ],
+      "detail": "共5天；5月8日（周六）上班（周末休市）",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    },
+    {
+      "name": "端午节",
+      "start": "2027-06-09",
+      "end": "2027-06-09",
+      "dates": [
+        "2027-06-09"
+      ],
+      "detail": "共1天",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    },
+    {
+      "name": "中秋节",
+      "start": "2027-09-15",
+      "end": "2027-09-15",
+      "dates": [
+        "2027-09-15"
+      ],
+      "detail": "共1天",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    },
+    {
+      "name": "国庆节",
+      "start": "2027-10-01",
+      "end": "2027-10-07",
+      "dates": [
+        "2027-10-01",
+        "2027-10-02",
+        "2027-10-03",
+        "2027-10-04",
+        "2027-10-05",
+        "2027-10-06",
+        "2027-10-07"
+      ],
+      "detail": "共7天；9月26日（周日）、10月9日（周六）上班（周末休市）",
+      "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "correction_note": null
+    }
+  ],
+  "trading_days": [
+    {
+      "date": "2027-01-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-05",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-05",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-31",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-31",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-05",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-05",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-31",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-04",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-05",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-11",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-12",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-18",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-19",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-25",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-26",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-01",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-02",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-03",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-06",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-07",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-08",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-09",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-10",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-13",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-14",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-15",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-16",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-17",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-20",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-21",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-22",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-23",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-24",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-27",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-28",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-29",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-30",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-31",
+      "source": "国务院办公厅2027年部分节假日安排通知 + 周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    }
+  ],
+  "non_trading_days": [
+    {
+      "date": "2027-01-01",
+      "reason": "法定节假日（元旦）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-02",
+      "reason": "法定节假日（元旦）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-03",
+      "reason": "法定节假日（元旦）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-09",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-10",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-16",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-17",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-23",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-24",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-30",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-01-31",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-05",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-06",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-07",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-08",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-09",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-10",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-11",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-12",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-13",
+      "reason": "法定节假日（春节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-14",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-20",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-21",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-27",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-02-28",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-06",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-07",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-13",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-14",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-20",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-21",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-27",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-03-28",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-03",
+      "reason": "法定节假日（清明节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-04",
+      "reason": "法定节假日（清明节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-05",
+      "reason": "法定节假日（清明节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-10",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-11",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-17",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-18",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-24",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-04-25",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-01",
+      "reason": "法定节假日（劳动节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-02",
+      "reason": "法定节假日（劳动节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-03",
+      "reason": "法定节假日（劳动节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-04",
+      "reason": "法定节假日（劳动节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-05",
+      "reason": "法定节假日（劳动节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-08",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-09",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-15",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-16",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-22",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-23",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-29",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-05-30",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-05",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-06",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-09",
+      "reason": "法定节假日（端午节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-12",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-13",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-19",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-20",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-26",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-06-27",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-03",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-04",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-10",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-11",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-17",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-18",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-24",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-25",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-07-31",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-01",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-07",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-08",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-14",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-15",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-21",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-22",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-28",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-08-29",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-04",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-05",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-11",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-12",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-15",
+      "reason": "法定节假日（中秋节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-18",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-19",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-25",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-09-26",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-01",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-02",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-03",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-04",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-05",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-06",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-07",
+      "reason": "法定节假日（国庆节）",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-09",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-10",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-16",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-17",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-23",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-24",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-30",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-10-31",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-06",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-07",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-13",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-14",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-20",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-21",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-27",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-11-28",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-04",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-05",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-11",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-12",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-18",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-19",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-25",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    },
+    {
+      "date": "2027-12-26",
+      "reason": "周六周日休市",
+      "source_url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+      "publish_date": "2026-11-05",
+      "exchange_confirmation": "查不到（上交所/深交所2027年休市安排公告截至2026-12-23未见发布）"
+    }
+  ],
+  "counts": {
+    "trading_days": 243,
+    "non_trading_days": 122,
+    "holiday_dates": 29
+  }
+}
