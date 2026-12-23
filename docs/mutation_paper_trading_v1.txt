@@ -1,0 +1,459 @@
+==== 模拟盘 v1 变异验证（临时副本执行，不改工作区） ====
+基线（未变异）全量模拟盘测试：exit=0
+...............................                                          [100%]
+31 passed in 4.79s
+
+==== PT-M1 v2 把 T-1 信号改成 T 日信号（paper_trading/v2_leg.py） ====
+定向测试：tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end ______
+
+    def test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end():
+        data = _build_market(22)
+        leg = V2PaperLeg(data, start_date="2027-01-04", initial_cash=50_000_000.0)
+        res = leg.run()
+        assert res.initial_cash == 50_000_000.0
+        assert res.daily[0]["date"] == "2027-01-04"
+        assert res.daily[0]["equity"] == 50_000_000.0 and res.daily[0]["holdings"] == 0
+        # 首个调仓日 2027-03-31，信号日 T-1=2027-03-30；2027-01-04 与 3/30 不得成交
+        assert res.rebalance_stats[0]["trade_date"] == "2027-03-31"
+>       assert res.rebalance_stats[0]["signal_date"] == "2027-03-30"
+E       AssertionError: assert '2027-03-31' == '2027-03-30'
+E         
+E         - 2027-03-30
+E         ?          ^
+E         + 2027-03-31
+E         ?          ^
+
+tests/test_paper_trading_v2.py:119: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end - AssertionError: assert '2027-03-31' == '2027-03-30'
+  
+  - 2027-03-30
+  ?          ^
+  + 2027-03-31
+  ?          ^
+1 failed in 0.09s
+
+==== PT-M2 v2 季度调仓日改成每月末（paper_trading/common.py） ====
+定向测试：tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end ______
+
+    def test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end():
+        data = _build_market(22)
+        leg = V2PaperLeg(data, start_date="2027-01-04", initial_cash=50_000_000.0)
+        res = leg.run()
+        assert res.initial_cash == 50_000_000.0
+        assert res.daily[0]["date"] == "2027-01-04"
+        assert res.daily[0]["equity"] == 50_000_000.0 and res.daily[0]["holdings"] == 0
+        # 首个调仓日 2027-03-31，信号日 T-1=2027-03-30；2027-01-04 与 3/30 不得成交
+        assert res.rebalance_stats[0]["trade_date"] == "2027-03-31"
+        assert res.rebalance_stats[0]["signal_date"] == "2027-03-30"
+        first_day_trades = [t for t in res.trades if t["date"] == "2027-03-31"]
+        assert first_day_trades and all(t["side"] == "buy" for t in first_day_trades)
+>       assert not any(t["date"] in ("2027-01-04", "2027-03-30", "2027-04-30", "2027-05-31")
+                       for t in res.trades)
+E       assert not True
+E        +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7f6e91ce9d80>)
+
+tests/test_paper_trading_v2.py:122: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end - assert not True
+ +  where True = any(<generator object test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end.<locals>.<genexpr> at 0x7f6e91ce9d80>)
+1 failed in 0.10s
+
+==== PT-M3 v2 调仓把先卖后买改成先买后卖（src/stockpassion/value_v2/engine.py _rebalance） ====
+定向测试：tests/test_paper_trading_v2.py::test_v2_sell_before_buy_and_proceeds_fund_buys
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_v2_sell_before_buy_and_proceeds_fund_buys ________________
+
+    def test_v2_sell_before_buy_and_proceeds_fund_buys():
+        data = _build_market(22, remove_val_at_t2="000001.SZ")
+        res = V2PaperLeg(data, start_date="2027-01-04", initial_cash=50_000_000.0).run()
+        t2 = [t for t in res.trades if t["date"] == "2027-06-30"]
+        sells = [t for t in t2 if t["side"] == "sell"]
+        buys = [t for t in t2 if t["side"] == "buy"]
+        assert any(t["code"] == "000001.SZ" for t in sells)
+>       assert sells and buys
+E       AssertionError: assert ([{'date': '2027-06-30', 'code': '000001.SZ', 'side': 'sell', 'shares': 227000, ...}] and [])
+
+tests/test_paper_trading_v2.py:158: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_v2.py::test_v2_sell_before_buy_and_proceeds_fund_buys - AssertionError: assert ([{'date': '2027-06-30', 'code': '000001.SZ', 'side': 'sell', 'shares': 227000, ...}] and [])
+1 failed in 0.10s
+
+==== PT-M4 v2 红利税持股<=1月税率 20% 改成 10%（engine.py _dividend_tax_rate） ====
+定向测试：tests/test_paper_trading_v2.py::test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage __________
+
+    def test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage():
+        cal = ["2027-01-04", "2027-01-10", "2027-01-20"]
+        raw = {"000001.SZ": {d: (10.0, 12.0 if d == "2027-01-20" else 10.0, 1000) for d in cal}}
+        data = MarketData(
+            stocks={"000001.SZ": _stock("000001.SZ", "机械")}, risk={}, consolidation={},
+            reports={}, actions={}, actions_by_ex_date={
+                "2027-01-10": [("000001.SZ", {
+                    "action_type": "cash_dividend", "cash_per_share": 1.0})],
+            },
+            raw=raw, valuation={}, calendar=cal,
+            cal_index={d: i for i, d in enumerate(cal)},
+            benchmark_h00300={d: 100.0 for d in cal},
+            benchmark_h00922={d: 100.0 for d in cal}, exclusions=set(),
+        )
+        eng = V2PaperLeg(data, start_date="2027-01-04", initial_cash=50_000_000.0)
+        from decimal import Decimal
+        # 2027 年适用：佣金 0.025% 最低 5 元；过户费 0.001%；印花税卖出 0.05%
+        comm, trans, stamp = eng._fees(Decimal("10000"), "buy", "2027-01-04")
+        assert float(comm) == pytest.approx(5.0)
+        assert float(trans) == pytest.approx(0.10)
+        assert float(stamp) == 0.0
+        comm, trans, stamp = eng._fees(Decimal("100000"), "sell", "2027-01-04")
+        assert float(comm) == pytest.approx(25.0)
+        assert float(trans) == pytest.approx(1.0)
+        assert float(stamp) == pytest.approx(50.0)
+        assert eng._exec_price(10.0, "buy") == Decimal("10.0100")
+        assert eng._exec_price(10.0, "sell") == Decimal("9.9900")
+>       assert eng._dividend_tax_rate("2027-01-04", "2027-01-20") == 0.20
+E       AssertionError: assert 0.1 == 0.2
+E        +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0>('2027-01-04', '2027-01-20')
+E        +    where <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7f43f62c7e00>._dividend_tax_rate
+
+tests/test_paper_trading_v2.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_v2.py::test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage - AssertionError: assert 0.1 == 0.2
+ +  where 0.1 = <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0>('2027-01-04', '2027-01-20')
+ +    where <function V2BacktestEngine._dividend_tax_rate at 0x7f43f613b4c0> = <paper_trading.v2_leg.V2PaperLeg object at 0x7f43f62c7e00>._dividend_tax_rate
+1 failed in 0.09s
+
+==== PT-M5 v2 取消一字涨停买入拦截（engine.py _tradable） ====
+定向测试：tests/test_paper_trading_v2.py::test_v2_limit_up_buy_blocked_and_not_chased
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_v2_limit_up_buy_blocked_and_not_chased __________________
+
+    def test_v2_limit_up_buy_blocked_and_not_chased():
+        data = _build_market(22, limit_up_code="000001.SZ")
+        res = V2PaperLeg(data, start_date="2027-01-04", initial_cash=50_000_000.0).run()
+        buys = [t for t in res.trades if t["date"] == "2027-03-31"]
+>       assert len(buys) == 21
+E       AssertionError: assert 22 == 21
+E        +  where 22 = len([{'date': '2027-03-31', 'code': '000001.SZ', 'side': 'buy', 'shares': 206400, ...}, {'date': '2027-03-31', 'code': '00... 'buy', 'shares': 227000, ...}, {'date': '2027-03-31', 'code': '000006.SZ', 'side': 'buy', 'shares': 227000, ...}, ...])
+
+tests/test_paper_trading_v2.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_v2.py::test_v2_limit_up_buy_blocked_and_not_chased - AssertionError: assert 22 == 21
+ +  where 22 = len([{'date': '2027-03-31', 'code': '000001.SZ', 'side': 'buy', 'shares': 206400, ...}, {'date': '2027-03-31', 'code': '00... 'buy', 'shares': 227000, ...}, {'date': '2027-03-31', 'code': '000006.SZ', 'side': 'buy', 'shares': 227000, ...}, ...])
+1 failed in 0.09s
+
+==== PT-M6 A 月首评估把 T-1 信号改成 T 日信号（paper_trading/a_leg.py run） ====
+定向测试：tests/test_paper_trading_a.py::test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close ____________
+
+    def test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close():
+        cal = ["2026-12-31", "2027-01-04", "2027-01-05"]
+        # T-1（2026-12-31）便宜 -> 平均分位 35 触发档位 1；T 日快照故意改贵，不能反过来影响信号
+        cheap = {
+            "2026-12-31": {"hs300": 35, "zz1000": 35, "hongli": 35, "growth": 35, "cycle": 80, "bond": 90},
+            "2027-01-04": {a: 95 for a in ASSET_SPECS},
+            "2027-01-05": {a: 95 for a in ASSET_SPECS},
+        }
+        levels = {a: {"2026-12-31": 100.0, "2027-01-04": 110.0, "2027-01-05": 112.0}
+                  for a in ASSET_SPECS}
+        data = _make_data(cal, levels=levels, cheapness_by_date=cheap)
+        res = ALeg(data, start_date="2027-01-04", initial_budget=50_000_000.0).run()
+        assert res.end_date == "2027-01-05"
+        buys = [t for t in res.trades if t["side"] == "BUY"]
+>       assert len(buys) == 4
+E       assert 0 == 4
+E        +  where 0 = len([])
+
+tests/test_paper_trading_a.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_a.py::test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close - assert 0 == 4
+ +  where 0 = len([])
+1 failed in 0.07s
+
+==== PT-M7 A 阶梯阈值顺序改回从宽到严匹配（paper_trading/a_leg.py _monthly_routine） ====
+定向测试：tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seats
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_a_ladder_20_35_50_and_equal_four_seats __________________
+
+    def test_a_ladder_20_35_50_and_equal_four_seats():
+        cal = _business_days("2026-12-31", "2027-04-05")
+        mf = set()
+        # 找每月初交易日及其 T-1 信号日
+        seen = set()
+        month_first = []
+        for d in cal:
+            if d >= "2027-01-04" and d[:7] not in seen:
+                seen.add(d[:7])
+                month_first.append(d)
+        # 信号日为月初交易日的前一交易日
+        idx = {d: i for i, d in enumerate(cal)}
+        sig_for = {d: cal[idx[d] - 1] for d in month_first if idx[d] > 0}
+        cheap = _all_dates_top4(cal, 35.0)
+        cheap[sig_for["2027-02-01"]] = {"hs300": 25, "zz1000": 25, "hongli": 25, "growth": 25, "cycle": 80, "bond": 90}
+        cheap[sig_for["2027-03-01"]] = {"hs300": 15, "zz1000": 15, "hongli": 15, "growth": 15, "cycle": 80, "bond": 90}
+        cheap[sig_for["2027-04-01"]] = {"hs300": 10, "zz1000": 10, "hongli": 10, "growth": 10, "cycle": 80, "bond": 90}
+        data = _make_data(cal, cheapness_by_date=cheap)
+        res = ALeg(data, start_date="2027-01-04", initial_budget=50_000_000.0).run()
+        buy_dates = sorted({t["date"] for t in res.trades})
+>       assert buy_dates == ["2027-01-04", "2027-02-01", "2027-03-01"]
+E       AssertionError: assert ['2027-01-04'] == ['2027-01-04'... '2027-03-01']
+E         
+E         Right contains 2 more items, first extra item: '2027-02-01'
+E         
+E         Full diff:
+E           [
+E               '2027-01-04',
+E         -     '2027-02-01',
+E         -     '2027-03-01',
+E           ]
+
+tests/test_paper_trading_a.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seats - AssertionError: assert ['2027-01-04'] == ['2027-01-04'... '2027-03-01']
+  
+  Right contains 2 more items, first extra item: '2027-02-01'
+  
+  Full diff:
+    [
+        '2027-01-04',
+  -     '2027-02-01',
+  -     '2027-03-01',
+    ]
+1 failed in 0.08s
+
+==== PT-M8 A 清仓后当月就补位（earliest_month 改为当月且每日跑月首流程） ====
+定向测试：tests/test_paper_trading_a.py::test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month ___
+
+    def test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month():
+        cal = _business_days("2026-12-31", "2027-04-05")
+        idx = {d: i for i, d in enumerate(cal)}
+        cheap = _all_dates_top4(cal, 35.0)
+        # 2 月信号（1 月最后一个交易日）：hs300 贵、周期最便宜，补位应选周期
+        cheap["2027-01-29"] = {
+            "hs300": 95, "zz1000": 60, "hongli": 60, "growth": 60, "cycle": 5, "bond": 95,
+        }
+        # hs300 价格路径：100 -> 201(信号卖半) -> 202(成交) -> 90(信号破60) -> 88(加仓) -> 80(信号破99) -> 78(全卖)
+        levels = {"hs300": {
+            "2027-01-04": 100.0, "2027-01-05": 201.0, "2027-01-06": 202.0,
+            "2027-01-07": 90.0, "2027-01-08": 88.0,
+            "2027-01-11": 80.0, "2027-01-12": 78.0,
+        }}
+        ma60 = {"hs300": {"2027-01-07": 95.0}}
+        ma99 = {"hs300": {"2027-01-11": 85.0}}
+        data = _make_data(cal, levels=levels, cheapness_by_date=cheap, ma60=ma60, ma99=ma99)
+        res = ALeg(data, start_date="2027-01-04", initial_budget=50_000_000.0).run()
+    
+        # 1/12 全清仓之前只有部分卖出，不应产生 pending refill
+        events_before = [e for e in res.events if e["date"] <= "2027-01-12"]
+        assert any(e["type"] == "full_clear" for e in events_before)
+        assert any(e["type"] == "trigger_100pct_half_sell" for e in events_before)
+        assert any(e["type"] == "addon_20pct" for e in events_before)
+        assert res.events.index([e for e in res.events if e["type"] == "full_clear"][0]) > \
+            res.events.index([e for e in res.events if e["type"] == "trigger_100pct_half_sell"][0])
+    
+        # 1/12 之后到 2/1 之前不得有交易（不因价格漂移再平衡）
+        between = [t for t in res.trades if "2027-01-12" < t["date"] < "2027-02-01"]
+        assert between == []
+        # 2/1 补位买入周期，且不动其他 3 个持仓
+        feb = [t for t in res.trades if t["date"] == "2027-02-01"]
+>       assert len(feb) == 1 and feb[0]["side"] == "BUY"
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests/test_paper_trading_a.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_a.py::test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month - assert (0 == 1)
+ +  where 0 = len([])
+1 failed in 0.08s
+
+==== PT-M9 A 加仓后 +35% 阈值 1.35 改成 1.50（paper_trading/config.py） ====
+定向测试：tests/test_paper_trading_a.py::test_a_bull_sell_plus35_half_then_break60_full
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_a_bull_sell_plus35_half_then_break60_full ________________
+
+    def test_a_bull_sell_plus35_half_then_break60_full():
+        cal = _business_days("2026-12-31", "2027-01-20")
+        cheap = _all_dates_top4(cal, 35.0)
+        levels = {"hs300": {
+            "2027-01-04": 100.0, "2027-01-05": 201.0, "2027-01-06": 202.0,
+            "2027-01-07": 95.0, "2027-01-08": 94.0,
+            "2027-01-11": 127.0, "2027-01-12": 128.0,
+            "2027-01-13": 90.0, "2027-01-14": 89.0,
+        }}
+        ma60 = {"hs300": {"2027-01-07": 96.0, "2027-01-13": 95.0}}
+        data = _make_data(cal, levels=levels, cheapness_by_date=cheap, ma60=ma60)
+        res = ALeg(data, start_date="2027-01-04", initial_budget=50_000_000.0).run()
+        hs = [t for t in res.trades if t["asset"] == "hs300"]
+>       assert [(t["date"], t["side"], t["reason"]) for t in hs[1:]] == [
+            ("2027-01-06", "SELL", "牛市+100%卖一半"),
+            ("2027-01-08", "BUY", "卖出后15日内破60日线加仓20%"),
+            ("2027-01-12", "SELL", "加仓后30日内相对加仓价涨35%卖50%"),
+            ("2027-01-14", "SELL", "加仓后30日内破60日线卖完"),
+        ]
+E       AssertionError: assert [('2027-01-06...30日内破60日线卖完')] == [('2027-01-06...30日内破60日线卖完')]
+E         
+E         At index 2 diff: ('2027-01-14', 'SELL', '加仓后30日内破60日线卖完') != ('2027-01-12', 'SELL', '加仓后30日内相对加仓价涨35%卖50%')
+E         Right contains one more item: ('2027-01-14', 'SELL', '加仓后30日内破60日线卖完')
+E         
+E         Full diff:
+E           [
+E               (
+E                   '2027-01-06',
+E                   'SELL',
+E                   '牛市+100%卖一半',
+E               ),
+E               (
+E                   '2027-01-08',
+E                   'BUY',
+E                   '卖出后15日内破60日线加仓20%',
+E               ),
+E               (
+E         -         '2027-01-12',
+E         -         'SELL',
+E         -         '加仓后30日内相对加仓价涨35%卖50%',
+E         -     ),
+E         -     (
+E                   '2027-01-14',
+E                   'SELL',
+E                   '加仓后30日内破60日线卖完',
+E               ),
+E           ]
+
+tests/test_paper_trading_a.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_a.py::test_a_bull_sell_plus35_half_then_break60_full - AssertionError: assert [('2027-01-06...30日内破60日线卖完')] == [('2027-01-06...30日内破60日线卖完')]
+  
+  At index 2 diff: ('2027-01-14', 'SELL', '加仓后30日内破60日线卖完') != ('2027-01-12', 'SELL', '加仓后30日内相对加仓价涨35%卖50%')
+  Right contains one more item: ('2027-01-14', 'SELL', '加仓后30日内破60日线卖完')
+  
+  Full diff:
+    [
+        (
+            '2027-01-06',
+            'SELL',
+            '牛市+100%卖一半',
+        ),
+        (
+            '2027-01-08',
+            'BUY',
+            '卖出后15日内破60日线加仓20%',
+        ),
+        (
+  -         '2027-01-12',
+  -         'SELL',
+  -         '加仓后30日内相对加仓价涨35%卖50%',
+  -     ),
+  -     (
+            '2027-01-14',
+            'SELL',
+            '加仓后30日内破60日线卖完',
+        ),
+    ]
+1 failed in 0.07s
+
+==== PT-M10 A 5 年滚动失败判据方向反过来（paper_trading/benchmarks.py） ====
+定向测试：tests/test_paper_trading_benchmarks.py::test_a_failure_criterion_5y_rolling_only_judges_fail
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_a_failure_criterion_5y_rolling_only_judges_fail _____________
+
+    def test_a_failure_criterion_5y_rolling_only_judges_fail():
+        dates = _month_ends(61)
+        # A 5%/yr 跑输 H00300 8%/yr -> fail
+        daily_fail = []
+        bench = {}
+        for i, d in enumerate(dates):
+            daily_fail.append({"date": d, "a_budget": 50_000_000.0 * (1.05 ** (i / 12))})
+            bench[d] = 100.0 * (1.08 ** (i / 12))
+        res = evaluate_a_failure_criteria(daily_fail, bench)
+>       assert res["overall"] == "fail"
+E       AssertionError: assert 'not_failed' == 'fail'
+E         
+E         - fail
+E         + not_failed
+
+tests/test_paper_trading_benchmarks.py:170: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_benchmarks.py::test_a_failure_criterion_5y_rolling_only_judges_fail - AssertionError: assert 'not_failed' == 'fail'
+  
+  - fail
+  + not_failed
+1 failed in 0.05s
+
+==== PT-M11 v2 R2-64 比较方向改错（跑赢 H00922 反而判失败） ====
+定向测试：tests/test_paper_trading_benchmarks.py::test_v2_failure_criteria_all_pass_with_three_3y_segments
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_v2_failure_criteria_all_pass_with_three_3y_segments ___________
+
+    def test_v2_failure_criteria_all_pass_with_three_3y_segments():
+        dates = _weekly_dates("2027-01-04", "2033-01-04")
+        daily = _daily_from_curve(dates, "2027-01-04", 0.08)
+        h300 = _bench(dates, "2027-01-04", 0.01)
+        h922 = _bench(dates, "2027-01-04", 0.02)
+        pnl = {f"{i:06d}.SZ": 100.0 for i in range(1, 11)}
+        res = evaluate_v2_failure_criteria(daily, 50_000_000.0, h300, h922, pnl)
+        by = {it["rule_id"]: it for it in res["items"]}
+        assert by["R2-60"]["status"] == "pass"
+        assert by["R2-60A"]["status"] == "pass"
+        assert by["R2-61"]["status"] == "pass"
+        assert by["R2-62"]["status"] == "pass"
+        assert by["R2-63"]["status"] == "pass"
+>       assert by["R2-64"]["status"] == "pass"
+E       AssertionError: assert 'fail' == 'pass'
+E         
+E         - pass
+E         + fail
+
+tests/test_paper_trading_benchmarks.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_benchmarks.py::test_v2_failure_criteria_all_pass_with_three_3y_segments - AssertionError: assert 'fail' == 'pass'
+  
+  - pass
+  + fail
+1 failed in 0.05s
+
+==== 还原后全量模拟盘测试：exit=0 ====
+...............................                                          [100%]
+31 passed in 4.78s
+
+==== 变异汇总 ====
+PT-M1 | RED（符合预期） | v2 把 T-1 信号改成 T 日信号（paper_trading/v2_leg.py） | tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
+PT-M2 | RED（符合预期） | v2 季度调仓日改成每月末（paper_trading/common.py） | tests/test_paper_trading_v2.py::test_v2_initial_50m_empty_and_first_rebalance_20270331_quarter_end
+PT-M3 | RED（符合预期） | v2 调仓把先卖后买改成先买后卖（src/stockpassion/value_v2/engine.py _rebalance） | tests/test_paper_trading_v2.py::test_v2_sell_before_buy_and_proceeds_fund_buys
+PT-M4 | RED（符合预期） | v2 红利税持股<=1月税率 20% 改成 10%（engine.py _dividend_tax_rate） | tests/test_paper_trading_v2.py::test_v2_costs_dividend_tax_fifo_stamp_transfer_and_slippage
+PT-M5 | RED（符合预期） | v2 取消一字涨停买入拦截（engine.py _tradable） | tests/test_paper_trading_v2.py::test_v2_limit_up_buy_blocked_and_not_chased
+PT-M6 | RED（符合预期） | A 月首评估把 T-1 信号改成 T 日信号（paper_trading/a_leg.py run） | tests/test_paper_trading_a.py::test_a_monthly_signal_is_t_minus_1_and_fills_at_t_close
+PT-M7 | RED（符合预期） | A 阶梯阈值顺序改回从宽到严匹配（paper_trading/a_leg.py _monthly_routine） | tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seats
+PT-M8 | RED（符合预期） | A 清仓后当月就补位（earliest_month 改为当月且每日跑月首流程） | tests/test_paper_trading_a.py::test_a_no_rebalance_on_drift_and_refill_only_after_full_clear_next_month
+PT-M9 | RED（符合预期） | A 加仓后 +35% 阈值 1.35 改成 1.50（paper_trading/config.py） | tests/test_paper_trading_a.py::test_a_bull_sell_plus35_half_then_break60_full
+PT-M10 | RED（符合预期） | A 5 年滚动失败判据方向反过来（paper_trading/benchmarks.py） | tests/test_paper_trading_benchmarks.py::test_a_failure_criterion_5y_rolling_only_judges_fail
+PT-M11 | RED（符合预期） | v2 R2-64 比较方向改错（跑赢 H00922 反而判失败） | tests/test_paper_trading_benchmarks.py::test_v2_failure_criteria_all_pass_with_three_3y_segments
+基线 exit=0；还原后 exit=0；变异总数=11；被捕获=11
