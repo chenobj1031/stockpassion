@@ -1,0 +1,542 @@
+{
+  "meta": {
+    "title": "两条腿模拟盘前向跟踪试运行 v1",
+    "generated_on": "2026-12-23",
+    "data_as_of": "2026-12-22",
+    "disclaimer": "模拟盘、非实盘、不构成投资建议",
+    "not_real_orders": true,
+    "not_real_order_note": "全部为模拟记账，不接实盘、不下单、不产生真实委托；模拟盘、非实盘、不构成投资建议。",
+    "trial_nature": "起点 2027-01-04 之前的启动前数据快照试运行；不是回测，不产生真实委托，不改变任何现有仓位。",
+    "rule_documents": {
+      "v2": {
+        "path": "rules/value_investing_v2.md",
+        "sha256_expected": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+        "sha256_actual": "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0",
+        "matches": true,
+        "approved_date": "2026-12-22"
+      },
+      "a": {
+        "path": "docs/a_simulation_50_draft_v1.md",
+        "version": "v0.4",
+        "branch": "trae/agent-3013e471a53ba114",
+        "commit": "05f3dd43b251ba1620947b3bb5a0a8264cf3e2b2",
+        "sha256_expected": "8f1264599a44bb86f6bb7136b6ffcc41e9aec79ef6049547a68d7472fd95788b",
+        "sha256_actual": "8f1264599a44bb86f6bb7136b6ffcc41e9aec79ef6049547a68d7472fd95788b",
+        "matches": true
+      }
+    },
+    "data_source": {
+      "a_raw_dir": "/tmp/paper_trading_trial/raw",
+      "a_source_branch": "trae/agent-64eb732ecfa27282",
+      "a_source_commit": "776492f3390e89f84817670cbdbbc504331d6bf5",
+      "a_data_start": "2005-01-04",
+      "a_data_as_of": "2026-12-22",
+      "a_calendar_days": 5337,
+      "a_file_sha256": {
+        "raw_levels.csv": "8950b45c3d59ee483d974b7f03ac7ccbd7459661feae4f0f9e4f1fb968e6207e",
+        "raw_valuation_pe_ttm.csv": "67dc6d03488fbb3687d3a8249d81197e0490cba17765fface19c49b8891acb3c",
+        "raw_valuation_period_composite_sw.csv": "12291f5bf070d14ebfa69038d49069ecc1354771506c66a03ac3a8bf304279b4",
+        "raw_yield_10y.csv": "9803ede4f7ba32bd1121e480283bd5a77986d9a7971ff8310b3e972076e32537"
+      },
+      "v2_individual_db": "查不到（工作区无 value_market.db / v2_inputs.db；data/ 不入库）",
+      "v2_official_index_json_in_repo": "docs/v2_data/H00300_2021_2026.json / H00922_2021_2026.json 截止 2026-12-18；2026-12-22 基准取 A 原始数据 raw_levels.csv 同日值并已列哈希"
+    }
+  },
+  "capital_allocation": {
+    "total": 100000000.0,
+    "v2_leg": 50000000.0,
+    "a_leg_budget": 50000000.0,
+    "a_seat_count": 4,
+    "a_full_seat_target": 12500000.0,
+    "a_ladder_cum_seat_weight_of_a_budget": {
+      "0": 0.0,
+      "1": 0.1,
+      "2": 0.175,
+      "3": 0.25
+    },
+    "a_ladder_tiers": [
+      {
+        "avg_percentile_lte": 40.0,
+        "tier": 1,
+        "seat_target_of_a_budget": 0.1,
+        "seat_target_initial_yuan": 5000000.0,
+        "a_leg_total_initial_yuan": 20000000.0
+      },
+      {
+        "avg_percentile_lte": 30.0,
+        "tier": 2,
+        "seat_target_of_a_budget": 0.175,
+        "seat_target_initial_yuan": 8750000.0,
+        "a_leg_total_initial_yuan": 35000000.0
+      },
+      {
+        "avg_percentile_lte": 20.0,
+        "tier": 3,
+        "seat_target_of_a_budget": 0.25,
+        "seat_target_initial_yuan": 12500000.0,
+        "a_leg_total_initial_yuan": 50000000.0
+      }
+    ],
+    "separate_ledgers": "v2 与 A 两条腿分开记账、分开对基准；A 阶梯按 A 自身预算净值计，初始与总资金口径 5%/8.75%/12.5% 一致。"
+  },
+  "start_plan": {
+    "start_date": "2027-01-04",
+    "initial_positions": "空仓",
+    "v2_first_rebalance_date": "2027-03-31",
+    "v2_first_signal": "2027-03-31 的上一交易日（T-1；以实际交易日历为准）",
+    "v2_rebalance_rule": "每年 3/6/9/12 月最后一个交易日 T，T-1 信号，T 收盘虚拟成交，先卖后买",
+    "a_evaluation_rule": "每月首个交易日评估（T-1 信号，T 收盘虚拟成交）；只在有品种清仓后于下一个月第一个交易日补位；不做定期调仓",
+    "a_next_evaluation_date": "2027-01-04",
+    "a_next_signal_date": "2027-01-04 的上一交易日（T-1）",
+    "a_next_signal_status": "查不到：试运行数据截止 2026-12-22，无法计算 2027-01-04 的 T-1 信号；不用 2026-12-22 快照冒充，不估算不回填"
+  },
+  "accounts_as_of_data_cutoff": {
+    "total": {
+      "equity": 100000000.0,
+      "cash": 100000000.0,
+      "positions": [],
+      "note": "两条腿合计；初始空仓，模拟记账"
+    },
+    "v2_leg": {
+      "equity": 50000000.0,
+      "cash": 50000000.0,
+      "positions": [],
+      "first_rebalance_date": "2027-03-31",
+      "note": "起点 2027-01-04 前为空仓现金；首个信号日未到"
+    },
+    "a_leg": {
+      "a_budget": 50000000.0,
+      "a_budget_cash": 50000000.0,
+      "a_leg_value": 0.0,
+      "positions": [],
+      "tier": 0,
+      "seats_initialized": false,
+      "note": "A 腿 0%、A 内现金 0%；A 预算 5,000 万全部在 A 预算现金（v0.4 口径计入 A 外现金/短债）"
+    }
+  },
+  "a_snapshot_20261222": {
+    "informational_only": true,
+    "note": "仅 2026-12-22 数据快照，用于验证便宜度/排名/阶梯计算；不作为 2027-01-04 信号。",
+    "signal_date": "2026-12-22",
+    "rankable": [
+      {
+        "asset": "growth",
+        "name": "成长",
+        "code_order": 3,
+        "cheapness": 23.4927234927235,
+        "basis": "替代:3年回撤5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "cycle",
+        "name": "周期",
+        "code_order": 4,
+        "cheapness": 37.021630615640596,
+        "basis": "PB 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "zz1000",
+        "name": "中证1000",
+        "code_order": 1,
+        "cheapness": 53.960396039603964,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hs300",
+        "name": "沪深300",
+        "code_order": 0,
+        "cheapness": 69.38943894389439,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hongli",
+        "name": "红利",
+        "code_order": 2,
+        "cheapness": 97.60726072607261,
+        "basis": "替代:PE_TTM 5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "bond",
+        "name": "国债",
+        "code_order": 5,
+        "cheapness": 99.33993399339934,
+        "basis": "10年收益率5年分位(高=便宜)",
+        "substitute": false,
+        "main": true,
+        "held": false
+      }
+    ],
+    "rankable_count": 6,
+    "top4": [
+      {
+        "asset": "growth",
+        "name": "成长",
+        "code_order": 3,
+        "cheapness": 23.4927234927235,
+        "basis": "替代:3年回撤5年分位",
+        "substitute": true,
+        "main": false,
+        "held": false
+      },
+      {
+        "asset": "cycle",
+        "name": "周期",
+        "code_order": 4,
+        "cheapness": 37.021630615640596,
+        "basis": "PB 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "zz1000",
+        "name": "中证1000",
+        "code_order": 1,
+        "cheapness": 53.960396039603964,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      },
+      {
+        "asset": "hs300",
+        "name": "沪深300",
+        "code_order": 0,
+        "cheapness": 69.38943894389439,
+        "basis": "PE_TTM 5年分位",
+        "substitute": false,
+        "main": true,
+        "held": false
+      }
+    ],
+    "avg_cheapness": 45.96604727296561,
+    "mixed_basis": true,
+    "basis_label": "混合口径（含替代，非主指标）",
+    "triggered_tier": 0,
+    "missing_assets": [],
+    "last_month_first_check": {
+      "signal_date": "2026-12-01",
+      "snapshot": {
+        "signal_date": "2026-12-01",
+        "rankable": [
+          {
+            "asset": "growth",
+            "name": "成长",
+            "code_order": 3,
+            "cheapness": 30.83421330517423,
+            "basis": "替代:3年回撤5年分位",
+            "substitute": true,
+            "main": false,
+            "held": false
+          },
+          {
+            "asset": "cycle",
+            "name": "周期",
+            "code_order": 4,
+            "cheapness": 35.845896147403685,
+            "basis": "PB 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          },
+          {
+            "asset": "zz1000",
+            "name": "中证1000",
+            "code_order": 1,
+            "cheapness": 54.867986798679866,
+            "basis": "PE_TTM 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          },
+          {
+            "asset": "hs300",
+            "name": "沪深300",
+            "code_order": 0,
+            "cheapness": 71.86468646864687,
+            "basis": "PE_TTM 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          },
+          {
+            "asset": "hongli",
+            "name": "红利",
+            "code_order": 2,
+            "cheapness": 98.92739273927393,
+            "basis": "替代:PE_TTM 5年分位",
+            "substitute": true,
+            "main": false,
+            "held": false
+          },
+          {
+            "asset": "bond",
+            "name": "国债",
+            "code_order": 5,
+            "cheapness": 99.91749174917491,
+            "basis": "10年收益率5年分位(高=便宜)",
+            "substitute": false,
+            "main": true,
+            "held": false
+          }
+        ],
+        "rankable_count": 6,
+        "top4": [
+          {
+            "asset": "growth",
+            "name": "成长",
+            "code_order": 3,
+            "cheapness": 30.83421330517423,
+            "basis": "替代:3年回撤5年分位",
+            "substitute": true,
+            "main": false,
+            "held": false
+          },
+          {
+            "asset": "cycle",
+            "name": "周期",
+            "code_order": 4,
+            "cheapness": 35.845896147403685,
+            "basis": "PB 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          },
+          {
+            "asset": "zz1000",
+            "name": "中证1000",
+            "code_order": 1,
+            "cheapness": 54.867986798679866,
+            "basis": "PE_TTM 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          },
+          {
+            "asset": "hs300",
+            "name": "沪深300",
+            "code_order": 0,
+            "cheapness": 71.86468646864687,
+            "basis": "PE_TTM 5年分位",
+            "substitute": false,
+            "main": true,
+            "held": false
+          }
+        ],
+        "avg_cheapness": 48.35319567997616,
+        "mixed_basis": true,
+        "basis_label": "混合口径（含替代，非主指标）",
+        "triggered_tier": 0,
+        "missing_assets": []
+      }
+    }
+  },
+  "benchmarks": {
+    "as_of": "2026-12-22",
+    "H00300": 5969.06,
+    "H00922": 12158.47,
+    "source": "raw_levels.csv（2018-2026 与 H00300 日历对齐的同日值）",
+    "v2_leg_benchmarks": [
+      "H00300",
+      "H00922"
+    ],
+    "a_leg_benchmarks": [
+      "H00300"
+    ],
+    "note": "基准起点净值待 2027-01-04 实际数据到位后按当日收盘归一；当前仅登记 2026-12-22 水平。"
+  },
+  "failure_criteria": {
+    "v2": {
+      "rule_ids": [
+        "R2-60",
+        "R2-60A",
+        "R2-61",
+        "R2-62",
+        "R2-63",
+        "R2-64"
+      ],
+      "overall": "insufficient_data",
+      "overall_label": "样本不足/观测中，不能判",
+      "items": [
+        {
+          "rule_id": "R2-60",
+          "name": "3 年滚动年化超额（vs H00300）",
+          "threshold": "3 段全部 >= +3.00pp",
+          "actual": [],
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "完整 3 年滚动段 N=0 < 3，样本不足，不能判"
+        },
+        {
+          "rule_id": "R2-60A",
+          "name": "全区间绝对年化收益",
+          "threshold": ">= 0.00%",
+          "actual": null,
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "前向跟踪尚无交易日，样本不足，不能判"
+        },
+        {
+          "rule_id": "R2-61",
+          "name": "全区间日频最大回撤",
+          "threshold": "<= 35.00%",
+          "actual": null,
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "前向跟踪尚无交易日，样本不足，不能判"
+        },
+        {
+          "rule_id": "R2-62",
+          "name": "全区间日均股票仓位",
+          "threshold": ">= 80.00%",
+          "actual": null,
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "前向跟踪尚无交易日，样本不足，不能判"
+        },
+        {
+          "rule_id": "R2-63",
+          "name": "收益集中度（前三只/单只）",
+          "threshold": "前三只 <= 70% 且单只 <= 50%",
+          "actual": null,
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "前向跟踪尚无交易日，样本不足，不能判"
+        },
+        {
+          "rule_id": "R2-64",
+          "name": "跑赢 H00922 中证红利全收益（硬失败）",
+          "threshold": "全区间年化 > H00922 同期年化",
+          "actual": null,
+          "failed": null,
+          "status": "insufficient_data",
+          "note": "前向跟踪尚无交易日，样本不足，不能判"
+        }
+      ],
+      "failed_rules": [],
+      "rolling_segments": [],
+      "metrics": {
+        "trading_days": 0,
+        "start_date": null,
+        "end_date": null,
+        "years": 0.0,
+        "initial_cash": 50000000.0,
+        "end_equity": 50000000.0,
+        "total_return": 0.0,
+        "annual_return": null,
+        "max_drawdown": 0.0,
+        "sharpe": null,
+        "avg_stock_position": null,
+        "benchmark_h00300": {
+          "total_return": null,
+          "annual_return": null,
+          "max_drawdown": null
+        },
+        "benchmark_h00922": {
+          "total_return": null,
+          "annual_return": null,
+          "max_drawdown": null
+        },
+        "top3_contribution": null,
+        "single_contribution": null
+      },
+      "stop_rule": null,
+      "note": "前向跟踪只对号入座；样本重叠，N<30 不用于调参。"
+    },
+    "a": {
+      "rule": "5 年滚动年化 < H00300 同期 5 年滚动年化 即失败；只判失败不判成功",
+      "overall": "insufficient_data",
+      "overall_label": "样本不足，不能判（无交易日）",
+      "n_windows": 0,
+      "fail_count": 0,
+      "windows": [],
+      "note": "只判失败不判成功；无月末观察窗口。"
+    }
+  },
+  "data_gaps": [
+    {
+      "item": "v2 个股级原始库（value_market.db / v2_inputs.db）",
+      "status": "查不到",
+      "detail": "工作区无该库文件；按约定 data/ 不入库，试运行日 2026-12-22 距 v2 首个信号日 2027-03-30 尚早，未据此估算任何个股信号。"
+    },
+    {
+      "item": "A 交易成本",
+      "status": "查不到（v0.4 未定义）",
+      "detail": "v0.4 §7.2 / §9 #42 明确交易成本未定义；前向跟踪按 0 记账并披露，不套用 v2 成本常量。"
+    },
+    {
+      "item": "A 现金/短债收益",
+      "status": "查不到（v0.4 未定义）",
+      "detail": "v0.4 §7.2 / §9 #43 明确现金/短债收益序列底稿未提供；按 0% 记账并披露，影响 A 预算口径收益的绝对水平。"
+    },
+    {
+      "item": "A 红利现金流单列",
+      "status": "查不到",
+      "detail": "A 使用指数序列：全收益指数分红已内含再投资，无法拆出单列现金流转入 A 外现金；成长/周期为价格指数不含分红。不做估算拆分。"
+    },
+    {
+      "item": "A 红利股息率、成长 PS/估值、周期 2024-12-13 前 PB",
+      "status": "查不到",
+      "detail": "按 v0.4 已拍板同品种内替代顺序处理并逐条标“替代，非主指标”；替代不恢复主指标，也不跨品种拼。"
+    },
+    {
+      "item": "A 2027-01-04 首次评估的 T-1 信号（2026-12-31）",
+      "status": "查不到",
+      "detail": "试运行数据截止 2026-12-22；2026-12-31 数据不在当前数据内，不用 2026-12-22 快照冒充 2026-12-31 信号，不估算不回填。"
+    },
+    {
+      "item": "v2 非 PIT 项",
+      "status": "规则卡 R2-70~R2-78 披露",
+      "detail": "行业分类为当前分类非 PIT；ST/退市整理期历史状态、退市股财务/分红/公告完整性、过户费历史费率等按规则卡披露清单执行。"
+    },
+    {
+      "item": "v2 现金收益、冲击成本、容量",
+      "status": "规则卡 R2-77 未建模",
+      "detail": "现金按 0%、滑点固定单边 0.1%、不模拟容量；结论只适用于中小资金固定成本假设。"
+    },
+    {
+      "item": "中证 PE_TTM 非交易日行",
+      "status": "已剔除不插值",
+      "detail": "原始 2318 行含 140 个非交易日行，已按 H00300 日历剔除。"
+    },
+    {
+      "item": "红利股息率",
+      "status": "查不到",
+      "detail": "2018-2026 全缺；按已拍板替代顺序用 PE_TTM 5年分位（替代，非主指标）。"
+    },
+    {
+      "item": "成长 PS/组合估值",
+      "status": "查不到",
+      "detail": "创业板50/组合估值历史查不到；按已拍板顺序用 3 年价格回撤（替代，非主指标）。"
+    },
+    {
+      "item": "周期 PB",
+      "status": "2024-12-13 前不足 3 年",
+      "detail": "申万四行业 PB 2021-12-13 起；此前用 PE_TTM 5年分位、再不行用 3 年回撤（替代，非主指标）。"
+    },
+    {
+      "item": "A 交易成本/现金收益",
+      "status": "查不到（v0.4 未定义）",
+      "detail": "按 0 记账并披露，不套用 v2 成本。"
+    }
+  ],
+  "no_orders": {
+    "real_orders": 0,
+    "broker_connected": false,
+    "note": "全部为模拟记账，不接实盘、不下单、不产生真实委托；模拟盘、非实盘、不构成投资建议。"
+  }
+}
