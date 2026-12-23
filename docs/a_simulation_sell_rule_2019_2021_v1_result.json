@@ -1,0 +1,899 @@
+{
+  "meta": {
+    "title": "模拟盘 A 50% v0.4 卖出规则：2019-2021 结构牛事件研究 v1",
+    "study_type": "事件研究（只测 v0.4 §5.3 卖出规则；不是完整策略回测）",
+    "rule_source": "stockpassion 分支 trae/agent-3013e471a53ba114, commit 05f3dd4, docs/a_simulation_50_draft_v1.md (v0.4)",
+    "data_source": "stockpassion 分支 trae/agent-64eb732ecfa27282, commit 776492f, data/probability_baseline_v1/raw_levels.csv（data/ 不入库）",
+    "build_date": "2019-01-02",
+    "rule_evaluation_end": "2021-12-31",
+    "observation_end_2021": "2021-12-31",
+    "observation_end_2022": "2022-12-30",
+    "star50_pit_start_requested": "2020-07-22",
+    "star50_pit_start_used": "2020-07-22",
+    "n_varieties": 6,
+    "n_with_sell_trigger": 2,
+    "n_sell_events": 4,
+    "cash_yield_pct": 0.0,
+    "transaction_cost_pct": 0.0,
+    "note": "单席独立事件研究；假设 2019-01-02 已持有 6 个候选各一席；清仓后不再补位/复投；卖出所得现金按 0% 持有；2022-12-31 仅作观察终点，不新增规则触发。"
+  },
+  "scope_and_assumptions": [
+    "本次按使用者指定：假设 2019-01-02 已持有 6 个候选各一席；不选品、不排名、不建仓阶梯、不清仓后补位、不再投资；只测 v0.4 §5.3 卖出阶梯。",
+    "成长：2019-01-02～2020-07-21 科创50 查不到（按用户指定从 2020-07-22 首个交易日起才可用），此前按当时可用成分仅用创业板50；2020-07-22 起按创业板50+科创50 50/50 等权日再平衡续接。",
+    "翻倍、60/99 日均线、触发与价格策略收益全部用价格指数；分红另用全收益指数（H00300/H00852/H00922）在同一套买卖日期上复算，并在报告区分。",
+    "国产替代、专精特新当时无可用指数，标“查不到/不适用”，未纳入；v0.4 候选仍是 6 个品种。",
+    "卖出规则只评估到 2021-12-31；2021-12-31 与 2022-12-31 仅作为卖出后/买入持有收益的观察终点（2022-12-31 非交易日，取最后交易日 2022-12-30）。"
+  ],
+  "summary": {
+    "n_varieties_N": 6,
+    "n_with_sell_trigger": 2,
+    "n_sell_events": 4,
+    "n_cleared": 2,
+    "n_still_holding": 4,
+    "sample_note": "N=6 个单席事件样本（N<30），按团队规范仅作案例、不可用于调参。"
+  },
+  "branch_counts_total": {
+    "trigger_100pct_half_sell": 2,
+    "addon_15d_ma60_break": 0,
+    "no_addon_15d_expired": 2,
+    "addon_30d_ma99_full_sell": 0,
+    "addon_30d_35pct_half_sell": 0,
+    "addon_30d_no_trigger_expired": 0,
+    "addon_30d_35_then_expired": 0,
+    "remaining_ma60_full_sell_no_addon": 2,
+    "remaining_ma60_full_sell_after_addon_within_30d": 0,
+    "remaining_ma60_full_sell_post_30d": 0,
+    "same_day_multi_condition": 0,
+    "full_clear_events": 2,
+    "still_holding_at_rule_end": 4
+  },
+  "per_asset": {
+    "hs300": {
+      "asset": "hs300",
+      "name": "沪深300",
+      "build_date": "2019-01-02",
+      "cost_price": 2969.54,
+      "price_series_name": "000300_price",
+      "total_return_series_name": "H00300_total_return",
+      "note": "价格 000300；全收益 H00300 另算",
+      "peak_2019_2021": {
+        "date": "2021-02-10",
+        "price": 5807.72
+      },
+      "events": [],
+      "counters": {
+        "trigger_100pct_half_sell": 0,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 0,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 0,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 0,
+        "still_holding_at_rule_end": 1
+      },
+      "final_state": {
+        "state": "ACTIVE",
+        "cleared": false,
+        "clear_date": null,
+        "clear_price": null,
+        "remaining_units_fraction": 1.0,
+        "cash_ratio_of_initial_cost": 0.0,
+        "peak_sell_summary": "未触发卖出（不适用）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 66.3682,
+        "buy_hold_return_to_2021_pct": 66.3682,
+        "diff_2021_pp": 0.0,
+        "strategy_return_to_2022_pct": 30.3781,
+        "buy_hold_return_to_2022_pct": 30.3781,
+        "diff_2022_pp": 0.0,
+        "post_clear_asset_return_to_2021_pct": null,
+        "post_clear_asset_return_to_2022_pct": null
+      },
+      "total_return_comparison": {
+        "available": true,
+        "same_as_price": false,
+        "note": "分红用全收益指数另算；同一套买卖日期/比例套到全收益指数，分红视为指数内再投资",
+        "buy_hold_21_pct": 76.8492,
+        "buy_hold_22_pct": 41.7681,
+        "strategy_21_pct": 76.8492,
+        "strategy_22_pct": 41.7681,
+        "diff_21_pp": 0.0,
+        "diff_22_pp": 0.0
+      }
+    },
+    "zz1000": {
+      "asset": "zz1000",
+      "name": "中证1000",
+      "build_date": "2019-01-02",
+      "cost_price": 4408.53,
+      "price_series_name": "000852_price",
+      "total_return_series_name": "H00852_total_return",
+      "note": "价格 000852（用户指定）；全收益 H00852 另算",
+      "peak_2019_2021": {
+        "date": "2021-12-01",
+        "price": 8055.82
+      },
+      "events": [],
+      "counters": {
+        "trigger_100pct_half_sell": 0,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 0,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 0,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 0,
+        "still_holding_at_rule_end": 1
+      },
+      "final_state": {
+        "state": "ACTIVE",
+        "cleared": false,
+        "clear_date": null,
+        "clear_price": null,
+        "remaining_units_fraction": 1.0,
+        "cash_ratio_of_initial_cost": 0.0,
+        "peak_sell_summary": "未触发卖出（不适用）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 81.7005,
+        "buy_hold_return_to_2021_pct": 81.7005,
+        "diff_2021_pp": 0.0,
+        "strategy_return_to_2022_pct": 42.4879,
+        "buy_hold_return_to_2022_pct": 42.4879,
+        "diff_2022_pp": 0.0,
+        "post_clear_asset_return_to_2021_pct": null,
+        "post_clear_asset_return_to_2022_pct": null
+      },
+      "total_return_comparison": {
+        "available": true,
+        "same_as_price": false,
+        "note": "分红用全收益指数另算；同一套买卖日期/比例套到全收益指数，分红视为指数内再投资",
+        "buy_hold_21_pct": 86.9163,
+        "buy_hold_22_pct": 48.0915,
+        "strategy_21_pct": 86.9163,
+        "strategy_22_pct": 48.0915,
+        "diff_21_pp": 0.0,
+        "diff_22_pp": 0.0
+      }
+    },
+    "hongli": {
+      "asset": "hongli",
+      "name": "红利",
+      "build_date": "2019-01-02",
+      "cost_price": 3779.25,
+      "price_series_name": "000922_price",
+      "total_return_series_name": "H00922_total_return",
+      "note": "价格 000922；全收益 H00922 另算（用户指定红利看 H00922）",
+      "peak_2019_2021": {
+        "date": "2021-09-13",
+        "price": 5772.51
+      },
+      "events": [],
+      "counters": {
+        "trigger_100pct_half_sell": 0,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 0,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 0,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 0,
+        "still_holding_at_rule_end": 1
+      },
+      "final_state": {
+        "state": "ACTIVE",
+        "cleared": false,
+        "clear_date": null,
+        "clear_price": null,
+        "remaining_units_fraction": 1.0,
+        "cash_ratio_of_initial_cost": 0.0,
+        "peak_sell_summary": "未触发卖出（不适用）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 37.8554,
+        "buy_hold_return_to_2021_pct": 37.8554,
+        "diff_2021_pp": 0.0,
+        "strategy_return_to_2022_pct": 30.3396,
+        "buy_hold_return_to_2022_pct": 30.3396,
+        "diff_2022_pp": 0.0,
+        "post_clear_asset_return_to_2021_pct": null,
+        "post_clear_asset_return_to_2022_pct": null
+      },
+      "total_return_comparison": {
+        "available": true,
+        "same_as_price": false,
+        "note": "分红用全收益指数另算；同一套买卖日期/比例套到全收益指数，分红视为指数内再投资",
+        "buy_hold_21_pct": 56.9148,
+        "buy_hold_22_pct": 56.3382,
+        "strategy_21_pct": 56.9148,
+        "strategy_22_pct": 56.3382,
+        "diff_21_pp": 0.0,
+        "diff_22_pp": 0.0
+      }
+    },
+    "growth": {
+      "asset": "growth",
+      "name": "成长（创业板50+科创50等权）",
+      "build_date": "2019-01-02",
+      "cost_price": 983.419,
+      "price_series_name": "growth_2index_price",
+      "total_return_series_name": "查不到",
+      "note": "2019-01-02～2020-07-21 科创50 查不到，按当时可用成分仅用创业板50；2020-07-22 起为创业板50+科创50 50/50 等权日再平衡续接；无全收益",
+      "peak_2019_2021": {
+        "date": "2021-08-04",
+        "price": 3131.8217243193385
+      },
+      "events": [
+        {
+          "date": "2020-06-16",
+          "side": "SELL",
+          "action": "卖出50%",
+          "branch": "step1_100pct_half",
+          "reason": "收盘价≥成本价×2",
+          "price": 1981.352,
+          "fraction_sold_of_current": 0.5,
+          "peak_date": "2021-08-04",
+          "peak_price": 3131.8217243193385,
+          "peak_relation": "峰值前",
+          "trading_days_from_peak": -277,
+          "pct_vs_peak": -36.734840792043435,
+          "post_asset_return_to_2021_pct": 42.03194180723864,
+          "post_asset_return_to_2022_pct": -1.0250734796213523,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        },
+        {
+          "date": "2020-07-09",
+          "side": "NONE",
+          "action": "15日内未加仓",
+          "branch": "step2_no_addon_expire",
+          "reason": "卖出后15个交易日内未跌破60日线",
+          "price": 2464.801,
+          "peak_date": "2021-08-04",
+          "peak_price": 3131.8217243193385,
+          "peak_relation": "峰值前",
+          "trading_days_from_peak": -262,
+          "pct_vs_peak": -21.298170299406394,
+          "post_asset_return_to_2021_pct": 14.17362779537006,
+          "post_asset_return_to_2022_pct": -20.438133297168704,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        },
+        {
+          "date": "2020-09-07",
+          "side": "SELL",
+          "action": "卖出100%",
+          "branch": "step5_ma60_no_addon",
+          "reason": "剩余仓位收盘跌破60日线",
+          "price": 2332.0810047310865,
+          "fraction_sold_of_current": 1.0,
+          "peak_date": "2021-08-04",
+          "peak_price": 3131.8217243193385,
+          "peak_relation": "峰值前",
+          "trading_days_from_peak": -220,
+          "pct_vs_peak": -25.535959259049633,
+          "post_asset_return_to_2021_pct": 20.671310899042304,
+          "post_asset_return_to_2022_pct": -15.910224296167552,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        }
+      ],
+      "counters": {
+        "trigger_100pct_half_sell": 1,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 1,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 1,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 1,
+        "still_holding_at_rule_end": 0
+      },
+      "final_state": {
+        "state": "CLEARED",
+        "cleared": true,
+        "clear_date": "2020-09-07",
+        "clear_price": 2332.0810047310865,
+        "remaining_units_fraction": 0.0,
+        "cash_ratio_of_initial_cost": 2.19308,
+        "peak_sell_summary": "2020-06-16 卖出50%（step1_100pct_half）：峰值前（距峰值 -36.73%）；2020-09-07 卖出100%（step5_ma60_no_addon）：峰值前（距峰值 -25.54%）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 119.308,
+        "buy_hold_return_to_2021_pct": 186.1601,
+        "diff_2021_pp": -66.8521,
+        "strategy_return_to_2022_pct": 119.308,
+        "buy_hold_return_to_2022_pct": 99.4106,
+        "diff_2022_pp": 19.8974,
+        "post_clear_asset_return_to_2021_pct": 20.6713,
+        "post_clear_asset_return_to_2022_pct": -15.9102
+      },
+      "total_return_comparison": {
+        "available": false,
+        "same_as_price": false,
+        "note": "全收益序列查不到（成长/周期只有价格指数；不计分红）",
+        "buy_hold_21_pct": null,
+        "buy_hold_22_pct": null,
+        "strategy_21_pct": null,
+        "strategy_22_pct": null,
+        "diff_21_pp": null,
+        "diff_22_pp": null
+      }
+    },
+    "cycle": {
+      "asset": "cycle",
+      "name": "周期（煤炭/有色/化工/钢铁等权）",
+      "build_date": "2019-01-02",
+      "cost_price": 1185.5977785946793,
+      "price_series_name": "period_composite_price",
+      "total_return_series_name": "查不到",
+      "note": "4 个中证行业价格指数等权日再平衡；无全收益；PB/股息率查不到",
+      "peak_2019_2021": {
+        "date": "2021-09-13",
+        "price": 2904.0168951787596
+      },
+      "events": [
+        {
+          "date": "2021-08-13",
+          "side": "SELL",
+          "action": "卖出50%",
+          "branch": "step1_100pct_half",
+          "reason": "收盘价≥成本价×2",
+          "price": 2380.062710008806,
+          "fraction_sold_of_current": 0.5,
+          "peak_date": "2021-09-13",
+          "peak_price": 2904.0168951787596,
+          "peak_relation": "峰值前",
+          "trading_days_from_peak": -21,
+          "pct_vs_peak": -18.042394520494042,
+          "post_asset_return_to_2021_pct": -5.673945750154541,
+          "post_asset_return_to_2022_pct": -18.147037689198044,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        },
+        {
+          "date": "2021-09-03",
+          "side": "NONE",
+          "action": "15日内未加仓",
+          "branch": "step2_no_addon_expire",
+          "reason": "卖出后15个交易日内未跌破60日线",
+          "price": 2560.3122601477153,
+          "peak_date": "2021-09-13",
+          "peak_price": 2904.0168951787596,
+          "peak_relation": "峰值前",
+          "trading_days_from_peak": -6,
+          "pct_vs_peak": -11.835490199855991,
+          "post_asset_return_to_2021_pct": -12.314631384309216,
+          "post_asset_return_to_2022_pct": -23.90960027334469,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        },
+        {
+          "date": "2021-09-29",
+          "side": "SELL",
+          "action": "卖出100%",
+          "branch": "step5_ma60_no_addon",
+          "reason": "剩余仓位收盘跌破60日线",
+          "price": 2378.3151394253255,
+          "fraction_sold_of_current": 1.0,
+          "peak_date": "2021-09-13",
+          "peak_price": 2904.0168951787596,
+          "peak_relation": "峰值后",
+          "trading_days_from_peak": 10,
+          "pct_vs_peak": -18.10257222078159,
+          "post_asset_return_to_2021_pct": -5.604635575514427,
+          "post_asset_return_to_2022_pct": -18.08689266184913,
+          "post_tr_return_to_2021_pct": null,
+          "post_tr_return_to_2022_pct": null
+        }
+      ],
+      "counters": {
+        "trigger_100pct_half_sell": 1,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 1,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 1,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 1,
+        "still_holding_at_rule_end": 0
+      },
+      "final_state": {
+        "state": "CLEARED",
+        "cleared": true,
+        "clear_date": "2021-09-29",
+        "clear_price": 2378.3151394253255,
+        "remaining_units_fraction": 0.0,
+        "cash_ratio_of_initial_cost": 2.006742,
+        "peak_sell_summary": "2021-08-13 卖出50%（step1_100pct_half）：峰值前（距峰值 -18.04%）；2021-09-29 卖出100%（step5_ma60_no_addon）：峰值后（距峰值 -18.10%）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 100.6742,
+        "buy_hold_return_to_2021_pct": 89.3576,
+        "diff_2021_pp": 11.3166,
+        "strategy_return_to_2022_pct": 100.6742,
+        "buy_hold_return_to_2022_pct": 64.3181,
+        "diff_2022_pp": 36.3561,
+        "post_clear_asset_return_to_2021_pct": -5.6046,
+        "post_clear_asset_return_to_2022_pct": -18.0869
+      },
+      "total_return_comparison": {
+        "available": false,
+        "same_as_price": false,
+        "note": "全收益序列查不到（成长/周期只有价格指数；不计分红）",
+        "buy_hold_21_pct": null,
+        "buy_hold_22_pct": null,
+        "strategy_21_pct": null,
+        "strategy_22_pct": null,
+        "diff_21_pp": null,
+        "diff_22_pp": null
+      }
+    },
+    "bond": {
+      "asset": "bond",
+      "name": "国债（10年收益率合成）",
+      "build_date": "2019-01-02",
+      "cost_price": 1897.9403869140756,
+      "price_series_name": "bond_synthetic_tr",
+      "total_return_series_name": "同价格序列（合成总回报）",
+      "note": "10 年国债收益率按 S L22 公式合成总回报净值；非中债官方指数；无单独价格/分红拆分",
+      "peak_2019_2021": {
+        "date": "2021-12-30",
+        "price": 2145.810258143876
+      },
+      "events": [],
+      "counters": {
+        "trigger_100pct_half_sell": 0,
+        "addon_15d_ma60_break": 0,
+        "no_addon_15d_expired": 0,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "addon_30d_35_then_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 0,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "same_day_multi_condition": 0,
+        "full_clear_events": 0,
+        "still_holding_at_rule_end": 1
+      },
+      "final_state": {
+        "state": "ACTIVE",
+        "cleared": false,
+        "clear_date": null,
+        "clear_price": null,
+        "remaining_units_fraction": 1.0,
+        "cash_ratio_of_initial_cost": 0.0,
+        "peak_sell_summary": "未触发卖出（不适用）"
+      },
+      "price_comparison": {
+        "end_2021_date": "2021-12-31",
+        "end_2022_date": "2022-12-30",
+        "strategy_return_to_2021_pct": 12.9747,
+        "buy_hold_return_to_2021_pct": 12.9747,
+        "diff_2021_pp": 0.0,
+        "strategy_return_to_2022_pct": 15.4452,
+        "buy_hold_return_to_2022_pct": 15.4452,
+        "diff_2022_pp": 0.0,
+        "post_clear_asset_return_to_2021_pct": null,
+        "post_clear_asset_return_to_2022_pct": null
+      },
+      "total_return_comparison": {
+        "available": true,
+        "same_as_price": true,
+        "note": "国债价格序列即 10 年收益率合成总回报净值，无单独价格/分红拆分",
+        "buy_hold_21_pct": 12.9747,
+        "buy_hold_22_pct": 15.4452,
+        "strategy_21_pct": 12.9747,
+        "strategy_22_pct": 15.4452,
+        "diff_21_pp": 0.0,
+        "diff_22_pp": 0.0
+      }
+    }
+  },
+  "data_gaps": [
+    {
+      "item": "2019 年 5 年估值分位不足",
+      "status": "查不到",
+      "detail": "底稿指数 PE 从 2018-01-02 起，2019 年只有约 1 年数据；PB/股息率历史更缺；2019-2021 算不出 5 年估值分位。本报告不选品、不排名，按用户指定假设 2019-01-02 已持有 6 个候选各一席。"
+    },
+    {
+      "item": "成长 2+2 / 科创50 历史",
+      "status": "2019-01-02～2020-07-21 查不到/不适用；2020-07-22 起可用",
+      "detail": "按用户指定科创50 从 2020-07-22 首个交易日起；此前成长 2+2 等权不可测，本报告按当时可用成分仅用创业板50；2020-07-22 起按创业板50+科创50 50/50 等权日再平衡续接。底稿原始 CSV 虽有 000688 自 2020-01-02 的回补数据，本报告按用户口径不提前使用。"
+    },
+    {
+      "item": "创业板50",
+      "status": "可用；仅价格、无全收益",
+      "detail": "399673 价格 2019-2022 可用；无可用全收益序列（分红查不到）。"
+    },
+    {
+      "item": "国产替代、专精特新",
+      "status": "查不到/不适用",
+      "detail": "不在 v0.4 的 6 个候选品种内，且 2019-2021 无可用指数/数据；未纳入，不估算、不回填。"
+    },
+    {
+      "item": "周期",
+      "status": "价格可用；全收益/PB/股息率查不到",
+      "detail": "4 个中证行业价格指数等权（000820/000819/000813/930606）可用；仅价格、无全收益/分红；申万 PB/股息率 2021-12 才起，2019-2021 不足 5 年分位、查不到。"
+    },
+    {
+      "item": "沪深300、中证1000、红利",
+      "status": "价格/全收益可用；PB/股息率/估值分位查不到",
+      "detail": "价格与全收益指数 2019-2022 可用；PB/股息率历史查不到；2019-2021 估值分位不足/查不到。"
+    },
+    {
+      "item": "国债",
+      "status": "合成总回报可用；近似口径",
+      "detail": "10 年收益率合成总回报为近似口径（非中债官方指数），无单独价格/分红拆分；2019-2022 可用。"
+    },
+    {
+      "item": "2010-2017 估值 / 估值窗口",
+      "status": "查不到",
+      "detail": "按底稿固定窗口 2018-2026，未回填；中证 PE 起始日占位行属前视，本报告不使用。"
+    },
+    {
+      "item": "交易成本/滑点/现金收益",
+      "status": "未定义【未核实】",
+      "detail": "v0.4 未定义；本事件研究按 0%，卖出所得现金按 0% 持有；未做成本敏感性。"
+    },
+    {
+      "item": "2022-12-31 非交易日",
+      "status": "取 2022-12-30 收盘",
+      "detail": "按数据中 <= 2022-12-31 的最后交易日 2022-12-30 收盘计算。"
+    }
+  ],
+  "combined_two_rounds_summary": {
+    "note": "N=2 轮（2014-2015、2019-2021）；每轮按 6 个候选单席独立；轮数 N=2<30、品种×轮次=12<30，仅作案例、不可用于调参。",
+    "n_rounds": 2,
+    "n_variety_rounds": 12,
+    "rounds": [
+      {
+        "round": "2014-2015",
+        "n_varieties": 6,
+        "n_with_sell_trigger": 5,
+        "n_sell_events": 10,
+        "n_cleared": 5,
+        "n_still_holding": 1,
+        "first_observation_end": "2015-12-31",
+        "mean_strategy_minus_bh_pp": 17.8634,
+        "branch_counts": {
+          "trigger_100pct_half_sell": 5,
+          "addon_15d_ma60_break": 0,
+          "no_addon_15d_expired": 5,
+          "addon_30d_ma99_full_sell": 0,
+          "addon_30d_35pct_half_sell": 0,
+          "addon_30d_no_trigger_expired": 0,
+          "addon_30d_35_then_expired": 0,
+          "remaining_ma60_full_sell_no_addon": 5,
+          "remaining_ma60_full_sell_after_addon_within_30d": 0,
+          "remaining_ma60_full_sell_post_30d": 0,
+          "same_day_multi_condition": 0,
+          "full_clear_events": 5,
+          "still_holding_at_rule_end": 1
+        }
+      },
+      {
+        "round": "2019-2021",
+        "n_varieties": 6,
+        "n_with_sell_trigger": 2,
+        "n_sell_events": 4,
+        "n_cleared": 2,
+        "n_still_holding": 4,
+        "first_observation_end": "2021-12-31",
+        "mean_strategy_minus_bh_pp": -9.2559,
+        "branch_counts": {
+          "trigger_100pct_half_sell": 2,
+          "addon_15d_ma60_break": 0,
+          "no_addon_15d_expired": 2,
+          "addon_30d_ma99_full_sell": 0,
+          "addon_30d_35pct_half_sell": 0,
+          "addon_30d_no_trigger_expired": 0,
+          "addon_30d_35_then_expired": 0,
+          "remaining_ma60_full_sell_no_addon": 2,
+          "remaining_ma60_full_sell_after_addon_within_30d": 0,
+          "remaining_ma60_full_sell_post_30d": 0,
+          "same_day_multi_condition": 0,
+          "full_clear_events": 2,
+          "still_holding_at_rule_end": 4
+        }
+      }
+    ],
+    "total": {
+      "n_rounds": 2,
+      "n_variety_rounds": 12,
+      "n_with_sell_trigger": 7,
+      "n_sell_events": 14,
+      "n_cleared": 7,
+      "n_still_holding": 5,
+      "branch_counts": {
+        "trigger_100pct_half_sell": 7,
+        "no_addon_15d_expired": 7,
+        "addon_15d_ma60_break": 0,
+        "addon_30d_ma99_full_sell": 0,
+        "addon_30d_35pct_half_sell": 0,
+        "addon_30d_no_trigger_expired": 0,
+        "remaining_ma60_full_sell_no_addon": 7,
+        "remaining_ma60_full_sell_after_addon_within_30d": 0,
+        "remaining_ma60_full_sell_post_30d": 0,
+        "full_clear_events": 7,
+        "still_holding_at_rule_end": 5
+      }
+    },
+    "by_asset": {
+      "hs300": {
+        "name": "沪深300",
+        "2014_2015": {
+          "name": "沪深300",
+          "peak_date": "2015-06-08",
+          "sell_events": [
+            {
+              "date": "2015-04-22",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2015-06-19",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2015-06-19",
+          "triggered": true,
+          "diff_to_2015_pp": 41.2333,
+          "diff_to_2016_pp": 59.361,
+          "strategy_to_2015_pct": 101.9152,
+          "buy_hold_to_2015_pct": 60.6818
+        },
+        "2019_2021": {
+          "name": "沪深300",
+          "peak_date": "2021-02-10",
+          "sell_events": [],
+          "clear_date": null,
+          "triggered": false,
+          "diff_to_2021_pp": 0.0,
+          "diff_to_2022_pp": 0.0,
+          "strategy_to_2021_pct": 66.3682,
+          "buy_hold_to_2021_pct": 66.3682
+        }
+      },
+      "zz1000": {
+        "name": "中证1000",
+        "2014_2015": {
+          "name": "中证1000",
+          "peak_date": "2015-06-12",
+          "sell_events": [
+            {
+              "date": "2015-04-02",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2015-06-29",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2015-06-29",
+          "triggered": true,
+          "diff_to_2015_pp": -11.947,
+          "diff_to_2016_pp": 34.8317,
+          "strategy_to_2015_pct": 121.8756,
+          "buy_hold_to_2015_pct": 133.8227
+        },
+        "2019_2021": {
+          "name": "中证1000",
+          "peak_date": "2021-12-01",
+          "sell_events": [],
+          "clear_date": null,
+          "triggered": false,
+          "diff_to_2021_pp": 0.0,
+          "diff_to_2022_pp": 0.0,
+          "strategy_to_2021_pct": 81.7005,
+          "buy_hold_to_2021_pct": 81.7005
+        }
+      },
+      "hongli": {
+        "name": "红利",
+        "2014_2015": {
+          "name": "红利",
+          "peak_date": "2015-06-12",
+          "sell_events": [
+            {
+              "date": "2015-04-07",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2015-06-26",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2015-06-26",
+          "triggered": true,
+          "diff_to_2015_pp": 19.0109,
+          "diff_to_2016_pp": 33.7426,
+          "strategy_to_2015_pct": 111.7327,
+          "buy_hold_to_2015_pct": 92.7218
+        },
+        "2019_2021": {
+          "name": "红利",
+          "peak_date": "2021-09-13",
+          "sell_events": [],
+          "clear_date": null,
+          "triggered": false,
+          "diff_to_2021_pp": 0.0,
+          "diff_to_2022_pp": 0.0,
+          "strategy_to_2021_pct": 37.8554,
+          "buy_hold_to_2021_pct": 37.8554
+        }
+      },
+      "growth": {
+        "name": "成长（创业板50+科创50等权）",
+        "2014_2015": {
+          "name": "成长（仅创业板50）",
+          "peak_date": "2015-06-03",
+          "sell_events": [
+            {
+              "date": "2015-04-24",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2015-06-26",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2015-06-26",
+          "triggered": true,
+          "diff_to_2015_pp": 9.1583,
+          "diff_to_2016_pp": 70.9372,
+          "strategy_to_2015_pct": 104.5226,
+          "buy_hold_to_2015_pct": 95.3643
+        },
+        "2019_2021": {
+          "name": "成长（创业板50+科创50等权）",
+          "peak_date": "2021-08-04",
+          "sell_events": [
+            {
+              "date": "2020-06-16",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2020-09-07",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值前"
+            }
+          ],
+          "clear_date": "2020-09-07",
+          "triggered": true,
+          "diff_to_2021_pp": -66.8521,
+          "diff_to_2022_pp": 19.8974,
+          "strategy_to_2021_pct": 119.308,
+          "buy_hold_to_2021_pct": 186.1601
+        }
+      },
+      "cycle": {
+        "name": "周期（煤炭/有色/化工/钢铁等权）",
+        "2014_2015": {
+          "name": "周期（煤炭/有色/化工/钢铁等权）",
+          "peak_date": "2015-06-12",
+          "sell_events": [
+            {
+              "date": "2015-04-23",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2015-06-26",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2015-06-26",
+          "triggered": true,
+          "diff_to_2015_pp": 49.725,
+          "diff_to_2016_pp": 60.8325,
+          "strategy_to_2015_pct": 107.9542,
+          "buy_hold_to_2015_pct": 58.2292
+        },
+        "2019_2021": {
+          "name": "周期（煤炭/有色/化工/钢铁等权）",
+          "peak_date": "2021-09-13",
+          "sell_events": [
+            {
+              "date": "2021-08-13",
+              "action": "卖出50%",
+              "branch": "step1_100pct_half",
+              "peak_relation": "峰值前"
+            },
+            {
+              "date": "2021-09-29",
+              "action": "卖出100%",
+              "branch": "step5_ma60_no_addon",
+              "peak_relation": "峰值后"
+            }
+          ],
+          "clear_date": "2021-09-29",
+          "triggered": true,
+          "diff_to_2021_pp": 11.3166,
+          "diff_to_2022_pp": 36.3561,
+          "strategy_to_2021_pct": 100.6742,
+          "buy_hold_to_2021_pct": 89.3576
+        }
+      },
+      "bond": {
+        "name": "国债（10年收益率合成）",
+        "2014_2015": {
+          "name": "国债（10年收益率合成）",
+          "peak_date": "2015-12-28",
+          "sell_events": [],
+          "clear_date": null,
+          "triggered": false,
+          "diff_to_2015_pp": 0.0,
+          "diff_to_2016_pp": 0.0,
+          "strategy_to_2015_pct": 24.403,
+          "buy_hold_to_2015_pct": 24.403
+        },
+        "2019_2021": {
+          "name": "国债（10年收益率合成）",
+          "peak_date": "2021-12-30",
+          "sell_events": [],
+          "clear_date": null,
+          "triggered": false,
+          "diff_to_2021_pp": 0.0,
+          "diff_to_2022_pp": 0.0,
+          "strategy_to_2021_pct": 12.9747,
+          "buy_hold_to_2021_pct": 12.9747
+        }
+      }
+    }
+  }
+}
