@@ -70,6 +70,8 @@ A_RULE_SHA256 = "8f1264599a44bb86f6bb7136b6ffcc41e9aec79ef6049547a68d7472fd95788
 # ---------- 基准 ----------
 V2_BENCHMARKS = ("H00300", "H00922")
 A_BENCHMARKS = ("H00300",)
+V2_EXCLUSIONS_CSV = "v2_exclusions.csv"
+V2_EXCLUSIONS_VERSIONED_PATH = "paper_trading/v2_exclusions_versioned.json"
 
 # ---------- 前向跟踪失败判据 ----------
 # v2：R2-60 / R2-60A / R2-61 / R2-62 / R2-63 / R2-64（阈值全部引用 value_v2.config，不在此改写）

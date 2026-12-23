@@ -1,0 +1,624 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-23",
+  "baseline_csv": "v2_exclusions.csv",
+  "current_version": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "effective_date": "2026-12-24",
+      "created_at": "2026-12-23",
+      "entries": [
+        {
+          "code": "000016.SZ",
+          "category": "退市整理期查不到",
+          "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "终止上市公告：2026-10-23 《关于股票终止上市暨摘牌的公告》（announcement_id=1225615607，摘牌日=2026-10-23）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "000627.SZ",
+          "category": "退市整理期查不到",
+          "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "终止上市公告：2025-09-29 《2025-065-关于股票终止上市暨摘牌的公告》（announcement_id=1224686427，摘牌日=2025-09-30）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "000666.SZ",
+          "category": "ST历史查不到+退市整理期查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2023-10-25 《关于股票终止上市暨摘牌的公告》（announcement_id=1218139465，摘牌日=2023-10-26）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "000780.SZ",
+          "category": "退市整理期查不到",
+          "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "终止上市公告：2022-01-21 《关于公司股票终止上市并摘牌的公告》（announcement_id=1212228237，摘牌日=2022-01-24）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "000861.SZ",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "002013.SZ",
+          "category": "ST历史查不到+退市整理期查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2023-03-17 《关于公司股票终止上市并摘牌的公告》（announcement_id=1216135561，摘牌日=2023-03-17）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "002505.SZ",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "300362.SZ",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600068.SH",
+          "category": "ST历史查不到+退市整理期查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-09-10 《中国葛洲坝集团股份有限公司关于公司股票终止上市的公告》（announcement_id=1210996266，摘牌日=2021-09-13）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600297.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600317.SH",
+          "category": "ST历史查不到+退市整理期查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-01-26 《关于公司股票终止上市的公告》（announcement_id=1209187730，摘牌日=2021-01-29）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600677.SH",
+          "category": "退市整理期查不到",
+          "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "终止上市公告：2021-03-12 《关于公司股票终止上市的公告》（announcement_id=1209371698，摘牌日=2021-03-18）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600723.SH",
+          "category": "ST历史查不到+退市整理期查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-10-15 《北京首商集团股份有限公司关于公司股票终止上市的公告》（announcement_id=1211270389，摘牌日=2021-10-22）",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "600837.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "601028.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "601059.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "601198.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "601989.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        },
+        {
+          "code": "603056.SH",
+          "category": "ST历史查不到",
+          "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+          "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录",
+          "effective_date": "2026-12-24",
+          "basis_source": "v2_exclusions.csv（原静态 19 只，无原始生效日期；首次版本化生效日 2026-12-24）"
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "code": "000666.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2023-10-26, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "000861.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2024-09-18, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "002013.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2023-03-17, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "002505.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2024-08-30, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "300362.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2021-08-30, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "600068.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2021-09-13, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "600297.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2024-08-28, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "600317.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2021-01-29, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "600723.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2021-10-22, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "600837.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2025-03-04, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "601028.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2025-05-27, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "601059.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2026-10-19, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "601198.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2026-10-19, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "601989.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2025-09-05, risk_n=0",
+      "run_at": "2026-12-23"
+    },
+    {
+      "code": "603056.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "detail": "已退市但无法确认 ST/退市整理期，不默认保留、不默认剔除",
+      "basis": "list_status=delisted, delist_date=2026-03-31, risk_n=0",
+      "run_at": "2026-12-23"
+    }
+  ],
+  "refresh_runs": [
+    {
+      "run_at": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "status": "incomplete_missing_data",
+      "added": [],
+      "removed": [],
+      "unresolved": [
+        "000666.SZ",
+        "000861.SZ",
+        "002013.SZ",
+        "002505.SZ",
+        "300362.SZ",
+        "600068.SH",
+        "600297.SH",
+        "600317.SH",
+        "600723.SH",
+        "600837.SH",
+        "601028.SH",
+        "601059.SH",
+        "601198.SH",
+        "601989.SH",
+        "603056.SH"
+      ],
+      "verified_keep": [
+        "000016.SZ",
+        "000627.SZ",
+        "000780.SZ",
+        "600677.SH"
+      ],
+      "missing_universe_count": 0,
+      "unverified_universe_count": 5419
+    }
+  ],
+  "changelog": [
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "000016.SZ",
+      "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "终止上市公告：2026-10-23 《关于股票终止上市暨摘牌的公告》（announcement_id=1225615607，摘牌日=2026-10-23）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "000627.SZ",
+      "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "终止上市公告：2025-09-29 《2025-065-关于股票终止上市暨摘牌的公告》（announcement_id=1224686427，摘牌日=2025-09-30）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "000666.SZ",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2023-10-25 《关于股票终止上市暨摘牌的公告》（announcement_id=1218139465，摘牌日=2023-10-26）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "000780.SZ",
+      "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "终止上市公告：2022-01-21 《关于公司股票终止上市并摘牌的公告》（announcement_id=1212228237，摘牌日=2022-01-24）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "000861.SZ",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "002013.SZ",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2023-03-17 《关于公司股票终止上市并摘牌的公告》（announcement_id=1216135561，摘牌日=2023-03-17）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "002505.SZ",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "300362.SZ",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600068.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-09-10 《中国葛洲坝集团股份有限公司关于公司股票终止上市的公告》（announcement_id=1210996266，摘牌日=2021-09-13）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600297.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600317.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-01-26 《关于公司股票终止上市的公告》（announcement_id=1209187730，摘牌日=2021-01-29）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600677.SH",
+      "reason": "巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "终止上市公告：2021-03-12 《关于公司股票终止上市的公告》（announcement_id=1209371698，摘牌日=2021-03-18）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600723.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史；巨潮无“进入退市整理期”公告，终止上市公告未明确不进入退市整理期，无法判定整理期触发",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录；终止上市公告：2021-10-15 《北京首商集团股份有限公司关于公司股票终止上市的公告》（announcement_id=1211270389，摘牌日=2021-10-22）"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "600837.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "601028.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "601059.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "601198.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "601989.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "baseline_import",
+      "code": "603056.SH",
+      "reason": "巨潮全历史检索“风险警示/特别处理”无实施或撤销公告，无法确认 ST/*ST 历史",
+      "basis": "巨潮资讯网检索关键词=风险警示,特别处理（1990-01-01~2026-12-31）无记录"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "000666.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2023-10-26, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "000861.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2024-09-18, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "002013.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2023-03-17, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "002505.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2024-08-30, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "300362.SZ",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2021-08-30, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "600068.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2021-09-13, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "600297.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2024-08-28, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "600317.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2021-01-29, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "600723.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2021-10-22, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "600837.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2025-03-04, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "601028.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2025-05-27, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "601059.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2026-10-19, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "601198.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2026-10-19, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "601989.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2025-09-05, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "unresolved_missing",
+      "code": "603056.SH",
+      "reason": "ST 历史查不到；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2026-03-31, risk_n=0"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "verified_keep",
+      "code": "000016.SZ",
+      "reason": "已退市且历史确认 *ST/ST；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2026-10-23, risk_types=*ST"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "verified_keep",
+      "code": "000627.SZ",
+      "reason": "已退市且历史确认 *ST/ST；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2025-09-30, risk_types=*ST"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "verified_keep",
+      "code": "000780.SZ",
+      "reason": "已退市且历史确认 *ST/ST；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2022-01-24, risk_types=*ST/ST"
+    },
+    {
+      "time": "2026-12-23",
+      "effective_date": "2026-12-24",
+      "action": "verified_keep",
+      "code": "600677.SH",
+      "reason": "已退市且历史确认 *ST/ST；退市整理期查不到",
+      "basis": "list_status=delisted, delist_date=2021-03-18, risk_types=*ST"
+    }
+  ],
+  "source_snapshot": {
+    "as_of": "仓库现有最新快照（value_active5222/value_delisted216 + coverage_v1；raw_end 2026-12-18）",
+    "sources": {
+      "active_json": "value_active5222.json",
+      "delisted_json": "value_delisted216.json",
+      "active_coverage": "value_active5222_coverage_v1.csv",
+      "delisted_coverage": "value_delisted216_coverage_v1.csv"
+    },
+    "note": "现有快照无“当前 ST 状态/退市整理期起止”字段；缺项标查不到，不默认保留或剔除。"
+  }
+}

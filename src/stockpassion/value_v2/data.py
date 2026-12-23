@@ -104,9 +104,32 @@ def load_exclusions(path: Path | str) -> tuple[set[str], dict[str, dict[str, str
     p = Path(path)
     if not p.exists():
         return set(), {}
+    if p.suffix.lower() == ".json":
+        # 版本化排除名单：取最新生效版本；未核实项原样保留 verification_status=查不到
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        versions = sorted(doc.get("versions", []), key=lambda v: v.get("effective_date", ""))
+        if not versions:
+            return set(), {}
+        ver = versions[-1]
+        unresolved = {u["code"]: u for u in doc.get("unresolved", [])}
+        detail: dict[str, dict[str, str]] = {}
+        for e in ver.get("entries", []):
+            code = str(e["code"])
+            u = unresolved.get(code)
+            detail[code] = {
+                "代码": code,
+                "类别": str(e.get("category", "")),
+                "原因": str(e.get("reason", "")),
+                "公告/证据": str(e.get("basis", "")),
+                "effective_date": str(e.get("effective_date", ver.get("effective_date", ""))),
+                "version": str(ver.get("version", "")),
+                "verification_status": "查不到" if u else "confirmed",
+                "unresolved_reason": str(u.get("reason", "")) if u else "",
+            }
+        return set(detail), detail
     with p.open("r", encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
-        detail: dict[str, dict[str, str]] = {}
+        detail = {}
         for row in reader:
             code = (row.get("代码") or row.get("code") or "").strip()
             if not code:

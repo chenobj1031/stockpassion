@@ -77,7 +77,7 @@
 | 判定分支 | **有信号**：资格池→4 条硬门槛→综合分排序按 R2-36/R2-40/R2-41 选出非空目标，并完成先卖后买（或记录了被拦截/顺延的明确明细）；**无信号**：非季末调仓日，或当日为调仓日但规则上无任何买入/卖出计划（如持仓仍保留且无新买）；**被门槛挡掉**：调仓日有评估但全部候选/持仓被资格、4 条硬门槛、S<60、排名>50、S<55、行业 25%、单票 5%、停牌/一字涨停/资金不足、合格票不足等规则拦截，导致 0 单，必须按 R2 编号列出拦截原因统计；**环境不允许**：T-1 或 T 数据缺失、日期不对、库/规则文件校验失败 → 不计算目标、不生成委托，记 `env_not_allowed` |
 
 > 试算命令（非调仓日仅核对信号，不成交）：
-> `python -m paper_trading.trial_run_v2 --value-db data/value_market.db --inputs-db data/v2_inputs.db --backfill-report data/reports/backfill_v2_20261222.json --exclusions-csv v2_exclusions.csv --raw-dir <A四份CSV目录> --signal-date <T-1> --trade-date <T> --out-json <试算JSON路径> --out-md <试算MD路径>`
+> `python -m paper_trading.trial_run_v2 --value-db data/value_market.db --inputs-db data/v2_inputs.db --backfill-report data/reports/backfill_v2_20261222.json --exclusions-csv paper_trading/v2_exclusions_versioned.json --raw-dir <A四份CSV目录> --signal-date <T-1> --trade-date <T> --out-json <试算JSON路径> --out-md <试算MD路径>`
 > 必须在报告中写明“非调仓日、仅试算；0 笔模拟成交、0 笔真实委托”。规则季度调仓入口仍是 `V2PaperLeg`，试算不得替代真实调仓日流程。
 
 ### 2.4 A 50% 日度卖出检查（每个交易日收盘后）
@@ -228,7 +228,7 @@
 | 类别 | 冻结内容/文件 |
 |---|---|
 | v2 规则卡 | `rules/value_investing_v2.md`（SHA `22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0`，2026-12-22 批准冻结）；连同其全部阈值、权重、资格/门槛、评分、排名、缓冲、行业 25%、单票 5%、成本/税费、卖出规则、验收/失败判据 R2-60/60A/61/62/63/64 |
-| v2 参数文件 | `src/stockpassion/value_v2/config.py` 内全部常量（阈值、权重、成本费率、验收阈值等均不得改；模拟盘 5,000 万初始资金在 `paper_trading/config.py` 单独配置，不改该文件）、排除名单 `v2_exclusions.csv`（19 只） |
+| v2 参数文件 | `src/stockpassion/value_v2/config.py` 内全部常量（阈值、权重、成本费率、验收阈值等均不得改；模拟盘 5,000 万初始资金在 `paper_trading/config.py` 单独配置，不改该文件）、排除名单 `paper_trading/v2_exclusions_versioned.json`（带生效日期版本化名单，基线 19 只；每个调仓日前按 `scripts/refresh_v2_exclusions.py` 刷新并写变更日志；缺数据标查不到，不默认保留/剔除） |
 | A 规则与参数 | `docs/a_simulation_50_draft_v1.md` v0.4（commit `05f3dd4`）及 `paper_trading/config.py` 中 A 的 6 品种、替代顺序、分位窗口/阈值、阶梯 20%/35%/50%、单席 5%/8.75%/12.5% 总资金（A 预算 10%/17.5%/25%）、牛市卖出阶梯（+100%、15日/60日、30日/99日/35%）、清仓后次月首日补位、5 年滚动失败判据 |
 | 两条腿资金与基准 | 总 1 亿元、v2 5,000 万、A 5,000 万、A 满档 4 席各 1,250 万；v2 基准 H00300/H00922；A 基准 H00300；起始日 2026-12-24；2026-12-24 一次性初始化建仓例外（v2 T-1=2026-12-23、T=2026-12-24；A 按分位阶梯够档才建）；v2 首个常规调仓日 2026-12-31；A 首次常规评估 2027-01-04（之后每月首个交易日评估/只补位不调仓）；空仓现金不计利息；A 成本按 ETF 口径 |
 | 规则冻结参数 | 不得改选股逻辑、评分权重、板块过滤、成本常量、入场阈值、仓位口径、出场规则、基准、失败判据、统计口径；不得改断言让测试变绿；不得为让数字好看回填历史/放宽口径/剔除样本/重算 |
