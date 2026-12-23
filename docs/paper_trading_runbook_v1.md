@@ -319,3 +319,33 @@
 - 旧副本保留期间：把程序路径指回环境变量 `STOCKPASSION_DATA_ROOT` 指向的旧目录，或直接把旧副本复制回原位置即可回滚；本次迁移未覆盖或删除旧文件。
 - 确认新路径 SHA256 一致、能打开、关键表行数一致后再清理旧副本；清理前必须列出待删清单给使用者确认。
 
+
+## 每日 23:00 自动更新执行与读结果
+
+### 执行命令（定时器 23:00）
+
+```bash
+cd /workspace/stockpassion-zyuael0l
+python3 scripts/daily_update.py --date "$(date +%F)" --workers 12
+```
+
+- 默认 `--date` 为今天；也可显式传 `--date YYYY-MM-DD`。
+- 先查交易日历（`paper_trading/trading_calendar_{year}.json` 官方休市安排；缺年份回退库内 raw_bars 历史日期证据）：
+  - 非交易日：退出码 **0**，不抓取、不写库，报告/日志写明“非交易日”。
+  - 交易日历查不到：退出码非 0，原因写 `calendar_unavailable`。
+- 交易日流程：读取活跃股（`stocks.status='listed'`）→ 同花顺主源/腾讯/新浪回退抓当日日线 → 东财抓当日估值 → 写库前备份到 `{PERSISTENT_ROOT}/data/value_market_before_daily_YYYYMMDD.db` → 事务 `INSERT OR REPLACE` 写 `raw_bars`/`valuation_daily`/`valuation_suspension_removed` → 库校验。
+- 重复执行幂等：主键 `(code, trade_date)` + `INSERT OR REPLACE`，不产生重复行。
+
+### 失败判定（任一命中即退出码非 0，原因写日志与报告，不静默跳过）
+
+1. 日线抓取行数低于活跃股 **95%**（`raw_rows_below_95pct`）
+2. 日线缺失率（失败+部分+无数据）/活跃股 > **5%**（`raw_missing_rate_exceeded`）
+3. 估值缺失率 > **5%** 或估值抓取失败（`valuation_missing_rate_exceeded` / `valuation_fetch_failed`）
+4. 库校验不一致：`PRAGMA integrity_check != ok`、当日行数与抓取/写入行数不符、存在重复行（`db_validation_mismatch`）
+
+### 怎么读结果
+
+- JSON 报告：`{PERSISTENT_ROOT}/data/reports/daily_update_YYYY-MM-DD.json`
+  - 核心字段：`date`、`is_trading_day`、`calendar_source`、`status`（`ok`/`failed`/`non_trading_day`）、`exit_code`、`elapsed_sec`、`fetched`（活跃股数、日线行数/覆盖率/缺失率/来源、估值行数/缺失率）、`failure_list`、`backup_path`、`db_post`（integrity/当日行数/重复行/stocks 总数）。
+- 日志：`{PERSISTENT_ROOT}/data/logs/daily_update_YYYY-MM-DD.log`，失败行以 `FAIL <code>:` 开头。
+- 退出码：`0` = 成功或非交易日；非 `0` = 有失败项，先看 `failure_list` 和日志的 `FAIL` 行，再看 `backup_path` 决定是否回滚。
