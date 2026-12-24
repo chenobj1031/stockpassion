@@ -343,15 +343,17 @@ python3 scripts/daily_update.py --date "$(date +%F)" --workers 12
 2. 日线缺失率（失败+部分+无数据）/活跃股 > **5%**（`raw_missing_rate_exceeded`）
 3. 估值缺失率 > **5%** 或估值抓取失败（`valuation_missing_rate_exceeded` / `valuation_fetch_failed`）
 4. 同花顺来源日线与东财估值交叉校验：
+   - 同花顺 403/429：每只有限退避重试最多 2 次（间隔 0.5s、1.0s 递增），仍失败才走腾讯/新浪回退；整轮累计限流达到预算（360 次）后本轮其余直接回退，避免被 403 拖住整晚；不使用旧数据顶替当日；
    - 同花顺来源行逐只与东财估值表收盘价比对，单只相对偏差 >0.5% → 自动用腾讯重抓一次；
    - 腾讯重抓后仍对不上（>0.5%）或东财估值查不到 → 记“查不到”并进失败清单 `cross_check_unresolved`，**不写入该只 raw/估值错价**；
-   - 整批偏差率（同花顺来源行中偏差 >0.5% 的占比）>1% → 退出码非 0，原因 `ths_batch_deviation_rate_exceeded`。
+   - 整批偏差率（同花顺来源行中偏差 >0.5% 的占比）>1% → 退出码非 0，原因 `ths_batch_deviation_rate_exceeded`。**该批闸门只在同花顺行数占当日日线总行数 ≥50% 时适用**；占比不足时只走逐只校验（对齐/换源/进查不到清单），单只 0.5% 阈值不变。
 5. 库校验不一致：schema 不可读、当日行数与抓取/写入行数不符、存在重复行（`db_validation_mismatch`）
 
 ### 怎么读结果
 
 - JSON 报告：`{PERSISTENT_ROOT}/data/reports/daily_update_YYYY-MM-DD.json`
   - 核心字段：`date`、`is_trading_day`、`calendar_source`、`status`（`ok`/`failed`/`non_trading_day`）、`exit_code`、`elapsed_sec`、`fetched`（活跃股数、日线行数/覆盖率/缺失率/来源、估值行数/缺失率）、`failure_list`、`backup_path`、`db_post`（integrity/当日行数/重复行/stocks 总数）。
-  - 交叉校验（`cross_check`）：`checked_ths_rows`、`initial_deviation_n`、`batch_deviation_rate`、**`switched_to_tencent_n`（换源只数）**、**`unresolved_n`（仍不一致只数，状态“查不到”）**、`unresolved` 明细、**`final_source_distribution`（最后采用的来源分布）**。
+  - 交叉校验（`cross_check`）：`checked_ths_rows`、`initial_deviation_n`、`batch_deviation_rate`（仅当 `batch_gate_applicable=true` 时有值）、`batch_gate_applicable`、`ths_source_share`、`observed_ths_deviation_rate`、**`switched_to_tencent_n`（换源只数）**、**`unresolved_n`（仍不一致只数，状态“查不到”）**、`unresolved` 明细、**`final_source_distribution`（最后采用的来源分布）**。
+  - 同花顺限流策略（`ths_fetch_policy`）：`rate_limit_hits`、`retries_performed`、`budget_exhausted`、`skipped_after_budget`。
 - 日志：`{PERSISTENT_ROOT}/data/logs/daily_update_YYYY-MM-DD.log`，失败行以 `FAIL <code>:` 开头。
 - 退出码：`0` = 成功或非交易日；非 `0` = 有失败项，先看 `failure_list` 和日志的 `FAIL` 行，再看 `backup_path` 决定是否回滚。
