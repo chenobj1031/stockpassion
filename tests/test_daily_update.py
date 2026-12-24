@@ -214,3 +214,34 @@ def test_cross_check_batch_deviation_exceeds_1pct_fails(tmp_path, monkeypatch):
     assert cc["batch_deviation_rate"] == pytest.approx(0.02)
     assert cc["switched_to_tencent_n"] == 2 and cc["unresolved_n"] == 0
     assert any(f["code"] == "ths_batch_deviation_rate_exceeded" for f in rep["failure_list"])
+
+
+def test_main_runs_site_generator_after_success(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(du, "run_update", lambda *a, **k: (0, {
+        "report_path": str(tmp_path / "reports" / "daily_update_2026-12-22.json"),
+        "log_path": str(tmp_path / "logs" / "daily_update_2026-12-22.log"),
+        "status": "ok", "exit_code": 0,
+    }))
+    monkeypatch.setattr(du, "generate_site", lambda: (calls.append("gen") or 0, "site ok"))
+    rc = du.main(["--date", "2026-12-22", "--report-dir", str(tmp_path / "reports"),
+                  "--log-dir", str(tmp_path / "logs")])
+    assert rc == 0 and calls == ["gen"]
+    rep = json.loads((tmp_path / "reports" / "daily_update_2026-12-22.json").read_text(encoding="utf-8"))
+    assert rep["site_generation"]["attempted"] is True and rep["site_generation"]["exit_code"] == 0
+
+
+def test_main_does_not_run_site_generator_on_failure(tmp_path, monkeypatch):
+    def _no_site():
+        raise AssertionError("daily_update 失败时不应生成页面")
+    monkeypatch.setattr(du, "run_update", lambda *a, **k: (1, {
+        "report_path": str(tmp_path / "reports" / "daily_update_2026-12-22.json"),
+        "log_path": str(tmp_path / "logs" / "daily_update_2026-12-22.log"),
+        "status": "failed", "exit_code": 1,
+    }))
+    monkeypatch.setattr(du, "generate_site", _no_site)
+    rc = du.main(["--date", "2026-12-22", "--report-dir", str(tmp_path / "reports"),
+                  "--log-dir", str(tmp_path / "logs")])
+    assert rc == 1
+    rep = json.loads((tmp_path / "reports" / "daily_update_2026-12-22.json").read_text(encoding="utf-8"))
+    assert rep["site_generation"]["attempted"] is False

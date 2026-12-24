@@ -335,6 +335,7 @@ python3 scripts/daily_update.py --date "$(date +%F)" --workers 12
   - 交易日历查不到：退出码非 0，原因写 `calendar_unavailable`。
 - 交易日流程：读取活跃股（`stocks.status='listed'`）→ 同花顺主源/腾讯/新浪回退抓当日日线 → 东财抓当日估值 → 写库前备份到 `{PERSISTENT_ROOT}/data/value_market_before_daily_YYYYMMDD.db` → 事务 `INSERT OR REPLACE` 写 `raw_bars`/`valuation_daily`/`valuation_suspension_removed` → 库校验。
 - 重复执行幂等：主键 `(code, trade_date)` + `INSERT OR REPLACE`，不产生重复行。
+- 页面生成接线：`daily_update.py` 退出码为 0（更新成功）后自动执行 `python3 -m paper_trading.site_generator`，写出 `{PERSISTENT_ROOT}/data/site/index.html` 与 `research.html`；`daily_update.py` 退出码非 0 时跳过生成并在日志写明“跳过站点生成”，不生成看起来正常的页面；页面生成自身失败则退出码非 0。可用 `--skip-site` 临时跳过。
 
 ### 失败判定（任一命中即退出码非 0，原因写日志与报告，不静默跳过）
 

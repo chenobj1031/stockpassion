@@ -604,7 +604,17 @@ def run_update(
     return report["exit_code"], report
 
 
-def main() -> int:
+def generate_site() -> tuple[int, str]:
+    """在仓库根目录执行页面生成器；只用接线，不改生成器口径。"""
+    import subprocess
+
+    cmd = [sys.executable, "-m", "paper_trading.site_generator"]
+    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+    output = (proc.stdout or "") + (proc.stderr or "")
+    return proc.returncode, output
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="每日自动更新（模拟盘数据）")
     ap.add_argument("--date", default=dt.date.today().isoformat(), help="YYYY-MM-DD，默认今天")
     ap.add_argument("--db", default=str(PC.VALUE_MARKET_DB_PATH))
@@ -612,11 +622,47 @@ def main() -> int:
     ap.add_argument("--log-dir", default=str(PC.DATA_DIR / "logs"))
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--interval", type=float, default=0.02)
-    args = ap.parse_args()
-    exit_code, _ = run_update(
+    ap.add_argument("--skip-site", action="store_true", help="只更新数据，不生成页面（默认成功后自动生成）")
+    args = ap.parse_args(argv)
+    exit_code, report = run_update(
         args.date, db_path=Path(args.db), report_dir=Path(args.report_dir),
         log_dir=Path(args.log_dir), workers=args.workers, interval=args.interval,
     )
+    report_path = Path(report["report_path"]) if report.get("report_path") else None
+    log_path = Path(report["log_path"]) if report.get("log_path") else None
+
+    def log(msg: str) -> None:
+        line = f"[{dt.datetime.now().isoformat(timespec='seconds')}] {msg}"
+        print(line, flush=True)
+        if log_path is not None:
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+
+    site: dict[str, Any] = {
+        "attempted": False,
+        "exit_code": None,
+        "command": "python3 -m paper_trading.site_generator",
+        "output_tail": "",
+    }
+    if exit_code == 0 and not args.skip_site:
+        site["attempted"] = True
+        site_exit, site_out = generate_site()
+        site["exit_code"] = site_exit
+        site["output_tail"] = site_out[-2000:]
+        if site_exit != 0:
+            log(f"FAIL site_generator 退出码 {site_exit}（daily_update 数据已成功，但页面生成失败）")
+            exit_code = site_exit if site_exit != 0 else 1
+        else:
+            log("site_generator OK（在 daily_update 成功之后生成 data/site/index.html、research.html）")
+    elif exit_code != 0:
+        log(f"跳过站点生成：daily_update 失败（exit_code={exit_code}），不生成看起来正常的页面")
+    else:
+        log("跳过站点生成：--skip-site")
+    report["site_generation"] = site
+    if report_path is not None:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return exit_code
 
 
