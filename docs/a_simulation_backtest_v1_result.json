@@ -1,0 +1,3342 @@
+{
+  "meta": {
+    "rule_source": "stockpassion 分支 trae/agent-3013e471a53ba114, commit 05f3dd4, docs/a_simulation_50_draft_v1.md (v0.4)",
+    "backtest_start": "2021-01-04",
+    "backtest_end": "2026-12-22",
+    "trading_days_N": 1447,
+    "years": 5.963,
+    "initial_total": 100.0,
+    "initial_a_budget": 50.0,
+    "other_cash": 50.0,
+    "cash_yield_pct": 0.0,
+    "transaction_cost_pct": 0.0,
+    "note": "单版本回测，未调参、未换样本、未调阈值。替代指标混用已标注“混合口径（含替代，非主指标）”。"
+  },
+  "summary": {
+    "a_budget_total_return_pct": 7.9111,
+    "a_budget_annualized_pct": 1.285,
+    "total_account_total_return_pct": 3.9556,
+    "total_account_annualized_pct": 0.6527,
+    "h00300_total_return_pct": -13.0372,
+    "h00300_annualized_pct": -2.3154,
+    "cash_drag_definition": "现金拖累 = A 腿时间加权收益 − A 预算收益；正值=现金/未满仓拖累（少赚），负值=现金缓冲（少亏）",
+    "a_budget_cash_drag_cumulative_pct": -5.1242,
+    "a_budget_cash_drag_annualized_pct": -0.823,
+    "a_budget_minus_a_leg_twr_cumulative_pct": 5.1242,
+    "a_leg_twr_cumulative_pct": 2.787,
+    "a_leg_twr_annualized_pct": 0.462,
+    "avg_a_cash_weight_in_a_budget_pct": 19.3788,
+    "avg_total_cash_weight_pct": 59.247
+  },
+  "drawdown": {
+    "a_budget": {
+      "mdd_pct": -23.6695,
+      "peak_date": "2022-07-05",
+      "trough_date": "2024-09-13"
+    },
+    "total_account": {
+      "mdd_pct": -12.7059,
+      "peak_date": "2026-03-02",
+      "trough_date": "2026-11-25"
+    },
+    "h00300": {
+      "mdd_pct": -41.561,
+      "peak_date": "2021-02-10",
+      "trough_date": "2024-02-02"
+    }
+  },
+  "yearly": [
+    {
+      "year": "2021",
+      "start_date": "2021-01-04",
+      "end_date": "2021-12-31",
+      "a_budget_return_pct": 1.2412,
+      "total_account_return_pct": 0.6206,
+      "h00300_return_pct": -4.5503
+    },
+    {
+      "year": "2022",
+      "start_date": "2021-12-31",
+      "end_date": "2022-12-30",
+      "a_budget_return_pct": -7.3903,
+      "total_account_return_pct": -3.718,
+      "h00300_return_pct": -19.8367
+    },
+    {
+      "year": "2023",
+      "start_date": "2022-12-30",
+      "end_date": "2023-12-29",
+      "a_budget_return_pct": -3.9261,
+      "total_account_return_pct": -1.8998,
+      "h00300_return_pct": -9.1354
+    },
+    {
+      "year": "2024",
+      "start_date": "2023-12-29",
+      "end_date": "2024-12-31",
+      "a_budget_return_pct": 10.6858,
+      "total_account_return_pct": 5.064,
+      "h00300_return_pct": 18.2395
+    },
+    {
+      "year": "2025",
+      "start_date": "2024-12-31",
+      "end_date": "2025-12-31",
+      "a_budget_return_pct": 20.1609,
+      "total_account_return_pct": 10.0655,
+      "h00300_return_pct": 20.9836
+    },
+    {
+      "year": "2026",
+      "start_date": "2025-12-31",
+      "end_date": "2026-12-22",
+      "a_budget_return_pct": -9.9275,
+      "total_account_return_pct": -5.411,
+      "h00300_return_pct": -12.562
+    }
+  ],
+  "failure_criterion": {
+    "criterion": "A 预算 5 年滚动年化收益率 < H00300 同期 5 年滚动年化收益率",
+    "observation_count_N": 12,
+    "fail_window_count": 0,
+    "overall": "未触发失败判据（不判成功）",
+    "cash_yield_assumption_pct": 0.0,
+    "cash_yield_gap_note": "v0.4 所需的现金/短债收益序列查不到；本版按 0% 记账，是 A 预算收益的保守下限。若现金收益>0，A 预算收益只会更高，本版 12 个 pass 不会变成 fail，因此“未触发失败判据”的结论对该缺口稳健；但收益绝对水平会被低估。",
+    "windows": [
+      {
+        "end_date": "2026-01-30",
+        "base_date": "2021-01-29",
+        "a_budget_ann_pct": 4.9871,
+        "h00300_ann_pct": -0.0752,
+        "diff_pp": 5.0623,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-02-27",
+        "base_date": "2021-02-26",
+        "a_budget_ann_pct": 5.6218,
+        "h00300_ann_pct": 0.015,
+        "diff_pp": 5.6067,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-03-31",
+        "base_date": "2021-03-31",
+        "a_budget_ann_pct": 4.0756,
+        "h00300_ann_pct": -0.0127,
+        "diff_pp": 4.0883,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-04-30",
+        "base_date": "2021-04-30",
+        "a_budget_ann_pct": 5.3967,
+        "h00300_ann_pct": 1.2469,
+        "diff_pp": 4.1498,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-05-29",
+        "base_date": "2021-05-31",
+        "a_budget_ann_pct": 4.809,
+        "h00300_ann_pct": 0.8083,
+        "diff_pp": 4.0008,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-06-30",
+        "base_date": "2021-06-30",
+        "a_budget_ann_pct": 4.3733,
+        "h00300_ann_pct": 1.573,
+        "diff_pp": 2.8002,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-07-31",
+        "base_date": "2021-07-30",
+        "a_budget_ann_pct": 3.4542,
+        "h00300_ann_pct": 1.5504,
+        "diff_pp": 1.9038,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-08-31",
+        "base_date": "2021-08-31",
+        "a_budget_ann_pct": 4.4718,
+        "h00300_ann_pct": 1.7273,
+        "diff_pp": 2.7445,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-09-30",
+        "base_date": "2021-09-30",
+        "a_budget_ann_pct": 3.1831,
+        "h00300_ann_pct": 0.3081,
+        "diff_pp": 2.875,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-10-30",
+        "base_date": "2021-10-29",
+        "a_budget_ann_pct": 1.7157,
+        "h00300_ann_pct": -1.6117,
+        "diff_pp": 3.3274,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-11-30",
+        "base_date": "2021-11-30",
+        "a_budget_ann_pct": 1.4895,
+        "h00300_ann_pct": -0.6631,
+        "diff_pp": 2.1527,
+        "verdict": "pass"
+      },
+      {
+        "end_date": "2026-12-22",
+        "base_date": "2021-12-31",
+        "a_budget_ann_pct": 1.2842,
+        "h00300_ann_pct": -1.8451,
+        "diff_pp": 3.1293,
+        "verdict": "pass"
+      }
+    ]
+  },
+  "sell_branch_counts": {
+    "trigger_100pct_half_sell": 0,
+    "addon_15d_ma60_break": 0,
+    "no_addon_15d_expired": 0,
+    "addon_30d_ma99_full_sell": 0,
+    "addon_30d_35pct_half_sell": 0,
+    "addon_30d_no_trigger_expired": 0,
+    "addon_30d_35_then_expired": 0,
+    "remaining_ma60_full_sell_no_addon": 0,
+    "remaining_ma60_full_sell_after_addon_within_30d": 0,
+    "remaining_ma60_full_sell_post_30d": 0,
+    "same_day_multi_condition": 0,
+    "refill_events": 0,
+    "staircase_build_events": 1,
+    "staircase_add_events": 8,
+    "full_clear_events": 0
+  },
+  "turnover": {
+    "definition": "总买入+总卖出的一半 / 平均总资金 / 年数（年化单边换手，交易成本按 0）",
+    "total_bought": 49.3478,
+    "total_sold": 0,
+    "trade_count": 12,
+    "buy_count": 12,
+    "sell_count": 0,
+    "avg_total_nav": 101.1633,
+    "avg_a_budget": 51.1633,
+    "annualized_one_way_turnover_on_total": 0.0409,
+    "annualized_one_way_turnover_on_a_budget": 0.0809,
+    "total_traded_over_avg_total_nav_per_year": 0.0818
+  },
+  "utilization": {
+    "a_leg_over_total_nav": {
+      "avg_pct": 40.753,
+      "min_pct": 0.0,
+      "max_pct": 56.4211
+    },
+    "a_leg_over_a_budget": {
+      "avg_pct": 80.6212,
+      "min_pct": 0.0,
+      "max_pct": 99.0153
+    },
+    "days_by_tier": {
+      "0": 198,
+      "1": 103,
+      "2": 19,
+      "3": 1127
+    },
+    "first_build_date": "2021-11-01"
+  },
+  "per_asset": {
+    "hs300": {
+      "name": "沪深300",
+      "full_period_return_pct": -13.0372,
+      "total_bought": 12.337,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.2371,
+      "end_position_value": 12.574,
+      "buy_count": 3,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": "2021-11-01",
+      "last_sell": null,
+      "contribution_pp_arithmetic": 2.0837
+    },
+    "zz1000": {
+      "name": "中证1000",
+      "full_period_return_pct": -3.5772,
+      "total_bought": 12.337,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": -0.3884,
+      "end_position_value": 11.9485,
+      "buy_count": 3,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": "2021-11-01",
+      "last_sell": null,
+      "contribution_pp_arithmetic": 0.9039
+    },
+    "hongli": {
+      "name": "红利",
+      "full_period_return_pct": 62.2639,
+      "total_bought": 12.337,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 4.9718,
+      "end_position_value": 17.3087,
+      "buy_count": 3,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": "2021-11-01",
+      "last_sell": null,
+      "contribution_pp_arithmetic": 11.3137
+    },
+    "growth": {
+      "name": "成长",
+      "full_period_return_pct": -15.1921,
+      "total_bought": 0.0,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "end_position_value": 0.0,
+      "buy_count": 0,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": null,
+      "last_sell": null,
+      "contribution_pp_arithmetic": 0.0
+    },
+    "cycle": {
+      "name": "周期",
+      "full_period_return_pct": 17.148,
+      "total_bought": 12.337,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": -0.8649,
+      "end_position_value": 11.4721,
+      "buy_count": 3,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": "2021-11-01",
+      "last_sell": null,
+      "contribution_pp_arithmetic": -0.112
+    },
+    "bond": {
+      "name": "国债",
+      "full_period_return_pct": 32.7861,
+      "total_bought": 0.0,
+      "total_sold": 0.0,
+      "realized_pnl": 0.0,
+      "unrealized_pnl": 0.0,
+      "end_position_value": 0.0,
+      "buy_count": 0,
+      "sell_count": 0,
+      "clear_count": 0,
+      "first_buy": null,
+      "last_sell": null,
+      "contribution_pp_arithmetic": 0.0
+    }
+  },
+  "monthly_checks": [
+    {
+      "date": "2021-01-04",
+      "avg_cheapness": 60.3728,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 18.9891,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 52.8302,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 78.9617,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 90.7104,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-02-01",
+      "avg_cheapness": 60.9376,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 30.1862,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 54.3888,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 67.6862,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 91.4894,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-03-01",
+      "avg_cheapness": 66.9303,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 46.4696,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 56.4537,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 71.0561,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 93.7419,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-04-01",
+      "avg_cheapness": 67.8053,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 53.1199,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 58.8608,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 66.5823,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 92.6582,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-05-06",
+      "avg_cheapness": 44.1803,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 4.1924,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 41.0604,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 63.1579,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 68.3107,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-06-01",
+      "avg_cheapness": 51.8731,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 7.3583,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 52.7141,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 70.4463,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 76.9737,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-07-01",
+      "avg_cheapness": 49.7266,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 3.4118,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 57.8824,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 64.2353,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 73.3772,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-08-02",
+      "avg_cheapness": 51.3188,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 0.5734,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 63.9908,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 67.3165,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 73.3945,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-09-01",
+      "avg_cheapness": 47.8747,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 1.1186,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 57.7181,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 63.6465,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 69.0157,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-10-08",
+      "avg_cheapness": 45.2407,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 0,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 1.6411,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 58.4245,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 59.628,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 61.2691,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2021-11-01",
+      "avg_cheapness": 33.414,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 1,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 0.1075,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 25.2688,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 53.9785,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 54.3011,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "build",
+          "asset": "hongli",
+          "target": 5.0,
+          "bought": 5.0
+        },
+        {
+          "type": "build",
+          "asset": "cycle",
+          "target": 5.0,
+          "bought": 5.0
+        },
+        {
+          "type": "build",
+          "asset": "hs300",
+          "target": 5.0,
+          "bought": 5.0
+        },
+        {
+          "type": "build",
+          "asset": "zz1000",
+          "target": 5.0,
+          "bought": 5.0
+        }
+      ]
+    },
+    {
+      "date": "2021-12-01",
+      "avg_cheapness": 38.2616,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 1,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 0.7353,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 25.3151,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 51.3655,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 75.6303,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-01-04",
+      "avg_cheapness": 40.0769,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 1,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 1.641,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 28.4103,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 63.0769,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 67.1795,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-02-07",
+      "avg_cheapness": 31.5141,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 1,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 2.5151,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 25.1509,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 40.2414,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 58.1489,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-03-01",
+      "avg_cheapness": 38.2426,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 1,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 3.4653,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 42.8713,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 48.7129,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 57.9208,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-04-01",
+      "avg_cheapness": 27.0087,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 2,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 8.8093,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 29.8161,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 34.3659,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 35.0436,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": [
+        {
+          "type": "staircase_add",
+          "asset": "hongli",
+          "target": 3.7219,
+          "bought": 3.7219
+        },
+        {
+          "type": "staircase_add",
+          "asset": "cycle",
+          "target": 3.7219,
+          "bought": 3.7219
+        },
+        {
+          "type": "staircase_add",
+          "asset": "hs300",
+          "target": 3.7219,
+          "bought": 3.7219
+        },
+        {
+          "type": "staircase_add",
+          "asset": "zz1000",
+          "target": 3.7219,
+          "bought": 3.7219
+        }
+      ]
+    },
+    {
+      "date": "2022-05-05",
+      "avg_cheapness": 9.2918,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 3.8973,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 8.0798,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 10.076,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 15.1141,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": [
+        {
+          "type": "staircase_add",
+          "asset": "hongli",
+          "target": 3.615,
+          "bought": 3.615
+        },
+        {
+          "type": "staircase_add",
+          "asset": "cycle",
+          "target": 3.615,
+          "bought": 3.615
+        },
+        {
+          "type": "staircase_add",
+          "asset": "hs300",
+          "target": 3.615,
+          "bought": 3.615
+        },
+        {
+          "type": "staircase_add",
+          "asset": "zz1000",
+          "target": 3.615,
+          "bought": 3.615
+        }
+      ]
+    },
+    {
+      "date": "2022-06-01",
+      "avg_cheapness": 13.7955,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 5.042,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 15.5929,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 16.1531,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 18.394,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-07-01",
+      "avg_cheapness": 25.3434,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 7.967,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 21.5201,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 25.1832,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 46.7033,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-08-01",
+      "avg_cheapness": 15.858,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 0.4492,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 12.7583,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 21.204,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 29.0207,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-09-01",
+      "avg_cheapness": 11.1136,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 1.1444,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 12.5,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 13.9965,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 16.8134,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-10-10",
+      "avg_cheapness": 4.9697,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 1.1236,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 4.4944,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 6.9144,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 7.3466,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-11-01",
+      "avg_cheapness": 4.6675,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 0.1705,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 0.9378,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 3.6658,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 13.896,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2022-12-01",
+      "avg_cheapness": 11.2762,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 4.0167,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 11.2134,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 11.2971,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 18.5774,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-01-03",
+      "avg_cheapness": 7.648,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 2.0559,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 3.5362,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 12.0888,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 12.9112,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-02-01",
+      "avg_cheapness": 19.199,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 4.5417,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 15.3592,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 26.0941,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 30.801,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-03-01",
+      "avg_cheapness": 21.2582,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 6.7434,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 17.5987,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 25.1645,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 35.5263,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-04-03",
+      "avg_cheapness": 17.9071,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 7.4836,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 9.0461,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 25.4934,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 29.6053,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-05-04",
+      "avg_cheapness": 32.9359,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 21.7928,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 29.2763,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 30.5099,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 50.1645,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-06-01",
+      "avg_cheapness": 20.2097,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 4.4408,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 13.6513,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 21.6283,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 41.1184,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-07-03",
+      "avg_cheapness": 25.556,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 15.0741,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 17.8748,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 24.0527,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 45.2224,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-08-01",
+      "avg_cheapness": 24.2586,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 10.7084,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 24.547,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 25.3707,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 36.4086,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-09-01",
+      "avg_cheapness": 12.8295,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 6.5074,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 11.285,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 16.7216,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 16.804,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-10-09",
+      "avg_cheapness": 13.159,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 6.8369,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 11.285,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 14.4152,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 20.0988,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-11-01",
+      "avg_cheapness": 8.4226,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 2.4712,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 5.3542,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 9.5552,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 16.3097,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2023-12-01",
+      "avg_cheapness": 10.9967,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 0.5766,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 9.061,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 15.8155,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 18.5338,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-01-02",
+      "avg_cheapness": 10.9877,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 1.5638,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 4.856,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 18.6831,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 18.8477,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-02-01",
+      "avg_cheapness": 11.1111,
+      "mixed_basis": true,
+      "triggered_tier": 3,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 0.0823,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 0.4938,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 4.856,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 39.0123,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-03-01",
+      "avg_cheapness": 23.642,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 2.3045,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 9.5473,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 33.1687,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 49.5473,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-04-01",
+      "avg_cheapness": 26.8107,
+      "mixed_basis": true,
+      "triggered_tier": 2,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 4.3621,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 13.7449,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 38.107,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 51.0288,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-05-06",
+      "avg_cheapness": 58.6491,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 41.8451,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 46.9522,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 60.9555,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 84.8435,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-06-03",
+      "avg_cheapness": 53.3155,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 26.112,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 38.056,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 67.4629,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 81.631,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-07-01",
+      "avg_cheapness": 47.4465,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 9.9671,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 31.4662,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 71.4168,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 76.9357,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-08-01",
+      "avg_cheapness": 40.6919,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 8.5667,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 23.888,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 61.5321,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 68.7809,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-09-02",
+      "avg_cheapness": 37.2323,
+      "mixed_basis": true,
+      "triggered_tier": 1,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 6.3427,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 13.9209,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 62.1911,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 66.4745,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-10-08",
+      "avg_cheapness": 76.7312,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 65.0453,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 73.9489,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 82.028,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 85.9027,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-11-01",
+      "avg_cheapness": 63.9324,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 51.1954,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 55.9769,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 73.2894,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 75.2679,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2024-12-02",
+      "avg_cheapness": 65.4575,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 53.0915,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 63.7263,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 69.662,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 75.3504,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-01-02",
+      "avg_cheapness": 47.9962,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 11.8529,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 50.7007,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 52.1847,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 77.2465,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-02-05",
+      "avg_cheapness": 45.3032,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 15.4255,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 46.6612,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 54.9876,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 64.1385,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-03-03",
+      "avg_cheapness": 50.9349,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 23.3766,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 52.9703,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 63.2013,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 64.1914,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-04-01",
+      "avg_cheapness": 56.6548,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 35.7775,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 53.5479,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 64.2739,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 73.0198,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-05-06",
+      "avg_cheapness": 45.1353,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 14.0394,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 35.5611,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 59.3234,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 71.6172,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-06-03",
+      "avg_cheapness": 49.5332,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 12.9964,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 41.7011,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 58.4641,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 84.9711,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-07-01",
+      "avg_cheapness": 60.0953,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 38.0729,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 46.3314,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 67.4361,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 88.5408,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-08-01",
+      "avg_cheapness": 67.1985,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 48.8046,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 59.7254,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 73.4542,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 86.8096,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-09-01",
+      "avg_cheapness": 83.0154,
+      "mixed_basis": false,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 70.7263,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 77.7411,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 86.3974,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 97.197,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-10-09",
+      "avg_cheapness": 84.1867,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 81.8631,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 82.0065,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 85.4081,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 87.4691,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-11-03",
+      "avg_cheapness": 87.575,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 79.9786,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 83.8417,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 87.2218,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 99.258,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2025-12-01",
+      "avg_cheapness": 85.4281,
+      "mixed_basis": false,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 79.1405,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 82.2754,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 83.6768,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 96.62,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-01-05",
+      "avg_cheapness": 85.7988,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 80.033,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 83.0858,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 85.1586,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 94.9176,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-02-02",
+      "avg_cheapness": 86.0258,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 76.8152,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 84.4884,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 90.9241,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 91.8756,
+          "basis": "PB 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-03-02",
+      "avg_cheapness": 89.6876,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 84.9711,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 87.6961,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 91.8635,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 94.2197,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-04-01",
+      "avg_cheapness": 82.0312,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 75.8877,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 81.7506,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 82.7806,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 87.7057,
+          "basis": "PB 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-05-06",
+      "avg_cheapness": 91.7845,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 87.1181,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 91.7457,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 93.8068,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 94.4674,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-06-01",
+      "avg_cheapness": 84.7893,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 77.7985,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 82.7461,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 88.7696,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 89.8431,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-07-01",
+      "avg_cheapness": 80.2286,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "hongli",
+          "name": "红利",
+          "cheapness": 71.0157,
+          "basis": "替代:PE_TTM 5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 73.559,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "bond",
+          "name": "国债",
+          "cheapness": 86.2923,
+          "basis": "10年收益率5年分位(高=便宜)",
+          "substitute": false
+        },
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 90.0474,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-08-03",
+      "avg_cheapness": 70.496,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 57.7855,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 63.5874,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 80.0991,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 80.512,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-09-01",
+      "avg_cheapness": 71.593,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 57.4324,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 72.8324,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 73.9437,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 82.1635,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-10-08",
+      "avg_cheapness": 61.8968,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 47.5248,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 57.7355,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 66.2541,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 76.0726,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-11-02",
+      "avg_cheapness": 48.5907,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 24.622,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 44.2455,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 56.9307,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 68.5644,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    },
+    {
+      "date": "2026-12-01",
+      "avg_cheapness": 48.3532,
+      "mixed_basis": true,
+      "triggered_tier": 0,
+      "new_tier": 3,
+      "top4": [
+        {
+          "asset": "growth",
+          "name": "成长",
+          "cheapness": 30.8342,
+          "basis": "替代:3年回撤5年分位",
+          "substitute": true
+        },
+        {
+          "asset": "cycle",
+          "name": "周期",
+          "cheapness": 35.8459,
+          "basis": "PB 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "zz1000",
+          "name": "中证1000",
+          "cheapness": 54.868,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        },
+        {
+          "asset": "hs300",
+          "name": "沪深300",
+          "cheapness": 71.8647,
+          "basis": "PE_TTM 5年分位",
+          "substitute": false
+        }
+      ],
+      "actions": []
+    }
+  ],
+  "events": [
+    {
+      "date": "2021-11-01",
+      "type": "staircase_build",
+      "tier": 1,
+      "avg_cheapness": 33.414,
+      "mixed_basis": true,
+      "assets": [
+        "hongli",
+        "cycle",
+        "hs300",
+        "zz1000"
+      ],
+      "target_each": 5.0
+    },
+    {
+      "date": "2022-04-01",
+      "type": "staircase_add",
+      "from_tier": 1,
+      "to_tier": 2,
+      "add_each": 3.7219,
+      "assets": [
+        "hongli",
+        "cycle",
+        "hs300",
+        "zz1000"
+      ]
+    },
+    {
+      "date": "2022-05-05",
+      "type": "staircase_add",
+      "from_tier": 2,
+      "to_tier": 3,
+      "add_each": 3.615,
+      "assets": [
+        "hongli",
+        "cycle",
+        "hs300",
+        "zz1000"
+      ]
+    }
+  ],
+  "trades": [
+    {
+      "date": "2021-11-01",
+      "asset": "hongli",
+      "name": "红利",
+      "side": "BUY",
+      "amount": 5.0,
+      "price": 8451.95,
+      "units": 0.0005915795,
+      "reason": "首次建仓-档位1"
+    },
+    {
+      "date": "2021-11-01",
+      "asset": "cycle",
+      "name": "周期",
+      "side": "BUY",
+      "amount": 5.0,
+      "price": 2256.107859,
+      "units": 0.0022162061,
+      "reason": "首次建仓-档位1"
+    },
+    {
+      "date": "2021-11-01",
+      "asset": "hs300",
+      "name": "沪深300",
+      "side": "BUY",
+      "amount": 5.0,
+      "price": 6485.05,
+      "units": 0.0007710041,
+      "reason": "首次建仓-档位1"
+    },
+    {
+      "date": "2021-11-01",
+      "asset": "zz1000",
+      "name": "中证1000",
+      "side": "BUY",
+      "amount": 5.0,
+      "price": 8168.77,
+      "units": 0.0006120873,
+      "reason": "首次建仓-档位1"
+    },
+    {
+      "date": "2022-04-01",
+      "asset": "hongli",
+      "name": "红利",
+      "side": "BUY",
+      "amount": 3.721907,
+      "price": 9075.86,
+      "units": 0.0004100887,
+      "reason": "阶梯加仓-档位2"
+    },
+    {
+      "date": "2022-04-01",
+      "asset": "cycle",
+      "name": "周期",
+      "side": "BUY",
+      "amount": 3.721907,
+      "price": 2241.132391,
+      "units": 0.0016607263,
+      "reason": "阶梯加仓-档位2"
+    },
+    {
+      "date": "2022-04-01",
+      "asset": "hs300",
+      "name": "沪深300",
+      "side": "BUY",
+      "amount": 3.721907,
+      "price": 5670.87,
+      "units": 0.0006563204,
+      "reason": "阶梯加仓-档位2"
+    },
+    {
+      "date": "2022-04-01",
+      "asset": "zz1000",
+      "name": "中证1000",
+      "side": "BUY",
+      "amount": 3.721907,
+      "price": 7421.65,
+      "units": 0.0005014933,
+      "reason": "阶梯加仓-档位2"
+    },
+    {
+      "date": "2022-05-05",
+      "asset": "hongli",
+      "name": "红利",
+      "side": "BUY",
+      "amount": 3.615044,
+      "price": 8567.94,
+      "units": 0.0004219268,
+      "reason": "阶梯加仓-档位3"
+    },
+    {
+      "date": "2022-05-05",
+      "asset": "cycle",
+      "name": "周期",
+      "side": "BUY",
+      "amount": 3.615044,
+      "price": 2058.918717,
+      "units": 0.0017557973,
+      "reason": "阶梯加仓-档位3"
+    },
+    {
+      "date": "2022-05-05",
+      "asset": "hs300",
+      "name": "沪深300",
+      "side": "BUY",
+      "amount": 3.615044,
+      "price": 5322.45,
+      "units": 0.0006792067,
+      "reason": "阶梯加仓-档位3"
+    },
+    {
+      "date": "2022-05-05",
+      "asset": "zz1000",
+      "name": "中证1000",
+      "side": "BUY",
+      "amount": 3.615044,
+      "price": 6400.45,
+      "units": 0.0005648109,
+      "reason": "阶梯加仓-档位3"
+    }
+  ],
+  "data_notes": {
+    "pe_raw_rows": 2318,
+    "pe_non_trading_rows_removed": 140,
+    "pe_trading_days_in_range": 2178,
+    "pe_missing_trading_days_after_align": 0
+  },
+  "data_gaps": [
+    {
+      "item": "中证 PE_TTM 非交易日行",
+      "period": "2018-01-02～2026-12-22",
+      "detail": "原始 2318 行含 140 个非中证交易日行；已按 H00300 交易日历剔除，未插值。对齐后缺失交易日 0 日。",
+      "impact": "分位窗口只使用交易日观测。"
+    },
+    {
+      "item": "10 年国债收益率缺失交易日",
+      "period": "2018-06-18",
+      "detail": "对齐中证交易日后缺失 1 日（2018-06-18），当日不参与分位窗口；本回测起点 2021-01-04 之后无缺失。",
+      "impact": "分位窗口跳过该日，不插值。"
+    }
+  ]
+}
