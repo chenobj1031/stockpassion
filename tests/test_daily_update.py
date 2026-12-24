@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import daily_update as du  # noqa: E402
+from stockpassion.throttle import RateLimitError  # noqa: E402
 
 
 def _make_db(path: Path, n: int = 100) -> None:
@@ -245,3 +247,139 @@ def test_main_does_not_run_site_generator_on_failure(tmp_path, monkeypatch):
     assert rc == 1
     rep = json.loads((tmp_path / "reports" / "daily_update_2026-12-22.json").read_text(encoding="utf-8"))
     assert rep["site_generation"]["attempted"] is False
+
+
+def _bar_source(day, code, *, price=10.0, source="ths_2026_year"):
+    res = _bar(day, code, price)
+    res["source"] = source
+    return res
+
+
+def test_cross_check_batch_gate_skipped_when_ths_share_low(tmp_path, monkeypatch):
+    """同花顺占当日日线比例很低（12/100 <50%）时，批偏差率不触发退出；逐只校验照常。"""
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    dev = {"000001.SZ", "000002.SZ", "000003.SZ", "000004.SZ"}
+
+    def fake_raw(code, d, fetcher):
+        src = "ths_2026_year" if int(code[:6]) <= 12 else "tencent_proxy"
+        return _bar_source(day, code, price=10.0, source=src)
+
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", fake_raw)
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c, 10.1 if c in dev else 10.0)
+                                            for c in active], None))
+    monkeypatch.setattr(du, "fetch_tencent_raw_one",
+                        lambda code, d: {"ok": True, "error": None, "bar": {
+                            "trade_date": day, "open": 10.1, "high": 10.2, "low": 10.0,
+                            "close": 10.1, "volume": 2000, "amount": 20200}})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 0 and rep["status"] == "ok" and rep["failure_list"] == []
+    cc = rep["cross_check"]
+    assert cc["ths_source_rows_before_check"] == 12
+    assert cc["raw_rows_before_cross_check"] == 100
+    assert cc["ths_source_share"] == pytest.approx(0.12)
+    assert cc["batch_gate_applicable"] is False
+    assert cc["batch_deviation_rate"] is None
+    assert cc["checked_ths_rows"] == 12
+    assert cc["initial_deviation_n"] == 4
+    assert cc["observed_ths_deviation_rate"] == pytest.approx(4 / 12, abs=1e-6)
+    assert cc["switched_to_tencent_n"] == 4 and cc["unresolved_n"] == 0
+    # 逐只校验仍然生效：4 只偏的都已换成腾讯对齐，单只阈值没放宽
+    assert cc["single_threshold"] == pytest.approx(0.005)
+    assert "ths_batch_deviation_rate_exceeded" not in {f["code"] for f in rep["failure_list"]}
+
+
+def test_cross_check_batch_gate_fires_when_ths_dominant(tmp_path, monkeypatch):
+    """同花顺仍占主力（60/100 >=50%）且批偏差 4/60>1% 时必须仍退出 1。"""
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    dev = {"000001.SZ", "000002.SZ", "000003.SZ", "000004.SZ"}
+
+    def fake_raw(code, d, fetcher):
+        src = "ths_2026_year" if int(code[:6]) <= 60 else "tencent_proxy"
+        return _bar_source(day, code, price=10.0, source=src)
+
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", fake_raw)
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c, 10.1 if c in dev else 10.0)
+                                            for c in active], None))
+    monkeypatch.setattr(du, "fetch_tencent_raw_one",
+                        lambda code, d: {"ok": True, "error": None, "bar": {
+                            "trade_date": day, "open": 10.1, "high": 10.2, "low": 10.0,
+                            "close": 10.1, "volume": 2000, "amount": 20200}})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 1
+    cc = rep["cross_check"]
+    assert cc["ths_source_rows_before_check"] == 60
+    assert cc["ths_source_share"] == pytest.approx(0.60)
+    assert cc["batch_gate_applicable"] is True
+    assert cc["initial_deviation_n"] == 4 and cc["checked_ths_rows"] == 60
+    assert cc["batch_deviation_rate"] == pytest.approx(4 / 60, abs=1e-6)
+    assert cc["switched_to_tencent_n"] == 4 and cc["unresolved_n"] == 0
+    assert "ths_batch_deviation_rate_exceeded" in {f["code"] for f in rep["failure_list"]}
+
+
+def test_ths_retry_fetcher_403_retries_with_increasing_backoff_then_succeeds():
+    sleeps: list[float] = []
+    calls: list[str] = []
+
+    class Inner:
+        def __init__(self):
+            self.n = 0
+
+        def __call__(self, url):
+            calls.append(url)
+            self.n += 1
+            if self.n <= 2:
+                raise RateLimitError(f"限流重试耗尽（HTTP 403，{self.n} 次尝试）: {url}")
+            return "payload"
+
+    budget = du._ThsRateLimitBudget(10)
+    fetcher = du.ThsRetryFetcher(Inner(), budget, sleeper=sleeps.append)
+    assert fetcher("u") == "payload"
+    assert len(calls) == 3
+    assert sleeps == [0.5, 1.0]
+    assert budget.hits == 2 and budget.retries == 2 and budget.skipped == 0
+
+
+def test_ths_retry_then_tencent_fallback_and_budget_stops_rest(monkeypatch):
+    calls: list[str] = []
+
+    class Always403:
+        def __call__(self, url):
+            calls.append(url)
+            raise RateLimitError(f"限流重试耗尽（HTTP 403）: {url}")
+
+    budget = du._ThsRateLimitBudget(2)
+    sleeps: list[float] = []
+    fetcher = du.ThsRetryFetcher(Always403(), budget, sleeper=sleeps.append)
+    # 重试有限次（共 3 次尝试、间隔 0.5s），预算 2 次用尽后抛错交给上层回退
+    with pytest.raises(RateLimitError):
+        fetcher("u")
+    assert len(calls) == 2 and sleeps == [0.5] and budget.hits == 2
+    # 预算用尽后本轮其余直接跳过同花顺（不再发请求）
+    with pytest.raises(RateLimitError):
+        fetcher("u2")
+    assert len(calls) == 2 and budget.skipped == 1
+
+    # 经 bf.fetch_raw_one：同花顺重试仍失败后才走腾讯回退，且取到当日真实样本
+    fixture = (ROOT / "tests" / "fixtures" / "tencent_proxy_sh600000_raw_2024.json").read_text(
+        encoding="utf-8")
+    monkeypatch.setattr(du.bf.http_client, "fetch_text", lambda *a, **k: fixture)
+    budget2 = du._ThsRateLimitBudget(100)
+    sleeps2: list[float] = []
+    wrapper = du.ThsRetryFetcher(Always403(), budget2, sleeper=sleeps2.append)
+    res = du.bf.fetch_raw_one("600000.SH", date(2023, 9, 5), date(2023, 9, 5), wrapper)
+    assert res["source"] == "tencent_proxy"
+    assert len(res["bars"]) == 1 and res["bars"][0]["trade_date"] == "2023-09-05"
+    assert len([e for e in res["errors"] if e.startswith("ths:")]) == 1
+    assert sleeps2 == [0.5, 1.0]
