@@ -36,6 +36,7 @@ import backfill_v2_20261222 as bf  # noqa: E402
 from stockpassion import http as http_client  # noqa: E402
 from stockpassion.models import ADJUST_RAW  # noqa: E402
 from stockpassion.sources import tencent  # noqa: E402
+from stockpassion.throttle import FetchFailedError, RateLimitAbort, RateLimitError  # noqa: E402
 from stockpassion.value_poc import sources as em_sources  # noqa: E402
 
 RAW_COVERAGE_MIN = 0.95
@@ -43,6 +44,13 @@ RAW_MISSING_RATE_MAX = 0.05
 VALUATION_MISSING_RATE_MAX = 0.05
 CROSS_CHECK_SINGLE_MAX = 0.005   # 同花顺 vs 东财估值 单只偏差阈值 0.5%
 CROSS_CHECK_BATCH_MAX = 0.01     # 整批偏差率阈值 1%
+# 批偏差率只在“同花顺确实是主力来源”时才有统计意义：同花顺行数占当日日线总行数 >= 50%
+CROSS_CHECK_BATCH_MIN_THS_SHARE = 0.50
+# 同花顺 403/429：每只最多有限退避重试 2 次（间隔 0.5s、1.0s 递增），仍失败才走回退源
+THS_RETRY_MAX = 2
+THS_RETRY_BACKOFF_BASE = 0.5
+# 整轮同花顺限流响应累计预算：达到后本轮其余直接回退，避免被 403 拖住整晚
+THS_RATE_LIMIT_BUDGET = 360
 DISCLAIMER = PC.DISCLAIMER
 
 
@@ -102,6 +110,116 @@ def backup_db(db_path: Path, day: str) -> Path:
 def fetch_raw_for_day(code: str, day: str, fetcher: Any) -> dict[str, Any]:
     d = dt.date.fromisoformat(day)
     return bf.fetch_raw_one(code, d, d, fetcher)
+
+
+class _ThsRateLimitBudget:
+    """整轮共享的同花顺限流预算与计数（线程安全）。"""
+
+    def __init__(self, max_hits: int):
+        if max_hits < 1:
+            raise ValueError("max_hits 至少为 1")
+        self.max_hits = int(max_hits)
+        self.hits = 0
+        self.retries = 0
+        self.skipped = 0
+        self._lock = threading.Lock()
+
+    def is_exhausted(self) -> bool:
+        with self._lock:
+            return self.hits >= self.max_hits
+
+    def record_rate_limit(self) -> None:
+        with self._lock:
+            self.hits += 1
+
+    def record_retry(self) -> None:
+        with self._lock:
+            self.retries += 1
+
+    def record_skip(self) -> None:
+        with self._lock:
+            self.skipped += 1
+
+    def snapshot(self) -> dict[str, Any]:
+        with self._lock:
+            hits, retries, skipped = self.hits, self.retries, self.skipped
+        return {
+            "retries": THS_RETRY_MAX,
+            "backoff_base_seconds": THS_RETRY_BACKOFF_BASE,
+            "backoff_schedule_seconds": [
+                round(THS_RETRY_BACKOFF_BASE * (i + 1), 3) for i in range(THS_RETRY_MAX)],
+            "rate_limit_budget": self.max_hits,
+            "rate_limit_hits": hits,
+            "retries_performed": retries,
+            "budget_exhausted": hits >= self.max_hits,
+            "skipped_after_budget": skipped,
+            "note": (
+                "同花顺 403/429 有限退避重试（间隔递增）；重试仍失败才走腾讯/新浪回退；"
+                "累计限流达到预算后本轮其余直接回退，不再空转；不使用旧数据顶替当日。"
+            ),
+        }
+
+
+def _is_ths_rate_limit_error(exc: Exception) -> bool:
+    if isinstance(exc, (RateLimitError, RateLimitAbort)):
+        return True
+    msg = str(exc)
+    return "HTTP 403" in msg or "HTTP 429" in msg or "限流" in msg
+
+
+def _is_ths_retryable_error(exc: Exception) -> bool:
+    return _is_ths_rate_limit_error(exc) or isinstance(exc, FetchFailedError)
+
+
+class ThsRetryFetcher:
+    """同花顺抓取包装：403/429 有限退避重试（间隔递增），仍失败才抛给上层走回退源。"""
+
+    def __init__(self, inner: Any, budget: _ThsRateLimitBudget, *,
+                 retries: int = THS_RETRY_MAX,
+                 backoff_base: float = THS_RETRY_BACKOFF_BASE,
+                 sleeper: Any = time.sleep) -> None:
+        if retries < 0:
+            raise ValueError("retries 不能为负")
+        self._inner = inner
+        self._budget = budget
+        self._retries = int(retries)
+        self._backoff_base = float(backoff_base)
+        self._sleeper = sleeper
+
+    def __call__(self, url: str) -> str:
+        last_exc: Exception | None = None
+        for attempt in range(self._retries + 1):
+            if self._budget.is_exhausted():
+                self._budget.record_skip()
+                if last_exc is not None:
+                    raise last_exc
+                raise RateLimitError(
+                    f"同花顺累计限流已达本轮预算 {self._budget.max_hits} 次，"
+                    f"本轮其余直接走回退源: {url}")
+            try:
+                return self._inner(url)
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                if not _is_ths_retryable_error(exc):
+                    raise
+                if _is_ths_rate_limit_error(exc):
+                    self._budget.record_rate_limit()
+                if attempt >= self._retries or self._budget.is_exhausted():
+                    raise
+                delay = self._backoff_base * (attempt + 1)
+                self._budget.record_retry()
+                self._sleeper(delay)
+        assert last_exc is not None
+        raise last_exc
+
+
+def make_ths_fetcher(min_interval: float, budget: _ThsRateLimitBudget):
+    """构造同花顺抓取器：内层只发单次请求，重试与退避由 ThsRetryFetcher 统一控制。"""
+    inner = bf.ThrottledFetcher(
+        min_interval=min_interval, max_retries=0, backoff_base=THS_RETRY_BACKOFF_BASE,
+        max_rate_limit_hits=10 ** 9, timeout=20, headers=bf.THS_HEADERS,
+    )
+    return ThsRetryFetcher(inner, budget)
 
 
 def fetch_valuation(day: str, active_codes: list[str]) -> tuple[list[dict[str, Any]], str | None]:
@@ -207,6 +325,7 @@ def run_update(
         "failure_list": [],
         "backup_path": None,
         "cross_check": None,
+        "ths_fetch_policy": None,
         "db_post": {},
         "elapsed_sec": None,
         "exit_code": None,
@@ -267,15 +386,13 @@ def run_update(
 
     # ---------- 1) 抓日线 ----------
     thread_local = threading.local()
+    ths_budget = _ThsRateLimitBudget(THS_RATE_LIMIT_BUDGET)
     t0 = time.perf_counter()
 
     def get_fetcher():
         f = getattr(thread_local, "fetcher", None)
         if f is None:
-            f = bf.ThrottledFetcher(
-                min_interval=interval, max_retries=2, backoff_base=0.5,
-                max_rate_limit_hits=20, timeout=20, headers=bf.THS_HEADERS,
-            )
+            f = make_ths_fetcher(interval, ths_budget)
             thread_local.fetcher = f
         return f
 
@@ -295,6 +412,8 @@ def run_update(
             done += 1
             if done % 500 == 0 or done == active_n:
                 logger.log(f"[raw] {done}/{active_n} elapsed={time.perf_counter()-t0:.1f}s")
+    report["ths_fetch_policy"] = ths_budget.snapshot()
+    logger.log(f"[raw] 同花顺限流策略：{report['ths_fetch_policy']}")
 
     raw_rows_to_write: list[tuple] = []
     raw_by_code: dict[str, dict[str, Any]] = {}
@@ -341,6 +460,15 @@ def run_update(
         logger.log(f"[valuation] 匹配活跃股 {len(val_rows_all)} 只")
 
     # ---------- 2.5) 交叉校验：同花顺来源行 vs 东财估值表收盘价 ----------
+    raw_total_before_cross_check = len(raw_by_code)
+    ths_source_rows_before_check = sum(
+        1 for code in raw_by_code
+        if str(raw_source_by_code.get(code, "unknown")).startswith("ths")
+    )
+    ths_source_share = (
+        ths_source_rows_before_check / raw_total_before_cross_check
+        if raw_total_before_cross_check else 0.0
+    )
     checked_ths_n = 0
     initial_deviation: list[str] = []
     switched: list[dict[str, Any]] = []
@@ -417,23 +545,42 @@ def run_update(
         raw_rows = len(raw_rows_to_write)
         raw_coverage = raw_rows / active_n if active_n else 0.0
         raw_missing_rate = (active_n - raw_rows) / active_n if active_n else 0.0
-    batch_dev_rate = len(initial_deviation) / checked_ths_n if checked_ths_n else 0.0
+    observed_batch_dev_rate = len(initial_deviation) / checked_ths_n if checked_ths_n else 0.0
+    batch_gate_applicable = (
+        raw_total_before_cross_check > 0
+        and ths_source_rows_before_check > 0
+        and ths_source_share >= CROSS_CHECK_BATCH_MIN_THS_SHARE
+    )
+    batch_dev_rate = observed_batch_dev_rate if batch_gate_applicable else None
     cross_check = {
         "single_threshold": CROSS_CHECK_SINGLE_MAX,
         "batch_threshold": CROSS_CHECK_BATCH_MAX,
+        "batch_gate_min_ths_share": CROSS_CHECK_BATCH_MIN_THS_SHARE,
+        "raw_rows_before_cross_check": raw_total_before_cross_check,
+        "ths_source_rows_before_check": ths_source_rows_before_check,
+        "ths_source_share": round(ths_source_share, 6),
+        "batch_gate_applicable": batch_gate_applicable,
         "checked_ths_rows": checked_ths_n,
         "initial_deviation_n": len(initial_deviation),
-        "batch_deviation_rate": round(batch_dev_rate, 6),
+        "observed_ths_deviation_rate": round(observed_batch_dev_rate, 6),
+        "batch_deviation_rate": round(batch_dev_rate, 6) if batch_gate_applicable else None,
         "switched_to_tencent_n": len(switched),
         "unresolved_n": len(unresolved_cross),
         "switched": switched,
         "unresolved": unresolved_cross,
         "final_source_distribution": dict(source_counts) if not val_err else None,
-        "note": "同花顺来源行逐只比对东财估值收盘价；单只>0.5%自动腾讯重抓一次，仍对不上记查不到、不进写库。",
+        "note": (
+            "同花顺来源行逐只比对东财估值收盘价；单只>0.5%自动腾讯重抓一次，仍对不上记查不到、"
+            "不进写库。批偏差率只在同花顺行数占当日日线总行数≥50%时才计算并触发退出；"
+            "占比不足时只走逐只校验（对齐/换源/进查不到清单），单只 0.5% 阈值不变。"
+        ),
     }
     report["cross_check"] = cross_check
+    gate_text = (f"{batch_dev_rate:.4%}" if batch_gate_applicable else
+                 f"不适用（同花顺占比 {ths_source_share:.4%} < {CROSS_CHECK_BATCH_MIN_THS_SHARE:.0%}）")
     logger.log(f"[cross-check] checked_ths={checked_ths_n} initial_deviation={len(initial_deviation)} "
-               f"rate={batch_dev_rate:.4%} switched={len(switched)} unresolved={len(unresolved_cross)} "
+               f"rate={gate_text} switched={len(switched)} unresolved={len(unresolved_cross)} "
+               f"ths_share={ths_source_rows_before_check}/{raw_total_before_cross_check} "
                f"sources={dict(source_counts)}")
 
     val_rows_to_write: list[tuple] = []
@@ -551,11 +698,13 @@ def run_update(
                       f"已记查不到且未写入错价：{'、'.join(x['code'] for x in unresolved_cross[:20])}"
                       + ("…" if len(unresolved_cross) > 20 else ""),
         })
-    if batch_dev_rate > CROSS_CHECK_BATCH_MAX:
+    if batch_gate_applicable and observed_batch_dev_rate > CROSS_CHECK_BATCH_MAX:
         failures.append({
             "code": "ths_batch_deviation_rate_exceeded",
-            "reason": f"同花顺来源行与东财估值偏差>0.5% 的整批比率为 {batch_dev_rate:.4%}"
-                      f"（{len(initial_deviation)}/{checked_ths_n}）> 1%",
+            "reason": (f"同花顺为主力来源（{ths_source_rows_before_check}/{raw_total_before_cross_check}"
+                       f"={ths_source_share:.4%} ≥ {CROSS_CHECK_BATCH_MIN_THS_SHARE:.0%}），"
+                       f"同花顺来源行与东财估值偏差>0.5% 的整批比率为 {observed_batch_dev_rate:.4%}"
+                       f"（{len(initial_deviation)}/{checked_ths_n}）> 1%"),
         })
     db_checks: list[str] = []
     if integrity != "ok":
