@@ -172,6 +172,69 @@ section[id]{scroll-margin-top:60px}
 .plain-verdict.green{background:var(--green-bg);border-left:5px solid var(--green)}
 .plain-limits{margin:10px 0;padding-left:1.2em}
 .plain-limits li{margin:7px 0;line-height:1.65}
+/* ===== 2026-12 四条意见改版：图表卡片 / 仪表盘 / 20日表 / 推演分支 ===== */
+.viz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.chart-card{background:#fbfcff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.chart-card h3{margin:0 0 6px;font-size:.95rem;line-height:1.5}
+.chart-card .cap{margin:8px 0 0;color:var(--muted);font-size:.82rem;line-height:1.65}
+.chart{width:100%;height:auto;display:block}
+.gauge-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:2px 0 4px}
+.gauge-big{font-size:3rem;font-weight:800;line-height:1;color:#182234;font-variant-numeric:tabular-nums}
+.gauge-big small{font-size:.95rem;font-weight:700;color:var(--muted);margin-left:5px}
+.gauge-head .gauge-text{min-width:200px;flex:1}
+.gauge-seg{font-size:1.02rem;font-weight:800;line-height:1.5}
+.gauge-sub{color:var(--muted);font-size:.85rem;margin:3px 0 0;line-height:1.6}
+.gauge-zone{font-size:13px;font-weight:800;fill:#3c4a5e}
+.gauge-na{font-size:14px;font-weight:800;fill:var(--red)}
+.temp-gauge .axis,.temp-spark .axis,.volume-bars .axis,.progress-marker .axis{font-size:11px;fill:#7a869a}
+.temp-spark .grid,.volume-bars .grid{stroke:#eef1f6;stroke-width:1}
+.temp-spark .line{stroke:#1f5fbf}
+.temp-spark .dot{fill:#1f5fbf}
+.temp-spark .vlabel,.progress-marker .vlabel{font-size:12px;font-weight:800;fill:#1f5fbf}
+.progress-marker .thr,.volume-bars .thr{font-size:12px;font-weight:800}
+.vbar{fill:#3f7bd1}
+.stack-label{font-size:11px;font-weight:800}
+.share-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.share-chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:#3c4a5e}
+.share-chip i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.share-chip b{font-variant-numeric:tabular-nums}
+.scroll-hint{display:none;color:var(--muted);font-size:.76rem;margin:6px 2px 0}
+table.temp20{min-width:0;font-size:.85rem}
+table.temp20 th,table.temp20 td{padding:7px 10px}
+table.temp20 td.num,table.temp20 th.num{text-align:right;font-variant-numeric:tabular-nums}
+.dir-up{color:var(--red);font-weight:800;white-space:nowrap}
+.dir-down{color:var(--green);font-weight:800;white-space:nowrap}
+.dir-flat{color:var(--muted);font-weight:800;white-space:nowrap}
+.branch-tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.82rem;font-weight:800;margin-bottom:8px}
+.branch-tag.event{background:var(--blue-bg);color:var(--blue)}
+.branch-tag.watch{background:var(--amber-bg);color:#8a5a00}
+.branch-tag.nothing{background:var(--green-bg);color:var(--green)}
+.factstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.factstrip .f{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.factstrip .f .fv{font-weight:800;font-size:.94rem;line-height:1.45}
+.factstrip .f .fl{color:var(--muted);font-size:.76rem;margin-top:2px;line-height:1.4}
+.deduce-declare{margin:10px 0 2px;font-size:.86rem;color:#3c4a5e;background:#f6f8fc;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;line-height:1.65}
+.deduce-card{margin:4px 0 12px}
+.deduce-head{margin:2px 0 8px;font-size:1.02rem;line-height:1.55}
+.deduce-note{margin:8px 0 0;font-size:.88rem;line-height:1.65}
+.plain-chart{margin:10px 0}
+.plain-chart .cap{font-size:.84rem}
+.factstrip .f .fv{font-size:.9rem}
+.factstrip .f .fl{font-size:.78rem;line-height:1.5}
+@media (max-width:640px){
+  .viz-grid{grid-template-columns:1fr}
+  .gauge-big{font-size:2.5rem}
+  .gauge-head{gap:10px}
+  /* 20 日表：窄屏不横向溢出，每行变两列紧凑卡片 */
+  table.temp20 thead{display:none}
+  table.temp20,table.temp20 tbody,table.temp20 tr,table.temp20 td{display:block;width:100%;box-sizing:border-box}
+  table.temp20{border:1px solid var(--line);border-radius:10px}
+  table.temp20 tr{border-bottom:1px solid var(--line);padding:5px 12px}
+  table.temp20 tr:last-child{border-bottom:none}
+  table.temp20 td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:none;padding:5px 0;text-align:right}
+  table.temp20 td::before{content:attr(data-label);color:var(--muted);font-size:.76rem;font-weight:700;text-align:left;flex:none}
+  .scroll-hint{display:block}
+}
 @media (max-width:560px){
   :root{--pad:10px}
   body{font-size:14px}
@@ -206,7 +269,7 @@ section[id]{scroll-margin-top:60px}
       <li><a href="#card-a">防守配置规则：历史小幅盈利，但卖出规则一次都没启动</a></li>
     </ol>
   </nav>
-  <p><a href="index.html">返回交易台看板</a></p>
+  <p><a href="index.html">返回模拟盘交易台</a></p>
   <!--FIRST_SCREEN_END-->
 </section>
 <div class="grid2" style="grid-template-columns:1fr"><article class="rcard v-red" id="card-v1"><header><h3>第一代价值规则：历史上赚了钱，但按约定标准没有证明成立</h3></header><div class="body">
@@ -314,7 +377,7 @@ A 腿占 A 预算平均 80.62%
 <p class="src-line">来源：docs/a_simulation_backtest_v1.md 与 docs/a_simulation_backtest_v1_result.json（原样取自 commit fa227ab，原分支 origin/trae/agent-0161eac569887a25，本分支仅作文档引入，未改任何数字）；规则 docs/a_simulation_50_draft_v1.md v0.4</p>
 </div></details>
 </div>
-</div></article></div><section class="sec" id="limits"><h2><span class="h-bar"></span>四个共同的数据限制（完整原文）</h2><p class="sec-sub">这些限制不会因为页面改版而删除；需要追溯时再展开。</p><div class="plain-body"><p class="story">四个限制会影响上面三张研究卡的可信度：一部分股票公司行为资料不完整、第二代规则排除了19只股票、早期判断贵贱所需的数据有缺口、行业分类不是历史当时的分类。每张卡片已经分别说明这项限制是否适用于它；这里保留完整原文和出处。</p></div><details class="raw techbox"><summary>展开查看四项限制的原始表述与文件出处</summary><div class="tech-inner"><div class="lim" id="lim137"><h4>137 只公司行为 partial/unverifiable</h4><p>5,222 只活跃股中，公司行为覆盖状态为 partial 127 只、unverifiable 10 只，合计 137 只（有覆盖 5,085 只；状态总数：covered 4754、no_event 318、non_applicable 13、partial 127、unverifiable 10）。逐只见 docs/value_active5222_coverage_v1.csv。</p><p class="src-line">出处：docs/value_active5222_coverage_v1.md §一.4、§二</p></div><div class="lim" id="lim19"><h4>19 只排除（v2 专属，带版本与生效日期）</h4><p>v2 回测全市场样本 5,438 只，排除 19 只（9 只退市整理期查不到 + 15 只 ST 历史查不到，取并集），实际评估 5,419 只；约 12 只本来可交易的退市股被额外剔除（占全样本 0.22%），方向未知。模拟盘使用带生效日期的版本化名单 paper_trading/v2_exclusions_versioned.json，基线 19 只，每个调仓日前按 scripts/refresh_v2_exclusions.py 刷新并写变更日志。</p><p class="src-line">出处：docs/value_full_market_v2.md §一；v2_exclusions.csv；paper_trading/v2_exclusions_versioned.json</p></div><div class="lim" id="limgap"><h4>2010-2017 估值缺口</h4><p>2010-01-04～2017-12-29：2010-2016 年 PB/股息率免费源查不到；2016-12-23～2017-12-29 仅 250 日第三方 PB/股息率；2010 年 PE 也查不到；中证 PE 起始日占位行为前视，已剔除不使用。估值窗口按规则固定从 2018 年起，不回填、不估算。</p><p class="src-line">出处：docs/a_simulation_backtest_v1.md §8（commit fa227ab，原分支 origin/trae/agent-0161eac569887a25）</p></div><div class="lim" id="limindustry"><h4>行业分类非 PIT</h4><p>v2 使用的行业分类为当前分类，不是历史时点 PIT 分类（规则卡 R2-70～R2-78 披露项）；v1 规则卡的金融排除同样是“当前分类静态名单，非 PIT 近似”。A 腿不使用行业分类，此项不适用。</p><p class="src-line">出处：rules/value_investing_v2.md 披露清单；rules/value_investing_v1.md universe.exclude；paper_trading/config.py DATA_GAPS</p></div></div></details></section><section class="sec" id="sources"><h2><span class="h-bar"></span>数字从哪里来、是否对得上原文</h2><p class="sec-sub">只引用已有文档中的数字；对不上的实时账本记录在交易台页面标为查不到。</p><div class="plain-body"><p class="story">页面上的每个研究数字都来自已有报告或结果文件，没有重新计算、没有改动判定标准。生成时还会自动核对关键原文是否真的能在来源文件中找到，当前为 <b>12/12</b> 条命中。完整核对表、来源清单和原始片段都收在技术细节里。</p></div><details class="raw techbox"><summary>展开查看来源文件、原文片段核对表与自动检查结果</summary><div class="tech-inner">
+</div></article></div><section class="sec" id="limits"><h2><span class="h-bar"></span>四个共同的数据限制（完整原文）</h2><p class="sec-sub">这些限制不会因为页面改版而删除；需要追溯时再展开。</p><div class="plain-body"><p class="story">四个限制会影响上面三张研究卡的可信度：一部分股票公司行为资料不完整、第二代规则排除了19只股票、早期判断贵贱所需的数据有缺口、行业分类不是历史当时的分类。每张卡片已经分别说明这项限制是否适用于它；这里保留完整原文和出处。</p></div><details class="raw techbox"><summary>展开查看四项限制的原始表述与文件出处</summary><div class="tech-inner"><div class="lim" id="lim137"><h4>137 只公司行为 partial/unverifiable</h4><p>5,222 只活跃股中，公司行为覆盖状态为 partial 127 只、unverifiable 10 只，合计 137 只（有覆盖 5,085 只；状态总数：covered 4754、no_event 318、non_applicable 13、partial 127、unverifiable 10）。逐只见 docs/value_active5222_coverage_v1.csv。</p><p class="src-line">出处：docs/value_active5222_coverage_v1.md §一.4、§二</p></div><div class="lim" id="lim19"><h4>19 只排除（v2 专属，带版本与生效日期）</h4><p>v2 回测全市场样本 5,438 只，排除 19 只（9 只退市整理期查不到 + 15 只 ST 历史查不到，取并集），实际评估 5,419 只；约 12 只本来可交易的退市股被额外剔除（占全样本 0.22%），方向未知。模拟盘使用带生效日期的版本化名单 paper_trading/v2_exclusions_versioned.json，基线 19 只，每个调仓日前按 scripts/refresh_v2_exclusions.py 刷新并写变更日志。</p><p class="src-line">出处：docs/value_full_market_v2.md §一；v2_exclusions.csv；paper_trading/v2_exclusions_versioned.json</p></div><div class="lim" id="limgap"><h4>2010-2017 估值缺口</h4><p>2010-01-04～2017-12-29：2010-2016 年 PB/股息率免费源查不到；2016-12-23～2017-12-29 仅 250 日第三方 PB/股息率；2010 年 PE 也查不到；中证 PE 起始日占位行为前视，已剔除不使用。估值窗口按规则固定从 2018 年起，不回填、不估算。</p><p class="src-line">出处：docs/a_simulation_backtest_v1.md §8（commit fa227ab，原分支 origin/trae/agent-0161eac569887a25）</p></div><div class="lim" id="limindustry"><h4>行业分类非 PIT</h4><p>v2 使用的行业分类为当前分类，不是历史时点 PIT 分类（规则卡 R2-70～R2-78 披露项）；v1 规则卡的金融排除同样是“当前分类静态名单，非 PIT 近似”。A 腿不使用行业分类，此项不适用。</p><p class="src-line">出处：rules/value_investing_v2.md 披露清单；rules/value_investing_v1.md universe.exclude；paper_trading/config.py DATA_GAPS</p></div></div></details></section><section class="sec" id="sources"><h2><span class="h-bar"></span>数字从哪里来、是否对得上原文</h2><p class="sec-sub">只引用已有文档中的数字；对不上的实时账本记录在模拟盘交易台页面标为查不到。</p><div class="plain-body"><p class="story">页面上的每个研究数字都来自已有报告或结果文件，没有重新计算、没有改动判定标准。生成时还会自动核对关键原文是否真的能在来源文件中找到，当前为 <b>12/12</b> 条命中。完整核对表、来源清单和原始片段都收在技术细节里。</p></div><details class="raw techbox"><summary>展开查看来源文件、原文片段核对表与自动检查结果</summary><div class="tech-inner">
 <p>生成器对研究页引用的关键原文片段做了“存在性核对”（只核对字符串是否在来源文件中，不替代人工读报告）：
 <b>12/12</b> 条在来源文件中找到。</p>
 <div class="tbl-wrap"><table style="min-width:760px"><thead><tr><th class="">卡片</th><th class="">来源文件</th><th class="">核对片段</th><th class="">结果</th><th class="">备注</th></tr></thead><tbody><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>5.79%</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>0.99%</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>N=5,438</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>1342</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>63.89%</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>+8.95pp</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>价投 v1</td><td>docs/value_full_market_stale_fix_v1.md</td><td>560</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>A 50% 回测</td><td>docs/a_simulation_backtest_v1.md</td><td>+7.91%</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>A 50% 回测</td><td>docs/a_simulation_backtest_v1.md</td><td>N=12</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>A 50% 回测</td><td>docs/a_simulation_backtest_v1.md</td><td>0 个 fail</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>A 50% 回测</td><td>docs/a_simulation_backtest_v1.md</td><td>卖出规则各分支触发次数</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr><tr><td>A 50% 回测</td><td>docs/a_simulation_backtest_v1.md</td><td>2010-2017 估值</td><td>&lt;span class=&quot;b b-green&quot;&gt;在原文中找到&lt;/span&gt;</td><td></td></tr></tbody></table></div>
@@ -336,8 +399,8 @@ A 腿占 A 预算平均 80.62%
     
 <details class="raw techbox tech-footer"><summary>技术信息与生成时间</summary>
   <ul class="tight">
-    <li>页面生成时间：2026-12-24 15:48:38</li>
-    <li>最新每日报告日期：2026-12-23</li>
+    <li>页面生成时间：2026-12-24 23:22:34</li>
+    <li>最新每日报告日期：2026-12-24</li>
     <li>生成器文件：paper_trading/site_generator.py</li>
     <li>仓库位置：/home/trae/stockpassion/repo</li>
     <li>数据目录：/home/trae/stockpassion/data</li>
