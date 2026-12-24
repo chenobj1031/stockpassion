@@ -29,9 +29,11 @@ from typing import Any, Iterable
 
 try:  # 兼容 `python -m paper_trading.site_generator` 与直接脚本运行
     from paper_trading import config as C
+    from paper_trading import market_temperature as MT
 except ImportError:  # pragma: no cover - 直接路径运行时
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from paper_trading import config as C  # type: ignore
+    from paper_trading import market_temperature as MT  # type: ignore
 
 REPO_ROOT = C.repo_root()
 DATA_ROOT = C.PERSISTENT_ROOT
@@ -716,6 +718,13 @@ def build_context(args: argparse.Namespace) -> dict[str, Any]:
                for r in verify_needles(REPO_ROOT, "docs/a_simulation_backtest_v1.md",
                                        ["+7.91%", "N=12", "0 个 fail", "卖出规则各分支触发次数", "2010-2017 估值"])]
 
+    # 市场体温：只读 value_market.db 的描述性仪表盘；失败不阻断页面，卡片写“查不到”
+    mt_doc, mt_err = None, None
+    try:
+        mt_doc = MT.compute_market_temperature(as_of, db_path=C.VALUE_MARKET_DB_PATH)
+    except Exception as exc:  # noqa: BLE001
+        mt_err = f"{type(exc).__name__}: {exc}"
+
     return {
         "args": args,
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -739,6 +748,8 @@ def build_context(args: argparse.Namespace) -> dict[str, Any]:
         "state": state,
         "timer": timer_observed,
         "checks": checks,
+        "market_temperature": mt_doc,
+        "market_temperature_err": mt_err,
         "paths": {
             "repo": str(REPO_ROOT), "data_root": str(DATA_ROOT), "data_dir": str(DATA_DIR),
             "state": str(state_path), "out": str(args.out),
@@ -935,6 +946,7 @@ section[id]{scroll-margin-top:60px}
 def page_shell(title: str, nav_active: str, body: str, ctx: dict[str, Any]) -> str:
     nav_items = [
         ("index.html#top", "今日结论", "top"),
+        ("index.html#market-temp", "市场体温", "market-temp"),
         ("index.html#health", "数据可信吗", "health"),
         ("index.html#v2", "进攻策略", "v2"),
         ("index.html#a", "防守策略", "a"),
@@ -2055,12 +2067,312 @@ def render_gaps(ctx: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 市场体温（只读仪表盘；描述性，不参与任何买卖判断）
+# ---------------------------------------------------------------------------
+
+def _mt_signed_change(pct: Any) -> str:
+    if pct is None:
+        return UNKNOWN
+    v = float(pct)
+    if v > 0:
+        return f"多 {v:.1f}%"
+    if v < 0:
+        return f"少 {abs(v):.1f}%"
+    return "持平"
+
+
+def _mt_money_plain(v: Any) -> str:
+    """白话金额：万亿/亿/万，便于非技术读者直接读。"""
+    if v is None:
+        return UNKNOWN
+    x = float(v)
+    if abs(x) >= 1e12:
+        return f"{x / 1e12:.2f} 万亿元"
+    if abs(x) >= 1e8:
+        return f"{x / 1e8:.2f} 亿元"
+    return money_compact(x)
+
+
+def _mt_temperature_plain(t_block: dict[str, Any], dir_block: dict[str, Any]) -> tuple[str, str]:
+    if not t_block.get("available") or t_block.get("value") is None:
+        return "算不出来。", "历史数据还不够，或者最新一天成交额不完整；这里直接显示查不到，不拿估计值顶替。"
+    tval = float(t_block["value"])
+    if tval < 100.0 / 3.0:
+        label = "偏冷"
+    elif tval > 200.0 / 3.0:
+        label = "偏热"
+    elif tval < 50.0:
+        label = "偏凉"
+    elif tval > 50.0:
+        label = "偏热"
+    else:
+        label = "不冷不热"
+    answer = f"{tval:.1f} 分，{label}。"
+    meaning = (
+        "这个分数在 0 到 100 之间，越低越冷、越高越热；"
+        "把成交额、涨停和跌停的对比、昨天涨停的股票今天还涨不涨、上涨的股票多不多"
+        "这四件事放在一起打分。"
+    )
+    if t_block.get("bucket") == "mid":
+        if tval < 50.0:
+            meaning += "今天落在中间偏凉的一侧。"
+        elif tval > 50.0:
+            meaning += "今天落在中间偏热的一侧。"
+        else:
+            meaning += "今天正好在中间。"
+    if dir_block.get("available") and dir_block.get("ret20_pct") is not None:
+        ret = float(dir_block["ret20_pct"])
+        if abs(ret) < 0.1:
+            trend = "基本走平（数值上略跌）" if ret < 0 else ("基本走平（数值上略涨）" if ret > 0 else "基本走平")
+        elif ret > 0:
+            trend = f"涨了 {abs(ret):.2f}%"
+        else:
+            trend = f"跌了 {abs(ret):.2f}%"
+        meaning += f"同时，沪深300指数（含分红）最近 20 个交易日{trend}。"
+    return answer, meaning
+
+
+def _mt_volume_plain(v_block: dict[str, Any]) -> tuple[str, str]:
+    if not v_block.get("available"):
+        return "查不到。", "成交额数据不全或历史不够，算不出现在的量；不用成交量或者其他数字顶替。"
+    pct = v_block.get("ytd_percentile_ma20")
+    n = v_block.get("ytd_percentile_N")
+    cnt = v_block.get("ytd_percentile_count_le")
+    ma20 = v_block.get("ma20_yuan")
+    rel = v_block.get("rel_volume_20_over_250")
+    if pct is None:
+        return "查不到。", "成交额历史还不够，算不出今年的位置；这里不填默认值。"
+    p = float(pct)
+    if p <= 20.0:
+        answer = "量偏少，处在今年以来的低位。"
+    elif p >= 80.0:
+        answer = "量偏大，处在今年以来的高位。"
+    else:
+        answer = "量在中游。"
+    bits: list[str] = []
+    if ma20 is not None:
+        bits.append(f"最近 20 天平均每天成交 {_mt_money_plain(ma20)}")
+    if n:
+        if cnt is not None:
+            if cnt == n:
+                bits.append(f"比今年全部 {n} 个交易日都高")
+            elif cnt == 0:
+                bits.append(f"比今年全部 {n} 个交易日都低")
+            else:
+                bits.append(f"今年 {n} 个交易日里只有 {cnt} 天不比现在高（位置约 {p:.1f}%）")
+        else:
+            bits.append(f"今年 {n} 个交易日里的位置约 {p:.1f}%")
+    if rel is not None:
+        bits.append(f"大约相当于过去 250 天平均的 {float(rel) * 100:.1f}%")
+    chg_bits = []
+    for k in (5, 20, 60):
+        c = v_block.get(f"chg_{k}d_pct")
+        if c is not None:
+            chg_bits.append(f"比 {k} 个交易日前{_mt_signed_change(c)}")
+    if chg_bits:
+        bits.append("，".join(chg_bits))
+    meaning = "；".join(bits) + "。" if bits else "成交额五项读数已算出。"
+    return answer, meaning
+
+
+def _mt_warning_plain(doc: dict[str, Any], target_date: Any, t_date: Any, v_date: Any,
+                      t_block: dict[str, Any], v_block: dict[str, Any]) -> tuple[str, str]:
+    notes: list[str] = []
+    if target_date and t_date and target_date != t_date:
+        notes.append(f"{_cn_date(target_date)} 的数据还不完整或还没到，最新能算的温度停在 {_cn_date(t_date)}")
+    if target_date and v_date and target_date != v_date:
+        notes.append(f"成交额最新完整的一天是 {_cn_date(v_date)}")
+    if not t_block.get("available"):
+        answer = "有，温度算不出来。" if not notes else "有要提醒的。"
+        return answer, "温度数据还不够或不全，页面直接写查不到，不拿估计值顶替；等数据补齐再看。"
+    if not v_block.get("available"):
+        return "有，量能查不到。", "成交额数据不全或历史不够，量能这一项先不判断。"
+    if notes:
+        return "有一句数据提醒。", "；".join(notes) + "。没有别的异常。这套仪表只描述现在有多热闹，不会给出买卖提示。"
+    return "没有。", "没有发现需要单独提醒的异常。这套仪表只描述现在有多热闹，不会给出买卖提示。"
+
+
+def _mt_components_table(t_block: dict[str, Any]) -> str:
+    comp = t_block.get("components") or {}
+    c1 = comp.get("turnover") or {}
+    c2 = comp.get("limit_structure") or {}
+    c3 = comp.get("limit_premium") or {}
+    c4 = comp.get("breadth") or {}
+
+    s1_raw = c1.get("raw_value_yuan")
+    s1_text = (f"{money_exact(s1_raw)}（{money_compact(s1_raw)}；20 个交易日均值）"
+               if s1_raw is not None else UNKNOWN)
+    s2_raw = c2.get("raw_value")
+    if s2_raw is not None and c2.get("den") is not None:
+        s2_text = (f"结构值 {num(s2_raw, 6)}（涨停 {num(c2.get('limit_up_n'), 0)} / "
+                   f"跌停 {num(c2.get('limit_down_n'), 0)} / 分母 {num(c2.get('den'), 0)}）")
+    else:
+        s2_text = UNKNOWN
+    s3_raw = c3.get("raw_value_pct")
+    if s3_raw is not None:
+        s3_text = (f"平均涨跌幅 {num(s3_raw, 4)}%（昨日涨停 {num(c3.get('prev_limit_up_n'), 0)} 只，"
+                   f"今日用于计算 {num(c3.get('used_n'), 0)} 只）")
+    else:
+        s3_text = UNKNOWN
+    s4_raw = c4.get("raw_value")
+    if s4_raw is not None and c4.get("den") is not None:
+        s4_text = (f"20 日均值 {num(s4_raw, 7)}（当日上涨 {num(c4.get('adv_n'), 0)} / "
+                   f"{num(c4.get('den'), 0)} = {pct_from_fraction(c4.get('adv_share'))}）")
+    else:
+        s4_text = UNKNOWN
+    rows = [
+        ["S1 成交额", num(c1.get("percentile"), 2), s1_text,
+         "全市场当日有 amount 的个股成交额之和，取 20 个交易日均值；过去 1250 个有效交易日滚动分位"],
+        ["S2 涨停结构", num(c2.get("percentile"), 2), s2_text,
+         "(涨停家数 − 跌停家数) / 分母；分母为有行情、非 ST、上市满 60 交易日且有前收参考价的股票数"],
+        ["S3 涨停溢价", num(c3.get("percentile"), 2), s3_text,
+         "昨日涨停股今日平均涨跌幅（%）；今日停牌剔除，除权日按除权参考价"],
+        ["S4 上涨家数占比", num(c4.get("percentile"), 2), s4_text,
+         "每日上涨家数占比的 20 个交易日均值（含 ST；无前收的新股首日剔除）"],
+    ]
+    return table(["项目", "当前分位(0-100)", "原始读数", "说明"], rows, min_width=760, numeric_cols=(1,))
+
+
+def _mt_direction_table(dir_block: dict[str, Any]) -> str:
+    rows = [[
+        str(dir_block.get("date") or UNKNOWN),
+        str(dir_block.get("base_date") or UNKNOWN),
+        pct_from_number(dir_block.get("ret20_pct"), 6) if dir_block.get("available") else UNKNOWN,
+        {"up": "涨", "down": "跌", "flat": "平"}.get(dir_block.get("sign"), UNKNOWN)
+        if dir_block.get("available") else UNKNOWN,
+        str(dir_block.get("reason") or "只标注，不进温度"),
+    ]]
+    return table(["日期", "20 个交易日前", "H00300_total_return 20 日涨跌幅", "符号", "说明"],
+                 rows, min_width=760, numeric_cols=(2,))
+
+
+def _mt_volume_table(v_block: dict[str, Any]) -> str:
+    rows: list[list[Any]] = []
+    if not v_block.get("date"):
+        return f'<p class="src-line">量能：{esc(str(v_block.get("reason") or UNKNOWN))}</p>'
+    if v_block.get("ma20_yuan") is not None:
+        rows.append(["20 日均成交额", money_exact(v_block.get("ma20_yuan")) + f'（{money_compact(v_block.get("ma20_yuan"))}）', "含当日近 20 个交易日均值"])
+    else:
+        rows.append(["20 日均成交额", UNKNOWN, str(v_block.get("reason") or "历史不足")])
+    rows.append(["250 日均成交额", money_exact(v_block.get("ma250_yuan")) if v_block.get("ma250_yuan") is not None else UNKNOWN, "含当日近 250 个交易日均值"])
+    ytd_range = v_block.get("ytd_percentile_range")
+    ytd_note = (f'N={v_block.get("ytd_percentile_N")}，区间 {ytd_range[0]}..{ytd_range[1]}，'
+                f'<= 当日值的交易日 {v_block.get("ytd_percentile_count_le")} 天') if ytd_range else "当年日度 ma20 分布"
+    rows.append(["今年内分位", num(v_block.get("ytd_percentile_ma20"), 4) if v_block.get("ytd_percentile_ma20") is not None else UNKNOWN, ytd_note])
+    rows.append(["20 日均值 ÷ 250 日均值", num(v_block.get("rel_volume_20_over_250"), 6), "相对量能"])
+    for k in (5, 20, 60):
+        rows.append([f"近 {k} 日变化率", pct_from_number(v_block.get(f"chg_{k}d_pct"), 4),
+                     f'基准日 {v_block.get(f"chg_{k}d_base_date") or UNKNOWN}；当日成交额 ÷ 基准日成交额 − 1'])
+    rows.append(["当日成交额", money_exact(v_block.get("turnover_yuan")) if v_block.get("turnover_yuan") is not None else UNKNOWN,
+                 f'覆盖率 {pct_from_fraction(v_block.get("coverage"))}（{v_block.get("n_amt")}/{v_block.get("n_rows")}），门禁 {int(float(v_block.get("coverage_threshold") or MT.COVERAGE_MIN) * 100)}%'])
+    rows.append(["覆盖状态", str(v_block.get("status") or UNKNOWN), str(v_block.get("reason") or "正常")])
+    return table(["量能五项 / 读数", "数值", "说明"], rows, min_width=760, numeric_cols=(1,))
+
+
+def render_market_temperature(ctx: dict[str, Any]) -> str:
+    doc = ctx.get("market_temperature")
+    err = ctx.get("market_temperature_err")
+    if not doc:
+        reason = err or UNKNOWN
+        plain_html = (
+            '<p class="story">市场体温现在算不出来：没有读到只读数据库或计算失败。</p>'
+            f'<p class="story">原因：{esc(reason)}</p>'
+            f'<p class="src-line">{esc(MT.DISCLAIMER)}</p>'
+        )
+        tech_html = (
+            f'<p class="src-line">市场体温数据不可用：{esc(reason)}</p>'
+            f'<p>口径与样本说明：{esc(MT.SAMPLE_DEFINITION)}</p>'
+            '<p>判定层零改动：本仪表只做展示，不参与 v2 与 A 腿任何买卖判断。</p>'
+        )
+        return plain_section(
+            "market-temp", "市场体温", plain_html, tech_html,
+            sub="只读仪表盘：先看三句白话，原始数字和样本说明收在下方技术细节里。",
+            tech_summary="展开查看完整数字、样本区间与计算说明",
+        )
+
+    target_date = doc.get("date")
+    latest = doc.get("latest") or {}
+    t_date = latest.get("date")
+    t_block = latest.get("temperature") or {}
+    dir_block = latest.get("direction") or {}
+    v_date = latest.get("volume_date")
+    v_block = latest.get("volume") or {}
+    target_t = doc.get("temperature") or {}
+    target_v = doc.get("volume") or {}
+
+    q1_ans, q1_meaning = _mt_temperature_plain(t_block, dir_block)
+    q2_ans, q2_meaning = _mt_volume_plain(v_block)
+    q3_ans, q3_meaning = _mt_warning_plain(doc, target_date, t_date, v_date, t_block, v_block)
+
+    date_line = (
+        f'<p class="meaning">最新可算的温度日期：{esc(_cn_date(t_date) if t_date else UNKNOWN)}；'
+        f'最新完整的成交额日期：{esc(_cn_date(v_date) if v_date else UNKNOWN)}。</p>'
+    )
+    plain_html = f"""
+<div class="first-grid">
+  <div class="qcard q-money">
+    <div class="q-label">第一句 · 现在偏凉还是偏热</div>
+    <p class="q-answer">{esc(q1_ans)}</p>
+    <p class="q-meaning">{esc(q1_meaning)}</p>
+  </div>
+  <div class="qcard q-action">
+    <div class="q-label">第二句 · 量在不在</div>
+    <p class="q-answer">{esc(q2_ans)}</p>
+    <p class="q-meaning">{esc(q2_meaning)}</p>
+  </div>
+  <div class="qcard q-trust">
+    <div class="q-label">第三句 · 有没有要警惕的</div>
+    <p class="q-answer">{esc(q3_ans)}</p>
+    <p class="q-meaning">{esc(q3_meaning)}</p>
+  </div>
+</div>
+{date_line}
+<p class="src-line">{esc(MT.DISCLAIMER)}</p>
+"""
+
+    sample = doc.get("sample") or {}
+    val = sample.get("validation") or {}
+    cells = val.get("cells") or {}
+    cells_text = " / ".join(
+        f"{name} {cells.get(key)}" for name, key in
+        (("冷涨", "cold_up"), ("冷跌", "cold_down"), ("中涨", "mid_up"),
+         ("中跌", "mid_down"), ("热涨", "hot_up"), ("热跌", "hot_down"))
+    )
+    target_t_reason = target_t.get("reason") or "无"
+    target_v_reason = target_v.get("reason") or "无"
+    t_header = f'<p class="src-line">以下为 {esc(str(t_date or UNKNOWN))} 的最新可算读数；四项等权合成 T = (S1分位 + S2分位 + S3分位 + S4分位) / 4，范围 0–100。</p>'
+    tech_html = f"""
+{t_header}
+{_mt_components_table(t_block)}
+<h3>方向（只标注，不进温度）</h3>
+{_mt_direction_table(dir_block)}
+<h3>量能五项原始数字</h3>
+{_mt_volume_table(v_block)}
+<h3>样本区间与样本不足说明</h3>
+<ul class="tight">
+  <li>输入日期 {esc(str(target_date))}：温度 {esc(str(target_t.get("status") or UNKNOWN))}（{esc(str(target_t_reason))}）；成交额 {esc(str(target_v.get("status") or UNKNOWN))}（{esc(str(target_v_reason))}）。</li>
+  <li>最新可算温度日期：{esc(str(t_date or UNKNOWN))}；温度可用区间：{esc(str(sample.get("temperature_first_date") or UNKNOWN))} 至 {esc(str(sample.get("temperature_last_date") or UNKNOWN))}，共 {num(sample.get("temperature_days"), 0)} 个交易日。</li>
+  <li>分位窗口：过去 {num(sample.get("percentile_window_days"), 0)} 个有效交易日；成交额字段只有 raw_bars.amount 自 {esc(str(sample.get("history_start") or UNKNOWN))} 起有值，历史不足的日期返回“查不到”，不用成交量顶替、不估算、不回填。</li>
+  <li>验证结论（{esc(str(val.get("source") or UNKNOWN))}）：样本共 {num(val.get("sample_months"), 0)} 个月；六格样本 N = {esc(cells_text)}；全部 N&lt;30，核心假设未成立（{esc(str(val.get("verdict") or UNKNOWN))}），只能描述、不能用于调参或影响仓位。</li>
+  <li>判定层零改动：本仪表只做展示，不参与 v2 与 A 腿任何买卖判断；温度不进入任何买卖分支。</li>
+  <li>数据来源：只读 value_market.db（mode=ro）的 raw_bars；方向用 {esc(str(doc.get("benchmark_path") or UNKNOWN))} 的 H00300_total_return；分位窗口与量能读数口径与 report_v2/v3 一致。</li>
+</ul>
+"""
+    return plain_section(
+        "market-temp", "市场体温", plain_html, tech_html,
+        sub="只读仪表盘：先看三句白话，原始数字和样本说明收在下方技术细节里。",
+        tech_summary="展开查看完整数字、样本区间与计算说明",
+    )
+
+
+# ---------------------------------------------------------------------------
 # 交易台页面装配
 # ---------------------------------------------------------------------------
 
 def render_index(ctx: dict[str, Any]) -> str:
     body = (
         render_hero(ctx)
+        + render_market_temperature(ctx)
         + render_health(ctx)
         + render_v2(ctx)
         + render_a(ctx)
@@ -2555,7 +2867,8 @@ REQUIRED_STRINGS: dict[str, list[str]] = {
     "index.html": [
         DECLARATION, "明天无事件，持仓不动", "只记录，不干预，不设总判据",
         "45.97%", "5.97pp", "2026-12-31", "2027-01-04", "99.83%",
-        "查不到", "不是个股推荐",
+        "查不到", "不是个股推荐", "市场体温",
+        "这套指标没有通过验证，只能说明现在有多热闹，不能当作买卖依据。",
     ],
     "research.html": [
         "5.79%", "34.70%", "7.91%", "137", "19 只", "2010-2017", "非 PIT",
@@ -2566,11 +2879,14 @@ REQUIRED_STRINGS: dict[str, list[str]] = {
 # 这些词只允许出现在默认收起的 <details> 技术追溯区；白话正文不得出现。
 PLAIN_BANNED_TERMS = [
     "JSON", "退出码", "字段名", "字段", "文件路径", "抓取行数", "覆盖率",
-    "换源", "未解决", "资格池", "硬门槛", "top30", "分位",
+    "换源", "未解决", "资格池", "硬门槛", "top30", "分位", "等权", "阈值",
     "年化", "回撤", "全收益", "滚动", "仓位", "估值", "硬条件", "口径",
     "触发", "基准", "pp", "ETF", "!", "！",
 ]
 PLAIN_BANNED_PATTERNS = [r"R2-\d+"]
+
+# 市场体温卡片的白话正文额外禁用词（技术细节折叠区内允许出现“分位”等原始术语）。
+MARKET_TEMPERATURE_BANNED_TERMS = ["分位", "等权", "N", "阈值", "JSON"]
 
 
 class _VisibleTextParser(HTMLParser):
@@ -2615,6 +2931,21 @@ def visible_plain_text(page: str, first_screen_only: bool = False) -> str:
     parser = _VisibleTextParser()
     parser.feed(text)
     return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
+
+
+def market_temperature_plain_problems(page: str) -> list[str]:
+    """市场体温卡片白话正文专项检查：禁用词、免责声明必须可见。"""
+    problems: list[str] = []
+    m = re.search(r'<section[^>]*id="market-temp".*?</section>', page, flags=re.S)
+    if not m:
+        return ["index.html 未找到市场体温卡片（section id=market-temp）"]
+    visible = visible_plain_text(m.group(0))
+    for term in MARKET_TEMPERATURE_BANNED_TERMS:
+        if term in visible:
+            problems.append(f"市场体温白话正文出现禁用词：{term!r}（只允许在折叠技术区）")
+    if MT.DISCLAIMER not in visible:
+        problems.append("市场体温卡片缺少可见的免责声明小字")
+    return problems
 
 
 def plain_language_problems(name: str, page: str) -> list[str]:
@@ -2677,6 +3008,8 @@ def main(argv: list[str] | None = None) -> int:
         if ">None<" in text or "undefined" in text:
             problems.append(f"{name} 出现疑似未渲染的 None/undefined 文本")
         problems.extend(plain_language_problems(name, text))
+        if name == "index.html":
+            problems.extend(market_temperature_plain_problems(text))
         try:
             class _P(HTMLParser):
                 pass
