@@ -357,6 +357,274 @@ def svg_grouped_bars(
 
 
 # ---------------------------------------------------------------------------
+# 改版新增图表（2026-12-24 四条意见）：温度刻度条 / 迷你走势 / 量能柱+均值线 /
+# 门槛进度条 / 结构堆叠条。全部内联 SVG、无外部依赖；data-* 保留原始数值供核对。
+# 这些函数只做呈现，不做任何策略计算。
+# ---------------------------------------------------------------------------
+
+def _yuan_axis_text(v: float) -> str:
+    x = float(v)
+    if abs(x) >= 1e12:
+        return f"{x / 1e12:.1f}万亿"
+    if abs(x) >= 1e8:
+        return f"{x / 1e8:.0f}亿"
+    return f"{x:.0f}"
+
+
+def svg_temp_gauge(value: float | None, *, cold_max: float, hot_min: float,
+                   width: int = 720, h: int = 104) -> str:
+    """0-100 温度刻度条：一条冷→暖渐变，标出偏冷/中性/偏热三段与当前位置。"""
+    pl, pr = 30, 30
+    x0, x1 = pl, width - pr
+    bar_y, bar_h = 46, 22
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * max(0.0, min(100.0, float(v))) / 100.0
+
+    grad = (
+        '<linearGradient id="tempGradGauge" x1="0" y1="0" x2="1" y2="0">'
+        '<stop offset="0%" stop-color="#2f6db3"/>'
+        '<stop offset="33.3%" stop-color="#86b6e6"/>'
+        '<stop offset="50%" stop-color="#f2c14e"/>'
+        '<stop offset="66.7%" stop-color="#ef8a3a"/>'
+        '<stop offset="100%" stop-color="#c0392b"/>'
+        '</linearGradient>'
+    )
+    parts = [
+        f'<svg class="chart temp-gauge" data-chart="temp-gauge" '
+        f'data-value="{("" if value is None else f"{float(value):.4f}")}" '
+        f'viewBox="0 0 {width} {h}" role="img" aria-label="当前温度刻度条，范围0到100" '
+        f'xmlns="http://www.w3.org/2000/svg">',
+        f"<defs>{grad}</defs>",
+    ]
+    # 三段名称（居中于各自区间）
+    zones = (("偏冷", cold_max / 2.0),
+             ("中性", (cold_max + hot_min) / 2.0),
+             ("偏热", (hot_min + 100.0) / 2.0))
+    for name, zv in zones:
+        parts.append(f'<text x="{X(zv):.1f}" y="22" class="gauge-zone" text-anchor="middle">{name}</text>')
+    # 刻度条本体
+    parts.append(f'<rect x="{x0}" y="{bar_y}" width="{x1 - x0:.1f}" height="{bar_h}" '
+                 f'rx="11" fill="url(#tempGradGauge)"/>')
+    # 分段分界白线 + 0/33/67/100 刻度数字
+    for tv in (0.0, cold_max, hot_min, 100.0):
+        tx = X(tv)
+        if 0 < tv < 100:
+            parts.append(f'<line x1="{tx:.1f}" y1="{bar_y - 3}" x2="{tx:.1f}" '
+                         f'y2="{bar_y + bar_h + 3}" stroke="#ffffff" stroke-width="2"/>')
+        label = str(int(round(tv)))
+        parts.append(f'<text x="{tx:.1f}" y="{bar_y + bar_h + 17}" class="axis" '
+                     f'text-anchor="middle">{label}</text>')
+    if value is None:
+        parts.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{bar_y + 16}" class="gauge-na" '
+                     f'text-anchor="middle">{UNKNOWN}</text>')
+    else:
+        mx = X(float(value))
+        parts.append(f'<line x1="{mx:.1f}" y1="{bar_y - 9}" x2="{mx:.1f}" '
+                     f'y2="{bar_y + bar_h + 9}" stroke="#182234" stroke-width="2.4" '
+                     f'stroke-linecap="round"/>')
+        parts.append(f'<circle cx="{mx:.1f}" cy="{bar_y + bar_h / 2:.1f}" r="6.5" '
+                     f'fill="#182234" stroke="#fff" stroke-width="2.2"/>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def svg_temp_spark(rows: list[dict[str, Any]], width: int = 720, h: int = 168) -> str:
+    """过去 20 个温度日的迷你走势（纵轴固定 0-100，避免放大波动误导）。"""
+    pts = [(str(r.get("date")), r.get("temperature")) for r in rows
+           if isinstance(r, dict) and isinstance(r.get("temperature"), (int, float))]
+    if not pts:
+        return f'<p class="unk">{UNKNOWN}：没有可绘制的 20 日温度序列</p>'
+    pl, pr, pt, pb = 32, 16, 20, 28
+    iw, ih = width - pl - pr, h - pt - pb
+
+    def X(i: int) -> float:
+        return pl + iw * i / max(1, len(pts) - 1)
+
+    def Y(v: float) -> float:
+        return pt + ih * (1 - max(0.0, min(100.0, float(v))) / 100.0)
+
+    vals_attr = ";".join(f"{float(v):.2f}" for _, v in pts)
+    parts = [
+        f'<svg class="chart temp-spark" data-chart="temp-spark" data-points="{vals_attr}" '
+        f'viewBox="0 0 {width} {h}" role="img" aria-label="过去20个交易日温度迷你走势图" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+    ]
+    for g in (0.0, 33.33, 66.67, 100.0):
+        gy = Y(g)
+        parts.append(f'<line x1="{pl}" y1="{gy:.1f}" x2="{width - pr}" y2="{gy:.1f}" class="grid"/>')
+        parts.append(f'<text x="{pl - 6}" y="{gy + 4:.1f}" class="axis" text-anchor="end">'
+                     f'{int(round(g))}</text>')
+    coords = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(pts))
+    area = (f"{pl},{pt + ih} " + coords + f" {X(len(pts) - 1):.1f},{pt + ih}")
+    parts.append(f'<polygon points="{area}" fill="#1f5fbf" opacity="0.08"/>')
+    parts.append(f'<polyline points="{coords}" fill="none" class="line" stroke-width="2.4"/>')
+    for i, (_, v) in enumerate(pts):
+        parts.append(f'<circle cx="{X(i):.1f}" cy="{Y(v):.1f}" r="2.3" class="dot"/>')
+    lx, ly = X(len(pts) - 1), Y(pts[-1][1])
+    parts.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4" class="dot"/>')
+    parts.append(f'<text x="{lx - 5:.1f}" y="{ly - 9:.1f}" class="vlabel" text-anchor="end">'
+                 f"{float(pts[-1][1]):.1f}</text>")
+    parts.append(f'<text x="{pl}" y="{h - 8}" class="axis">{esc(pts[0][0][5:])}</text>')
+    parts.append(f'<text x="{width - pr}" y="{h - 8}" class="axis" text-anchor="end">'
+                 f"{esc(pts[-1][0][5:])}</text>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def svg_volume_bars(dates: list[str], values: list[float], mean: float | None,
+                    *, width: int = 720, h: int = 250) -> str:
+    """近 20 日成交额柱状图 + 20 日均值虚线。"""
+    if not values:
+        return f'<p class="unk">{UNKNOWN}：没有可绘制的量能序列</p>'
+    pl, pr, pt, pb = 50, 16, 30, 30
+    iw, ih = width - pl - pr, h - pt - pb
+    vmax = max(values) * 1.14
+    n = len(values)
+    group_w = iw / n
+    bar_w = min(22.0, group_w * 0.62)
+
+    def Y(v: float) -> float:
+        return pt + ih * (1 - max(0.0, float(v)) / vmax)
+
+    mean_attr = "" if mean is None else f"{float(mean):.2f}"
+    parts = [
+        f'<svg class="chart volume-bars" data-chart="volume-bars" data-mean="{mean_attr}" '
+        f'viewBox="0 0 {width} {h}" role="img" aria-label="近20个交易日成交额柱状图与20日平均横线" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+    ]
+    for g in range(5):
+        gv = vmax * g / 4.0
+        gy = Y(gv)
+        parts.append(f'<line x1="{pl}" y1="{gy:.1f}" x2="{width - pr}" y2="{gy:.1f}" class="grid"/>')
+        parts.append(f'<text x="{pl - 6}" y="{gy + 4:.1f}" class="axis" text-anchor="end">'
+                     f"{_yuan_axis_text(gv)}</text>")
+    for i, (d, v) in enumerate(zip(dates, values)):
+        cx = pl + group_w * i + group_w / 2
+        by = Y(v)
+        parts.append(
+            f'<rect class="vbar" x="{cx - bar_w / 2:.1f}" y="{by:.1f}" '
+            f'width="{bar_w:.1f}" height="{pt + ih - by:.1f}" rx="2.5" '
+            f'data-date="{esc(d)}" data-value="{float(v):.2f}"><title>{esc(d)}：{float(v):.0f} 元</title></rect>'
+        )
+        if n <= 12 or i % 4 == 0 or i == n - 1:
+            parts.append(f'<text x="{cx:.1f}" y="{h - 9}" class="axis" text-anchor="middle">'
+                         f"{esc(d[5:])}</text>")
+    if mean is not None:
+        my = Y(float(mean))
+        parts.append(f'<line x1="{pl}" y1="{my:.1f}" x2="{width - pr}" y2="{my:.1f}" '
+                     f'stroke="#b9770e" stroke-width="1.6" stroke-dasharray="6 4"/>')
+        parts.append(f'<text x="{width - pr}" y="{my - 5:.1f}" class="thr" fill="#b9770e" '
+                     f'text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">'
+                     f"20日平均 {_yuan_axis_text(float(mean))}</text>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def svg_progress_marker(value: float | None, threshold: float = 40.0,
+                        *, width: int = 720, h: int = 96,
+                        chart: str = "a-distance") -> str:
+    """0-100 进度条：当前平均位置 vs 规则第一次买入线；差多少由外层文字说明。"""
+    pl, pr = 26, 26
+    x0, x1 = pl, width - pr
+    bar_y, bar_h = 42, 20
+
+    def X(v: float) -> float:
+        return x0 + (x1 - x0) * max(0.0, min(100.0, float(v))) / 100.0
+
+    gap = None if value is None else float(value) - threshold
+    parts = [
+        f'<svg class="chart progress-marker" data-chart="{chart}" '
+        f'data-value="{("" if value is None else f"{float(value):.4f}")}" '
+        f'data-threshold="{threshold:.2f}" '
+        f'data-gap="{("" if gap is None else f"{gap:.4f}")}" '
+        f'viewBox="0 0 {width} {h}" role="img" aria-label="当前平均位置与第一次买入线进度条" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+    ]
+    parts.append(f'<rect x="{x0}" y="{bar_y}" width="{x1 - x0:.1f}" height="{bar_h}" rx="10" '
+                 f'fill="#e8edf5"/>')
+    if value is not None:
+        vx = X(float(value))
+        parts.append(f'<rect x="{x0}" y="{bar_y}" width="{max(3.0, vx - x0):.1f}" height="{bar_h}" '
+                     f'rx="10" fill="#3f7bd1"/>')
+        parts.append(f'<text x="{min(x1 - 4, vx + 7):.1f}" y="{bar_y + 15}" class="vlabel">'
+                     f"{float(value):.2f}%</text>")
+    tx = X(threshold)
+    parts.append(f'<line x1="{tx:.1f}" y1="{bar_y - 8}" x2="{tx:.1f}" '
+                 f'y2="{bar_y + bar_h + 8}" stroke="#b9770e" stroke-width="2.2" stroke-dasharray="5 4"/>')
+    parts.append(f'<text x="{tx:.1f}" y="16" class="thr" fill="#b9770e" text-anchor="middle" '
+                 f'stroke="#fff" stroke-width="3" paint-order="stroke">第一次买入线 {threshold:.0f}%</text>')
+    for tv in (0.0, threshold, 100.0):
+        parts.append(f'<text x="{X(tv):.1f}" y="{bar_y + bar_h + 18}" class="axis" '
+                     f'text-anchor="middle">{int(tv)}</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def svg_stacked_shares(items: list[tuple[str, float]], *,
+                       width: int = 720, h: int = 64,
+                       chart: str = "v2-structure") -> str:
+    """100% 横向堆叠条：items=(名称, 占比0-1)；行业用蓝色阶，现金固定灰色。"""
+    total = sum(max(0.0, frac) for _, frac in items)
+    if total <= 0:
+        return f'<p class="unk">{UNKNOWN}：没有可绘制的结构占比</p>'
+    x0, x1 = 4, width - 4
+    bar_y, bar_h = 14, 34
+    blue_n = sum(1 for name, _ in items if name != "现金")
+    blue_i = 0
+    parts = [
+        f'<svg class="chart stacked-shares" data-chart="{chart}" '
+        f'viewBox="0 0 {width} {h}" role="img" aria-label="结构占比横向堆叠条" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+    ]
+    cx = x0
+    for name, frac0 in items:
+        frac = max(0.0, float(frac0)) / total
+        w = (x1 - x0) * frac
+        if name == "现金":
+            color = "#9aa7bd"
+        else:
+            light = 30 + (26 * (blue_i / max(1, blue_n - 1))) if blue_n > 1 else 42
+            color = f"hsl(214 62% {light:.0f}%)"
+            blue_i += 1
+        # 即使宽度为 0（例如现金占比 0）也输出带 data-* 锚点的 rect，保证逐项可回溯原始数字
+        parts.append(
+            f'<rect x="{cx:.2f}" y="{bar_y}" width="{max(0.0, w):.2f}" height="{bar_h}" '
+            f'fill="{color}" stroke="#fff" stroke-width="1" '
+            f'data-label="{esc(name)}" data-fraction="{frac0:.6f}">'
+            f"<title>{esc(name)}：{frac * 100:.2f}%</title></rect>"
+        )
+        if w >= 42:
+            txt_color = "#ffffff" if (name == "现金" or light < 52) else "#182234"
+            parts.append(f'<text x="{cx + w / 2:.2f}" y="{bar_y + bar_h / 2 + 4:.1f}" '
+                         f'class="stack-label" fill="{txt_color}" text-anchor="middle">'
+                         f"{frac * 100:.1f}%</text>")
+        cx += w
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def share_legend(items: list[tuple[str, float]]) -> str:
+    """堆叠条配套图例：名称 + 百分比，自动换行。"""
+    blue_n = sum(1 for name, _ in items if name != "现金")
+    blue_i = 0
+    chips = []
+    for name, frac0 in items:
+        frac = max(0.0, float(frac0))
+        if name == "现金":
+            color = "#9aa7bd"
+        else:
+            light = 30 + (26 * (blue_i / max(1, blue_n - 1))) if blue_n > 1 else 42
+            color = f"hsl(214 62% {light:.0f}%)"
+            blue_i += 1
+        chips.append(
+            f'<span class="share-chip"><i style="background:{color}"></i>'
+            f'{esc(name)} <b>{frac * 100:.2f}%</b></span>'
+        )
+    return f'<div class="share-legend">{"".join(chips)}</div>'
+
+
+# ---------------------------------------------------------------------------
 # 日历（同时加载 2026/2027 官方日历；覆盖不到的日期返回 None=查不到）
 # ---------------------------------------------------------------------------
 
@@ -929,6 +1197,69 @@ section[id]{scroll-margin-top:60px}
 .plain-verdict.green{background:var(--green-bg);border-left:5px solid var(--green)}
 .plain-limits{margin:10px 0;padding-left:1.2em}
 .plain-limits li{margin:7px 0;line-height:1.65}
+/* ===== 2026-12 四条意见改版：图表卡片 / 仪表盘 / 20日表 / 推演分支 ===== */
+.viz-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.chart-card{background:#fbfcff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.chart-card h3{margin:0 0 6px;font-size:.95rem;line-height:1.5}
+.chart-card .cap{margin:8px 0 0;color:var(--muted);font-size:.82rem;line-height:1.65}
+.chart{width:100%;height:auto;display:block}
+.gauge-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:2px 0 4px}
+.gauge-big{font-size:3rem;font-weight:800;line-height:1;color:#182234;font-variant-numeric:tabular-nums}
+.gauge-big small{font-size:.95rem;font-weight:700;color:var(--muted);margin-left:5px}
+.gauge-head .gauge-text{min-width:200px;flex:1}
+.gauge-seg{font-size:1.02rem;font-weight:800;line-height:1.5}
+.gauge-sub{color:var(--muted);font-size:.85rem;margin:3px 0 0;line-height:1.6}
+.gauge-zone{font-size:13px;font-weight:800;fill:#3c4a5e}
+.gauge-na{font-size:14px;font-weight:800;fill:var(--red)}
+.temp-gauge .axis,.temp-spark .axis,.volume-bars .axis,.progress-marker .axis{font-size:11px;fill:#7a869a}
+.temp-spark .grid,.volume-bars .grid{stroke:#eef1f6;stroke-width:1}
+.temp-spark .line{stroke:#1f5fbf}
+.temp-spark .dot{fill:#1f5fbf}
+.temp-spark .vlabel,.progress-marker .vlabel{font-size:12px;font-weight:800;fill:#1f5fbf}
+.progress-marker .thr,.volume-bars .thr{font-size:12px;font-weight:800}
+.vbar{fill:#3f7bd1}
+.stack-label{font-size:11px;font-weight:800}
+.share-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.share-chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:#3c4a5e}
+.share-chip i{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+.share-chip b{font-variant-numeric:tabular-nums}
+.scroll-hint{display:none;color:var(--muted);font-size:.76rem;margin:6px 2px 0}
+table.temp20{min-width:0;font-size:.85rem}
+table.temp20 th,table.temp20 td{padding:7px 10px}
+table.temp20 td.num,table.temp20 th.num{text-align:right;font-variant-numeric:tabular-nums}
+.dir-up{color:var(--red);font-weight:800;white-space:nowrap}
+.dir-down{color:var(--green);font-weight:800;white-space:nowrap}
+.dir-flat{color:var(--muted);font-weight:800;white-space:nowrap}
+.branch-tag{display:inline-block;padding:3px 12px;border-radius:999px;font-size:.82rem;font-weight:800;margin-bottom:8px}
+.branch-tag.event{background:var(--blue-bg);color:var(--blue)}
+.branch-tag.watch{background:var(--amber-bg);color:#8a5a00}
+.branch-tag.nothing{background:var(--green-bg);color:var(--green)}
+.factstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.factstrip .f{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.factstrip .f .fv{font-weight:800;font-size:.94rem;line-height:1.45}
+.factstrip .f .fl{color:var(--muted);font-size:.76rem;margin-top:2px;line-height:1.4}
+.deduce-declare{margin:10px 0 2px;font-size:.86rem;color:#3c4a5e;background:#f6f8fc;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;line-height:1.65}
+.deduce-card{margin:4px 0 12px}
+.deduce-head{margin:2px 0 8px;font-size:1.02rem;line-height:1.55}
+.deduce-note{margin:8px 0 0;font-size:.88rem;line-height:1.65}
+.plain-chart{margin:10px 0}
+.plain-chart .cap{font-size:.84rem}
+.factstrip .f .fv{font-size:.9rem}
+.factstrip .f .fl{font-size:.78rem;line-height:1.5}
+@media (max-width:640px){
+  .viz-grid{grid-template-columns:1fr}
+  .gauge-big{font-size:2.5rem}
+  .gauge-head{gap:10px}
+  /* 20 日表：窄屏不横向溢出，每行变两列紧凑卡片 */
+  table.temp20 thead{display:none}
+  table.temp20,table.temp20 tbody,table.temp20 tr,table.temp20 td{display:block;width:100%;box-sizing:border-box}
+  table.temp20{border:1px solid var(--line);border-radius:10px}
+  table.temp20 tr{border-bottom:1px solid var(--line);padding:5px 12px}
+  table.temp20 tr:last-child{border-bottom:none}
+  table.temp20 td{display:flex;justify-content:space-between;align-items:center;gap:14px;border:none;padding:5px 0;text-align:right}
+  table.temp20 td::before{content:attr(data-label);color:var(--muted);font-size:.76rem;font-weight:700;text-align:left;flex:none}
+  .scroll-hint{display:block}
+}
 @media (max-width:560px){
   :root{--pad:10px}
   body{font-size:14px}
@@ -1466,6 +1797,9 @@ def _plain_v2(ctx: dict[str, Any]) -> str:
                 f'计划每只买 <b>{weight}</b>，约 <b>{target_value}</b>。这相当于把鸡蛋分到多个篮子里：'
                 '任何一只出事，最多直接影响这一半约3.33%。<b>这只是演练候选，不是当前持仓，也不是买入指令。</b></div>'
             )
+            structure_card = _v2_structure_card(vt)
+            if structure_card:
+                parts.append(structure_card)
         parts.append(
             '<div class="plain-warn">记录里写过2026年12月24日是一次经确认的初始化建仓例外，'
             '但当前环境没有正式账本，无法确认它是否已经成交、成交了什么；页面不会替系统补记这次操作。</div>'
@@ -1641,6 +1975,54 @@ def _plain_distance_rows(avg: Any) -> str:
     return '<div class="distrows">' + "".join(rows) + "</div>"
 
 
+def _a_progress_card(avg: Any) -> str:
+    """改版 4：A 腿距第一次买入线进度条（当前平均位置对 40% 线；差额只做减法呈现）。"""
+    chart = svg_progress_marker(avg, 40.0)
+    if isinstance(avg, (int, float)):
+        gap = float(avg) - 40.0
+        if gap > 0:
+            sentence = (f"当前平均价格位置 {float(avg):.2f}%，在第一次买入线 40% 上方，"
+                        f"还差 {gap:.2f} 个百分点才到线；在线上方时规则默认继续等。")
+        elif gap < 0:
+            sentence = (f"当前平均价格位置 {float(avg):.2f}%，已经低于第一次买入线 40% "
+                        f"{-gap:.2f} 个百分点；是否成交仍以评估日规则和正式账本为准。")
+        else:
+            sentence = "当前平均价格位置正好在第一次买入线 40% 上；是否成交以评估日规则和正式账本为准。"
+    else:
+        sentence = "当前平均价格位置查不到，与第一次买入线的距离也无法计算；不用猜测值顶替。"
+    return (
+        '<div class="chart-card plain-chart" data-chart-card="a-distance">'
+        f'{chart}<p class="cap">{esc(sentence)}</p></div>'
+    )
+
+
+def _v2_structure_card(vt: dict[str, Any]) -> str:
+    """改版 4：v2 目标结构横向堆叠条（行业占比 + 现金）。
+
+    无正式账本时，这只是试算目标结构，必须明确标注“非持仓”；缺数据返回空串由外层写查不到。
+    """
+    iw = vt.get("industry_weights") or {}
+    items = sorted(
+        ((str(k), float(v)) for k, v in iw.items() if isinstance(v, (int, float))),
+        key=lambda kv: -kv[1],
+    )
+    cash_ratio = vt.get("cash_ratio")
+    if isinstance(cash_ratio, (int, float)):
+        items.append(("现金", float(cash_ratio)))
+    if not items:
+        return ""
+    note = ("这是 2026年12月22日规则演练的目标分配：30 只候选每只目标约 3.33%，行业按规则分散，"
+            "灰色一段是现金。它是演练目标结构，不是当前真实持仓，也不是买入指令；"
+            "正式账本还没有建立，真实的行业占比与现金查不到。")
+    return (
+        '<h3 class="plain-h">演练目标的钱怎么分：行业与现金结构</h3>'
+        '<div class="chart-card plain-chart" data-chart-card="v2-structure">'
+        + svg_stacked_shares(items)
+        + share_legend(items)
+        + f'<p class="cap">{esc(note)}</p></div>'
+    )
+
+
 def _a_seat_cards(ctx: dict[str, Any]) -> str:
     st = ctx["state"]
     seats: list[dict[str, Any]] = []
@@ -1697,7 +2079,8 @@ def _plain_a(ctx: dict[str, Any]) -> str:
         )
 
     parts.append('<h3 class="plain-h">四个重点观察品种现在的位置</h3>' + _a_seat_cards(ctx))
-    parts.append('<h3 class="plain-h">离规则买入线还有多远</h3>' + _plain_distance_rows(avg))
+    parts.append('<h3 class="plain-h">离第一次买入线还有多远</h3>'
+                 + _a_progress_card(avg) + _plain_distance_rows(avg))
     parts.append(
         '<p class="meaning">上面的距离只描述当前已经发生的快照，不是预测未来会降到多少。'
         '下一次常规检查安排在 <b>' + esc(_cn_date(ctx.get("next_a_event"))) + '</b>，'
@@ -1886,6 +2269,164 @@ def render_combo(ctx: dict[str, Any]) -> str:
 # 明日规则推演模块
 # ---------------------------------------------------------------------------
 
+def _segment_short_label(value: Any) -> str:
+    """刻度段的短标签（与体温模块同一组分界；只做呈现，不参与任何判定）。"""
+    if not isinstance(value, (int, float)):
+        return UNKNOWN
+    v = float(value)
+    if v < MT.BUCKET_COLD_MAX:
+        return "偏冷"
+    if v <= MT.BUCKET_HOT_MIN:
+        if v < 50:
+            return "中性·偏凉"
+        if v > 50:
+            return "中性·偏热"
+        return "中性"
+    return "偏热"
+
+
+def derive_next_day_brief(ctx: dict[str, Any], doc: dict[str, Any] | None = None) -> dict[str, Any]:
+    """改版 3：依据已加载的交易日历与市场体温数据，推演明天的三分支结论。
+
+    分支只有三种：
+      event   —— 明天有规则事件（季末调仓 / 月初评估），说明是什么；
+      watch   —— 需要留意（日历未覆盖，或最新可算数据落后于页面日期），说明留意什么；
+      nothing —— 没有要做的事（休市无事件，或开市但无规则事件且数据为最新）。
+
+    纪律：只归纳规则日历与已有数据，不新增买卖判据、不预测涨跌；
+    体温升降、量能高低、所处区间都是描述性事实，不触发任何买卖动作。
+    """
+    if doc is None:
+        doc = ctx.get("market_temperature")
+    tomorrow = ctx.get("tomorrow")
+    wd = ctx.get("tomorrow_weekday") or UNKNOWN
+    t_td = ctx.get("t_is_td")
+    has_v2 = bool(ctx.get("tomorrow_v2_event"))
+    has_a = bool(ctx.get("tomorrow_a_event"))
+
+    # ---- 事实 1：明天是不是交易日（来自 trading_calendar_2026/2027）----
+    if t_td is True:
+        day_v, day_l = "开市", f"{_cn_date(tomorrow)} 周{wd}，是交易日"
+    elif t_td is False:
+        day_v, day_l = "休市", f"{_cn_date(tomorrow)} 周{wd}，股市不开市"
+    else:
+        day_v, day_l = UNKNOWN, f"{_cn_date(tomorrow)} 周{wd}，交易日历没有覆盖这一天"
+
+    # ---- 事实 2：明天有没有规则事件（季末最后交易日 / 每月首个交易日）----
+    event_names: list[str] = []
+    if has_v2:
+        event_names.append("进攻策略的季末调仓日（3、6、9、12 月最后一个交易日按规则换股）")
+    if has_a:
+        event_names.append("防守策略的月初评估日（每月首个交易日检查价格位置）")
+    if event_names:
+        event_v, event_l = "有规则事件", "；".join(event_names)
+    else:
+        event_v, event_l = "无规则事件", "明天不是季末调仓日，也不是月初评估日"
+
+    # ---- 事实 3/4/5：体温较上一可算日升降、当前区间、量能相对近 20 日平均高低 ----
+    move_v, move_l = UNKNOWN, "体温较上一可算日的升降查不到（历史温度序列缺失）"
+    seg_v, seg_l = UNKNOWN, f"当前温度{UNKNOWN}，无法判断处在哪一段"
+    vol_v, vol_l = UNKNOWN, "量能相对近 20 日平均的高低查不到（成交额序列缺失）"
+    latest_t_value: Any = None
+    if isinstance(doc, dict):
+        hist = doc.get("history20") or {}
+        rows = hist.get("rows") or []
+        if len(rows) >= 2:
+            r_now, r_prev = rows[-1], rows[-2]
+            tn, tp = r_now.get("temperature"), r_prev.get("temperature")
+            if isinstance(tn, (int, float)) and isinstance(tp, (int, float)):
+                delta = float(tn) - float(tp)
+                if delta > 0:
+                    move_v = "升温"
+                    move_l = (f"最新 {float(tn):.1f} 分，较上一可算日（{r_prev.get('date')}）"
+                              f"升温 {delta:.2f} 分（{r_prev.get('date')} {float(tp):.1f} 分 → "
+                              f"{r_now.get('date')} {float(tn):.1f} 分）")
+                elif delta < 0:
+                    move_v = "降温"
+                    move_l = (f"最新 {float(tn):.1f} 分，较上一可算日（{r_prev.get('date')}）"
+                              f"降温 {-delta:.2f} 分（{r_prev.get('date')} {float(tp):.1f} 分 → "
+                              f"{r_now.get('date')} {float(tn):.1f} 分）")
+                else:
+                    move_v = "持平"
+                    move_l = (f"最新 {float(tn):.1f} 分，与上一可算日（{r_prev.get('date')}）持平")
+        latest_t = ((doc.get("latest") or {}).get("temperature") or {})
+        latest_t_value = latest_t.get("value")
+        if isinstance(latest_t_value, (int, float)):
+            seg_v = _segment_short_label(latest_t_value)
+            seg_l = _mt_segment_sentence(latest_t_value)
+        bars = hist.get("volume_bars") or {}
+        vals = bars.get("turnover_yuan") or []
+        mean = bars.get("mean20_yuan")
+        if vals and isinstance(mean, (int, float)) and float(mean) != 0.0:
+            last_v = float(vals[-1])
+            pct = (last_v / float(mean) - 1.0) * 100.0
+            if pct > 0:
+                vol_v = "偏高"
+                vol_l = f"最新一天成交额比近 20 日平均偏高 {pct:.1f}%（{money_compact(last_v)} 对 {money_compact(float(mean))}）"
+            elif pct < 0:
+                vol_v = "偏低"
+                vol_l = f"最新一天成交额比近 20 日平均偏低 {-pct:.1f}%（{money_compact(last_v)} 对 {money_compact(float(mean))}）"
+            else:
+                vol_v = "持平"
+                vol_l = f"最新一天成交额与近 20 日平均持平（{money_compact(last_v)}）"
+
+    facts = [
+        {"v": day_v, "l": day_l},
+        {"v": event_v, "l": event_l},
+        {"v": move_v, "l": move_l},
+        {"v": seg_v, "l": seg_l},
+        {"v": vol_v, "l": vol_l},
+    ]
+
+    # ---- 三分支结论：事件优先；日历查不到次之；开市无事件时再看数据是否落后 ----
+    notes: list[str] = []
+    if event_names:
+        branch = "event"
+        tag = "有规则事件"
+        headline = "明天有按规则排到的事项：" + "；".join(event_names) + "。"
+        notes.append("按既有规则准备对应日期的数据与信号；本页只做日历和规则推演，不代下单。")
+    elif t_td is None:
+        branch = "watch"
+        tag = "需要留意"
+        headline = "明天是否开市查不到，暂时无法完成规则推演。"
+        notes.append("交易日历没有覆盖明天；在日历补齐前，不能判断明天有没有安排，本页不猜测。")
+    else:
+        stale = False
+        stale_detail = ""
+        if isinstance(doc, dict):
+            target = doc.get("date")
+            latest_date = (doc.get("latest") or {}).get("date")
+            as_of = ctx.get("as_of")
+            cal = ctx.get("cal")
+            asof_td = cal.is_trading_day(as_of) if cal is not None and hasattr(cal, "is_trading_day") else None
+            # 页面日期本身是交易日（或日历查不到）却没有当日完整温度 -> 数据落后，需要留意补齐
+            if target and latest_date and target != latest_date and asof_td is not False:
+                stale = True
+                vd = (doc.get("latest") or {}).get("volume_date")
+                stale_detail = f"体温与量能的最新完整日期停在 {latest_date}"
+                if vd and vd != latest_date:
+                    stale_detail += f"，成交额最新完整日期为 {vd}"
+                stale_detail += ("；晚于该日期的交易日数据尚未通过完整度核对或尚未到达，"
+                                 "等数据补齐后数字会更新。本页不估算、不回填、不用旧数据顶替。")
+        if stale:
+            branch = "watch"
+            tag = "需要留意"
+            headline = "明天没有规则事件，但最新市场体温数据还没补齐，需要留意数据更新。"
+            notes.append(stale_detail)
+            if t_td is False:
+                notes.append("明天本身休市、没有交易；这里留意的是数据补齐，不是要做交易动作。")
+        else:
+            branch = "nothing"
+            tag = "没有要做的事"
+            if t_td is False:
+                headline = "明天休市，没有交易，也没有规则事件，没有要做的事。"
+            else:
+                headline = "明天开市，但没有规则事件；按现有规则没有要做的事，持仓不动。"
+            notes.append("体温与量能只描述市场冷热，不进入任何买卖判断；这是按规则推演，不预测涨跌。")
+
+    return {"branch": branch, "tag": tag, "headline": headline, "facts": facts, "notes": notes}
+
+
 def render_tomorrow(ctx: dict[str, Any]) -> str:
     trial = ctx["trial"] or {}
     at = trial.get("a_trial") if isinstance(trial.get("a_trial"), dict) else {}
@@ -1971,7 +2512,24 @@ def render_tomorrow(ctx: dict[str, Any]) -> str:
 <p class="src-line">日历来源：{esc(cal_src)}；规则来源：docs/paper_trading_runbook_v1.md、rules/value_investing_v2.md、docs/a_simulation_50_draft_v1.md。</p>
 """
     action_answer, action_meaning = _tomorrow_plain(ctx)
+    brief = derive_next_day_brief(ctx)
+    fact_cards = "".join(
+        f'<div class="f" data-deduce-fact><div class="fv">{esc(fact["v"])}</div>'
+        f'<div class="fl">{esc(fact["l"])}</div></div>'
+        for fact in brief["facts"]
+    )
+    deduce_notes = "".join(f'<p class="deduce-note">{esc(note)}</p>' for note in brief["notes"])
+    deduce_html = f"""
+<div class="chart-card deduce-card" data-deduce-branch="{brief["branch"]}">
+  <span class="branch-tag {brief["branch"]}" data-deduce-tag>{esc(brief["tag"])}</span>
+  <h3 class="deduce-head" data-deduce-headline>{esc(brief["headline"])}</h3>
+  <div class="factstrip">{fact_cards}</div>
+  {deduce_notes}
+  <div class="deduce-declare">这是按规则推演，不是买卖建议，不预测涨跌。</div>
+</div>
+"""
     plain_html = f"""
+{deduce_html}
 <div class="plain-facts">
   <div class="plain-fact"><div class="pf-v">{esc(_cn_date(ctx["tomorrow"]))}</div><div class="pf-l">明天日期，星期{esc(ctx["tomorrow_weekday"])}</div></div>
   <div class="plain-fact"><div class="pf-v">{"开市" if t_td is True else ("休市" if t_td is False else UNKNOWN)}</div><div class="pf-l">明天是否开市</div></div>
@@ -1983,7 +2541,7 @@ def render_tomorrow(ctx: dict[str, Any]) -> str:
 """
     return plain_section(
         "tomorrow", "明天安排：只按规则推演", plain_html, tech_body,
-        sub="三句话看清明天开不开市、有没有事、要不要动；日期、距离减法、数据缺口和规则来源完整收在技术细节里。",
+        sub="先看推演结论（没有要做的事 / 需要留意 / 有规则事件）与体温、量能事实；日期、距离减法、数据缺口和规则来源完整收在技术细节里。",
         tech_summary="展开查看日历判定、规则距离、数据到达时间与全部来源"
     )
 
@@ -2269,6 +2827,98 @@ def _mt_volume_table(v_block: dict[str, Any]) -> str:
     return table(["量能五项 / 读数", "数值", "说明"], rows, min_width=760, numeric_cols=(1,))
 
 
+def _mt_component_chart(t_block: dict[str, Any]) -> str:
+    """体温四项分解横向条形图：每项 0-100，条尾标数值；data-value 保留原始读数。"""
+    comp = t_block.get("components") or {}
+    specs = (
+        ("turnover", "成交额"),
+        ("limit_structure", "涨停结构"),
+        ("limit_premium", "涨停溢价"),
+        ("breadth", "上涨家数占比"),
+    )
+    width = 720
+    row_h, top, bottom = 48, 8, 8
+    label_w, x0, x1 = 104, 112, 582
+    h = top + bottom + row_h * len(specs)
+    parts = [
+        f'<svg class="chart comp-bars" data-chart="temp-components" viewBox="0 0 {width} {h}" '
+        f'role="img" aria-label="体温四项分解横向条形图，每项0到100" '
+        f'xmlns="http://www.w3.org/2000/svg">',
+        '<defs><linearGradient id="tempGradComp" gradientUnits="userSpaceOnUse" '
+        f'x1="{x0}" y1="0" x2="{x1}" y2="0">'
+        '<stop offset="0%" stop-color="#2f6db3"/>'
+        '<stop offset="33.3%" stop-color="#86b6e6"/>'
+        '<stop offset="50%" stop-color="#f2c14e"/>'
+        '<stop offset="66.7%" stop-color="#ef8a3a"/>'
+        '<stop offset="100%" stop-color="#c0392b"/>'
+        '</linearGradient></defs>',
+    ]
+    for i, (key, label) in enumerate(specs):
+        c = comp.get(key) or {}
+        v = c.get("percentile")
+        y = top + i * row_h
+        cy = y + row_h / 2
+        val_attr = "" if not isinstance(v, (int, float)) else f"{float(v):.4f}"
+        parts.append(f'<g class="comp-row" data-component="{key}" data-value="{val_attr}">')
+        parts.append(f'<text x="{label_w - 8}" y="{cy + 4:.1f}" class="cat" text-anchor="end">{esc(label)}</text>')
+        parts.append(f'<rect x="{x0}" y="{y + 9}" width="{x1 - x0}" height="20" rx="5" fill="#eef1f6"/>')
+        if not isinstance(v, (int, float)):
+            parts.append(f'<text x="{x0 + 8}" y="{cy + 4:.1f}" class="unk">{UNKNOWN}</text>')
+        else:
+            bw = max(2.5, (x1 - x0) * max(0.0, min(100.0, float(v))) / 100.0)
+            parts.append(f'<rect x="{x0}" y="{y + 9}" width="{bw:.1f}" height="20" rx="5" '
+                         f'fill="url(#tempGradComp)"/>')
+            parts.append(f'<text x="{x1 + 10}" y="{cy + 4:.1f}" class="vlabel">{float(v):.1f}</text>')
+        parts.append("</g>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def _mt_history_table(history: dict[str, Any]) -> str:
+    """过去 20 个交易日体温表：日期/温度/量能今年位置/方向。窄屏由 CSS 转两列卡片。"""
+    rows = history.get("rows") or []
+    dir_class = {"up": "dir-up", "down": "dir-down", "flat": "dir-flat"}
+    dir_text = {"up": "涨", "down": "跌", "flat": "平"}
+    trs: list[str] = []
+    for r in rows:
+        d = str(r.get("date") or UNKNOWN)
+        tv = r.get("temperature")
+        temp_cell = f"{float(tv):.1f}" if isinstance(tv, (int, float)) else UNKNOWN
+        p = r.get("volume_ytd_percentile")
+        vol_cell = f"{float(p):.1f}%" if isinstance(p, (int, float)) else UNKNOWN
+        sign = r.get("direction")
+        cls = dir_class.get(sign or "", "dir-flat")
+        dtxt = dir_text.get(sign or "", UNKNOWN)
+        trs.append(
+            f'<tr data-temp-row data-date="{esc(d)}">'
+            f'<td data-label="日期">{esc(d)}</td>'
+            f'<td class="num" data-label="温度">{temp_cell}</td>'
+            f'<td class="num" data-label="量能今年位置">{vol_cell}</td>'
+            f'<td data-label="方向"><span class="{cls}">{dtxt}</span></td>'
+            f"</tr>"
+        )
+    return (
+        '<table class="temp20"><thead><tr>'
+        "<th>日期</th><th class=\"num\">温度</th>"
+        '<th class="num">量能今年位置</th><th>方向</th>'
+        f"</tr></thead><tbody>{''.join(trs)}</tbody></table>"
+    )
+
+
+def _mt_segment_sentence(tval: float | None) -> str:
+    """当前温度落在 0-100 刻度的哪一段（区间数字与体温模块同一套分界，只做呈现）。"""
+    if not isinstance(tval, (int, float)):
+        return f"当前温度{UNKNOWN}，无法判断处在哪一段。"
+    v = float(tval)
+    if v < MT.BUCKET_COLD_MAX:
+        return f"当前 {v:.1f} 分，落在偏冷区间（0 到 {MT.BUCKET_COLD_MAX:.0f}）。"
+    if v <= MT.BUCKET_HOT_MIN:
+        side = "偏凉" if v < 50 else ("偏热" if v > 50 else "居中")
+        return (f"当前 {v:.1f} 分，落在中性区间（{MT.BUCKET_COLD_MAX:.0f} 到 "
+                f"{MT.BUCKET_HOT_MIN:.0f}），{side}一侧。")
+    return f"当前 {v:.1f} 分，落在偏热区间（{MT.BUCKET_HOT_MIN:.0f} 到 100）。"
+
+
 def render_market_temperature(ctx: dict[str, Any]) -> str:
     doc = ctx.get("market_temperature")
     err = ctx.get("market_temperature_err")
@@ -2286,7 +2936,7 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
         )
         return plain_section(
             "market-temp", "市场体温", plain_html, tech_html,
-            sub="只读仪表盘：先看三句白话，原始数字和样本说明收在下方技术细节里。",
+            sub="只读仪表盘：先看大数字和刻度，再看 20 日走势与图表；原始数字和样本说明收在下方折叠区。",
             tech_summary="展开查看完整数字、样本区间与计算说明",
         )
 
@@ -2305,28 +2955,77 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
     q3_ans, q3_meaning = _mt_warning_plain(doc, target_date, t_date, v_date, t_block, v_block)
 
     date_line = (
-        f'<p class="meaning">最新可算的温度日期：{esc(_cn_date(t_date) if t_date else UNKNOWN)}；'
+        f'<p class="gauge-sub">最新可算的温度日期：{esc(_cn_date(t_date) if t_date else UNKNOWN)}；'
         f'最新完整的成交额日期：{esc(_cn_date(v_date) if v_date else UNKNOWN)}。</p>'
     )
+
+    # ---- 改版：仪表盘大数字 + 刻度；20 日序列；四项条图；量能柱图 ----
+    hist20 = doc.get("history20") or {}
+    hist_rows = hist20.get("rows") or []
+    vol_bars = hist20.get("volume_bars") or {}
+    gauge_value = (float(t_block["value"])
+                   if t_block.get("available") and isinstance(t_block.get("value"), (int, float))
+                   else None)
+    seg_sentence = _mt_segment_sentence(gauge_value)
+    dir_one = ""
+    if dir_block.get("available") and dir_block.get("ret20_pct") is not None:
+        ret = float(dir_block["ret20_pct"])
+        if abs(ret) < 0.1:
+            trend = "近 20 个交易日基本走平"
+        elif ret > 0:
+            trend = f"近 20 个交易日累计涨 {abs(ret):.2f}%"
+        else:
+            trend = f"近 20 个交易日累计跌 {abs(ret):.2f}%"
+        dir_one = f"沪深300指数（含分红）{trend}，只作标注、不进温度。"
+    gauge_big = (
+        f'<div class="gauge-big" data-chart="temp-gauge-big" '
+        f'data-value="{("" if gauge_value is None else f"{gauge_value:.4f}")}">'
+        + (f"{gauge_value:.1f}<small>分 / 100</small>" if gauge_value is not None else UNKNOWN)
+        + "</div>"
+    )
+
     plain_html = f"""
+<div class="chart-card gauge-card">
+  <div class="gauge-head">
+    {gauge_big}
+    <div class="gauge-text">
+      <div class="gauge-seg">{esc(seg_sentence)}</div>
+      <p class="gauge-sub">{esc(dir_one)}</p>
+      {date_line}
+    </div>
+  </div>
+  {svg_temp_gauge(gauge_value, cold_max=MT.BUCKET_COLD_MAX, hot_min=MT.BUCKET_HOT_MIN)}
+</div>
+
+<div class="viz-grid">
+  <div class="chart-card">
+    <h3>体温由哪四项组成（每项 0 到 100，越高越热）</h3>
+    {_mt_component_chart(t_block)}
+    <p class="cap">四项各自的原始读数和算法都能在下方折叠区逐项核对；四项合起来平均成上面的温度。</p>
+  </div>
+  <div class="chart-card">
+    <h3>近 20 个交易日成交额（蓝柱）与 20 日平均（黄虚线）</h3>
+    {svg_volume_bars(vol_bars.get("dates") or [], vol_bars.get("turnover_yuan") or [],
+                     vol_bars.get("mean20_yuan"))}
+    <p class="cap">{esc(q2_ans)} 鼠标停在柱子上（或长按）可看当天成交额；今年以来的位置、相对 250 日平均、5/20/60 日变化都收在下方折叠区。</p>
+  </div>
+</div>
+
+<div class="chart-card">
+  <h3>过去 20 个交易日：体温迷你走势与逐日表</h3>
+  {svg_temp_spark(hist_rows)}
+  <div class="tbl-wrap">{_mt_history_table(hist20)}</div>
+  <p class="scroll-hint">窄屏下表格已改成每行两列紧凑卡片，上下滑动可查看全部 20 天，不会横向溢出。</p>
+  <p class="cap">迷你图纵轴固定 0 到 100，避免放大波动；表中“量能今年位置”表示今年以来的高低位置。文字只描述最新一天，不复述这 20 天。</p>
+</div>
+
 <div class="first-grid">
-  <div class="qcard q-money">
-    <div class="q-label">第一句 · 现在偏凉还是偏热</div>
-    <p class="q-answer">{esc(q1_ans)}</p>
-    <p class="q-meaning">{esc(q1_meaning)}</p>
-  </div>
-  <div class="qcard q-action">
-    <div class="q-label">第二句 · 量在不在</div>
-    <p class="q-answer">{esc(q2_ans)}</p>
-    <p class="q-meaning">{esc(q2_meaning)}</p>
-  </div>
   <div class="qcard q-trust">
-    <div class="q-label">第三句 · 有没有要警惕的</div>
+    <div class="q-label">数据提醒 · 有没有要警惕的</div>
     <p class="q-answer">{esc(q3_ans)}</p>
     <p class="q-meaning">{esc(q3_meaning)}</p>
   </div>
 </div>
-{date_line}
 <p class="src-line">{esc(MT.DISCLAIMER)}</p>
 """
 
@@ -2357,11 +3056,28 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
   <li>判定层零改动：本仪表只做展示，不参与 v2 与 A 腿任何买卖判断；温度不进入任何买卖分支。</li>
   <li>数据来源：只读 value_market.db（mode=ro）的 raw_bars；方向用 {esc(str(doc.get("benchmark_path") or UNKNOWN))} 的 H00300_total_return；分位窗口与量能读数口径与 report_v2/v3 一致。</li>
 </ul>
+<h3>过去 20 个交易日逐日原始值（图表回溯表）</h3>
+{table(
+    ["日期", "温度", "量能年内分位", "当日成交额(元)", "当日20日均成交额(元)", "方向20日涨跌幅%", "方向"],
+    [[
+        r.get("date"),
+        num(r.get("temperature"), 2),
+        num(r.get("volume_ytd_percentile"), 4),
+        money_exact(r.get("turnover_yuan")) if r.get("turnover_yuan") is not None else UNKNOWN,
+        money_exact(r.get("volume_ma20_yuan")) if r.get("volume_ma20_yuan") is not None else UNKNOWN,
+        pct_from_number(r.get("direction_ret20_pct"), 4),
+        {"up": "涨", "down": "跌", "flat": "平"}.get(r.get("direction"), UNKNOWN),
+    ] for r in hist_rows],
+    min_width=880, numeric_cols=(1, 2, 3, 4, 5))}
+<h3>改版前三句白话原文（逐字留档，信息不丢）</h3>
+<p>第一句（温度）：{esc(q1_ans)} {esc(q1_meaning)}</p>
+<p>第二句（量能）：{esc(q2_ans)} {esc(q2_meaning)}</p>
+<p>第三句（提醒）：{esc(q3_ans)} {esc(q3_meaning)}</p>
 """
     return plain_section(
         "market-temp", "市场体温", plain_html, tech_html,
-        sub="只读仪表盘：先看三句白话，原始数字和样本说明收在下方技术细节里。",
-        tech_summary="展开查看完整数字、样本区间与计算说明",
+        sub="只读仪表盘：先看大数字和刻度，再看 20 日走势与图表；原始数字、样本说明和旧版白话原文都收在下方折叠区。",
+        tech_summary="展开查看完整数字、20 日逐日原始值、样本区间与计算说明",
     )
 
 
@@ -2380,7 +3096,7 @@ def render_index(ctx: dict[str, Any]) -> str:
         + render_tomorrow(ctx)
         + render_gaps(ctx)
     )
-    return page_shell("家庭模拟盘交易台", "index", body, ctx)
+    return page_shell("模拟盘交易台", "index", body, ctx)
 
 
 # ---------------------------------------------------------------------------
@@ -2811,7 +3527,7 @@ def _render_self_check(ctx: dict[str, Any]) -> str:
     )
     return plain_section(
         "sources", "数字从哪里来、是否对得上原文", plain, tech_body,
-        sub="只引用已有文档中的数字；对不上的实时账本记录在交易台页面标为查不到。",
+        sub="只引用已有文档中的数字；对不上的实时账本记录在模拟盘交易台页面标为查不到。",
         tech_summary="展开查看来源文件、原文片段核对表与自动检查结果"
     )
 
@@ -2830,7 +3546,7 @@ def render_research(ctx: dict[str, Any]) -> str:
       <li><a href="#card-a">防守配置规则：历史小幅盈利，但卖出规则一次都没启动</a></li>
     </ol>
   </nav>
-  <p><a href="index.html">返回交易台看板</a></p>
+  <p><a href="index.html">返回模拟盘交易台</a></p>
   <!--FIRST_SCREEN_END-->
 </section>
 """
