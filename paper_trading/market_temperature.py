@@ -31,6 +31,9 @@ from . import config as C
 HISTORY_START = "2021-01-04"      # raw_bars.amount 首个有值交易日（report_v3 §五.3）
 PERCENTILE_WINDOW = 1250          # 过去 1250 个有效交易日滚动分位
 COVERAGE_MIN = 0.95               # 成交额覆盖率门槛（与 report_v2/v3 一致）
+BUCKET_COLD_MAX = 100.0 / 3.0     # 偏冷/中性分界（仅用于呈现标注；判定口径仍在 _temperature_block 内，数值不变）
+BUCKET_HOT_MIN = 200.0 / 3.0      # 中性/偏热分界
+HISTORY_TABLE_DAYS = 20           # 页面「过去 20 个交易日」序列长度
 BENCHMARK_DEFAULT = C.repo_root() / "tests" / "fixtures" / "paper_trading" / "raw" / "raw_levels.csv"
 
 DISCLAIMER = "这套指标没有通过验证，只能说明现在有多热闹，不能当作买卖依据。"
@@ -419,9 +422,9 @@ def _temperature_block(day: str, series: Mapping[str, Any], bench: Mapping[str, 
     c3 = round(p3[day], 2)
     c4 = round(p4[day], 2)
     t_val = round((p1[day] + p2[day] + p3[day] + p4[day]) / 4.0, 2)
-    if t_val < 100.0 / 3.0:
+    if t_val < BUCKET_COLD_MAX:
         bucket = "cold"
-    elif t_val <= 200.0 / 3.0:
+    elif t_val <= BUCKET_HOT_MIN:
         bucket = "mid"
     else:
         bucket = "hot"
@@ -650,6 +653,36 @@ def compute_market_temperature(
         "reason": "查不到：截至目标日没有可用的成交额序列"}
 
     first_t_date = t_dates[0] if t_dates else None
+
+    # ---- 过去 20 个完整温度日：逐日序列（页面仪表盘/表格/迷你图共用；只做呈现加法）----
+    hist_dates = t_dates[-HISTORY_TABLE_DAYS:]
+    history_rows: list[dict[str, Any]] = []
+    for hd in hist_dates:
+        h_temp, h_dir = _temperature_block(hd, series, bench)
+        if hd in series["s1_dates"]:
+            h_vol = _volume_readings_for(series["s1_dates"], series["s1_vals"], hd)
+        else:
+            h_vol = {"available": False, "ytd_percentile_ma20": None,
+                     "turnover_yuan": None, "ma20_yuan": None}
+        history_rows.append({
+            "date": hd,
+            "temperature": h_temp.get("value"),
+            "bucket": h_temp.get("bucket"),
+            "direction": h_dir.get("sign") if h_dir.get("available") else None,
+            "direction_ret20_pct": h_dir.get("ret20_pct") if h_dir.get("available") else None,
+            "volume_ytd_percentile": h_vol.get("ytd_percentile_ma20"),
+            "turnover_yuan": h_vol.get("turnover_yuan"),
+            "volume_ma20_yuan": h_vol.get("ma20_yuan"),
+        })
+    volume_pairs = [(d, v) for d, v in zip(series["s1_dates"], series["s1_vals"]) if d <= target]
+    volume_pairs = volume_pairs[-HISTORY_TABLE_DAYS:]
+    volume_bars = {
+        "dates": [d for d, _ in volume_pairs],
+        "turnover_yuan": [round(v, 2) for _, v in volume_pairs],
+        "mean20_yuan": (round(sum(v for _, v in volume_pairs) / len(volume_pairs), 2)
+                        if volume_pairs else None),
+    }
+
     return {
         "date": target,
         "db_path": str(db),
@@ -667,6 +700,12 @@ def compute_market_temperature(
             "direction": latest_dir,
             "volume_date": latest_v_date,
             "volume": latest_volume,
+        },
+        "history20": {
+            "window": HISTORY_TABLE_DAYS,
+            "anchor_date": hist_dates[-1] if hist_dates else None,
+            "rows": history_rows,
+            "volume_bars": volume_bars,
         },
         "sample": {
             "history_start": HISTORY_START,
