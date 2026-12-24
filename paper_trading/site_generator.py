@@ -19,9 +19,11 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import re
 import shutil
 import sys
 from datetime import date, datetime, timedelta
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -867,9 +869,55 @@ section[id]{scroll-margin-top:60px}
 .dist-label{font-weight:700;font-size:.9rem}
 .dist-label em{font-style:normal;color:var(--muted);font-weight:600}
 .dist-gap{font-size:1.06rem;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dist-gap.dist-sentence{white-space:normal;overflow-wrap:break-word;word-break:break-word;min-width:0;line-height:1.6}
 .distrow.amber .dist-gap{color:var(--amber)}
 .distrow.green .dist-gap{color:var(--green)}
 .dist-sub{font-size:.76rem;color:var(--muted);margin-top:2px}
+.first-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}
+.qcard{border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;
+ background:#f8fafd;padding:10px 13px;box-shadow:none}
+.qcard.q-money{border-left-color:var(--green);background:var(--green-bg)}
+.qcard.q-action{border-left-color:var(--amber);background:var(--amber-bg)}
+.qcard.q-trust{border-left-color:var(--blue);background:var(--blue-bg)}
+.q-label{font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.q-answer{font-size:clamp(.98rem,4.3vw,1.12rem);font-weight:800;line-height:1.55;margin:2px 0}
+.q-meaning{font-size:.84rem;line-height:1.55;color:var(--muted);margin:0}
+.plain-body .story{font-size:.98rem;line-height:1.78;margin:9px 0}
+.plain-body .say{background:#f8fafd;border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:9px 0}
+.plain-body .say b{color:var(--blue)}
+.holding-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0}
+.holding{border:1px solid var(--line);border-radius:10px;background:#f8fafd;padding:9px 11px;min-width:0}
+.holding .hn{font-weight:800;font-size:.92rem}
+.holding .hm{font-size:.84rem;color:var(--muted);margin-top:2px;line-height:1.5}
+.techbox{margin-top:14px;border-top:1px dashed var(--line);padding-top:7px}
+.techbox>summary{cursor:pointer;user-select:none;font-size:.9rem;font-weight:800;color:var(--blue);
+ padding:9px 10px;border:1px solid #c9dbf5;border-radius:9px;background:var(--blue-bg);list-style:none}
+.techbox>summary::-webkit-details-marker{display:none}
+.techbox>summary::before{content:"展开 ";font-weight:800}
+.techbox[open]>summary::before{content:"收起 "}
+.techbox[open]>summary{margin-bottom:12px}
+.tech-inner .sec{border:none;box-shadow:none;padding:0;margin:0 0 12px}
+.tech-inner .sec h2{font-size:1rem}
+.tech-footer{margin-top:14px}
+.plain-note{border-left:4px solid var(--blue);background:var(--blue-bg);border-radius:9px;padding:9px 12px;
+ font-size:.9rem;line-height:1.65;margin:10px 0}
+.plain-warn{border-left:4px solid var(--amber);background:var(--amber-bg);border-radius:9px;padding:9px 12px;
+ font-size:.9rem;line-height:1.65;margin:10px 0}
+.plain-ok{border-left:4px solid var(--green);background:var(--green-bg);border-radius:9px;padding:9px 12px;
+ font-size:.9rem;line-height:1.65;margin:10px 0}
+.meaning{color:var(--muted);font-size:.88rem;margin:4px 0 0;line-height:1.65}
+.plain-h{font-size:1rem;margin:16px 0 7px}
+.plain-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0}
+.plain-fact{border:1px solid var(--line);border-radius:10px;background:#f8fafd;padding:9px 11px;min-width:0}
+.plain-fact .pf-v{font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.35}
+.plain-fact .pf-l{font-size:.8rem;color:var(--ink);font-weight:700;margin-top:2px}
+.plain-fact .pf-m{font-size:.82rem;color:var(--muted);line-height:1.55;margin-top:4px}
+.plain-verdict{border-radius:12px;padding:12px 14px;font-size:1rem;line-height:1.7;margin:4px 0 12px}
+.plain-verdict.red{background:var(--red-bg);border-left:5px solid var(--red)}
+.plain-verdict.amber{background:var(--amber-bg);border-left:5px solid var(--amber)}
+.plain-verdict.green{background:var(--green-bg);border-left:5px solid var(--green)}
+.plain-limits{margin:10px 0;padding-left:1.2em}
+.plain-limits li{margin:7px 0;line-height:1.65}
 @media (max-width:560px){
   :root{--pad:10px}
   body{font-size:14px}
@@ -886,14 +934,14 @@ section[id]{scroll-margin-top:60px}
 
 def page_shell(title: str, nav_active: str, body: str, ctx: dict[str, Any]) -> str:
     nav_items = [
-        ("index.html#top", "顶部", "top"),
-        ("index.html#health", "数据健康", "health"),
-        ("index.html#v2", "v2 进攻腿", "v2"),
-        ("index.html#a", "A 防守腿", "a"),
-        ("index.html#combo", "组合层", "combo"),
-        ("index.html#tomorrow", "明日推演", "tomorrow"),
-        ("index.html#gaps", "数据缺口", "gaps"),
-        ("research.html", "研究结论", "research"),
+        ("index.html#top", "今日结论", "top"),
+        ("index.html#health", "数据可信吗", "health"),
+        ("index.html#v2", "进攻策略", "v2"),
+        ("index.html#a", "防守策略", "a"),
+        ("index.html#combo", "总账", "combo"),
+        ("index.html#tomorrow", "明天安排", "tomorrow"),
+        ("index.html#gaps", "查不到的信息", "gaps"),
+        ("research.html", "研究依据", "research"),
     ]
     nav = "".join(
         f'<a href="{href}"{" aria-current=page" if key == nav_active else ""}>{esc(label)}</a>'
@@ -901,12 +949,25 @@ def page_shell(title: str, nav_active: str, body: str, ctx: dict[str, Any]) -> s
     )
     state = ctx["state"]
     ribbon = f'<div class="fixture-ribbon">{esc(FIXTURE_BANNER)}</div>' if state["fixture"] else ""
+    today_status = "开市" if ctx["cal"].is_trading_day(ctx["as_of"]) is True else (
+        "休市" if ctx["cal"].is_trading_day(ctx["as_of"]) is False else UNKNOWN)
     top_meta = (
-        f'<span>页面日期 <b>{esc(ctx["as_of"])} 星期{esc(ctx["weekday"])}</b></span>'
-        f'<span>是否交易日 <b>{_td_text(ctx, ctx["as_of"])}</b></span>'
-        f'<span>最新日报 <b>{esc(ctx["report"].get("date")) if ctx["report"] else UNKNOWN}</b></span>'
-        f'<span>生成时间 <b>{esc(ctx["generated_at"])}</b></span>'
+        f'<span>今天 <b>{_cn_date(ctx["as_of"])} 星期{esc(ctx["weekday"])}</b></span>'
+        f'<span>今日股市 <b>{today_status}</b></span>'
     )
+    report_date = ctx["report"].get("date") if ctx["report"] else UNKNOWN
+    footer_tech = f"""
+<details class="raw techbox tech-footer"><summary>技术信息与生成时间</summary>
+  <ul class="tight">
+    <li>页面生成时间：{esc(ctx["generated_at"])}</li>
+    <li>最新每日报告日期：{esc(report_date)}</li>
+    <li>生成器文件：paper_trading/site_generator.py</li>
+    <li>仓库位置：{esc(ctx["paths"]["repo"])}</li>
+    <li>数据目录：{esc(ctx["paths"]["data_dir"])}</li>
+    <li>账本位置：{esc(ctx["paths"]["state"])}</li>
+  </ul>
+</details>
+"""
     return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -925,8 +986,8 @@ def page_shell(title: str, nav_active: str, body: str, ctx: dict[str, Any]) -> s
   <nav class="nav" aria-label="页面导航">{nav}</nav>
   {body}
   <footer>
-    <p>stockpassion 两条腿模拟盘 · 静态只读页面 · {esc(C.DISCLAIMER)}；全部为模拟记账，不接实盘、不下单、不产生真实委托。</p>
-    <p class="paths">生成器：paper_trading/site_generator.py ｜ 仓库：{esc(ctx["paths"]["repo"])} ｜ 数据根：{esc(ctx["paths"]["data_root"])} ｜ 账本路径：{esc(ctx["paths"]["state"])}</p>
+    <p>这里全部是模拟记账和历史研究，不接真实账户、不代下委托，也不构成投资建议。</p>
+    {footer_tech}
   </footer>
 </main>
 </body>
@@ -939,6 +1000,44 @@ def _td_text(ctx: dict[str, Any], day: str) -> str:
     if v is None:
         return f"{UNKNOWN}（{day[:4]} 官方日历未加载）"
     return "是（官方交易日历）" if v else "否（周末/休市）"
+
+
+def _cn_date(day: str | None) -> str:
+    if not day:
+        return UNKNOWN
+    try:
+        d = date.fromisoformat(day)
+        return f"{d.year}年{d.month}月{d.day}日"
+    except ValueError:
+        return str(day)
+
+
+def tech_details(html_text: str, summary: str = "展开查看完整数字、来源与核对过程") -> str:
+    return (
+        f'<details class="raw techbox"><summary>{esc(summary)}</summary>'
+        f'<div class="tech-inner">{html_text}</div></details>'
+    )
+
+
+def plain_section(anchor: str, title: str, plain_html: str, tech_html: str,
+                  *, sub: str = "", tech_summary: str = "展开查看完整数字、来源与核对过程") -> str:
+    sub_html = f'<p class="sec-sub">{esc(sub)}</p>' if sub else ""
+    return (
+        f'<section class="sec" id="{anchor}"><h2><span class="h-bar"></span>{esc(title)}</h2>'
+        f"{sub_html}<div class=\"plain-body\">{plain_html}</div>"
+        f"{tech_details(tech_html, tech_summary)}</section>"
+    )
+
+
+def _signed_money(v: Any) -> str:
+    if v is None:
+        return UNKNOWN
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return UNKNOWN
+    sign = "赚 " if x > 0 else ("亏 " if x < 0 else "")
+    return sign + money_compact(abs(x))
 
 
 # ---------------------------------------------------------------------------
@@ -995,91 +1094,107 @@ def _empty_state_card(title: str, lines: list[str]) -> str:
     )
 
 
+def _money_answer(ctx: dict[str, Any]) -> tuple[str, str]:
+    """首屏第一问：只把账本里的现金、市值和起始资金讲成白话；缺字段就说查不到。"""
+    st = ctx["state"]
+    if st.get("error"):
+        return ("账本现在读不出来，所以今天赚没赚、赚多少暂时查不到。",
+                "页面不会用历史回测或试算数字代替真实账本。")
+    if not st["exists"]:
+        return ("正式模拟账本还没有生成，目前没有可核对的持仓和成交盈亏。",
+                "最近一次规则演练发生在12月22日，当天没有成交，记录为1亿元现金；今天是否已经初始化建仓，要等账本出现后才能确认。")
+
+    cs = st.get("combined") or {}
+    total_cap = cs.get("total_capital") or 100_000_000
+    mv, cash = cs.get("mv"), cs.get("cash")
+    snap = _cn_date(st.get("snapshot_date"))
+    if isinstance(mv, (int, float)) and isinstance(cash, (int, float)):
+        assets = float(mv) + float(cash)
+        profit = assets - float(total_cap)
+        if profit > 0:
+            result = f"相对起始1亿元，账面约赚 {money_compact(profit)}。"
+        elif profit < 0:
+            result = f"相对起始1亿元，账面约亏 {money_compact(abs(profit))}。"
+        else:
+            result = "相对起始1亿元，账面差额为0，暂时没赚也没亏。"
+        answer = (f"截至{snap}，持仓约值{money_compact(mv)}，现金约{money_compact(cash)}，"
+                  f"账户合起来约{money_compact(assets)}。{result}")
+        meaning = "这是模拟账本按已记录价格汇总的结果，不是实盘钱，也不预测以后涨跌。"
+        return answer, meaning
+
+    ret = cs.get("ret")
+    if ret is not None:
+        return (f"截至{snap}，账本记录的累计收益率是 {pct_from_number(ret)}。",
+                "现金和持仓市值记录不全，具体赚了多少元查不到；收益率只按账本已有记录展示。")
+    return ("账本已经出现，但现金、持仓市值或收益记录不全，所以今天赚多少查不到。",
+            "缺数字会保留“查不到”，不用0或历史回测代替。")
+
+
+def _tomorrow_plain(ctx: dict[str, Any]) -> tuple[str, str]:
+    """首屏第二问与明日板块共用的三句话口径。"""
+    day = _cn_date(ctx.get("tomorrow"))
+    wd = ctx.get("tomorrow_weekday") or UNKNOWN
+    if ctx["t_is_td"] is False:
+        return (f"明天{day}（周{wd}）股市休市，不开市，也没有要做的事。",
+                "按规则明天持仓不动。")
+    if ctx["t_is_td"] is None:
+        return (f"明天{day}是否开市查不到，因为日历没有覆盖这一天。",
+                "在交易日历补齐前，不能判断明天有没有安排。")
+    if not ctx["tomorrow_v2_event"] and not ctx["tomorrow_a_event"]:
+        return (f"明天{day}（周{wd}）开市，但没有安排季度换股，也没有安排月度便宜程度检查。",
+                "明天无事件，持仓不动。")
+    events = []
+    if ctx["tomorrow_v2_event"]:
+        events.append("进攻策略在季度最后一个交易日换一次股票")
+    if ctx["tomorrow_a_event"]:
+        events.append("防守策略在每月第一个交易日检查价格位置")
+    return (f"明天{day}（周{wd}）开市，并且有按规则排到的事项：{'；'.join(events)}。",
+            "页面只做日历和规则推演，不代下单，也不预测涨跌。")
+
+
+def _health_brief(ctx: dict[str, Any]) -> tuple[str, str]:
+    rep = ctx["report"]
+    if not rep:
+        return ("最近一份每日数据检查报告没有找到，今天的数据可靠程度查不到。",
+                "页面不会把缺报告说成检查通过。")
+    fail_n = len(rep.get("failure_list", [])) if isinstance(rep.get("failure_list"), list) else None
+    if rep.get("status") == "ok" and fail_n == 0:
+        return ("最近一晚的数据检查已通过，没有留下需要人工处理的失败项。",
+                "发现的价格对不上问题当晚已经重新核对并修好；两个数据源互相核对的专门汇总在这份旧报告中缺失，这一项仍标为查不到。")
+    return ("最近一晚的数据检查存在未通过或失败记录，今天的数字需要先看下方技术明细。",
+            "在失败项解释清楚前，不应把异常数据当成已确认结果。")
+
+
 # ---------------------------------------------------------------------------
-# 首屏 Hero：3 秒看懂“今天能不能信、明天动不动”
+# 首屏 Hero：三句话回答赚没赚、明天动不动、数据靠不靠谱
 # ---------------------------------------------------------------------------
 
 def render_hero(ctx: dict[str, Any]) -> str:
-    st = ctx["state"]
-    rep = ctx["report"]
-    f = (rep or {}).get("fetched", {}) if rep else {}
-    ledger_on = st["exists"] and not st.get("error")
-
-    # 1) 账本状态
-    if st.get("error"):
-        ledger_line = f'账本读取异常：{esc(st["error"])}；持仓与收益一律显示{UNKNOWN}。'
-        ledger_tone = "bad"
-    elif not ledger_on:
-        ledger_line = (
-            "模拟盘账本文件还没生成（paper_trading/state.json 不存在），当前为<b>空仓/未开账</b>状态："
-            "没有任何持仓与成交记录。规则起始口径为两腿各 5,000 万现金（总 1 亿），"
-            "但起始现金不是收益，本页不拿 0 或回测数字冒充实测累计收益。"
-        )
-        ledger_tone = "ok"
-    else:
-        nv2 = len(st["v2"].get("positions", []))
-        na = len(st["a"].get("positions", []))
-        ledger_line = f"账本已读取（快照日期 {esc(st.get('snapshot_date') or UNKNOWN)}）：v2 腿 {nv2} 只持仓，A 腿 {na} 个席位有记录。"
-        ledger_tone = "ok"
-
-    # 2) 明天
-    if ctx["t_is_td"] is False:
-        tomorrow_line = f"明天 {esc(ctx['tomorrow'])} 星期{esc(ctx['tomorrow_weekday'])}<b>休市</b>，无交易、无调仓/评估动作。"
-    elif ctx["t_is_td"] is None:
-        tomorrow_line = f"明天是否交易日{miss_span()}（{esc(ctx['tomorrow'][:4])} 日历未覆盖）。"
-    elif not ctx["tomorrow_v2_event"] and not ctx["tomorrow_a_event"]:
-        tomorrow_line = (
-            f"明天 {esc(ctx['tomorrow'])} 星期{esc(ctx['tomorrow_weekday'])} 是交易日，"
-            "<b>但不是 v2 季末调仓日，也不是 A 月首评估日——明天无事件，持仓不动。</b>"
-        )
-    else:
-        ev = []
-        if ctx["tomorrow_v2_event"]:
-            ev.append("v2 季末最后交易日调仓")
-        if ctx["tomorrow_a_event"]:
-            ev.append("A 每月首个交易日评估")
-        tomorrow_line = f"明天有事件：<b>{esc('、'.join(ev))}</b>，详见下方“明日规则推演”。"
-
-    # 3) 下一事件
-    events = []
-    if ctx["next_v2_event"]:
-        events.append(
-            f"v2 下次调仓 <b>{esc(ctx['next_v2_event'])}</b>（季末最后交易日；信号/所需数据日 "
-            f"{esc(ctx['v2_signal'] or UNKNOWN)}）"
-        )
-    if ctx["next_a_event"]:
-        extra = ""
-        if ctx["next_a_event"].startswith("2027"):
-            extra = "（2027 交易所公告尚未发布，日期按国务院通知+周末休市推算，见推演区）"
-        events.append(
-            f"A 下次评估 <b>{esc(ctx['next_a_event'])}</b>（月首个交易日；需 {esc(ctx['a_signal'] or UNKNOWN)} 月末数据）{extra}"
-        )
-    event_line = "；".join(events) if events else f"下一事件日期{miss_span()}"
-
-    # 4) 数据健康
-    if rep:
-        cov = pct_from_fraction(f.get("raw_coverage"))
-        fail_n = len(rep.get("failure_list", []))
-        status = rep.get("status", UNKNOWN)
-        tone_word = "正常" if status == "ok" and fail_n == 0 else "需查看"
-        health_line = (
-            f"最新日报 {esc(rep.get('date', UNKNOWN))} 状态 <b>{esc(status)}</b>（退出码 {esc(rep.get('exit_code', UNKNOWN))}），"
-            f"日线覆盖率 <b>{cov}</b>，失败清单 {fail_n} 项，数据健康总体<b>{tone_word}</b>；"
-            f"换源只数/未解决只数当日日报{miss_span('查不到（无 cross_check 段）')}。"
-        )
-    else:
-        health_line = f"未找到每日更新日报（{esc(ctx['report_err'] or UNKNOWN)}），数据健康{miss_span()}。"
+    money_answer, money_meaning = _money_answer(ctx)
+    action_answer, action_meaning = _tomorrow_plain(ctx)
+    trust_answer, trust_meaning = _health_brief(ctx)
 
     return f"""
-<section class="hero" id="hero" aria-label="三秒结论">
-  <h2>第一眼结论（3 秒）</h2>
-  <p class="lead">{ledger_line}</p>
-  <ul>
-    <li>{tomorrow_line}</li>
-    <li>{event_line}</li>
-    <li>{health_line}</li>
-  </ul>
-  <p class="legend-note">本页所有数字只来自仓库报告/日历/账本文件与只读数据产物；取不到的一律标“查不到”，不估算、不回填。</p>
+<section class="hero" id="hero" aria-label="今天最重要的三句话">
+  <h2>先看三句话</h2>
+  <div class="first-grid">
+    <div class="qcard q-money">
+      <div class="q-label">第一句 · 现在赚没赚、赚多少</div>
+      <p class="q-answer">{esc(money_answer)}</p>
+      <p class="q-meaning">{esc(money_meaning)}</p>
+    </div>
+    <div class="qcard q-action">
+      <div class="q-label">第二句 · 明天要不要动手</div>
+      <p class="q-answer">{esc(action_answer)}</p>
+      <p class="q-meaning">{esc(action_meaning)}</p>
+    </div>
+    <div class="qcard q-trust">
+      <div class="q-label">第三句 · 今天的数据靠不靠谱</div>
+      <p class="q-answer">{esc(trust_answer)}</p>
+      <p class="q-meaning">{esc(trust_meaning)}</p>
+    </div>
+  </div>
+  <!--FIRST_SCREEN_END-->
 </section>
 """
 
@@ -1191,10 +1306,39 @@ def render_health(ctx: dict[str, Any]) -> str:
 {source_line("docs/paper_trading_runbook_v1.md §每日 23:00 自动更新执行与读结果；" + str(ctx["report_path"]))}
 """
 
-    body = f'<div class="kpis">{kpis}</div>' + repair_box + nd_tbl + mm_tbl + db_tbl + (
+    tech_body = f'<div class="kpis">{kpis}</div>' + repair_box + nd_tbl + mm_tbl + db_tbl + (
         f'<p class="src-line">写库前备份：{esc(backup)}</p>') + timer_box
-    return section("数据健康（当日抓取覆盖率 / 换源 / 未解决 / 失败清单）", "health", body,
-                   sub="数据质量决定“今天能不能信”。两个“换源”口径不是一回事：日报 cross_check 段当晚缺失=查不到；修复报告 485 只是收盘价偏差修复。")
+
+    repair_n = rs.get("total_to_repair") if rs else None
+    repaired_n = rs.get("repaired_tencent") if rs else None
+    post_bad_n = rs.get("post_mismatch_n") if rs else None
+    no_data_n = len(no_data)
+    plain_bits = [
+        '<p class="story">这一块回答“今天的数据能不能信”。系统会把当天的交易价格和判断贵贱所需的数据收齐后互相核对；如果两个数据来源的价格对不上，会重新抓取核对，不会直接把可疑价格写进账本。</p>'
+    ]
+    if rep.get("status") == "ok" and not rep.get("failure_list"):
+        plain_bits.append('<div class="plain-ok"><b>最近一晚的检查整体通过。</b>没有留下需要人工处理的失败项。</div>')
+    else:
+        plain_bits.append('<div class="plain-warn"><b>最近一晚的检查有需要查看的记录。</b>具体失败项和原始记录都收在下方技术细节里。</div>')
+    if rs:
+        plain_bits.append(
+            f'<p class="story">当晚发现 <b>{num(repair_n, 0)}</b> 条收盘价和用于判断贵贱的价格不一致，'
+            f'重新从备用行情来源核对后修好 <b>{num(repaired_n, 0)}</b> 条；修完再复查，仍不一致的有 '
+            f'<b>{num(post_bad_n, 0)}</b> 条。这说明发现的问题没有被直接放过。</p>'
+        )
+    plain_bits.append(
+        f'<p class="story">当天有 <b>{num(no_data_n, 0)}</b> 只股票没有取到数据，常见原因是停牌或当天没有成交；'
+        '具体是哪些股票、报告给出的原因，都放在技术细节里。</p>'
+        '<p class="story">“两个数据源互相核对”的专门汇总在 12 月 23 日那份旧报告里没有记录，所以当天有多少只改用了另一个来源、'
+        '还有多少只没核对完，这里只能显示<b>查不到</b>。上面的价格修复笔数是另一份修复报告的数字，不能拿来代替这两个数。</p>'
+        '<p class="meaning">交易日当天的完整数据通常要到晚上 11 点以后才能整理好；如果数据没有通过检查，页面会保留“查不到”，不会用旧数据或猜测补齐。</p>'
+    )
+    plain_html = "".join(plain_bits)
+    return plain_section(
+        "health", "今天的数据靠不靠谱", plain_html, tech_body,
+        sub="先给白话结论；原来的比例、数量、备份位置和定时任务说明都完整收在技术细节里。",
+        tech_summary="展开查看数据检查的完整数字、明细与来源"
+    )
 
 
 def _w(v: Any) -> str:
@@ -1228,6 +1372,103 @@ def _ledger_or_trial_banner(ctx: dict[str, Any], leg: str) -> str:
 # ---------------------------------------------------------------------------
 # v2 进攻腿
 # ---------------------------------------------------------------------------
+
+BENCHMARK_PLAIN_NAMES = {
+    "H00300": "沪深300指数（含分红再投入）",
+    "H00922": "中证红利指数（含分红再投入）",
+    "H00985": "另一只比较指数（含分红再投入）",
+}
+
+
+def _benchmark_plain_name(code: Any) -> str:
+    return BENCHMARK_PLAIN_NAMES.get(str(code), "基准指数")
+
+
+def _v2_holding_cards(st: dict[str, Any]) -> str:
+    v2 = st["v2"]
+    pos = v2.get("positions") or []
+    if not st["exists"]:
+        return '<div class="plain-note">当前没有正式账本，所以没有可展示的真实持仓。</div>'
+    if not pos:
+        return '<div class="plain-ok">账本显示这一半当前没有持有股票，现金和市值以账本记录为准。</div>'
+    cards = []
+    for p in pos:
+        code = p.get("code") or UNKNOWN
+        name = p.get("name") or UNKNOWN
+        weight = _w(p.get("weight")) if p.get("weight") is not None else UNKNOWN
+        mv = money_compact(p.get("mv")) if p.get("mv") is not None else UNKNOWN
+        cards.append(
+            f'<div class="holding"><div class="hn">{esc(name)} <span class="legend-note">{esc(code)}</span></div>'
+            f'<div class="hm">占这一半资金约 <b>{esc(weight)}</b>；持仓市值约 <b>{esc(mv)}</b>。'
+            f'这样分散后，单只股票出问题时，对这一半资金的直接影响大致就是这个比例。</div></div>'
+        )
+    return f'<div class="holding-list">{"".join(cards)}</div>'
+
+
+def _plain_v2(ctx: dict[str, Any]) -> str:
+    st = ctx["state"]
+    v2 = st["v2"]
+    vt = ((ctx["trial"] or {}).get("v2_trial") or {})
+    parts = [
+        '<p class="story">这一半用 <b>5,000 万元</b>模拟资金，按事先定好的规则挑选一批经营、价格和分红等条件合格的公司，'
+        '尽量分散持有；正常情况下，每个季度最后一个交易日换一次股票。它只是模拟记账，不会自动下单。</p>'
+    ]
+
+    if st["exists"] and not st.get("error"):
+        n = len(v2.get("positions") or [])
+        mv = money_compact(v2.get("mv")) if v2.get("mv") is not None else UNKNOWN
+        cash = money_compact(v2.get("cash")) if v2.get("cash") is not None else UNKNOWN
+        parts.append(
+            f'<p class="story">账本日期为 <b>{esc(_cn_date(st.get("snapshot_date")))}</b>，'
+            f'这一半记录了 <b>{n}</b> 只持仓，股票市值约 <b>{mv}</b>，现金约 <b>{cash}</b>。</p>'
+        )
+        parts.append(_v2_holding_cards(st))
+        if v2.get("ret") is not None:
+            parts.append(f'<p class="story">账本记录的累计收益率为 <b>{pct_from_number(v2.get("ret"))}</b>。</p>')
+        else:
+            parts.append(f'<p class="story">这一半的累计收益在账本中{miss_span()}，不用历史回测数字代替。</p>')
+        bench = v2.get("benchmarks") or []
+        readable = [b for b in bench if b.get("ret") is not None]
+        if readable:
+            bbits = "；".join(
+                f'{_benchmark_plain_name(b.get("code"))} {pct_from_number(b.get("ret"))}' for b in readable
+            )
+            parts.append(f'<p class="story">账本中的比较参照结果：{esc(bbits)}。这里的指数会把分红再投入也算进去，所以和普通行情软件看到的价格指数不完全一样。</p>')
+        else:
+            parts.append('<p class="story">账本还没有填入比较参照结果，所以现在不能说真实模拟盘比沪深300指数（含分红再投入）好还是差。</p>')
+    else:
+        parts.append(
+            '<p class="story">正式账本还没有生成，所以这一半<b>现在持有哪些股票、值多少钱、累计赚亏多少，都查不到</b>。'
+            '按最初约定，这一半从5,000万元现金、0只股票开始，但起始现金不是收益。</p>'
+        )
+        if vt:
+            selected_n = num(vt.get("selected_n"), 0)
+            hard_n = num(vt.get("hard_pass_n"), 0)
+            score_n = num(vt.get("score_ge_60_n"), 0)
+            weight = _w(vt.get("target_weight")) if vt.get("target_weight") is not None else UNKNOWN
+            first = (vt.get("target_list") or [{}])[0]
+            target_value = money_compact(first.get("target_value")) if isinstance(first, dict) else UNKNOWN
+            parts.append(
+                f'<div class="say">最近一次规则演练发生在12月22日，当天没有成交。规则先筛掉不合格的公司，剩下 <b>{hard_n}</b> 只；'
+                f'其中打分达到60分及以上的有 <b>{score_n}</b> 只；最后挑出 <b>{selected_n}</b> 只，'
+                f'计划每只买 <b>{weight}</b>，约 <b>{target_value}</b>。这相当于把鸡蛋分到多个篮子里：'
+                '任何一只出事，最多直接影响这一半约3.33%。<b>这只是演练候选，不是当前持仓，也不是买入指令。</b></div>'
+            )
+        parts.append(
+            '<div class="plain-warn">记录里写过2026年12月24日是一次经确认的初始化建仓例外，'
+            '但当前环境没有正式账本，无法确认它是否已经成交、成交了什么；页面不会替系统补记这次操作。</div>'
+        )
+
+    next_day = ctx.get("next_v2_event")
+    signal_day = ctx.get("v2_signal")
+    if next_day:
+        parts.append(
+            f'<p class="story">下一次常规换股安排在 <b>{esc(_cn_date(next_day))}</b>；'
+            f'需要 <b>{esc(_cn_date(signal_day))}</b> 收盘后的完整数据，通常要到当天晚上11点以后才能核对完成。'
+            '如果数据不完整，系统不会用猜测补齐。</p>'
+        )
+    return "".join(parts)
+
 
 def render_v2(ctx: dict[str, Any]) -> str:
     st = ctx["state"]
@@ -1343,13 +1584,118 @@ def render_v2(ctx: dict[str, Any]) -> str:
     else:
         out.append(f'<div class="warn">未读取到 v2 试算快照（{esc(ctx["trial_err"] or "v2_trial 缺失")}）；试算信息{miss_span()}。</div>')
 
-    return section("v2 进攻腿（季末调仓 / 5,000 万口径）", "v2", "".join(out),
-                   sub="只呈现账本与既有试算/回测产物；本页不修改选股、评分、权重、阈值，也不代下任何委托。")
+    return plain_section(
+        "v2", "进攻策略：选一批公司，分散持有", _plain_v2(ctx), "".join(out),
+        sub="先用大白话说清买什么、持有什么、何时换；完整候选、图表和来源收在技术细节里。",
+        tech_summary="展开查看进攻策略的账本、30只演练候选、图表与原始数字"
+    )
 
 
 # ---------------------------------------------------------------------------
 # A 防守腿
 # ---------------------------------------------------------------------------
+
+def _a_current_avg(ctx: dict[str, Any]) -> tuple[Any, str]:
+    st = ctx["state"]
+    if st["exists"] and not st.get("error") and st["a"].get("avg") is not None:
+        return st["a"].get("avg"), "账本记录"
+    at = ((ctx["trial"] or {}).get("a_trial") or {})
+    return at.get("avg_cheapness"), "12月22日规则演练记录"
+
+
+def _plain_distance_rows(avg: Any) -> str:
+    if not isinstance(avg, (int, float)):
+        return '<p class="story">当前价格位置查不到，所以距离买入线还差多少也不能计算。</p>'
+    levels = [
+        (40.0, "第一次买入线", "到这条线以上时，规则默认继续等；跌破后才进入第一次买入判断。"),
+        (30.0, "第二档加仓线", "比第一次买入更便宜时，规则允许按阶梯增加配置。"),
+        (20.0, "第三档加满线", "到这条线附近，防守策略的权益比例达到阶梯上限附近。"),
+    ]
+    rows = []
+    for threshold, label, explain in levels:
+        gap = float(avg) - threshold
+        if gap > 0:
+            state_text = f"现在比这条线高 {gap:.2f} 个百分点，还没有到"
+            tone = "amber" if threshold == 40.0 else ""
+        else:
+            state_text = f"现在已经比这条线低 {-gap:.2f} 个百分点；是否成交仍以评估日规则和账本为准"
+            tone = "green"
+        rows.append(
+            f'<div class="distrow {tone}"><div class="dist-main">'
+            f'<span class="dist-label">{esc(label)} <em>{threshold:.0f}%</em></span>'
+            f'<span class="dist-gap dist-sentence">{esc(state_text)}</span></div>'
+            f'<div class="dist-sub">{esc(explain)}</div></div>'
+        )
+    return '<div class="distrows">' + "".join(rows) + "</div>"
+
+
+def _a_seat_cards(ctx: dict[str, Any]) -> str:
+    st = ctx["state"]
+    seats: list[dict[str, Any]] = []
+    if st["exists"] and not st.get("error"):
+        seats = st["a"].get("positions") or []
+    if not seats:
+        at = ((ctx["trial"] or {}).get("a_trial") or {})
+        seats = at.get("top4") or []
+    if not seats:
+        return '<div class="plain-note">四个重点观察品种的当前位置查不到。</div>'
+    cards = []
+    for x in seats:
+        if not isinstance(x, dict):
+            continue
+        name = x.get("name") or x.get("asset") or UNKNOWN
+        val = x.get("cheapness")
+        shown = f"{float(val):.2f}%" if isinstance(val, (int, float)) else UNKNOWN
+        substitute = bool(x.get("substitute"))
+        note = ("这个品种使用替代观察方法：用近三年从高点跌下来的幅度，换算成过去五年里的位置来辅助判断，不是主要观察方法。"
+                if substitute else "这个数字表示它当前价格在过去五年贵贱程度中的位置，越低通常代表越便宜。")
+        cards.append(
+            f'<div class="holding"><div class="hn">{esc(name)}</div>'
+            f'<div class="hm">当前位置约 <b>{esc(shown)}</b>。{esc(note)}</div></div>'
+        )
+    return f'<div class="holding-list">{"".join(cards)}</div>'
+
+
+def _plain_a(ctx: dict[str, Any]) -> str:
+    st = ctx["state"]
+    at = ((ctx["trial"] or {}).get("a_trial") or {})
+    avg, avg_source = _a_current_avg(ctx)
+    parts = [
+        '<p class="story">这一半也使用 <b>5,000 万元</b>模拟资金。它不主要挑选单只股票，而是等沪深300、中证1000、红利、成长等大类资产变得更便宜，'
+        '再按阶梯买成几个“席位”。每月第一个交易日检查一次；不是每天操作。</p>',
+        '<p class="story">这里说的“价格位置”，是把现在的贵贱程度放到过去五年里比较：<b>0% 接近五年最便宜的一端，100% 接近五年最贵的一端，数字越低代表越便宜</b>。'
+        '规则第一次出手要看整体平均位置是否降到 <b>40%</b>。</p>',
+    ]
+
+    if st["exists"] and not st.get("error"):
+        tier = st["a"].get("tier")
+        cash = money_compact(st["a"].get("cash")) if st["a"].get("cash") is not None else UNKNOWN
+        value = money_compact(st["a"].get("leg_value")) if st["a"].get("leg_value") is not None else UNKNOWN
+        tier_text = num(tier, 0) if tier is not None else UNKNOWN
+        parts.append(
+            f'<p class="story">账本日期为 <b>{esc(_cn_date(st.get("snapshot_date")))}</b>，'
+            f'当前阶梯档位是 <b>{tier_text}</b>（0档表示尚未第一次买入）；这一半持仓约值 <b>{value}</b>，现金约 <b>{cash}</b>。'
+            f'账本记录的平均价格位置为 <b>{pct_from_number(avg) if isinstance(avg, (int, float)) else UNKNOWN}</b>（{esc(avg_source)}）。</p>'
+        )
+    else:
+        parts.append(
+            f'<div class="say">正式账本还没有生成。最近一次可核对的位置来自 <b>{esc(avg_source)}</b>：'
+            f'平均价格位置是 <b>{pct_from_number(avg) if isinstance(avg, (int, float)) else UNKNOWN}</b>。'
+            '当时这一半还没有持仓，5,000万元记录为现金；今天是否已经按一次性初始化安排成交，要等正式账本确认。</div>'
+        )
+
+    parts.append('<h3 class="plain-h">四个重点观察品种现在的位置</h3>' + _a_seat_cards(ctx))
+    parts.append('<h3 class="plain-h">离规则买入线还有多远</h3>' + _plain_distance_rows(avg))
+    parts.append(
+        '<p class="meaning">上面的距离只描述当前已经发生的快照，不是预测未来会降到多少。'
+        '下一次常规检查安排在 <b>' + esc(_cn_date(ctx.get("next_a_event"))) + '</b>，'
+        '需要 <b>' + esc(_cn_date(ctx.get("a_signal"))) + '</b> 的月末数据重新计算；到那时以规则判定和正式账本为准。</p>'
+    )
+    if at.get("basis_label"):
+        parts.append('<p class="meaning">说明：四个品种里，成长品种使用了另一套近似观察方法，所以这是“主方法加替代方法”的混合观察结果；'
+                     '替代方法和主方法的数字不会被当成同一种指标混用。原始方法名称保留在下方技术细节里。</p>')
+    return "".join(parts)
+
 
 def render_a(ctx: dict[str, Any]) -> str:
     st = ctx["state"]
@@ -1446,8 +1792,11 @@ def render_a(ctx: dict[str, Any]) -> str:
     else:
         out.append(f'<div class="warn">未读取到 A 分位试算快照（{esc(ctx["trial_err"] or "a_trial 缺失")}）；席位与分位{miss_span()}。</div>')
 
-    return section("A 50% 防守腿（月首评估 / 四席位分位阶梯）", "a", "".join(out),
-                   sub="档位、分位与门槛全部引用既有报告/快照；页面不改变 A 规则，也不把回测结果当成模拟盘实账。")
+    return plain_section(
+        "a", "防守策略：等大类资产变便宜", _plain_a(ctx), "".join(out),
+        sub="先解释“价格位置”、现在多少、到哪条线才动手、还差多少；原始图表和月末序列收在技术细节里。",
+        tech_summary="展开查看防守策略的席位表、历史位置曲线、规则距离与原始数字"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1477,7 +1826,7 @@ def render_combo(ctx: dict[str, Any]) -> str:
                  money(x.get("positions_value")), money(x.get("cash")),
                  num(x.get("trades"), 0), num(x.get("real_orders"), 0)] for x in legs if isinstance(x, dict)]
 
-    body = f"""
+    tech_body = f"""
 <div class="kpis">
   {kpi("总模拟资金", money_compact(total_cap),
        note="v2 5,000 万 + A 5,000 万；起始日 2026-12-24（runbook §5.1）；" + money_exact(total_cap))}
@@ -1493,8 +1842,32 @@ def render_combo(ctx: dict[str, Any]) -> str:
         min_width=760, numeric_cols=(1, 3, 4, 5, 6)) if leg_rows else ""}
 {source_line("docs/paper_trading_runbook_v1.md §组合层口径；docs/paper_trading_trial_run_v2.json（combined_snapshot，2026-12-22 试算）")}
 """
-    return section("组合层（1 亿模拟资金 / 两腿汇总）", "combo", body,
-                   sub="组合层不产生买卖动作，也没有总的合格/不合格判据。")
+    source_kind = "正式账本" if st["exists"] and not st.get("error") else "12月22日规则演练汇总，不是正式账本"
+    asset_text = money_compact(float(mv) + float(cash)) if isinstance(mv, (int, float)) and isinstance(cash, (int, float)) else UNKNOWN
+    profit_text = UNKNOWN
+    if isinstance(mv, (int, float)) and isinstance(cash, (int, float)):
+        diff = float(mv) + float(cash) - float(total_cap)
+        if abs(diff) < 0.005:
+            profit_text = "暂时没赚也没亏"
+        elif diff > 0:
+            profit_text = f"账面约赚 {money_compact(diff)}"
+        else:
+            profit_text = f"账面约亏 {money_compact(abs(diff))}"
+    plain_html = f"""
+<p class="story">整个模拟盘一共准备 <b>1亿元</b>，进攻策略和防守策略各用 <b>5,000万元</b>。这里只把两边的钱合起来展示，不替任何一条策略做决定。</p>
+<div class="plain-facts">
+  <div class="plain-fact"><div class="pf-v">{esc(money_compact(mv))}</div><div class="pf-l">两条策略合计持仓市值</div></div>
+  <div class="plain-fact"><div class="pf-v">{esc(money_compact(cash))}</div><div class="pf-l">两条策略合计现金</div></div>
+  <div class="plain-fact"><div class="pf-v">{esc(asset_text)}</div><div class="pf-l">账户资产合计</div></div>
+  <div class="plain-fact"><div class="pf-v">{esc(profit_text)}</div><div class="pf-l">相对起始1亿元</div></div>
+</div>
+<p class="meaning">以上数字来自{esc(source_kind)}；数据日期为 {esc(_cn_date(str(asof)) if str(asof).startswith(("20", "19")) else asof)}。如果正式账本缺失，就不会把演练数字说成今天的实账。</p>
+<div class="plain-note"><b>只记录，不干预，不设总判据。</b>两条策略各自按自己的规则判断；一条策略的结果不会自动带动另一条策略买入、卖出或调整。</div>
+"""
+    return plain_section(
+        "combo", "总账：1亿元模拟资金现在怎样", plain_html, tech_body,
+        sub="组合层只做汇总展示，不产生买卖动作，也没有一个总的合格或不合格结论。"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1571,7 +1944,7 @@ def render_tomorrow(ctx: dict[str, Any]) -> str:
 """
 
     cal_src = "；".join(ctx["cal"].source_files) or UNKNOWN
-    body = f"""
+    tech_body = f"""
 <div class="kpis">
   {kpi("明天日期", f'{ctx["tomorrow"]} 星期{ctx["tomorrow_weekday"]}')}
   {kpi("是否交易日", day_badge, value_html=True)}
@@ -1584,10 +1957,23 @@ def render_tomorrow(ctx: dict[str, Any]) -> str:
 {dist_html}
 {dep_html}
 <p class="src-line">日历来源：{esc(cal_src)}；规则来源：docs/paper_trading_runbook_v1.md、rules/value_investing_v2.md、docs/a_simulation_50_draft_v1.md。</p>
+"""
+    action_answer, action_meaning = _tomorrow_plain(ctx)
+    plain_html = f"""
+<div class="plain-facts">
+  <div class="plain-fact"><div class="pf-v">{esc(_cn_date(ctx["tomorrow"]))}</div><div class="pf-l">明天日期，星期{esc(ctx["tomorrow_weekday"])}</div></div>
+  <div class="plain-fact"><div class="pf-v">{"开市" if t_td is True else ("休市" if t_td is False else UNKNOWN)}</div><div class="pf-l">明天是否开市</div></div>
+  <div class="plain-fact"><div class="pf-v">{"有安排" if ctx["tomorrow_v2_event"] or ctx["tomorrow_a_event"] else "没有安排"}</div><div class="pf-l">明天是否有规则事项</div></div>
+</div>
+<div class="plain-note"><b>{esc(action_answer)}</b><br>{esc(action_meaning)}</div>
+<p class="story">明天的数据通常要到晚上11点以后才能拿全。若关键数据没有通过核对，页面会保留“查不到”，不会用旧数据、猜测或历史快照代替；系统是否等待补跑，以既有运行手册和人工确认为准。</p>
 <div class="declare" role="note">{DECLARATION}</div>
 """
-    return section("明日规则推演（明天动不动 / 距离门槛多远 / 数据依赖）", "tomorrow", body,
-                   sub="只按已固化的交易日历、调仓/评估节奏与门槛做日历和减法推演；不含个股推荐、涨跌预测或目标价。")
+    return plain_section(
+        "tomorrow", "明天安排：只按规则推演", plain_html, tech_body,
+        sub="三句话看清明天开不开市、有没有事、要不要动；日期、距离减法、数据缺口和规则来源完整收在技术细节里。",
+        tech_summary="展开查看日历判定、规则距离、数据到达时间与全部来源"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1641,14 +2027,31 @@ def render_gaps(ctx: dict[str, Any]) -> str:
         f'<li><a href="research.html#{lim["id"]}">{esc(lim["title"])}</a>：{esc(lim["text"][:92])}…</li>'
         for lim in SHARED_LIMITS
     )
-    body = cards + f"""
+    tech_body = cards + f"""
 <h3>研究结论对应的四项已知限制（完整说明在研究页）</h3>
 <ul class="tight">{limits_links}</ul>
 <div class="note">缺数据显示“查不到”而不是 0：0 是一个实测值（例如 0 成交、0 失败），
 “查不到”表示没有可核对的来源；两者在本页严格区分。</div>
 """
-    return section("数据缺口与“查不到”清单", "gaps", body,
-                   sub="建之前就没有的、建了但没接上的、未来才产生的，分开列；不回填、不估算、不抹平分歧。")
+    plain_gap_items = [
+        "正式模拟账本还没有建立，所以真实持仓、成交、累计收益和比较指数表现都没有可核对来源；页面不会拿历史回测代替。",
+        "12月23日那晚的报告缺少“两个数据源互相核对”的专门汇总，所以当天有多少只改用另一个来源、多少只还没核对完，只能写查不到。",
+        "下一次季度换股和月度检查要用的是未来日期的数据；这些数据还没产生，不能提前编造。",
+        "2027年交易所全年休市公告还没有查到，目前只能按国务院放假安排和周末规则推算，后续要以交易所公告为准。",
+        "每晚自动整理数据的任务是否已经挂在生产电脑上，在当前只读环境里查不到，需要到值守电脑上核实。",
+        "12月22日规则演练当天存在少量取不到或不完整的数据；这是演练当天的数据情况，不能和12月23日晚间报告混在一起。",
+        "旧操作手册里有一处账本存放位置的文字已经过时，和现行程序配置不一致；页面以现行配置为准，旧文字留待文档更新。",
+    ]
+    plain_html = (
+        '<p class="story">这里把所有“现在还不能确认”的事情集中列出。查不到不等于出错，也不会被偷偷填成0或看起来正常的数字。</p>'
+        '<ul class="plain-limits">' + "".join(f"<li>{esc(x)}</li>" for x in plain_gap_items) + "</ul>"
+        '<p class="meaning">0表示系统确实记录到“没有”，例如0笔成交；查不到表示当前没有可核对的来源。两者不会混用。</p>'
+    )
+    return plain_section(
+        "gaps", "查不到的信息和数据缺口", plain_html, tech_body,
+        sub="先看白话清单；每一项的原始记录、存放位置、出处和原文都完整收在技术细节里。",
+        tech_summary="展开查看每一项缺口的完整原始记录与出处"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1665,7 +2068,7 @@ def render_index(ctx: dict[str, Any]) -> str:
         + render_tomorrow(ctx)
         + render_gaps(ctx)
     )
-    return page_shell("交易台看板 · stockpassion 两条腿模拟盘", "index", body, ctx)
+    return page_shell("家庭模拟盘交易台", "index", body, ctx)
 
 
 # ---------------------------------------------------------------------------
@@ -1693,6 +2096,36 @@ def _limit_strip(applicability: dict[str, tuple[str, str, str]]) -> str:
             f'<p class="src-line">通用出处：{esc(lim["source"])}</p></div>'
         )
     return "<h4>已知限制（四项全列；适用性逐卡标注，不因不适用而删除）</h4>" + "".join(rows)
+
+
+def _pf(value: str, label: str, meaning: str = "") -> str:
+    meaning_html = f'<div class="pf-m">{esc(meaning)}</div>' if meaning else ""
+    return (f'<div class="plain-fact"><div class="pf-v">{value}</div>'
+            f'<div class="pf-l">{esc(label)}</div>{meaning_html}</div>')
+
+
+def _research_card(card_id: str, tone: str, title: str, conclusion: str,
+                   facts_html: str, sample_html: str, criteria: list[str],
+                   limits: list[str], tech_body: str, tech_summary: str) -> str:
+    criteria_html = "".join(f"<li>{esc(x)}</li>" for x in criteria)
+    limits_html = "".join(f"<li>{esc(x)}</li>" for x in limits)
+    plain = f"""
+<div class="plain-card">
+  <div class="plain-verdict {tone}">{conclusion}</div>
+  <h3 class="plain-h">关键数字和它们的意思</h3>
+  <div class="plain-facts">{facts_html}</div>
+  <h3 class="plain-h">样本量 N：这些结论看了多少数据</h3>
+  <p class="story">{sample_html}</p>
+  <h3 class="plain-h">当时按什么标准判断</h3>
+  <ul class="plain-limits">{criteria_html}</ul>
+  <h3 class="plain-h">读结论前必须一起看的四个限制</h3>
+  <ul class="plain-limits">{limits_html}</ul>
+  {tech_details(tech_body, tech_summary)}
+</div>
+"""
+    return (f'<article class="rcard v-{tone}" id="{card_id}">'
+            f'<header><h3>{esc(title)}</h3></header>'
+            f'<div class="body">{plain}</div></article>')
 
 
 def _fmt_actual(v: Any) -> str:
@@ -1732,7 +2165,8 @@ def _research_v1(ctx: dict[str, Any]) -> str:
                         "v1 规则卡 universe.exclude 的金融排除使用“当前行业分类静态名单”，"
                         "不是历史时点 PIT 分类，规则卡内已标注为近似。"),
     })
-    body = f"""
+    tech_body = f"""
+<h4>原卡片标题：{esc(c["title"])}</h4>
 <p class="verdict"><span class="b b-red">结论：{esc(c["verdict"])}</span></p>
 <p class="legend-note">{esc(c["verdict_note"])}</p>
 {_fact_grid(facts)}
@@ -1743,7 +2177,36 @@ def _research_v1(ctx: dict[str, Any]) -> str:
 {limits}
 {source_line(esc(c["source"]) + "；规则：" + esc(c["rule"]))}
 """
-    return f'<article class="rcard v-red" id="card-v1"><header><h3>① {esc(c["title"])}</h3></header><div class="body">{body}</div></article>'
+    facts_html = "".join([
+        _pf("5.79%", "五年多总收益", "相当于回测开始时的100元，结束时约为105.79元；这是历史模拟，不是未来能拿到的收益。"),
+        _pf("0.99%", "平均到每一年的收益", "平摊到每一年，增长不到1%。"),
+        _pf("-11.82%", "最严重时从高点回落多少", "最难受的一段，是从前期高点回落约11.82%。"),
+        _pf("+8.95个百分点", "比同期参照指数多走的部分", "参照指数同期为-3.16%；相对更好，不等于整套规则通过验收。"),
+        _pf("560笔", "总交易笔数", "其中买入318笔、卖出242笔，平均持有约18.76只股票。"),
+        _pf("63.89%", "平均现金比例", "大部分时间账上放着现金，买股票的比例平均约36.11%。"),
+        _pf("2.61%", "全部严格条件同时满足的检查占比", "51,346个“股票×复核日”中只有1,342个同时通过；条件很严格，机会不多。"),
+        _pf("4.06%", "再剔除信息不完整股票后的总收益", "这是敏感性复核结果：样本更保守后收益变低，但没有改变原本的结果方向。"),
+    ])
+    sample_html = ("共看了 <b>5,438只</b> 股票，其中5,222只当时仍上市、216只已退市；另有51,346个“股票×复核日”和560笔交易。"
+                   "退市或风险警示股票的小类样本少于30，按统计纪律不能拿来调参数。")
+    criteria = [
+        "按事先冻结的第一代价值规则做完整历史模拟：同时检查贵贱程度、公司赚钱质量和分红，再按价格修复、基本面变差、风险警示、退市或持有时间等条件卖出。",
+        "最多持有20只、单只约5%，买股票的总比例有上限，合格股票不足时保留现金；规则当时只允许用于历史回测，入场标准仍是候选、未批准。",
+        "报告把“收益为正”和“规则成立”分开：虽然总收益5.79%、相对参照指数更好，但没有达到任务要求的成立结论，页面不能把它讲成已经验证成功。",
+    ]
+    plain_limits = [
+        "137只活跃股票的公司行为记录不完整或无法核实，其中127只部分缺失、10只无法核实；分红、送转和退市后的收益来源核对可能受影响。",
+        "19只排除名单属于第二代规则；第一代卡使用5,438只全样本，没有做这19只排除，两代样本不能混算。",
+        "2010到2017年判断贵贱所需的部分历史数据缺失；第一代回测从2021年开始，完整数据序列从2018年起才可用，缺的历史不回填、不估算。",
+        "行业分类使用的是现在的分类，不是历史当时的分类；用它排除金融股或解释行业表现，会存在事后归类误差。",
+    ]
+    return _research_card(
+        "card-v1", "red", "第一代价值规则：历史上赚了钱，但按约定标准没有证明成立",
+        "<b>一句话结论：历史模拟有正收益，但按这次给定的判断标准，第一代规则仍判定为不成立。</b> "
+        "报告原文是结果陈述，“不成立”是本次任务给出的概括，两者区别保留在技术细节中。",
+        facts_html, sample_html, criteria, plain_limits, tech_body,
+        "展开查看第一代规则的原始指标、样本量、判据、四项限制和来源"
+    )
 
 
 def _research_v2(ctx: dict[str, Any]) -> str:
@@ -1803,7 +2266,8 @@ def _research_v2(ctx: dict[str, Any]) -> str:
                         "R2-70～R2-78 披露：行业分类为当前分类、非历史时点 PIT；25% 行业上限与行业归因都建立在该分类上。"),
     })
 
-    body = f"""
+    tech_body = f"""
+<h4>原卡片标题：② 价投 v2（全市场规则卡 v2，验收未过 / 停机存档）</h4>
 <p class="verdict">
   <span class="b b-red">回测总收益 {pct_from_fraction(m.get("total_return"))}（{pct_from_fraction(m.get("annual_return"))} 年化），但验收未通过，已停机</span>
 </p>
@@ -1824,7 +2288,38 @@ def _research_v2(ctx: dict[str, Any]) -> str:
 {limits}
 {source_line("docs/value_full_market_v2.md；docs/v2_data/v2_backtest_result.json（数字唯一事实源）；规则 rules/value_investing_v2.md")}
 """
-    return f'<article class="rcard v-red" id="card-v2"><header><h3>② 价投 v2（全市场规则卡 v2，验收未过 / 停机存档）</h3></header><div class="body">{body}</div></article>'
+    v2_facts_html = "".join([
+        _pf(pct_from_fraction(m.get("total_return")), "历史回测总收益", "100元在回测结束时约变成134.70元；但这套规则没有通过上线验收，这个收益不能当作模拟盘已赚到的钱。"),
+        _pf(pct_from_fraction(m.get("annual_return")), "平均到每一年的收益", "平均一年约增长5.13%。"),
+        _pf(pct_from_fraction(m.get("max_drawdown")), "最严重时从高点回落多少", "历史上最严重时，账户从高点回落约27.41%，波动并不小。"),
+        _pf(num(v2.get("trades_n"), 0), "成交笔数", "回测期内共记录851笔成交。"),
+        _pf(pct_from_fraction(m.get("avg_stock_position")), "平均买股票的比例", "大部分时间几乎把钱都买成股票，平均约94.54%。"),
+        _pf(pct_from_fraction(b300.get("total_return")), "同期沪深300（含分红再投入）", "沪深300指数同期为-12.29%，这套规则在这段历史中明显更好。"),
+        _pf(pct_from_fraction(b922.get("total_return")), "同期中证红利（含分红再投入）", "中证红利指数同期为+62.28%，这套规则没有跑赢这个比较参照。"),
+        _pf(pct_from_fraction(_d(m, "top3_contribution")), "前三只股票的收益贡献", "约30.16%的收益来自前三只股票，集中度偏高；单只贡献约13.10%。"),
+    ])
+    v2_sample_html = (
+        "全市场最初有 <b>5,438只</b> 股票，排除19只历史资料或风险状态无法核实的股票后，实际评估 <b>5,419只</b>；"
+        "回测覆盖约 <b>5.95年、1,445个交易日</b>，共851笔成交。验收中的分段检验只有 <b>3段</b>，少于30个样本，"
+        "只能用于这次验收留痕，不能用来回头调参数。"
+    )
+    v2_criteria = [
+        "验收要求三段连续三年的分段结果，都比沪深300指数（含分红再投入）平均每年至少多赚3.00个百分点；实际三段约为13.72、7.04和0.72个百分点，最后一段没有达到。",
+        "另一项必须达到的条件要求：组合平均到每年的收益不能落后指定的中证红利比较指数（含分红再投入）；组合为5.13%，比较指数为8.47%，因此未通过。",
+        "验收未通过后，按事前写好的停机规则处理：不上线、不调参数、不换样本，原样存档；页面只解释结果，不改变判定。",
+    ]
+    v2_limits = [
+        "137只活跃股票的公司行为记录不完整或无法核实，其中127只部分缺失、10只无法核实；退市、分红送转和收益归因可能无法完整核对。",
+        "全样本5,438只中排除19只后评估5,419只；名单含9只退市整理期资料不足和15只风险警示历史资料不足（两者有重叠），另有约12只本可交易的退市股被额外排除，影响方向未知。",
+        "2010到2017年判断贵贱所需的历史数据缺口没有被回填；第二代规则的观察窗口固定从2018年开始，因此该缺口不进入打分，但仍是数据资产限制。",
+        "行业分类是当前分类，不是历史当时的分类；25%行业上限和行业收益归因都依赖这个分类，可能存在事后归类偏差。",
+    ]
+    return _research_card(
+        "card-v2", "red", "第二代价值规则：历史赚得更多，但两项验收没通过，已停机存档",
+        "<b>一句话结论：历史回测收益为34.70%，但验收有两项必须达到的条件未通过，规则已按原约定停机，不上线、不调参。</b>",
+        v2_facts_html, v2_sample_html, v2_criteria, v2_limits, tech_body,
+        "展开查看第二代规则的逐项验收、三段分段结果、比较指数数字、样本量与来源"
+    )
 
 
 def _research_a(ctx: dict[str, Any]) -> str:
@@ -1887,7 +2382,8 @@ def _research_a(ctx: dict[str, Any]) -> str:
         "limindustry": ("不适用", "muted", "A 规则不使用行业分类，行业非 PIT 限制对本卡不适用。"),
     })
 
-    body = f"""
+    tech_body = f"""
+<h4>原卡片标题：③ A 50% 防守腿（回测 +7.91%；失败判据 0 触发，不判成功）</h4>
 <p class="verdict"><span class="b b-amber">A 预算回测累计 +7.91%；失败判据 0 触发（不判成功）；卖出规则各分支触发次数全部为 0</span></p>
 <div class="warn"><b>结论口径（报告原文）：</b>{esc(fc.get("criterion", ""))}；
 观察窗口 <b>N={fc.get("observation_count_N", 12)}</b>，fail <b>{fc.get("fail_window_count", 0)}</b>、
@@ -1922,7 +2418,39 @@ A 腿占 A 预算平均 {pct_from_number(_d(util, "a_leg_over_a_budget", "avg_pc
 {source_line("docs/a_simulation_backtest_v1.md 与 docs/a_simulation_backtest_v1_result.json（原样取自 commit fa227ab，"
              "原分支 origin/trae/agent-0161eac569887a25，本分支仅作文档引入，未改任何数字）；规则 docs/a_simulation_50_draft_v1.md v0.4")}
 """
-    return f'<article class="rcard v-amber" id="card-a"><header><h3>③ A 50% 防守腿（回测 +7.91%；失败判据 0 触发，不判成功）</h3></header><div class="body">{body}</div></article>'
+    a_facts_html = "".join([
+        _pf(pct_from_number(s.get("a_budget_total_return_pct")), "防守预算历史累计收益", "专门给防守策略的100元，在回测结束时约变成107.91元；平均到每一年约增长1.29%。"),
+        _pf(pct_from_number(s.get("total_account_total_return_pct")), "放到整个账户看的累计收益", "因为防守策略只占总账户的一部分，放到整个账户看约为+3.96%，不能和防守预算的+7.91%混读。"),
+        _pf(pct_from_number(s.get("h00300_total_return_pct")), "同期沪深300（含分红再投入）", "同期沪深300指数约为-13.04%；这段历史里防守预算更抗跌。"),
+        _pf("0 / 12", "被判定失败的五年观察段", "检查了12个连续五年的观察段，没有一个走到事先定义的失败结果；但报告明确说这不等于判定策略成功。"),
+        _pf("0次", "卖出或清仓规则启动次数", "所有卖出或清仓规则在回测中都没有启动；记录到的12笔交易全部是买入。"),
+        _pf(pct_from_number(s.get("avg_a_cash_weight_in_a_budget_pct")), "防守预算内平均现金比例", "防守预算内部平均约19.38%是现金，其余主要是几个席位资产。"),
+        _pf(f'{num(s.get("a_budget_cash_drag_cumulative_pct"), 2)}个百分点', "现金造成的累计拖累", "因为部分钱长期放现金，相对始终把钱投入的算法少了约5.12个百分点；这是保守记账结果。"),
+        _pf(pct_from_number(_d(util, "a_leg_over_a_budget", "avg_pct")), "防守资产平均使用比例", "防守预算平均约80.62%配置在席位资产上；其余为现金。"),
+    ])
+    a_sample_html = (
+        f"回测从2021年1月4日到2026年12月22日，共 <b>{num(meta.get('trading_days_N'), 0)}个交易日</b>、"
+        f"约 <b>{num(meta.get('years'), 2)}年</b>；包含72次月末检查、12笔交易，且12笔全部是买入。"
+        "失败条件一共观察了 <b>12个</b>连续五年的观察段；12小于30，只能说明这段历史没有走到失败结果，不能拿去调参数。"
+    )
+    a_criteria = [
+        "失败条件比较的是：防守预算在每个连续五年观察段里，平均到每年的收益是否低于同期沪深300指数（含分红再投入）；低于才算这个观察段失败。",
+        "12个观察段中失败0个，所以结论是“没有走到失败结果”，不是“策略已经被证明成功”。",
+        "回测中的阶梯建仓1次、加仓8次都属于买入动作，不是卖出；13个卖出或清仓规则的启动次数全部为0，说明这套卖出规则在这段历史里没有被检验到。",
+        "回测把现金收益和交易成本都按0记录，是偏保守的简化；未来模拟盘则按场内基金手续费为成交金额万分之三、单笔最低5元等实际成本记账，两套数字不能混读。",
+    ]
+    a_limits = [
+        "137只个股公司行为问题不直接进入防守策略，因为它主要看指数和大类资产层面的贵贱位置；但底层市场数据质量仍会影响整体可信度。",
+        "19只个股排除属于第二代个股选股规则，和防守策略的几个席位品种无关，因此本卡不使用这份名单。",
+        "2010到2017年判断贵贱所需的数据存在缺口，早期连续五年观察段会受影响；可核对的失败观察段只有12个，少于30，不能用于调参。",
+        "防守策略不使用行业分类，所以“行业分类不是历史当时分类”这项限制对本卡不适用。",
+    ]
+    return _research_card(
+        "card-a", "amber", "防守配置规则：历史小幅盈利，但卖出规则一次都没启动",
+        "<b>一句话结论：防守预算历史累计收益为+7.91%，12个连续五年观察段都没有走到失败结果；但这不是成功认证，而且卖出规则在回测中一次都没有启动。</b>",
+        a_facts_html, a_sample_html, a_criteria, a_limits, tech_body,
+        "展开查看防守策略的分年图表、12个观察段、卖出规则计数、成本记录与来源"
+    )
 
 
 def _render_limits_full() -> str:
@@ -1931,8 +2459,15 @@ def _render_limits_full() -> str:
         f'<p>{esc(lim["text"])}</p><p class="src-line">出处：{esc(lim["source"])}</p></div>'
         for lim in SHARED_LIMITS
     )
-    return section("四项已知限制（完整版；三张卡片均已逐项标注适用性）", "limits", cards,
-                   sub="这些限制不因页面排版而删除；图表均可展开原始数字表回溯。")
+    plain = (
+        '<p class="story">四个限制会影响上面三张研究卡的可信度：一部分股票公司行为资料不完整、第二代规则排除了19只股票、'
+        '早期判断贵贱所需的数据有缺口、行业分类不是历史当时的分类。每张卡片已经分别说明这项限制是否适用于它；这里保留完整原文和出处。</p>'
+    )
+    return plain_section(
+        "limits", "四个共同的数据限制（完整原文）", plain, cards,
+        sub="这些限制不会因为页面改版而删除；需要追溯时再展开。",
+        tech_summary="展开查看四项限制的原始表述与文件出处"
+    )
 
 
 def _render_self_check(ctx: dict[str, Any]) -> str:
@@ -1940,7 +2475,7 @@ def _render_self_check(ctx: dict[str, Any]) -> str:
              badge("在原文中找到", "green") if c["found"] else badge("未找到", "red"),
              c.get("reason", "")] for c in ctx["checks"]]
     n_found = sum(1 for c in ctx["checks"] if c["found"])
-    body = f"""
+    tech_body = f"""
 <p>生成器对研究页引用的关键原文片段做了“存在性核对”（只核对字符串是否在来源文件中，不替代人工读报告）：
 <b>{n_found}/{len(ctx["checks"])}</b> 条在来源文件中找到。</p>
 {table(["卡片", "来源文件", "核对片段", "结果", "备注"], rows, min_width=760)}
@@ -1957,16 +2492,34 @@ def _render_self_check(ctx: dict[str, Any]) -> str:
   <li>paper_trading/state.json（模拟盘账本；当前不存在=未开账）</li>
 </ul>
 """
-    return section("数字溯源与原文自检", "sources", body,
-                   sub="只引用已有文档/JSON 数字，不重算策略收益、不改口径与阈值；对不上的字段在看板中标“查不到”。")
+    plain = (
+        f'<p class="story">页面上的每个研究数字都来自已有报告或结果文件，没有重新计算、没有改动判定标准。'
+        f'生成时还会自动核对关键原文是否真的能在来源文件中找到，当前为 <b>{n_found}/{len(ctx["checks"])}</b> 条命中。'
+        '完整核对表、来源清单和原始片段都收在技术细节里。</p>'
+    )
+    return plain_section(
+        "sources", "数字从哪里来、是否对得上原文", plain, tech_body,
+        sub="只引用已有文档中的数字；对不上的实时账本记录在交易台页面标为查不到。",
+        tech_summary="展开查看来源文件、原文片段核对表与自动检查结果"
+    )
 
 
 def render_research(ctx: dict[str, Any]) -> str:
     intro = """
 <section class="hero">
-  <h2>研究结论页（只引用已有报告，不重算、不改判）</h2>
-  <p class="lead">三张卡片对应三条腿/两代规则：价投 v1、价投 v2、A 50% 防守。每张卡都带结论、关键数字、样本量 N、判据与四项已知限制。</p>
-  <p><a href="index.html">← 返回交易台看板</a> ｜ 看板里的模拟盘数字是“账本/试算快照”，本页数字是“历史回测/研究结论”，两者不是同一口径，不能互相顶替。</p>
+  <h2>研究依据：以前的规则表现如何</h2>
+  <p class="lead">这里把三份历史研究改成普通人能读懂的话：赚了多少、样本有多少、当时按什么标准判断、哪些数据限制必须一起看。</p>
+  <p class="q-meaning">请注意：这里都是历史回测和研究结论，不是当前模拟盘已经赚到的钱，也不是买卖建议。每张卡片下方都可以展开原始数字、资料来源和规则细节。</p>
+  <nav class="research-overview" aria-label="三份研究一句话总览">
+    <h3 class="plain-h">三份研究，一句话总览（点任意一条可直接跳到对应详情）</h3>
+    <ol class="plain-limits">
+      <li><a href="#card-v1">第一代价值规则：历史上赚了钱，但按约定标准没有证明成立</a></li>
+      <li><a href="#card-v2">第二代价值规则：历史赚得更多，但两项验收没通过，已停机存档</a></li>
+      <li><a href="#card-a">防守配置规则：历史小幅盈利，但卖出规则一次都没启动</a></li>
+    </ol>
+  </nav>
+  <p><a href="index.html">返回交易台看板</a></p>
+  <!--FIRST_SCREEN_END-->
 </section>
 """
     body = (
@@ -1979,7 +2532,7 @@ def render_research(ctx: dict[str, Any]) -> str:
         + _render_limits_full()
         + _render_self_check(ctx)
     )
-    return page_shell("研究结论 · stockpassion 两条腿模拟盘", "research", body, ctx)
+    return page_shell("模拟盘研究依据", "research", body, ctx)
 
 
 # ---------------------------------------------------------------------------
@@ -2009,6 +2562,82 @@ REQUIRED_STRINGS: dict[str, list[str]] = {
         "R2-60", "R2-64", "0 个 fail", "N=12",
     ],
 }
+
+# 这些词只允许出现在默认收起的 <details> 技术追溯区；白话正文不得出现。
+PLAIN_BANNED_TERMS = [
+    "JSON", "退出码", "字段名", "字段", "文件路径", "抓取行数", "覆盖率",
+    "换源", "未解决", "资格池", "硬门槛", "top30", "分位",
+    "年化", "回撤", "全收益", "滚动", "仓位", "估值", "硬条件", "口径",
+    "触发", "基准", "pp", "ETF", "!", "！",
+]
+PLAIN_BANNED_PATTERNS = [r"R2-\d+"]
+
+
+class _VisibleTextParser(HTMLParser):
+    """收集 <details> 之外的可见文本；<style>/<script> 与折叠技术区均跳过。"""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._details_depth = 0
+        self._summary_depth = 0
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "details":
+            self._details_depth += 1
+        if tag == "summary":
+            self._summary_depth += 1
+        if tag in ("style", "script"):
+            self._skip_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "details" and self._details_depth:
+            self._details_depth -= 1
+        if tag == "summary" and self._summary_depth:
+            self._summary_depth -= 1
+        if tag in ("style", "script") and self._skip_depth:
+            self._skip_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth:
+            return
+        # 折叠后的技术正文跳过；只检查最外层折叠按钮的摘要。
+        # 外层技术区未展开时，嵌套 <details> 的按钮也不可见。
+        if self._details_depth == 0 or (self._details_depth == 1 and self._summary_depth > 0):
+            self.parts.append(data)
+
+
+def visible_plain_text(page: str, first_screen_only: bool = False) -> str:
+    text = page
+    if first_screen_only:
+        text = text.split("<!--FIRST_SCREEN_END-->", 1)[0]
+    parser = _VisibleTextParser()
+    parser.feed(text)
+    return re.sub(r"\s+", " ", " ".join(parser.parts)).strip()
+
+
+def plain_language_problems(name: str, page: str) -> list[str]:
+    problems: list[str] = []
+    visible = visible_plain_text(page)
+    lowered = visible.lower()
+    for term in PLAIN_BANNED_TERMS:
+        if term.lower() in lowered:
+            problems.append(f"{name} 白话正文出现禁用技术词：{term!r}（技术词只能放入折叠技术区）")
+    for pat in PLAIN_BANNED_PATTERNS:
+        if re.search(pat, visible, flags=re.IGNORECASE):
+            problems.append(f"{name} 白话正文出现禁用规则编号/模式：{pat}")
+
+    first_screen = visible_plain_text(page, first_screen_only=True)
+    if not first_screen:
+        problems.append(f"{name} 未找到首屏结束标记或首屏可见文本为空")
+    if re.search(r"[A-Za-z]", first_screen):
+        problems.append(f"{name} 首屏可见文本出现英文字母/缩写：{first_screen[:160]}")
+    if "%" in first_screen:
+        problems.append(f"{name} 首屏可见文本出现百分比技术指标：{first_screen[:160]}")
+    if "！" in first_screen or "!" in first_screen:
+        problems.append(f"{name} 首屏出现感叹号")
+    return problems
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -2047,9 +2676,8 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(f"{name} 缺少必需字符串：{needle!r}")
         if ">None<" in text or "undefined" in text:
             problems.append(f"{name} 出现疑似未渲染的 None/undefined 文本")
+        problems.extend(plain_language_problems(name, text))
         try:
-            from html.parser import HTMLParser
-
             class _P(HTMLParser):
                 pass
 
