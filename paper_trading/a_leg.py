@@ -307,8 +307,12 @@ class ALeg:
                     })
 
             elif pos.state == STATE_WAIT_ADDON:
+                # 加仓判定依赖 60 日线；缺失即不能判，不得把缺失当作“未跌破”带过去
+                if m60 is None:
+                    self._log_missing(trade_day, signal_day, asset, "60日均线")
+                    continue
                 elapsed = self._elapsed_days(pos.sell_half_date or trade_day, trade_day)
-                cond60 = m60 is not None and px_s < dec(m60)
+                cond60 = px_s < dec(m60)
                 if elapsed <= C.A_ADDON_WINDOW_DAYS and cond60:
                     cur_mv = pos.units * px_t
                     want = money(cur_mv * dec(C.A_ADDON_FRACTION))
@@ -335,7 +339,10 @@ class ALeg:
                     })
 
             elif pos.state == STATE_WAIT_60_NOADDON:
-                if m60 is not None and px_s < dec(m60):
+                if m60 is None:
+                    self._log_missing(trade_day, signal_day, asset, "60日均线")
+                    continue
+                if px_s < dec(m60):
                     self._sell(trade_day, signal_day, pos, D("1"), px_t,
                                "剩余仓位破60日线卖完(未加仓)")
                     self.counters["remaining_ma60_full_sell_no_addon"] += 1
@@ -344,6 +351,9 @@ class ALeg:
             elif pos.state == STATE_IN_ADDON_WINDOW:
                 elapsed = self._elapsed_days(pos.addon_date or trade_day, trade_day)
                 within30 = elapsed <= C.A_POST_ADDON_WINDOW_DAYS
+                if within30 and (m60 is None or m99 is None):
+                    self._log_missing(trade_day, signal_day, asset, "60日/99日均线")
+                    continue
                 cond99 = m99 is not None and px_s < dec(m99)
                 cond60 = m60 is not None and px_s < dec(m60)
                 addon_px = pos.addon_price or px_t
@@ -391,7 +401,10 @@ class ALeg:
                     pos.state = STATE_POST_ADDON_30
 
             elif pos.state == STATE_POST_ADDON_30:
-                if m60 is not None and px_s < dec(m60):
+                if m60 is None:
+                    self._log_missing(trade_day, signal_day, asset, "60日均线")
+                    continue
+                if px_s < dec(m60):
                     self._sell(trade_day, signal_day, pos, D("1"), px_t,
                                "剩余仓位破60日线卖完(加仓30日后)")
                     self.counters["remaining_ma60_full_sell_post_30d"] += 1

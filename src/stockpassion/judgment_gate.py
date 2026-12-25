@@ -222,6 +222,18 @@ def check_sample_size(n: int | None, *, min_n: int = MIN_SAMPLE_N,
     return ok(scope=scope, n=n, min_n=min_n)
 
 
+def gate_insufficient_sample(n: int | None, *, min_n: int = MIN_SAMPLE_N,
+                             scope: str | None = None,
+                             reason: str | None = None,
+                             **details: Any) -> JudgmentGate:
+    if n is not None and n >= min_n and reason is None:
+        return ok(scope=scope, n=n, min_n=min_n)
+    text = reason or f"样本不足：N={n} < {min_n}，不可用于统计或调参"
+    return cannot_judge(
+        REASON_INSUFFICIENT_SAMPLE, text, scope=scope, n=n, min_n=min_n,
+        **details)
+
+
 def not_applicable(scope: str, reason: str | None = None,
                    **details: Any) -> JudgmentGate:
     label = APPLICABILITY_SCOPES.get(scope, scope)
@@ -301,6 +313,9 @@ def find_temperature_references(sources: Mapping[str, str]) -> list[str]:
                 hit = f"function {node.name}"
             elif isinstance(node, ast.keyword) and node.arg and "temperature" in node.arg.lower():
                 hit = f"keyword {node.arg}"
+            elif (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                  and "market_temperature" in node.value.lower()):
+                hit = f"string {node.value[:40]!r}"
             if hit:
                 refs.append(f"{mod}:{getattr(node, 'lineno', '?')} {hit}")
     return refs
