@@ -34,6 +34,7 @@ from paper_trading import config as PC  # noqa: E402
 
 import backfill_v2_20261222 as bf  # noqa: E402
 from stockpassion import http as http_client  # noqa: E402
+from stockpassion import index_daily  # noqa: E402
 from stockpassion.models import ADJUST_RAW  # noqa: E402
 from stockpassion.sources import tencent  # noqa: E402
 from stockpassion.throttle import FetchFailedError, RateLimitAbort, RateLimitError  # noqa: E402
@@ -326,6 +327,7 @@ def run_update(
         "backup_path": None,
         "cross_check": None,
         "ths_fetch_policy": None,
+        "index_daily": None,
         "db_post": {},
         "elapsed_sec": None,
         "exit_code": None,
@@ -672,7 +674,34 @@ def run_update(
     report["db_post"] = db_post
     conn.close()
 
+    # ---------- 4.5) 指数日线（中证官网管线）：每个交易日一起更新；失败进失败清单 ----------
+    try:
+        index_result = update_index_daily(day)
+    except Exception as exc:  # noqa: BLE001
+        index_result = {
+            "ok": False, "status": "failed", "day": day,
+            "failures": [{"code": "index_daily_fetch_failed",
+                          "reason": f"指数日线更新异常: {type(exc).__name__}: {exc}"}],
+        }
+    report["index_daily"] = index_result
+    logger.log(
+        f"[index] ok={index_result.get('ok')} status={index_result.get('status')} "
+        f"updated={index_result.get('updated')} prev={index_result.get('previous_day')} "
+        f"failures={index_result.get('failures')}"
+    )
+
     failures: list[dict[str, Any]] = []
+    if not index_result.get("ok"):
+        idx_failures = index_result.get("failures") or []
+        if idx_failures:
+            for item in idx_failures:
+                failures.append({
+                    "code": item.get("code") or "index_daily_update_failed",
+                    "reason": item.get("reason") or "指数日线更新失败",
+                })
+        else:
+            failures.append({"code": "index_daily_update_failed",
+                             "reason": "指数日线更新失败（无明细）"})
     if raw_rows < RAW_COVERAGE_MIN * active_n:
         failures.append({
             "code": "raw_rows_below_95pct",
@@ -751,6 +780,14 @@ def run_update(
     logger.flush()
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report["exit_code"], report
+
+
+def update_index_daily(day: str, *, raw_levels_path: Path | None = None,
+                       raw_yield_path: Path | None = None) -> dict[str, Any]:
+    """每日指数日线更新（中证官网管线）；失败返回 failures，由调用方进失败清单。"""
+    return index_daily.update_raw_levels(
+        day, raw_levels_path=raw_levels_path, raw_yield_path=raw_yield_path,
+    )
 
 
 def generate_site() -> tuple[int, str]:
