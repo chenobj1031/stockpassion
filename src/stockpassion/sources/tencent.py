@@ -12,9 +12,10 @@
   ×100 得「股」（源按整手取整）。已用同花顺同一交易日成交量逐日对齐验证。
 * 新端点单次最多 320 根，且按结束日期往前取（会带上 start 之前的历史），
   适配器按 [start, end] 过滤，调用方不必处理。
-* 新端点行尾还有附加字段（实测含换手率、成交额等），本适配器只取前 6 位做
-  OHLCV 交叉核对，附加字段一律忽略，``amount``/``turnover_rate``/``adj_factor``
-  仍为 None。
+* 新端点行尾还有附加字段（实测含换手率、成交额等），本适配器取 ``row[8]``
+  作为成交额（单位：万元，×10000 转成元）；``turnover_rate`` 仍不取、为 None。
+  2026-12-25 实测 12-23/12-24 全部有行情股票均有 ``row[8]``，如 000001.SZ
+  2026-12-22 的 ``169670.29`` 万元 = 1,696,702,900 元，与同花顺 amount 逐位一致。
 """
 
 from __future__ import annotations
@@ -85,7 +86,7 @@ def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAM
             high=float(row[3]),
             low=float(row[4]),
             volume=_volume_to_shares(canonical, row[5]),
-            amount=None,  # 来源不提供（或未启用），查不到
+            amount=_amount_to_yuan(row[8]) if len(row) > 8 else None,
             turnover_rate=None,  # 来源不提供（或未启用），查不到
             adjust=adjust,
             source=source,
@@ -97,6 +98,20 @@ def parse_payload(text: str, *, code: str, adjust: str, source: str = SOURCE_NAM
             raise SourceError(f"来源数据不满足不变量: {exc} | 原始行: {row!r}") from None
         bars.append(bar)
     return bars
+
+
+def _amount_to_yuan(raw) -> float | None:
+    """把腾讯 row[8] 成交额（万元，2 位小数）换算成元；缺失/非数字返回 None，不填 0。"""
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    if not text or text in ("-", "--"):
+        return None
+    try:
+        value = float(text)
+    except (TypeError, ValueError):
+        return None
+    return round(value * 10000.0, 2)
 
 
 def _volume_to_shares(canonical_code: str, raw_text) -> int:
