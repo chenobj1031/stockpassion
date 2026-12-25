@@ -202,11 +202,14 @@ def build_trial_v2_payload(
     a_as_of = DEFAULT_A_AS_OF if DEFAULT_A_AS_OF in a_data.calendar else a_data.data_as_of
     a_snap = a_data.snapshot(a_as_of)
     a_trial = {
-        "status": "ok",
+        "status": "ok" if a_snap["can_judge"] else "cannot_judge",
         "data_as_of": a_as_of,
         "date_available": a_as_of == DEFAULT_A_AS_OF,
+        "can_judge": a_snap["can_judge"],
+        "judgment": a_snap["judgment"],
         "tier": a_snap["triggered_tier"],
-        "tier_note": "0 档（平均分位 >40%，未触发建仓；A 腿 0%，A 预算 5,000 万全部留 A 外现金/短债口径）",
+        "tier_note": ("0 档（平均分位 >40%，未触发建仓；A 腿 0%，A 预算 5,000 万全部留 A 外现金/短债口径）"
+                      if a_snap["can_judge"] else "数据不全、不能判；本档不建仓"),
         "avg_cheapness": a_snap["avg_cheapness"],
         "mixed_basis": a_snap["mixed_basis"],
         "basis_label": a_snap["basis_label"],
@@ -214,6 +217,8 @@ def build_trial_v2_payload(
         "rankable": a_snap["rankable"],
         "top4": a_snap["top4"],
         "missing_assets": a_snap["missing_assets"],
+        "missing_primary": a_snap["missing_primary"],
+        "exited_ranking": a_snap["exited_ranking"],
         "informational_only": True,
         "note": "A 50% 0 档数据快照；不是 2027-01-04 常规月首评估信号（2026-12-24 为使用者拍板的一次性初始化建仓例外，按分位阶梯够档才建）。",
         "a_budget": C.A_LEG_BUDGET,
@@ -354,7 +359,10 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     else:
         a("2. **未找到补抓记录**；数据覆盖如下。")
         a(f"3. **v2 试运行信号：{v2['status']}**")
-    a(f"4. **A 50% 在 2026-12-22 为 0 档**：平均分位 **{a_trial['avg_cheapness']:.4f}%**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。")
+    a(f"4. **A 50% 在 2026-12-22：{a_trial['judgment']}**："
+      + (f"平均分位 **{a_trial['avg_cheapness']:.4f}%**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。"
+         if a_trial.get("avg_cheapness") is not None
+         else "主指标缺失，本档不建仓；缺失明细见第 4 节。"))
     a(f"5. **0 笔模拟成交、0 笔真实委托**；v2 季度调仓规则未改变（2026-12-24 为使用者拍板的一次性初始化建仓例外；v2 首个常规调仓日 {C.V2_FIRST_REBALANCE_DATE}，A 首次常规评估 {C.A_FIRST_EVAL_DATE}）。")
     a("")
     a("## 1. v2 试运行信号字段（T-1=2026-12-21 信号，T=2026-12-22 收盘虚拟价）")
@@ -439,7 +447,12 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
         a(f"| {idx} | {r['name']} | {r['cheapness']:.2f}% | {r['basis']} | {'是（替代，非主指标）' if r['substitute'] else '否（主指标）'} |")
     a("")
     a(f"- 最便宜 4 个：{'、'.join(x['name'] + ' ' + format(x['cheapness'], '.2f') + '%' for x in a_trial['top4'])}")
-    a(f"- 平均分位：**{a_trial['avg_cheapness']:.4f}%**（{a_trial['basis_label']}）；触发档位 **{a_trial['tier']}**；A 腿 0%、A 预算 5,000 万现金。")
+    a(f"- 平均分位：**{a_trial['avg_cheapness']:.4f}%**（{a_trial['basis_label']}）；触发档位 **{a_trial['tier']}**；A 腿 0%、A 预算 5,000 万现金。"
+      if a_trial.get("avg_cheapness") is not None
+      else f"- 判定：**{a_trial['judgment']}**；触发档位 **0**（本档不建仓）；A 腿 0%、A 预算 5,000 万现金。")
+    if a_trial.get("missing_primary"):
+        for m in a_trial["missing_primary"]:
+            a(f"  - 数据不全：{m['name']} 缺 **{m['missing_indicator']}**（{m['missing_date']}），退出排名；{m.get('note', '')}")
     a(f"- 说明：{a_trial['note']}")
     rb = a_trial.get("return_basis") or {}
     if rb.get("assets"):

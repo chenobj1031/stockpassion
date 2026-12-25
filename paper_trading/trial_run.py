@@ -209,7 +209,11 @@ def render_markdown(payload: dict[str, Any]) -> str:
     a("")
     a(f"1. **启动前试运行，还没有产生任何模拟成交，更没有真实委托。** 起点 {C.START_DATE}；两条腿初始均空仓；当前总模拟资金 1 亿元：v2 进攻腿 5,000 万、A 50% 防守腿 5,000 万（满档 4 席各 1,250 万）。")
     a(f"2. **v2 首个动作在 {C.V2_FIRST_REBALANCE_DATE} 季末调仓日**（T-1 信号、T 收盘虚拟成交）；2026-12-22 尚未到首个信号日，且工作区查不到个股级原始库（value_market.db 不入库），故 v2 侧不做任何选股或估算。")
-    a(f"3. **A 用 2026-12-22 数据算出的便宜度快照**：可排名 {snap['rankable_count']} 个品种，最便宜 4 个平均分位 **{snap['avg_cheapness']:.2f}%**（{snap['basis_label']}），触发档位 **{snap['triggered_tier']}**。这只是数据快照，**不是 {C.A_FIRST_EVAL_DATE} 的信号**；{C.A_FIRST_EVAL_DATE} 的信号要用 T-1（上一交易日）数据，当前查不到，不估算不回填。")
+    a(f"3. **A 用 2026-12-22 数据算出的便宜度快照**：{snap['judgment']}"
+      + (f"，可排名 {snap['rankable_count']} 个品种，最便宜 4 个平均分位 **{snap['avg_cheapness']:.2f}%**（{snap['basis_label']}），触发档位 **{snap['triggered_tier']}**。"
+         if snap.get("avg_cheapness") is not None
+         else "；主指标缺失，本档不建仓（缺失明细见第 3 节）。")
+      + f" 这只是数据快照，**不是 {C.A_FIRST_EVAL_DATE} 的信号**；{C.A_FIRST_EVAL_DATE} 的信号要用 T-1（上一交易日）数据，当前查不到，不估算不回填。")
     a(f"4. **失败判据**：前向跟踪尚无交易日，v2 的 R2-60/60A/61/62/63/64 与 A 的 5 年滚动判据均为**样本不足，不能判**；没有宣布任何成功，也没有放宽容错。")
     a("")
     a("## 1. 资金分配与开始日")
@@ -246,15 +250,22 @@ def render_markdown(payload: dict[str, Any]) -> str:
     for idx, r in enumerate(snap["rankable"], 1):
         a(f"| {idx} | {r['name']} | {r['cheapness']:.2f}% | {r['basis']} | {'是（替代，非主指标）' if r['substitute'] else '否（主指标）'} |")
     a("")
-    a(f"- 最便宜 4 个：{'、'.join(x['name'] + ' ' + format(x['cheapness'], '.2f') + '%' for x in snap['top4'])}")
-    a(f"- 平均分位：**{snap['avg_cheapness']:.4f}%**（{snap['basis_label']}）；触发档位 **{snap['triggered_tier']}**。")
-    if snap.get("missing_assets"):
+    a(f"- 最便宜 4 个：{'、'.join(x['name'] + ' ' + format(x['cheapness'], '.2f') + '%' for x in snap['top4']) if snap['top4'] else '无（数据不全、不能判）'}")
+    a(f"- 平均分位：**{snap['avg_cheapness']:.4f}%**（{snap['basis_label']}）；触发档位 **{snap['triggered_tier']}**。"
+      if snap.get("avg_cheapness") is not None
+      else f"- 判定：**{snap['judgment']}**；触发档位 **0**（本档不建仓）。")
+    if snap.get("missing_primary"):
+        for m in snap["missing_primary"]:
+            a(f"- 数据不全：{m['name']} 缺 **{m['missing_indicator']}**（{m['missing_date']}），退出排名；{m.get('note', '')}")
+    elif snap.get("missing_assets"):
         a(f"- 查不到/不可排名品种：{'、'.join(x['name'] for x in snap['missing_assets'])}")
     a(f"- 说明：{snap['note']}")
     if snap.get("last_month_first_check"):
         lmc = snap["last_month_first_check"]
         ls = lmc["snapshot"]
-        a(f"- 核对面板：最近一个月初交易日 {lmc['signal_date']} 平均分位 {ls['avg_cheapness']:.4f}%，触发档位 {ls['triggered_tier']}（{ls['basis_label']}）。")
+        a(f"- 核对面板：最近一个月初交易日 {lmc['signal_date']} {ls['judgment']}"
+          + (f"，平均分位 {ls['avg_cheapness']:.4f}%，触发档位 {ls['triggered_tier']}（{ls['basis_label']}）。"
+             if ls.get("avg_cheapness") is not None else "，本档不建仓。"))
     a("")
     a("## 4. 基准与失败判据")
     a("")
@@ -325,7 +336,8 @@ def main() -> None:
         as_of=args.as_of, generated_on=args.generated_on,
     )
     print(f"trial run done: data_as_of={payload['meta']['data_as_of']}, "
-          f"A snapshot avg={payload['a_snapshot_20261222']['avg_cheapness']:.4f}%, "
+          f"A snapshot judgment={payload['a_snapshot_20261222']['judgment']}, "
+          f"avg={payload['a_snapshot_20261222']['avg_cheapness']}, "
           f"tier={payload['a_snapshot_20261222']['triggered_tier']}; "
           f"{payload['meta']['disclaimer']}")
 

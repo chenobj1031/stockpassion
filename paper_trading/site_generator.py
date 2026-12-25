@@ -831,6 +831,9 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
     view["a"] = {
         "ledger": True, "tier": first(la, aroot, keys=("tier", "current_tier")),
         "avg": first(la, aroot, keys=("avg_cheapness", "average_cheapness")),
+        "judgment": first(la, aroot, keys=("judgment",)),
+        "missing_primary": first(la, aroot, keys=("missing_primary",)) or [],
+        "exited_ranking": first(la, aroot, keys=("exited_ranking",)) or [],
         "cash": a_cash, "leg_value": a_leg_value, "budget": a_budget, "nav": a_nav,
         "ret": first(la, aroot, keys=("cumulative_return_pct", "budget_return_pct", "return_pct")),
         "positions": a_positions, "benchmarks": ab,
@@ -2136,6 +2139,15 @@ def _plain_a(ctx: dict[str, Any]) -> str:
             f'当前阶梯档位是 <b>{tier_text}</b>（0档表示尚未第一次买入）；这一半持仓约值 <b>{value}</b>，现金约 <b>{cash}</b>。'
             f'账本记录的平均价格位置为 <b>{pct_from_number(avg) if isinstance(avg, (int, float)) else UNKNOWN}</b>（{esc(avg_source)}）。</p>'
         )
+        if st["a"].get("judgment") == "数据不全、不能判":
+            miss_names = "、".join(
+                str(m.get("name") or m.get("asset") or "")
+                for m in (st["a"].get("missing_primary") or []) if isinstance(m, dict)
+            )
+            parts.append(
+                f'<div class="plain-warn"><b>数据不全、不能判：</b>{esc(miss_names)} 这次退出排名，'
+                '本次不建仓，也不拿缺数据的排名硬凑档位；缺的是哪个指标、哪一天，完整列在下方技术明细里。</div>'
+            )
     else:
         parts.append(
             f'<div class="say">正式账本还没有生成。最近一次可核对的位置来自 <b>{esc(avg_source)}</b>：'
@@ -2182,6 +2194,15 @@ def render_a(ctx: dict[str, Any]) -> str:
                      _w(p.get("weight")), money(p.get("mv"))] for p in pos]
             out.append(table(["品种", "代码", "分位", "口径", "替代指标", "权重", "市值(元)"], rows,
                              min_width=700, numeric_cols=(2, 5, 6)))
+        if a.get("judgment") == "数据不全、不能判":
+            miss_rows = [[m.get("name") or m.get("asset"), m.get("asset"),
+                          m.get("missing_indicator"), m.get("missing_date"),
+                          "是" if m.get("exit_ranking") else "否", m.get("note") or ""]
+                         for m in (a.get("missing_primary") or []) if isinstance(m, dict)]
+            out.append('<div class="warn"><b>数据不全、不能判：</b>主指标缺失时不做静默降级，'
+                       '该品种退出排名，本档不建仓；明细如下。</div>')
+            out.append(table(["品种", "代码", "缺失指标", "缺失日期", "退出排名", "说明"], miss_rows,
+                             min_width=760))
     else:
         out.append("<h3>账本记录</h3><div class=\"kpis\">" + "".join([
             kpi("当前档位", "0（无账本）", note="规则起始口径：档位 0、A 腿市值 0、A 预算现金 5,000 万"),

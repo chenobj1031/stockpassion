@@ -226,6 +226,36 @@ def test_render_gaps_keeps_not_opened_notice_without_state(tmp_path):
     assert "正式模拟账本还没有建立" in gaps
 
 
+def test_a_cannot_judge_state_renders_missing_indicator_and_exit(tmp_path):
+    state = _ledger_state()
+    state["daily"][-1]["a"].update({
+        "can_judge": False, "judgment": "数据不全、不能判",
+        "avg_cheapness": None, "top4": [],
+        "missing_primary": [{
+            "asset": "hs300", "name": "沪深300", "status": "数据不全、不能判",
+            "missing_indicator": "PE_TTM 5年分位", "missing_date": "2026-12-23",
+            "exit_ranking": True, "note": "未批准替代不做静默降级",
+        }],
+        "exited_ranking": ["hs300"],
+    })
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    view = SG.normalize_state(state, path, None)
+    assert view["a"]["judgment"] == "数据不全、不能判"
+    assert view["a"]["exited_ranking"] == ["hs300"]
+    ctx = {
+        "state": view, "trial": {}, "trial_err": None, "abt": {},
+        "as_of": "2026-12-25", "next_a_event": "2027-01-04", "a_signal": "2026-12-31",
+        "next_v2_event": "2026-12-31", "v2_signal": "2026-12-30",
+    }
+    plain = SG._plain_a(ctx)
+    assert "数据不全、不能判" in plain and "沪深300" in plain
+    assert "分位" not in SG.visible_plain_text(plain)
+    full = SG.render_a(ctx)
+    assert "缺失指标" in full and "PE_TTM 5年分位" in full
+    assert "2026-12-23" in full and "退出排名" in full
+
+
 def test_generated_pages_titles_and_research_back_link(tmp_path):
     """端到端：main 生成两页并自检通过；标题与研究页返回链接正确。"""
     db_path = Path(SG.C.VALUE_MARKET_DB_PATH)
