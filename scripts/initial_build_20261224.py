@@ -103,8 +103,11 @@ def build() -> dict[str, Any]:
     a_day = a_leg.daily[-1]
     assert a_leg.data_as_of == DAY, f"A 数据截止不是 {DAY}：{a_leg.data_as_of}"
     assert a_day["signal_date"] == SIGNAL_DAY and a_day["date"] == DAY
-    assert a_snap["avg_cheapness"] == a_leg.events[0]["avg_cheapness"] or abs(
-        a_snap["avg_cheapness"] - a_leg.events[0]["avg_cheapness"]) < 1e-5
+    a_build_event = next(e for e in a_leg.events if e.get("type") == "initial_build")
+    if a_snap["can_judge"]:
+        assert abs(a_snap["avg_cheapness"] - a_build_event["avg_cheapness"]) < 1e-5
+    else:
+        assert a_build_event["status"] == "cannot_judge" and a_build_event["triggered_tier"] == 0
     if a_snap["triggered_tier"] == 0:
         assert a_leg.trades == [] and a_leg.final_positions == []
         assert float(a_day["a_leg"]) == 0.0 and float(a_day["a_cash"]) == C.A_LEG_BUDGET
@@ -162,7 +165,7 @@ def build() -> dict[str, Any]:
         for x in a_snap["rankable"]
     ]
     a_gap = None
-    if a_snap["triggered_tier"] == 0 and a_snap["avg_cheapness"] is not None:
+    if a_snap["can_judge"] and a_snap["triggered_tier"] == 0 and a_snap["avg_cheapness"] is not None:
         a_gap = float(a_snap["avg_cheapness"]) - 40.0
 
     rules = {
@@ -212,7 +215,7 @@ def build() -> dict[str, Any]:
         "simulated_trades": 0,
     }
 
-    a_event = next(e for e in a_leg.events if e.get("type") == "initial_build")
+    a_event = a_build_event
     v2_event = next(e for e in v2.events if e.get("type") == "initial_build")
     v2_unfilled_detail = [
         {"code": c, "reason": "无成交记录（停牌/涨跌停/数据缺失，按规则未买入）"} for c in unfilled
@@ -238,8 +241,9 @@ def build() -> dict[str, Any]:
         },
         "a": {
             "snapshot": {k: a_snap[k] for k in (
-                "signal_date", "rankable_count", "avg_cheapness", "mixed_basis",
-                "basis_label", "triggered_tier", "missing_assets", "rankable", "top4",
+                "signal_date", "can_judge", "judgment", "rankable_count", "avg_cheapness",
+                "mixed_basis", "basis_label", "triggered_tier", "missing_assets",
+                "missing_primary", "exited_ranking", "rankable", "top4",
             )},
             "event": a_event,
             "trades": a_leg.trades,
@@ -265,9 +269,13 @@ def build() -> dict[str, Any]:
                     f"目标 {v2_stats['selected']} 只、成交 {len(v2.trades)} 笔；"
                     f"现金 {v2_cash:.2f}，持仓市值 {v2_mv:.2f}")},
         {"date": DAY, "leg": "a", "action": "a_initial_build",
-         "status": "no_signal" if a_snap["triggered_tier"] == 0 else "trades_executed",
+         "status": ("cannot_judge" if not a_snap["can_judge"]
+                    else ("no_signal" if a_snap["triggered_tier"] == 0 else "trades_executed")),
          "orders": len(a_leg.trades), "trades_executed": len(a_leg.trades), "real_orders": 0,
-         "detail": (f"T-1={SIGNAL_DAY} 最便宜 4 个平均分位 {a_snap['avg_cheapness']:.4f}%，"
+         "detail": (f"T-1={SIGNAL_DAY} 数据不全、不能判；缺 {a_snap['missing_primary']}；"
+                    f"退出排名 {a_snap['exited_ranking']}；本档 0 建仓"
+                    if not a_snap["can_judge"] else
+                    f"T-1={SIGNAL_DAY} 最便宜 4 个平均分位 {a_snap['avg_cheapness']:.4f}%，"
                     f"档位 {a_snap['triggered_tier']}；"
                     + ("未达 40% 一档线，0 建仓" if a_snap["triggered_tier"] == 0
                        else f"按档位建 {len(a_leg.trades)} 笔"))},
@@ -294,6 +302,9 @@ def build() -> dict[str, Any]:
         },
         "a": {
             "signal_date": SIGNAL_DAY,
+            "can_judge": a_snap["can_judge"], "judgment": a_snap["judgment"],
+            "missing_primary": a_snap["missing_primary"],
+            "exited_ranking": a_snap["exited_ranking"],
             "tier": a_snap["triggered_tier"], "current_tier": a_snap["triggered_tier"],
             "avg_cheapness": a_snap["avg_cheapness"],
             "mixed_basis": a_snap["mixed_basis"], "basis_label": a_snap["basis_label"],
@@ -339,7 +350,8 @@ def build() -> dict[str, Any]:
                  "positions_value": v2_mv, "cash": v2_cash, "nav": v2_equity,
                  "trades": len(v2.trades), "real_orders": 0, "cumulative_return_pct": v2_ret},
                 {"leg": "A 50% 防守腿", "capital": C.A_LEG_BUDGET,
-                 "status": ("档位0，未建仓" if a_snap["triggered_tier"] == 0 else "已初始化建仓"),
+                 "status": ("数据不全、不能判" if not a_snap["can_judge"]
+                            else ("档位0，未建仓" if a_snap["triggered_tier"] == 0 else "已初始化建仓")),
                  "positions_value": float(a_day["a_leg"]), "cash": float(a_day["a_cash"]),
                  "nav": a_budget, "trades": len(a_leg.trades), "real_orders": 0,
                  "cumulative_return_pct": a_ret},
@@ -375,7 +387,11 @@ def build() -> dict[str, Any]:
                 "fee_diff_if_wan3": v2_fee_diff_wan3,
             },
             "a": {
-                "signal_date": SIGNAL_DAY, "avg_cheapness": a_snap["avg_cheapness"],
+                "signal_date": SIGNAL_DAY, "can_judge": a_snap["can_judge"],
+                "judgment": a_snap["judgment"],
+                "missing_primary": a_snap["missing_primary"],
+                "exited_ranking": a_snap["exited_ranking"],
+                "avg_cheapness": a_snap["avg_cheapness"],
                 "tier": a_snap["triggered_tier"], "mixed_basis": a_snap["mixed_basis"],
                 "basis_label": a_snap["basis_label"], "gap_to_first_tier_pp": a_gap,
                 "trades": len(a_leg.trades), "cash": float(a_day["a_cash"]),
