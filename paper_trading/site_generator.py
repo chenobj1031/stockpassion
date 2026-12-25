@@ -2074,6 +2074,23 @@ def render_v2(ctx: dict[str, Any]) -> str:
     else:
         out.append(f'<div class="warn">未读取到 v2 试算快照（{esc(ctx["trial_err"] or "v2_trial 缺失")}）；试算信息{miss_span()}。</div>')
 
+    v2_gate_rows: list[list[Any]] = []
+    if isinstance(vt.get("judgment_gate"), dict) and vt["judgment_gate"].get("status") == JG.STATUS_CANNOT_JUDGE:
+        g = vt["judgment_gate"]
+        v2_gate_rows.append(["日级", g.get("reason_code"), g.get("reason_label"), g.get("reason")])
+    for g in vt.get("applicability_gates") or []:
+        if isinstance(g, dict):
+            v2_gate_rows.append([g.get("scope") or "适用性", g.get("reason_code"),
+                                 g.get("reason_label"), g.get("reason")])
+    for g in vt.get("stock_judgment_gates") or []:
+        if isinstance(g, dict):
+            v2_gate_rows.append([g.get("code") or "个股", g.get("reason_code"),
+                                 g.get("reason_label"), g.get("reason")])
+    if v2_gate_rows:
+        out.append(details_table(
+            f"不能判闸门（{len(v2_gate_rows)} 项；原因码与原因原文，点击展开）",
+            ["范围", "原因码", "类型", "原因"], v2_gate_rows, min_width=720))
+
     return plain_section(
         "v2", "进攻策略：选一批公司，分散持有", _plain_v2(ctx), "".join(out),
         sub="先用大白话说清买什么、持有什么、何时换；完整候选、图表和来源收在技术细节里。",
@@ -2335,11 +2352,28 @@ def render_a(ctx: dict[str, Any]) -> str:
                     x.get("triggered_tier"), x.get("new_tier"),
                     "是" if x.get("mixed_basis") else "否"] for x in mc if isinstance(x, dict)]
 
+        a_trial_gate = at.get("judgment_gate") if isinstance(at.get("judgment_gate"), dict) else {}
+        a_trial_cannot = (at.get("reason_code") is not None
+                          or a_trial_gate.get("status") == JG.STATUS_CANNOT_JUDGE)
+        trial_tier_display = (num(at.get("tier"), 0) if at.get("tier") is not None else UNKNOWN)
+        trial_tier_note = at.get("tier_note") or ""
+        if a_trial_cannot:
+            trial_tier_display = "不能判（不产出档位）"
+            trial_tier_note = f"原因码 {at.get('reason_code') or a_trial_gate.get('reason_code') or UNKNOWN}"
+        a_trial_reason_warn = ""
+        if a_trial_cannot:
+            a_trial_reason_warn = (
+                f'<div class="warn"><b>数据不全、不能判：</b>原因码 <b>'
+                f'{esc(str(at.get("reason_code") or a_trial_gate.get("reason_code") or UNKNOWN))}</b>'
+                f'（{esc(str(a_trial_gate.get("reason_label") or UNKNOWN))}）：'
+                f'{esc(str(at.get("reason") or a_trial_gate.get("reason") or UNKNOWN))}；'
+                '不产出档位与数量，本档不建仓。</div>')
         out.append(f"""
 <h3>最近分位快照：{esc(at.get("data_as_of", "2026-12-22"))}（一次性初始化试算，非 2027-01-04 常规评估信号）</h3>
 <div class="kpis">
-  {kpi("快照档位", num(at.get("tier"), 0), tone="amber" if at.get("tier") == 0 else "blue",
-       note=esc(at.get("tier_note", "")))}
+  {kpi("快照档位", trial_tier_display,
+       tone="amber" if at.get("tier") == 0 else ("red" if a_trial_cannot else "blue"),
+       note=esc(trial_tier_note))}
   {kpi("平均便宜度分位", pct_from_number(avg, 2), tone="amber",
        note=f'可排名品种 {num(at.get("rankable_count"), 0)} 个')}
   {kpi("A 预算", money_compact(at.get("a_budget")), note=money_exact(at.get("a_budget")))}
@@ -2349,6 +2383,7 @@ def render_a(ctx: dict[str, Any]) -> str:
        tone="green" if (at.get("a_leg_value") or 0) == 0 else "")}
   {kpi("试算成交", num(at.get("trades_executed"), 0), tone="green")}
 </div>
+{a_trial_reason_warn}
 <div class="warn"><b>口径提示：</b>{esc(at.get("basis_label", ""))}。
   四个席位中成长品种使用“3 年回撤 5 年分位”替代指标，图与表均标“替代”；替代指标不与主指标混为同一口径。</div>
 <h4>四个席位品种与分位（虚线为档位门槛；图下附原始数字表）</h4>

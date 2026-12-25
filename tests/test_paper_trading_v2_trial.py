@@ -185,6 +185,9 @@ def test_trial_v2_payload_blocked_reports_charkoudao_and_combines_a(tmp_path):
     assert payload["no_orders"]["real_orders"] == 0
     v2 = payload["v2_trial"]
     assert "查不到" in v2["status"]
+    assert v2["reason_code"] == "primary_indicator_missing"
+    assert v2["judgment_gate"]["status"] == "cannot_judge"
+    assert v2["judgment_gate"]["output"] is None
     assert v2["eligible_pool_n"] == "查不到"
     assert v2["hard_pass_n"] == "查不到"
     assert v2["target_list"] == "查不到"
@@ -201,4 +204,5 @@ def test_trial_v2_payload_blocked_reports_charkoudao_and_combines_a(tmp_path):
     md = render_trial_v2_markdown(payload)
     assert "模拟盘、非实盘、不构成投资建议" in md
     assert "查不到" in md and "2026-12-21" in md and "2026-12-22" in md
+    assert "不能判原因码：**primary_indicator_missing**" in md
     assert "0 笔模拟成交、0 笔真实委托" in md

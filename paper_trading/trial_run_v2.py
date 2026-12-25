@@ -379,6 +379,10 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"**状态：{v2['status']}**")
     if v2.get("reason_code"):
         a(f"- 不能判原因码：**{v2.get('reason_code')}**（{v2.get('reason')}）；不产出目标名单与数量。")
+    for g in v2.get("applicability_gates") or []:
+        a(f"- 口径不适用：**{g.get('reason_code')}**（{g.get('scope')}）：{g.get('reason')}；不产出该类判断。")
+    for g in v2.get("stock_judgment_gates") or []:
+        a(f"- 个股不能判：**{g.get('code')}** 原因码 **{g.get('reason_code')}**：{g.get('reason')}；不入选、不产出数量。")
     a("")
     a("| 请求输出项 | 结果 |")
     a("|---|---|")
