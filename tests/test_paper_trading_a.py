@@ -384,7 +384,8 @@ def test_a_percentile_drawdown_sma_formula():
 
 def test_a_real_20261222_fixture_snapshot_matches_production_data():
     data = AMarketData.from_raw_dir(FIXTURE_RAW)
-    assert data.data_as_of == "2026-12-22"
+    # raw_levels 指数日线已按中证官网管线补齐到 2026-12-24；历史 12-22 快照数值断言保持不变
+    assert data.data_as_of == "2026-12-24"
     snap = data.snapshot("2026-12-22")
     assert snap["rankable_count"] == 6
     assert snap["avg_cheapness"] == pytest.approx(45.966047, abs=1e-4)
