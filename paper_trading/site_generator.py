@@ -834,6 +834,7 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "cash": a_cash, "leg_value": a_leg_value, "budget": a_budget, "nav": a_nav,
         "ret": first(la, aroot, keys=("cumulative_return_pct", "budget_return_pct", "return_pct")),
         "positions": a_positions, "benchmarks": ab,
+        "top4": first(la, aroot, keys=("top4", "watchlist")) or [],
         "eval_date": first(la, aroot, keys=("next_eval_date",)),
         "as_of": first(la, last, keys=("date", "as_of", "data_as_of")),
     }
@@ -845,6 +846,7 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "mv": first(comb, keys=("total_positions_value", "positions_value", "market_value")),
         "cash": first(comb, keys=("total_cash", "cash")),
         "ret": first(comb, keys=("cumulative_return_pct", "total_return_pct")),
+        "legs": comb.get("legs") or [],
         "note": comb.get("note"),
     }
     return view
@@ -2089,10 +2091,11 @@ def _a_seat_cards(ctx: dict[str, Any]) -> str:
     st = ctx["state"]
     seats: list[dict[str, Any]] = []
     if st["exists"] and not st.get("error"):
-        seats = st["a"].get("positions") or []
-    if not seats:
-        at = ((ctx["trial"] or {}).get("a_trial") or {})
-        seats = at.get("top4") or []
+        seats = st["a"].get("positions") or st["a"].get("top4") or []
+        if not seats:
+            seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
+    else:
+        seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
     if not seats:
         return '<div class="plain-note">四个重点观察品种的当前位置查不到。</div>'
     cards = []
@@ -2279,6 +2282,8 @@ def render_combo(ctx: dict[str, Any]) -> str:
         asof = cs.get("as_of") or "2026-12-22（试算快照）"
 
     legs = cs.get("legs") or []
+    if st["exists"] and not st.get("error") and st["combined"].get("legs"):
+        legs = st["combined"].get("legs") or []
     leg_rows = [[x.get("leg"), money(x.get("capital")), x.get("status"),
                  money(x.get("positions_value")), money(x.get("cash")),
                  num(x.get("trades"), 0), num(x.get("real_orders"), 0)] for x in legs if isinstance(x, dict)]
@@ -2291,7 +2296,7 @@ def render_combo(ctx: dict[str, Any]) -> str:
        note=f"数据口径：{asof}" + (f"；{money_exact(mv)}" if mv is not None else ""))}
   {kpi("两腿合计现金", money_compact(cash), note=money_exact(cash))}
   {kpi("组合累计收益", pct_from_number(ret) if ret is not None else UNKNOWN,
-       note="账本未生成/无组合收益字段时查不到；不得用两腿回测收益相加")}
+       note="账本无组合收益字段时查不到；不得用两腿回测收益相加")}
 </div>
 <p><span class="b b-blue">只记录，不干预，不设总判据</span>
    <span class="legend-note">两条腿各判各的失败；组合层仅汇总账本、基准与失败观察，不因一条腿失败自动调整另一条腿（runbook 2026-12-23 使用者拍板口径）。</span></p>
@@ -2621,12 +2626,21 @@ def render_gaps(ctx: dict[str, Any]) -> str:
     cc = rep.get("cross_check") if isinstance(rep.get("cross_check"), dict) else None
     cal_note_2027 = "上交所/深交所 2027 休市公告查不到（截至 2026-12-23），2027 日期为国务院通知+周末规则推算。"
 
-    gaps = [
-        ("模拟盘账本 state.json 不存在（未开账）",
-         f'路径 {ctx["paths"]["state"]}；持仓、成交、累计收益、基准归一值都没有实测来源，页面一律标“查不到”。'
-         "规则起始快照（2026-12-24，两腿各 5,000 万现金）只定义起始口径，不产生收益数字。",
-         "paper_trading/config.py PAPER_STATE_PATH；runbook §5.1"),
-    ]
+    gaps: list[tuple[str, str, str]] = []
+    state_ready = bool(ctx["state"]["exists"] and not ctx["state"].get("error"))
+    if not state_ready:
+        gaps.append((
+            "模拟盘账本 state.json 不存在（未开账）",
+            f'路径 {ctx["paths"]["state"]}；持仓、成交、累计收益、基准归一值都没有实测来源，页面一律标“查不到”。'
+            "规则起始快照（2026-12-24，两腿各 5,000 万现金）只定义起始口径，不产生收益数字。",
+            "paper_trading/config.py PAPER_STATE_PATH；runbook §5.1",
+        ))
+    else:
+        raw_state = ctx["state"].get("raw") or {}
+        for item in raw_state.get("disclosures") or []:
+            if isinstance(item, dict) and item.get("item") and item.get("detail"):
+                gaps.append((f"账本披露：{item['item']}", str(item["detail"]),
+                             "state.json disclosures（2026-12-24 初始化建仓）"))
     if cc is None:
         gaps.append((
             f'{rep.get("date") or "最新"} 日报没有 cross_check 段',
@@ -2671,9 +2685,24 @@ def render_gaps(ctx: dict[str, Any]) -> str:
 <div class="note">缺数据显示“查不到”而不是 0：0 是一个实测值（例如 0 成交、0 失败），
 “查不到”表示没有可核对的来源；两者在本页严格区分。</div>
 """
-    plain_gap_items = [
-        "正式模拟账本还没有建立，所以真实持仓、成交、累计收益和比较指数表现都没有可核对来源；页面不会拿历史回测代替。",
-    ]
+    plain_gap_items = []
+    if not state_ready:
+        plain_gap_items.append(
+            "正式模拟账本还没有建立，所以真实持仓、成交、累计收益和比较指数表现都没有可核对来源；页面不会拿历史回测代替。"
+        )
+    else:
+        plain_gap_items.append(
+            "正式模拟账本已经建立：进攻策略在12月24日按规则买入30只股票；防守策略12月23日的平均价格位置是47.88%，"
+            "还没降到第一次买入线40%，所以保持现金、没有买入。"
+        )
+        plain_gap_items.append(
+            "防守策略12月23日有部分替代数据：成长用近三年从高点跌下来的幅度，周期和红利用市盈率，"
+            "不是各自的首选观察指标；原始说明已写入账本。"
+        )
+        plain_gap_items.append(
+            "进攻策略的佣金按冻结规则是万分之二点五，和这次消息里说的万分之三不一样；"
+            "本次按冻结规则记账，两者差多少已写入账本说明。"
+        )
     if cc is None:
         plain_gap_items.append(
             f"最新一份日报（{rep.get('date') or '最新'}）缺少“两个数据源互相核对”的专门汇总，"
@@ -3577,6 +3606,9 @@ def _render_self_check(ctx: dict[str, Any]) -> str:
              badge("在原文中找到", "green") if c["found"] else badge("未找到", "red"),
              c.get("reason", "")] for c in ctx["checks"]]
     n_found = sum(1 for c in ctx["checks"] if c["found"])
+    state_note = ("已生成（2026-12-24 初始化建仓）"
+                  if ctx["state"]["exists"] and not ctx["state"].get("error")
+                  else "当前不存在=未开账")
     tech_body = f"""
 <p>生成器对研究页引用的关键原文片段做了“存在性核对”（只核对字符串是否在来源文件中，不替代人工读报告）：
 <b>{n_found}/{len(ctx["checks"])}</b> 条在来源文件中找到。</p>
@@ -3591,7 +3623,7 @@ def _render_self_check(ctx: dict[str, Any]) -> str:
   <li>docs/a_simulation_backtest_v1.md + docs/a_simulation_backtest_v1_result.json（A 腿回测，fa227ab 引入）</li>
   <li>docs/value_active5222_coverage_v1.md / .csv（137 只覆盖状态）</li>
   <li>paper_trading/trading_calendar_2026.json / _2027.json（交易日历）</li>
-  <li>paper_trading/state.json（模拟盘账本；当前不存在=未开账）</li>
+  <li>paper_trading/state.json（模拟盘账本；{esc(state_note)}）</li>
 </ul>
 """
     plain = (

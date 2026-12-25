@@ -132,6 +132,100 @@ def test_page_shell_title_and_h1_unified():
     assert "<h1>模拟盘交易台</h1>" in html
 
 
+def _ledger_state():
+    """最小有仓账本：v2 有 1 只持仓、A 档位 0 但带 top4 观察名单。"""
+    return {
+        "snapshot_type": "start", "snapshot_date": "2026-12-24",
+        "disclaimer": SG.C.DISCLAIMER, "total_capital": 100_000_000.0,
+        "v2_leg": {"initial_cash": 50_000_000.0, "cash": 50_000_000.0, "positions": {}},
+        "a_leg": {"a_budget": 50_000_000.0, "a_budget_cash": 50_000_000.0,
+                  "a_leg_value": 0.0, "tier": 0, "positions": []},
+        "daily": [{
+            "date": "2026-12-24", "data_as_of": "2026-12-24",
+            "v2": {
+                "cash": 1742.5, "positions_value": 49_935_230.0,
+                "total_nav": 49_936_972.5, "cumulative_return_pct": -0.126055,
+                "positions": [{"code": "000404.SZ", "name": "长虹华意", "weight": 0.0333,
+                               "market_value": 1_664_700.0, "shares": 256900, "price": 6.48}],
+                "benchmarks": {"H00300": {"value": 5928.32, "return_pct": 0.0}},
+            },
+            "a": {
+                "tier": 0, "avg_cheapness": 47.880168, "a_budget": 50_000_000.0,
+                "a_budget_cash": 50_000_000.0, "a_leg_value": 0.0, "positions": [],
+                "top4": [{"asset": "growth", "name": "成长", "cheapness": 20.98,
+                          "basis": "替代:3年回撤5年分位", "substitute": True},
+                         {"asset": "zz1000", "name": "中证1000", "cheapness": 50.91,
+                          "basis": "PE_TTM 5年分位", "substitute": False}],
+                "next_eval_date": "2027-01-04",
+                "benchmarks": {"H00300": {"value": 5928.32, "return_pct": 0.0}},
+            },
+            "combined": {"total_capital": 100_000_000.0, "total_positions_value": 49_935_230.0,
+                         "total_cash": 50_001_742.5, "total_nav": 99_936_972.5,
+                         "cumulative_return_pct": -0.0630275},
+        }],
+        "combined": {
+            "total_capital": 100_000_000.0, "total_positions_value": 49_935_230.0,
+            "total_cash": 50_001_742.5, "total_nav": 99_936_972.5,
+            "cumulative_return_pct": -0.0630275,
+            "legs": [
+                {"leg": "v2 进攻腿", "capital": 50_000_000.0, "status": "已初始化建仓",
+                 "positions_value": 49_935_230.0, "cash": 1742.5, "trades": 1, "real_orders": 0},
+                {"leg": "A 50% 防守腿", "capital": 50_000_000.0, "status": "档位0，未建仓",
+                 "positions_value": 0.0, "cash": 50_000_000.0, "trades": 0, "real_orders": 0},
+            ],
+        },
+        "disclosures": [{"item": "v2 佣金口径差异", "detail": "冻结规则卡 R2-49 为万 2.5。"}],
+    }
+
+
+def test_normalize_state_reads_daily_positions_a_top4_and_combo_legs(tmp_path):
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps(_ledger_state(), ensure_ascii=False), encoding="utf-8")
+    view = SG.normalize_state(_ledger_state(), path, None)
+    assert view["exists"] is True
+    assert view["v2"]["positions"][0]["code"] == "000404.SZ"
+    assert view["v2"]["cash"] == pytest.approx(1742.5)
+    assert view["a"]["positions"] == []
+    assert [x["asset"] for x in view["a"]["top4"]] == ["growth", "zz1000"]
+    assert view["combined"]["legs"][0]["leg"] == "v2 进攻腿"
+    # 有账本时观察席位用账本 top4（20.98%），不再回落到 12-22 试算值（23.49%）
+    cards = SG._a_seat_cards({"state": view, "trial": {"a_trial": {"top4": [
+        {"asset": "growth", "name": "成长", "cheapness": 23.49, "substitute": True}]}}})
+    assert "20.98%" in cards and "23.49%" not in cards
+    assert "50.91%" in cards
+
+
+def test_render_gaps_and_combo_switch_to_ledger_when_state_exists(tmp_path):
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps(_ledger_state(), ensure_ascii=False), encoding="utf-8")
+    view = SG.normalize_state(_ledger_state(), path, None)
+    ctx = {
+        "state": view, "trial": {}, "report": {}, "timer": {"note": "测试桩"},
+        "next_v2_event": "2026-12-31", "v2_signal": "2026-12-30",
+        "next_a_event": "2027-01-04", "a_signal": "2026-12-31",
+        "paths": {"state": "/state.json"},
+    }
+    gaps = SG.render_gaps(ctx)
+    assert "state.json 不存在" not in gaps
+    assert "账本披露：v2 佣金口径差异" in gaps
+    combo = SG.render_combo(ctx)
+    assert "已初始化建仓" in combo and "档位0，未建仓" in combo
+    assert "以上数字来自正式账本" in combo
+
+
+def test_render_gaps_keeps_not_opened_notice_without_state(tmp_path):
+    view = SG.normalize_state(None, tmp_path / "state.json", None)
+    ctx = {
+        "state": view, "trial": {}, "report": {}, "timer": {"note": "测试桩"},
+        "next_v2_event": "2026-12-31", "v2_signal": "2026-12-30",
+        "next_a_event": "2027-01-04", "a_signal": "2026-12-31",
+        "paths": {"state": "/state.json"},
+    }
+    gaps = SG.render_gaps(ctx)
+    assert "模拟盘账本 state.json 不存在（未开账）" in gaps
+    assert "正式模拟账本还没有建立" in gaps
+
+
 def test_generated_pages_titles_and_research_back_link(tmp_path):
     """端到端：main 生成两页并自检通过；标题与研究页返回链接正确。"""
     db_path = Path(SG.C.VALUE_MARKET_DB_PATH)
