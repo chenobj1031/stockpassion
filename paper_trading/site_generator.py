@@ -2010,8 +2010,11 @@ def render_v2(ctx: dict[str, Any]) -> str:
 
 def _a_current_avg(ctx: dict[str, Any]) -> tuple[Any, str]:
     st = ctx["state"]
-    if st["exists"] and not st.get("error") and st["a"].get("avg") is not None:
-        return st["a"].get("avg"), "账本记录"
+    if st["exists"] and not st.get("error"):
+        if st["a"].get("judgment") == "数据不全、不能判":
+            return None, "账本记录：数据不全、不能判"
+        if st["a"].get("avg") is not None:
+            return st["a"].get("avg"), "账本记录"
     at = ((ctx["trial"] or {}).get("a_trial") or {})
     return at.get("avg_cheapness"), "12月22日规则演练记录"
 
@@ -2095,7 +2098,7 @@ def _a_seat_cards(ctx: dict[str, Any]) -> str:
     seats: list[dict[str, Any]] = []
     if st["exists"] and not st.get("error"):
         seats = st["a"].get("positions") or st["a"].get("top4") or []
-        if not seats:
+        if not seats and st["a"].get("judgment") != "数据不全、不能判":
             seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
     else:
         seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
