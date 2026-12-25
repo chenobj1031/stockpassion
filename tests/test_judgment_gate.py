@@ -479,7 +479,8 @@ def test_a_page_shows_gate_reason_code_and_never_falls_back_to_trial_avg(tmp_pat
     }
     plain = SG._plain_a(ctx)
     assert "数据不全、不能判" in plain
-    assert "before_field_start" in plain
+    assert "这一天早于该数据开始提供的日期" in plain
+    assert "before_field_start" not in plain  # 原因码只放折叠技术区
     assert "10.00%" not in plain  # 不许被试算快照的替代值顶掉
     assert "分位" not in SG.visible_plain_text(plain)
     full = SG.render_a(ctx)
@@ -557,8 +558,60 @@ def test_site_health_shows_daily_report_gate_reason_code():
            "return_placeholder": None}
     html = SG.render_health(ctx)
     assert "before_field_start" in html and "insufficient_sample" in html
-    assert "不能判" in SG.visible_plain_text(html)
-    assert "样本数量太少" in SG.visible_plain_text(html)
+    visible = SG.visible_plain_text(html)
+    assert "不能判" in visible
+    assert "样本数量太少" in visible
+    assert "pp" not in visible.lower()
+    assert "not_applicable" not in visible  # 原因码只放折叠技术区
+    assert "not_applicable" in html
+
+
+def test_visible_plain_text_never_contains_pp_when_not_applicable_gate(tmp_path):
+    """钉住：可见白话正文不出现 pp（not_applicable 等原因码只能放折叠技术区）。"""
+    gate = JG.pit_industry_history_gate().to_dict()
+    state = _ledger_state_with_gate(gate)
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    view = SG.normalize_state(state, path, None)
+    ctx_a = {
+        "state": view, "trial": {}, "trial_err": None, "abt": {},
+        "as_of": "2026-12-25", "next_a_event": "2027-01-04", "a_signal": "2026-12-31",
+        "next_v2_event": "2026-12-31", "v2_signal": "2026-12-30",
+    }
+    plain_a = SG._plain_a(ctx_a)
+    assert "pp" not in SG.visible_plain_text(plain_a).lower()
+    assert "not_applicable" not in SG.visible_plain_text(plain_a)
+    full_a = SG.render_a(ctx_a)
+    assert "pp" not in SG.visible_plain_text(full_a).lower()
+    assert "not_applicable" in full_a
+    report = {
+        "date": "2026-12-25", "status": "ok", "exit_code": 0,
+        "generated_at": "2026-12-25T23:00:00", "failure_list": [],
+        "fetched": {"active_n": 100, "raw_rows": 100, "raw_coverage": 1.0,
+                    "raw_missing_rate": 0.0, "valuation_rows": 100,
+                    "valuation_missing_n": 0, "valuation_removed_n": 0,
+                    "raw_no_data": []},
+        "db_post": {"integrity_check": "ok", "raw_bars_date": 100,
+                    "valuation_daily_date": 100, "raw_duplicate_rows": 0,
+                    "valuation_duplicate_rows": 0},
+        "judgment_gate": {
+            "status": "cannot_judge",
+            "cannot_judge_codes": ["not_applicable"],
+            "blocking_codes": [],
+            "gates": [{"status": "cannot_judge", "reason_code": "not_applicable",
+                       "reason_label": "口径不适用", "scope": "pit_industry_history",
+                       "reason": "口径不适用：无 PIT 历史行业分类"}],
+        },
+    }
+    ctx_h = {"report": report, "report_path": Path("/tmp/x.json"),
+             "report_err": None, "repair": {}, "timer": {"crontab_bin": None,
+                                                        "note": "测试桩"}}
+    health = SG.render_health(ctx_h)
+    visible_h = SG.visible_plain_text(health)
+    assert "pp" not in visible_h.lower()
+    assert "not_applicable" not in visible_h
+    assert "not_applicable" in health
+    assert "历史资料不适用" in visible_h
 
 
 # ---------------------------------------------------------------------------

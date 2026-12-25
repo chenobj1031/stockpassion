@@ -1797,7 +1797,7 @@ def render_health(ctx: dict[str, Any]) -> str:
         )
     if JG.REASON_NOT_APPLICABLE in jgate_codes:
         plain_bits.append(
-            '<p class="story">还有一项历史资料不适用（原因码 not_applicable），已如实记录，'
+            '<p class="story">还有一项历史资料不适用，已如实记录，'
             '没有用现在的资料硬当历史资料。</p>'
         )
     if cc is not None:
@@ -2110,7 +2110,7 @@ def _a_current_avg(ctx: dict[str, Any]) -> tuple[Any, str]:
                 or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
             code = st["a"].get("reason_code") or gate.get("reason_code")
             return None, "账本记录：数据不全、不能判" + (
-                f"（原因码 {code}）" if code else "")
+                f"（{_plain_gate_reason(code)}）" if code else "")
         if st["a"].get("avg") is not None:
             return st["a"].get("avg"), "账本记录"
     at = ((ctx["trial"] or {}).get("a_trial") or {})
@@ -2252,7 +2252,7 @@ def _plain_a(ctx: dict[str, Any]) -> str:
             reason_code = st["a"].get("reason_code") or gate.get("reason_code")
             parts.append(
                 f'<div class="plain-warn"><b>数据不全、不能判：</b>{esc(miss_names)} 这次退出排名，'
-                f'原因是{esc(_plain_gate_reason(reason_code))}（原因码 <b>{esc(str(reason_code or "查不到"))}</b>）；'
+                f'原因是{esc(_plain_gate_reason(reason_code))}；'
                 '本次不建仓，也不拿缺数据的排名硬凑档位；缺的是哪个指标、哪一天，完整列在下方技术明细里。</div>'
             )
     else:
@@ -3244,14 +3244,12 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
         if not _block.get("available") and _block.get("reason_code"):
             target_gate_plain += (
                 f'<p class="story">{_label}当前不能判：'
-                f'{esc(_plain_gate_reason(_block.get("reason_code")))}'
-                f'（原因码 <b>{esc(str(_block.get("reason_code")))}</b>）；不用估计值顶替。</p>'
+                f'{esc(_plain_gate_reason(_block.get("reason_code")))}；不用估计值顶替。</p>'
             )
     validation_gate = doc.get("validation_gate") or {}
     if validation_gate.get("status") == JG.STATUS_CANNOT_JUDGE:
         target_gate_plain += (
-            '<p class="story">历史验证的样本数量太少，不能当作买卖依据'
-            f'（原因码 <b>{esc(str(validation_gate.get("reason_code")))}</b>）。</p>'
+            '<p class="story">历史验证的样本数量太少，不能当作买卖依据。</p>'
         )
 
     plain_html = f"""

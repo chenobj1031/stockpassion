@@ -120,6 +120,17 @@ def build_mutations() -> list[dict]:
             "mutator": mutate_a_leg_temperature_import,
             "test": "tests/test_judgment_gate.py::test_temperature_isolation_code_assertion_passes_and_catches_wiring",
         },
+        {
+            "id": "JG-M8",
+            "category": "白话正文不出现 pp",
+            "desc": "把原因码 not_applicable 塞回可见白话正文（含字母 pp 的缩写）",
+            "file": "paper_trading/site_generator.py",
+            "replacements": [(
+                "            '<p class=\"story\">还有一项历史资料不适用，已如实记录，'\n",
+                "            '<p class=\"story\">还有一项历史资料不适用（原因码 not_applicable），已如实记录，'\n",
+            )],
+            "test": "tests/test_judgment_gate.py::test_visible_plain_text_never_contains_pp_when_not_applicable_gate",
+        },
     ]
 
 
