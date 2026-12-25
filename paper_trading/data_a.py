@@ -77,6 +77,28 @@ ASSET_SPECS: dict[str, dict[str, Any]] = {
     },
 }
 
+# 主指标名称与“主指标缺失时”的说明。区分两类替代：
+# - 规则批准的主动替代（成长/周期/红利有已拍板替代顺序）照旧，结果 basis 以“替代:”标注；
+# - 主指标数据缺失时不得静默降级到未批准替代（尤其沪深300/中证1000 的 3 年回撤只是候选未批准），
+#   整档标记“数据不全、不能判”、不建仓，并把缺失指标/日期/退出排名品种写进账本与报告。
+PRIMARY_INDICATOR_LABELS: dict[str, str] = {
+    "hs300": "PE_TTM 5年分位",
+    "zz1000": "PE_TTM 5年分位",
+    "hongli": "股息率分位（主指标历史查不到；已批准替代顺序：PE/PB→3年回撤）",
+    "growth": "PS/估值分位（主指标历史查不到；已批准替代：3年回撤）",
+    "cycle": "PB 5年分位（已批准替代顺序：PE_TTM→3年回撤）",
+    "bond": "10年国债收益率5年分位",
+}
+MISSING_POLICY_NOTES: dict[str, str] = {
+    "hs300": "主指标 PE_TTM 缺失；3 年回撤只是候选备选、未获批准，不做静默降级",
+    "zz1000": "主指标 PE_TTM 缺失；3 年回撤只是候选备选、未获批准，不做静默降级",
+    "hongli": "已批准替代链（PE_TTM→3年回撤）均缺失，退出排名",
+    "growth": "已批准替代（3年回撤）缺失，退出排名",
+    "cycle": "主指标 PB 及已批准替代链（PE_TTM→3年回撤）均缺失，退出排名",
+    "bond": "主指标 10 年国债收益率分位缺失；无替代指标，退出排名",
+}
+
+
 BENCHMARK_RETURN_AUDIT: dict[str, dict[str, Any]] = {
     "H00300": {
         "name": "沪深300全收益", "current_usage": "A 腿唯一基准 + v2 主基准",
@@ -191,22 +213,21 @@ class AMarketData:
 
     # ---------- 指标/排名 ----------
     def indicator(self, asset: str, day: str) -> dict[str, Any] | None:
-        """返回某品种当日便宜度（统一低=便宜）及口径标注。"""
+        """返回某品种当日便宜度（统一低=便宜）及口径标注。
+
+        只有规则批准的替代顺序（红利 PE/PB→3年回撤、成长 3年回撤、周期 PE→3年回撤）才回退；
+        沪深300/中证1000 主指标 PE_TTM 缺失时返回 None（不静默退回未批准的 3 年回撤），
+        由 snapshot()/ALeg 标记为“数据不全、不能判”。
+        """
         if asset == "hs300":
             v = self.cheapness.get("hs300", {}).get(day)
             if v is not None:
                 return {"cheapness": v, "basis": "PE_TTM 5年分位", "substitute": False, "main": True}
-            v = self.cheapness.get("hs300_dd", {}).get(day)
-            if v is not None:
-                return {"cheapness": v, "basis": "替代:3年回撤5年分位", "substitute": True, "main": False}
             return None
         if asset == "zz1000":
             v = self.cheapness.get("zz1000", {}).get(day)
             if v is not None:
                 return {"cheapness": v, "basis": "PE_TTM 5年分位", "substitute": False, "main": True}
-            v = self.cheapness.get("zz1000_dd", {}).get(day)
-            if v is not None:
-                return {"cheapness": v, "basis": "替代:3年回撤5年分位", "substitute": True, "main": False}
             return None
         if asset == "hongli":
             # 主指标股息率历史查不到；替代顺序 PE/PB（PB 缺，实际 PE_TTM）→ 3 年回撤
@@ -261,29 +282,61 @@ class AMarketData:
         ))
         return rows
 
+    def missing_primary_detail(self, asset: str, day: str) -> dict[str, Any]:
+        """主指标（或已批准替代链）缺失时的明细：指标、日期、退出排名、规则依据。"""
+        spec = ASSET_SPECS[asset]
+        return {
+            "asset": asset, "name": spec["name"], "status": "数据不全、不能判",
+            "missing_indicator": PRIMARY_INDICATOR_LABELS[asset],
+            "missing_date": day,
+            "exit_ranking": True,
+            "note": MISSING_POLICY_NOTES[asset],
+        }
+
     def snapshot(self, day: str, held: set[str] | None = None) -> dict[str, Any]:
         rank = self.ranking(day, held)
-        top4 = rank[:4]
-        avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
-        mixed = any(x["substitute"] for x in top4) if top4 else False
-        triggered = 0
-        if avg is not None:
-            for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
-                if avg <= threshold + 1e-9:
-                    triggered = tier
-                    break
+        missing_primary = [
+            self.missing_primary_detail(a, day)
+            for a in ASSET_SPECS if self.indicator(a, day) is None
+        ]
+        can_judge = not missing_primary
+        if can_judge:
+            top4 = rank[:4]
+            avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
+            mixed = any(x["substitute"] for x in top4) if top4 else False
+            triggered = 0
+            if avg is not None:
+                for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
+                    if avg <= threshold + 1e-9:
+                        triggered = tier
+                        break
+            judgment = "ok"
+            basis_label = "混合口径（含替代，非主指标）" if mixed else "主指标平均分位"
+        else:
+            # 宁可 0 档，不拿缺主指标的残缺排名算平均分位/档位。
+            top4 = []
+            avg = None
+            mixed = False
+            triggered = 0
+            judgment = "数据不全、不能判"
+            basis_label = "数据不全、不能判"
         return {
             "signal_date": day,
+            "can_judge": can_judge,
+            "judgment": judgment,
             "rankable": rank,
             "rankable_count": len(rank),
             "top4": top4,
             "avg_cheapness": avg,
             "mixed_basis": mixed,
-            "basis_label": ("混合口径（含替代，非主指标）" if mixed else "主指标平均分位"),
+            "basis_label": basis_label,
             "triggered_tier": triggered,
+            "missing_primary": missing_primary,
+            "exited_ranking": [m["asset"] for m in missing_primary],
             "missing_assets": [
-                {"asset": a, "name": spec["name"], "status": "查不到"}
-                for a, spec in ASSET_SPECS.items() if self.indicator(a, day) is None
+                {"asset": m["asset"], "name": m["name"], "status": m["status"],
+                 "missing_indicator": m["missing_indicator"], "missing_date": m["missing_date"]}
+                for m in missing_primary
             ],
         }
 

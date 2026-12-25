@@ -346,7 +346,7 @@ def test_a_indicator_substitute_and_ranking_tie_rules():
     assert next(r for r in rank2 if r["asset"] == "growth")["held"] is True
 
 
-def test_a_snapshot_missing_asset_marked_not_ranked():
+def test_a_snapshot_missing_asset_marked_cannot_judge_and_no_tier():
     cal = ["2026-12-31"]
     cheap = {
         "hs300": {"2026-12-31": 20}, "zz1000": {"2026-12-31": 20},
@@ -359,10 +359,133 @@ def test_a_snapshot_missing_asset_marked_not_ranked():
         cheapness=cheap,
     )
     snap = data.snapshot("2026-12-31")
+    assert snap["can_judge"] is False
+    assert snap["judgment"] == "数据不全、不能判"
     assert snap["rankable_count"] == 5
     assert [m["asset"] for m in snap["missing_assets"]] == ["bond"]
-    assert snap["missing_assets"][0]["status"] == "查不到"
-    assert len(snap["top4"]) == 4
+    assert snap["missing_assets"][0]["status"] == "数据不全、不能判"
+    assert snap["missing_assets"][0]["missing_indicator"] == "10年国债收益率5年分位"
+    assert snap["missing_assets"][0]["missing_date"] == "2026-12-31"
+    assert snap["exited_ranking"] == ["bond"]
+    # 宁可 0 档，不拿缺主指标的残缺排名算平均分位或档位
+    assert snap["top4"] == []
+    assert snap["avg_cheapness"] is None
+    assert snap["triggered_tier"] == 0
+
+
+def _primary_missing_data():
+    """沪深300 主指标 PE 缺失、但 3 年回撤序列存在：旧行为会静默降级算出 3 档。"""
+    cal = ["2026-12-23", "2026-12-24"]
+    cheap = {
+        "hs300_dd": {"2026-12-23": 10},  # 未批准候选替代：旧代码会拿它当沪深300
+        "zz1000": {"2026-12-23": 10},
+        "hongli": {"2026-12-23": 10},
+        "growth_dd": {"2026-12-23": 10},
+        "cycle": {"2026-12-23": 10},
+        "bond": {"2026-12-23": 10},
+    }
+    return AMarketData.from_parts(
+        calendar=cal, levels={a: {d: 100.0 for d in cal} for a in ASSET_SPECS},
+        cheapness=cheap,
+    )
+
+
+def test_a_primary_indicator_missing_is_cannot_judge_not_silent_fallback():
+    data = _primary_missing_data()
+    assert data.indicator("hs300", "2026-12-23") is None
+    snap = data.snapshot("2026-12-23")
+    assert snap["can_judge"] is False
+    assert snap["judgment"] == "数据不全、不能判"
+    assert snap["triggered_tier"] == 0
+    assert snap["avg_cheapness"] is None
+    assert snap["top4"] == []
+    assert snap["exited_ranking"] == ["hs300"]
+    m = snap["missing_primary"][0]
+    assert (m["asset"], m["status"]) == ("hs300", "数据不全、不能判")
+    assert m["missing_indicator"] == "PE_TTM 5年分位"
+    assert m["missing_date"] == "2026-12-23"
+    assert m["exit_ranking"] is True
+
+    res = ALeg(data, start_date="2026-12-24", initial_budget=50_000_000.0,
+               initial_build_date="2026-12-24").run()
+    assert res.trades == [] and res.final_positions == []
+    assert res.daily[-1]["tier"] == 0
+    assert res.daily[-1]["a_leg"] == 0.0
+    assert res.daily[-1]["a_cash"] == 50_000_000.0
+    ev = [e for e in res.events if e["type"] == "initial_build"]
+    assert len(ev) == 1
+    assert ev[0]["status"] == "cannot_judge"
+    assert ev[0]["judgment"] == "数据不全、不能判"
+    assert ev[0]["triggered_tier"] == 0 and ev[0]["avg_cheapness"] is None
+    assert ev[0]["exited_ranking"] == ["hs300"]
+    assert "PE_TTM 5年分位" in ev[0]["detail"]
+    assert "2026-12-23" in ev[0]["detail"] and "hs300" in ev[0]["detail"]
+
+
+def test_a_monthly_check_missing_primary_does_not_build_or_add():
+    cal = ["2026-12-23", "2026-12-24", "2026-12-31", "2027-01-04"]
+    cheap = {
+        "hs300": {"2026-12-23": 30},
+        "zz1000": {"2026-12-23": 30, "2026-12-31": 10},
+        "hongli": {"2026-12-23": 30, "2026-12-31": 10},
+        "growth_dd": {"2026-12-23": 30, "2026-12-31": 10},
+        "cycle_pb": {"2026-12-23": 30, "2026-12-31": 10},
+        "bond": {"2026-12-23": 30, "2026-12-31": 10},
+        # 月首评估信号日：hs300 主指标缺失，只剩未批准的回撤序列
+        "hs300_dd": {"2026-12-31": 10},
+    }
+    data = AMarketData.from_parts(
+        calendar=cal, levels={a: {d: 100.0 for d in cal} for a in ASSET_SPECS},
+        cheapness=cheap,
+    )
+    res = ALeg(data, start_date="2026-12-24", initial_budget=50_000_000.0,
+               initial_build_date="2026-12-24").run()
+    assert len(res.final_positions) == 4  # 12-24 初始化建仓仍正常
+    assert res.daily[0]["tier"] == 2
+    assert [t for t in res.trades if t["date"] == "2027-01-04"] == []
+    assert res.daily[-1]["tier"] == 2  # 数据不全不能判，不升级、不加仓
+    assert len(res.final_positions) == 4
+    mc = res.monthly_checks[-1]
+    assert mc["trade_date"] == "2027-01-04"
+    assert mc["can_judge"] is False and mc["judgment"] == "数据不全、不能判"
+    assert mc["triggered_tier"] == 0 and mc["new_tier"] == 2
+    assert mc["exited_ranking"] == ["hs300"]
+    assert mc["actions"] and mc["actions"][0]["reason"] == "数据不全、不能判"
+    ev = [e for e in res.events if e["type"] == "data_incomplete"]
+    assert len(ev) == 1 and ev[0]["status"] == "cannot_judge"
+    assert ev[0]["exited_ranking"] == ["hs300"]
+
+
+def test_a_approved_active_substitutions_unchanged():
+    cal = ["2026-12-23"]
+    cheap = {
+        "hs300": {"2026-12-23": 50}, "zz1000": {"2026-12-23": 50},
+        "hongli": {"2026-12-23": 50}, "growth_dd": {"2026-12-23": 20},
+        "cycle": {"2026-12-23": 40},  # 周期 PB 缺 → 已批准替代 PE
+        "bond": {"2026-12-23": 50},
+    }
+    data = AMarketData.from_parts(
+        calendar=cal, levels={a: {d: 100.0 for d in cal} for a in ASSET_SPECS},
+        cheapness=cheap,
+    )
+    assert data.indicator("growth", "2026-12-23")["basis"] == "替代:3年回撤5年分位"
+    cy = data.indicator("cycle", "2026-12-23")
+    assert cy["basis"] == "替代:PE_TTM 5年分位" and cy["substitute"] is True
+    snap = data.snapshot("2026-12-23")
+    assert snap["can_judge"] is True and snap["judgment"] == "ok"
+    # top4: growth 20, cycle 40, hs300 50, zz1000 50 -> avg 40 -> tier 1
+    assert snap["triggered_tier"] == 1 and snap["avg_cheapness"] == pytest.approx(40.0)
+    # 周期 PE 也缺时，按已批准顺序退到 3 年回撤
+    cheap2 = dict(cheap)
+    cheap2.pop("cycle")
+    cheap2["cycle_dd"] = {"2026-12-23": 35}
+    data2 = AMarketData.from_parts(
+        calendar=cal, levels={a: {d: 100.0 for d in cal} for a in ASSET_SPECS},
+        cheapness=cheap2,
+    )
+    cy2 = data2.indicator("cycle", "2026-12-23")
+    assert cy2["basis"] == "替代:3年回撤5年分位" and cy2["substitute"] is True
+    assert data2.snapshot("2026-12-23")["can_judge"] is True
 
 
 def test_a_percentile_drawdown_sma_formula():

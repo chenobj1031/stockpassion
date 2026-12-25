@@ -107,6 +107,7 @@ class ALeg:
             "remaining_ma60_full_sell_post_30d": 0, "full_clear_events": 0,
             "same_day_multi_condition": 0, "missing_price_events": 0,
             "initial_build_events": 0, "initial_build_trades": 0,
+            "data_incomplete_events": 0,
         }
         self.held_since: dict[str, str] = {}
         self._missing_logged: set[tuple[str, str, str]] = set()
@@ -392,20 +393,20 @@ class ALeg:
 
     # ---------- 月度：阶梯与补位（T-1 信号，T 收盘成交；先卖后买由主循环保证） ----------
     def _monthly_routine(self, trade_day: str, signal_day: str) -> None:
-        rank = self.data.ranking(signal_day, self.held_assets())
-        top4 = rank[:4]
-        avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
-        mixed = any(x["substitute"] for x in top4) if top4 else False
-        triggered = 0
-        if avg is not None:
-            for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
-                if avg <= threshold + 1e-9:
-                    triggered = tier
-                    break
-        new_tier = max(self.current_tier, triggered)
+        snap = self.data.snapshot(signal_day, self.held_assets())
+        rank = snap["rankable"]
+        top4 = snap["top4"]
+        avg = snap["avg_cheapness"]
+        mixed = snap["mixed_basis"]
+        triggered = snap["triggered_tier"]
+        can_judge = snap["can_judge"]
+        new_tier = max(self.current_tier, triggered) if can_judge else self.current_tier
         equity = self._a_equity(trade_day)
         check: dict[str, Any] = {
             "trade_date": trade_day, "signal_date": signal_day,
+            "can_judge": can_judge, "judgment": snap["judgment"],
+            "missing_primary": snap["missing_primary"],
+            "exited_ranking": snap["exited_ranking"],
             "rankable_assets": [x["asset"] for x in rank],
             "top4": [{
                 "asset": x["asset"], "name": x["name"],
@@ -415,12 +416,28 @@ class ALeg:
             } for x in top4],
             "avg_cheapness": round(avg, 6) if avg is not None else None,
             "mixed_basis": mixed,
-            "basis_label": ("混合口径（含替代，非主指标）" if mixed else "主指标平均分位"),
+            "basis_label": snap["basis_label"],
             "triggered_tier": triggered,
             "new_tier": new_tier,
             "a_equity_before": float(money(equity)),
             "actions": [],
         }
+        if not can_judge:
+            detail = self._missing_detail_text(snap)
+            self.counters["data_incomplete_events"] = (
+                self.counters.get("data_incomplete_events", 0) + 1)
+            self.events.append({
+                "date": trade_day, "signal_date": signal_day,
+                "type": "data_incomplete", "status": "cannot_judge",
+                "judgment": snap["judgment"],
+                "missing_primary": snap["missing_primary"],
+                "exited_ranking": snap["exited_ranking"],
+                "detail": f"{snap['judgment']}：{detail}；本档不建仓、不补位、不加仓",
+            })
+            check["actions"].append({"type": "blocked_by_rules", "reason": snap["judgment"],
+                                     "detail": detail})
+            self.monthly_checks.append(check)
+            return
 
         def ref_price(asset: str) -> Decimal | None:
             px = self._price(asset, trade_day)
@@ -545,27 +562,49 @@ class ALeg:
         self.monthly_checks.append(check)
 
     # ---------- 一次性初始化建仓（2026-12-24 使用者拍板例外） ----------
+    def _missing_detail_text(self, snap: dict[str, Any]) -> str:
+        bits = []
+        for m in snap.get("missing_primary") or []:
+            bits.append(
+                f"{m['name']}缺{m['missing_indicator']}（{m['missing_date']}）"
+                f"退出排名；{m.get('note', '')}"
+            )
+        exited = snap.get("exited_ranking") or []
+        if exited:
+            bits.append(f"退出排名品种：{'、'.join(exited)}")
+        return "；".join(bits)
+
     def _initial_build_routine(self, trade_day: str, signal_day: str) -> None:
-        """初始化建仓日事件：用 T-1 信号按 A 分位阶梯，够档才建；未达档 0 建仓不报错。"""
-        rank = self.data.ranking(signal_day, self.held_assets())
-        top4 = rank[:4]
-        avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
-        mixed = any(x["substitute"] for x in top4) if top4 else False
-        triggered = 0
-        if avg is not None:
-            for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
-                if avg <= threshold + 1e-9:
-                    triggered = tier
-                    break
+        """初始化建仓日事件：用 T-1 信号按 A 分位阶梯，够档才建；数据不全不能判时 0 建仓。"""
+        snap = self.data.snapshot(signal_day, self.held_assets())
+        rank = snap["rankable"]
+        top4 = snap["top4"]
+        avg = snap["avg_cheapness"]
+        mixed = snap["mixed_basis"]
+        triggered = snap["triggered_tier"]
+        can_judge = snap["can_judge"]
         equity = self._a_equity(trade_day)
         self.counters["initial_build_events"] += 1
         base = {
             "date": trade_day, "signal_date": signal_day, "type": "initial_build",
+            "can_judge": can_judge, "judgment": snap["judgment"],
+            "missing_primary": snap["missing_primary"],
+            "exited_ranking": snap["exited_ranking"],
             "avg_cheapness": round(avg, 6) if avg is not None else None,
             "mixed_basis": mixed,
             "triggered_tier": triggered,
             "a_equity_before": float(money(equity)),
         }
+        if not can_judge:
+            detail = self._missing_detail_text(snap)
+            self.counters["data_incomplete_events"] = (
+                self.counters.get("data_incomplete_events", 0) + 1)
+            self.events.append({
+                **base, "status": "cannot_judge",
+                "detail": f"{snap['judgment']}：{detail}；本档不建仓",
+                "assets": [], "target_each": 0.0, "actions": [],
+            })
+            return
         if avg is None:
             self.events.append({**base, "status": "blocked_by_rules",
                                 "detail": "可排名品种查不到/无可用信号，不建仓", "actions": []})
