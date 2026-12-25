@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 
 import pytest
 
@@ -35,10 +36,32 @@ def test_volume_converted_from_lots_to_shares(bars):
     assert bars[0].volume == 22_066_700
 
 
-def test_unavailable_fields_are_none(bars):
-    assert bars[0].amount is None
-    assert bars[0].turnover_rate is None
-    assert bars[0].adj_factor is None
+def test_amount_parsed_from_row8_wan_to_yuan(tencent_proxy_600000_text):
+    """真实腾讯样本 2024-01-02 的 row[8]=14606.63 万元 → 146,066,300 元。"""
+    bars = tencent.parse_payload(tencent_proxy_600000_text, code=CODE, adjust="forward")
+    by_date = {bar.trade_date: bar for bar in bars}
+    bar = by_date[dt.date(2024, 1, 2)]
+    assert bar.amount == 146_066_300.0
+    assert bar.turnover_rate is None
+    assert bar.adj_factor is None
+
+
+def test_amount_missing_or_non_numeric_is_none_not_zero(tencent_forward_text):
+    # 旧 6 列真实样本没有 row[8] -> None，不填 0
+    old_bars = tencent.parse_payload(tencent_forward_text, code=CODE, adjust="forward")
+    assert old_bars[0].amount is None
+
+    def payload(amount_value):
+        row = ["2024-01-02", "5.48", "5.45", "5.50", "5.45", "220667.00", {},
+               "0.08", amount_value, ""]
+        return json.dumps({"code": 0, "data": {"sh600000": {"qfqday": [row]}}})
+
+    for bad in ("", "abc", None, "--"):
+        parsed = tencent.parse_payload(payload(bad), code=CODE, adjust="forward")
+        assert parsed[0].amount is None
+
+    # 非数字清空后：amount 仍为 None，而不是 0.0
+    assert tencent.parse_payload(payload(""), code=CODE, adjust="forward")[0].amount is not 0.0
 
 
 def test_url_building():
