@@ -102,6 +102,8 @@ def test_success_and_idempotent_repeat(tmp_path, monkeypatch):
     rc2, r2 = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
                             log_dir=tmp_path / "logs", workers=4)
     assert rc2 == 0
+    assert r1["backup_path"] != r2["backup_path"], "同一天第二次写库必须生成独立备份"
+    assert Path(r2["backup_path"]).exists()
     assert r2["db_post"]["raw_bars_date"] == r1["db_post"]["raw_bars_date"] == 100
     assert r2["db_post"]["valuation_daily_date"] == r1["db_post"]["valuation_daily_date"] == 100
     assert r2["db_post"]["raw_duplicate_rows"] == 0 and r2["db_post"]["valuation_duplicate_rows"] == 0
@@ -164,6 +166,40 @@ def test_daily_report_includes_judgment_gate_and_bse_not_applicable(tmp_path, mo
     assert bse[0]["output"] is None and bse[0]["tier"] is None and bse[0]["quantity"] is None
     saved = json.loads((tmp_path / "reports" / f"daily_update_{day}.json").read_text(encoding="utf-8"))
     assert "judgment_gate" in saved and saved["judgment_gate"]["cannot_judge_codes"]
+
+
+def test_backup_db_same_day_second_write_creates_new_snapshot_without_overwrite(tmp_path):
+    """同一天第二次写库（即使同一秒）也生成新备份文件，不覆盖前一份。"""
+    import datetime as dt
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    fixed = dt.datetime(2026, 12, 25, 23, 0, 0)
+    b1 = du.backup_db(db, "2026-12-25", now=fixed)
+    assert b1.exists() and b1.name == "value_market_before_daily_20261225_230000.db"
+    # 第一次备份内容：100 只
+    c = sqlite3.connect(b1)
+    n1 = c.execute("SELECT COUNT(*) FROM stocks").fetchone()[0]
+    c.close()
+    # 改动当前库，再用同一秒第二次备份 -> 必须生成独立新文件且内容为当次写入前快照
+    c = sqlite3.connect(db)
+    c.execute("INSERT INTO stocks(code,status,name) VALUES('000999.SZ','listed','新增')")
+    c.commit()
+    c.close()
+    b2 = du.backup_db(db, "2026-12-25", now=fixed)
+    assert b2 != b1 and b2.exists()
+    assert b2.name == "value_market_before_daily_20261225_230000_2.db"
+    # 第一份备份未被覆盖
+    c = sqlite3.connect(b1)
+    assert c.execute("SELECT COUNT(*) FROM stocks").fetchone()[0] == n1
+    c.close()
+    # 第二份备份是第二次写入前的真实快照（含新增行）
+    c = sqlite3.connect(b2)
+    assert c.execute("SELECT COUNT(*) FROM stocks").fetchone()[0] == n1 + 1
+    c.close()
+    # 不同时间也要各自独立
+    b3 = du.backup_db(db, "2026-12-25", now=fixed + dt.timedelta(seconds=1))
+    assert b3.name == "value_market_before_daily_20261225_230001.db"
+    assert len({b1, b2, b3}) == 3
 
 
 def test_fail_db_validation_mismatch(tmp_path, monkeypatch):

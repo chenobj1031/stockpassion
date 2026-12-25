@@ -100,12 +100,19 @@ class RunLogger:
         self.path.write_text("\n".join(self.lines) + "\n", encoding="utf-8")
 
 
-def backup_db(db_path: Path, day: str) -> Path:
-    backup = db_path.with_name(f"value_market_before_daily_{day.replace('-', '')}.db")
-    if not backup.exists():
-        tmp = backup.with_suffix(".tmp")
-        shutil.copy2(db_path, tmp)
-        tmp.replace(backup)
+def backup_db(db_path: Path, day: str, *, now: dt.datetime | None = None) -> Path:
+    """写库前备份：文件名带时分秒，同一秒多次写入再用序号区分，绝不覆盖旧快照。"""
+    day_key = day.replace("-", "")
+    stamp = (now or dt.datetime.now()).strftime("%H%M%S")
+    base_name = f"value_market_before_daily_{day_key}_{stamp}"
+    backup = db_path.with_name(f"{base_name}.db")
+    seq = 2
+    while backup.exists():
+        backup = db_path.with_name(f"{base_name}_{seq}.db")
+        seq += 1
+    tmp = backup.with_name(backup.name + ".tmp")
+    shutil.copy2(db_path, tmp)
+    tmp.replace(backup)
     return backup
 
 
