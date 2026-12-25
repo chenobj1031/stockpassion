@@ -107,8 +107,10 @@ def build() -> dict[str, Any]:
     if a_snap["can_judge"]:
         assert abs(a_snap["avg_cheapness"] - a_build_event["avg_cheapness"]) < 1e-5
     else:
-        assert a_build_event["status"] == "cannot_judge" and a_build_event["triggered_tier"] == 0
-    if a_snap["triggered_tier"] == 0:
+        assert a_build_event["status"] == "cannot_judge"
+        assert a_build_event["triggered_tier"] is None
+        assert a_build_event["reason_code"] == a_snap["reason_code"]
+    if (not a_snap["can_judge"]) or a_snap["triggered_tier"] == 0:
         assert a_leg.trades == [] and a_leg.final_positions == []
         assert float(a_day["a_leg"]) == 0.0 and float(a_day["a_cash"]) == C.A_LEG_BUDGET
     else:
@@ -241,7 +243,8 @@ def build() -> dict[str, Any]:
         },
         "a": {
             "snapshot": {k: a_snap[k] for k in (
-                "signal_date", "can_judge", "judgment", "rankable_count", "avg_cheapness",
+                "signal_date", "can_judge", "judgment", "reason_code", "reason", "gate",
+                "rankable_count", "avg_cheapness",
                 "mixed_basis", "basis_label", "triggered_tier", "missing_assets",
                 "missing_primary", "exited_ranking", "rankable", "top4",
             )},
@@ -272,8 +275,9 @@ def build() -> dict[str, Any]:
          "status": ("cannot_judge" if not a_snap["can_judge"]
                     else ("no_signal" if a_snap["triggered_tier"] == 0 else "trades_executed")),
          "orders": len(a_leg.trades), "trades_executed": len(a_leg.trades), "real_orders": 0,
-         "detail": (f"T-1={SIGNAL_DAY} 数据不全、不能判；缺 {a_snap['missing_primary']}；"
-                    f"退出排名 {a_snap['exited_ranking']}；本档 0 建仓"
+         "detail": (f"T-1={SIGNAL_DAY} 不能判（原因码 {a_snap.get('reason_code')}：{a_snap.get('reason')}）；"
+                    f"缺 {a_snap['missing_primary']}；"
+                    f"退出排名 {a_snap['exited_ranking']}；本档不产出档位/数量，0 建仓"
                     if not a_snap["can_judge"] else
                     f"T-1={SIGNAL_DAY} 最便宜 4 个平均分位 {a_snap['avg_cheapness']:.4f}%，"
                     f"档位 {a_snap['triggered_tier']}；"
@@ -303,6 +307,9 @@ def build() -> dict[str, Any]:
         "a": {
             "signal_date": SIGNAL_DAY,
             "can_judge": a_snap["can_judge"], "judgment": a_snap["judgment"],
+            "reason_code": a_snap.get("reason_code"),
+            "reason": a_snap.get("reason"),
+            "judgment_gate": a_snap.get("gate"),
             "missing_primary": a_snap["missing_primary"],
             "exited_ranking": a_snap["exited_ranking"],
             "tier": a_snap["triggered_tier"], "current_tier": a_snap["triggered_tier"],
@@ -389,6 +396,9 @@ def build() -> dict[str, Any]:
             "a": {
                 "signal_date": SIGNAL_DAY, "can_judge": a_snap["can_judge"],
                 "judgment": a_snap["judgment"],
+                "reason_code": a_snap.get("reason_code"),
+                "reason": a_snap.get("reason"),
+                "judgment_gate": a_snap.get("gate"),
                 "missing_primary": a_snap["missing_primary"],
                 "exited_ranking": a_snap["exited_ranking"],
                 "avg_cheapness": a_snap["avg_cheapness"],

@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
+from stockpassion import judgment_gate as JG
+
 from . import config as C
 from .trading_calendar import month_first_trading_dates as official_month_first_dates
 from .common import (
@@ -111,6 +113,7 @@ class ALeg:
         }
         self.held_since: dict[str, str] = {}
         self._missing_logged: set[tuple[str, str, str]] = set()
+        self._last_gate: dict[str, Any] | None = None
 
     # ---------- 辅助 ----------
     def _price(self, asset: str, day: str) -> float | None:
@@ -128,7 +131,10 @@ class ALeg:
         self.counters["missing_price_events"] += 1
         self.events.append({
             "date": day, "signal_date": signal_day, "type": "data_missing",
-            "asset": asset, "name": ASSET_SPECS[asset]["name"], "detail": f"{what} 查不到，当日不交易/不估算",
+            "status": "cannot_judge",
+            "reason_code": JG.REASON_PRIMARY_INDICATOR_MISSING,
+            "asset": asset, "name": ASSET_SPECS[asset]["name"],
+            "detail": f"{what} 查不到，当日不交易/不估算",
         })
 
     def held_assets(self) -> set[str]:
@@ -394,17 +400,23 @@ class ALeg:
     # ---------- 月度：阶梯与补位（T-1 信号，T 收盘成交；先卖后买由主循环保证） ----------
     def _monthly_routine(self, trade_day: str, signal_day: str) -> None:
         snap = self.data.snapshot(signal_day, self.held_assets())
+        gate = snap.get("gate") or {}
+        can_judge = bool(snap["can_judge"]) and gate.get("status") != JG.STATUS_CANNOT_JUDGE
         rank = snap["rankable"]
+        triggered = snap["triggered_tier"] if can_judge else None
         top4 = snap["top4"]
         avg = snap["avg_cheapness"]
         mixed = snap["mixed_basis"]
-        triggered = snap["triggered_tier"]
-        can_judge = snap["can_judge"]
-        new_tier = max(self.current_tier, triggered) if can_judge else self.current_tier
+        # 遇到“不能判”停在这一步：不产出新档位（new_tier=None），不产出数量
+        new_tier = max(self.current_tier, triggered) if can_judge and triggered is not None else None
         equity = self._a_equity(trade_day)
+        self._last_gate = gate
         check: dict[str, Any] = {
             "trade_date": trade_day, "signal_date": signal_day,
             "can_judge": can_judge, "judgment": snap["judgment"],
+            "reason_code": snap.get("reason_code"),
+            "reason": snap.get("reason"),
+            "gate": gate,
             "missing_primary": snap["missing_primary"],
             "exited_ranking": snap["exited_ranking"],
             "rankable_assets": [x["asset"] for x in rank],
@@ -419,23 +431,29 @@ class ALeg:
             "basis_label": snap["basis_label"],
             "triggered_tier": triggered,
             "new_tier": new_tier,
+            "current_tier_unchanged": self.current_tier,
             "a_equity_before": float(money(equity)),
             "actions": [],
         }
         if not can_judge:
-            detail = self._missing_detail_text(snap)
+            detail = self._missing_detail_text(snap) or snap.get("reason") or snap["judgment"]
             self.counters["data_incomplete_events"] = (
                 self.counters.get("data_incomplete_events", 0) + 1)
             self.events.append({
                 "date": trade_day, "signal_date": signal_day,
                 "type": "data_incomplete", "status": "cannot_judge",
                 "judgment": snap["judgment"],
+                "reason_code": snap.get("reason_code"),
+                "reason": snap.get("reason"),
+                "gate": gate,
                 "missing_primary": snap["missing_primary"],
                 "exited_ranking": snap["exited_ranking"],
                 "detail": f"{snap['judgment']}：{detail}；本档不建仓、不补位、不加仓",
             })
-            check["actions"].append({"type": "blocked_by_rules", "reason": snap["judgment"],
-                                     "detail": detail})
+            check["actions"].append({
+                "type": "blocked_by_rules", "reason": snap["judgment"],
+                "reason_code": snap.get("reason_code"), "detail": detail,
+            })
             self.monthly_checks.append(check)
             return
 
@@ -577,17 +595,22 @@ class ALeg:
     def _initial_build_routine(self, trade_day: str, signal_day: str) -> None:
         """初始化建仓日事件：用 T-1 信号按 A 分位阶梯，够档才建；数据不全不能判时 0 建仓。"""
         snap = self.data.snapshot(signal_day, self.held_assets())
+        gate = snap.get("gate") or {}
+        can_judge = bool(snap["can_judge"]) and gate.get("status") != JG.STATUS_CANNOT_JUDGE
         rank = snap["rankable"]
         top4 = snap["top4"]
         avg = snap["avg_cheapness"]
         mixed = snap["mixed_basis"]
-        triggered = snap["triggered_tier"]
-        can_judge = snap["can_judge"]
+        triggered = snap["triggered_tier"] if can_judge else None
         equity = self._a_equity(trade_day)
+        self._last_gate = gate
         self.counters["initial_build_events"] += 1
         base = {
             "date": trade_day, "signal_date": signal_day, "type": "initial_build",
             "can_judge": can_judge, "judgment": snap["judgment"],
+            "reason_code": snap.get("reason_code"),
+            "reason": snap.get("reason"),
+            "gate": gate,
             "missing_primary": snap["missing_primary"],
             "exited_ranking": snap["exited_ranking"],
             "avg_cheapness": round(avg, 6) if avg is not None else None,
@@ -596,13 +619,13 @@ class ALeg:
             "a_equity_before": float(money(equity)),
         }
         if not can_judge:
-            detail = self._missing_detail_text(snap)
+            detail = self._missing_detail_text(snap) or snap.get("reason") or snap["judgment"]
             self.counters["data_incomplete_events"] = (
                 self.counters.get("data_incomplete_events", 0) + 1)
             self.events.append({
                 **base, "status": "cannot_judge",
                 "detail": f"{snap['judgment']}：{detail}；本档不建仓",
-                "assets": [], "target_each": 0.0, "actions": [],
+                "assets": [], "target_each": None, "actions": [],
             })
             return
         if avg is None:
@@ -654,8 +677,10 @@ class ALeg:
 
     # ---------- 主循环 ----------
     def run(self) -> ALegResult:
+        JG.assert_temperature_not_affecting_positions()
         for trade_day in self.trade_dates:
             signal_day = prev_trading_day(self.full_calendar, trade_day)
+            self._last_gate = None
             if signal_day is None:
                 self.events.append({
                     "date": trade_day, "type": "no_signal_day",
@@ -696,6 +721,7 @@ class ALeg:
                     if p is not None and p.units > dec("1e-8")
                 },
                 "pending_refills": len(self.pending_refills),
+                "judgment_gate": self._last_gate,
             })
 
         final_positions = []

@@ -21,6 +21,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from stockpassion import judgment_gate as JG
+
 from . import config as C
 from .common import parse_day, sha256_file, shift_years
 
@@ -219,6 +221,9 @@ class AMarketData:
         沪深300/中证1000 主指标 PE_TTM 缺失时返回 None（不静默退回未批准的 3 年回撤），
         由 snapshot()/ALeg 标记为“数据不全、不能判”。
         """
+        # 落在估值字段起始日之前：不能判，不用任何序列/默认值顶替
+        if JG.check_field_start("valuation", day).cannot_judge:
+            return None
         if asset == "hs300":
             v = self.cheapness.get("hs300", {}).get(day)
             if v is not None:
@@ -287,6 +292,7 @@ class AMarketData:
         spec = ASSET_SPECS[asset]
         return {
             "asset": asset, "name": spec["name"], "status": "数据不全、不能判",
+            "reason_code": JG.REASON_PRIMARY_INDICATOR_MISSING,
             "missing_indicator": PRIMARY_INDICATOR_LABELS[asset],
             "missing_date": day,
             "exit_ranking": True,
@@ -294,17 +300,52 @@ class AMarketData:
         }
 
     def snapshot(self, day: str, held: set[str] | None = None) -> dict[str, Any]:
+        # 闸门 1：落在估值字段起始日之前 -> 统一不能判（不得用替代/默认值顶替）
+        before_gate = JG.check_field_start("valuation", day, scope="a_leg_snapshot")
+        if before_gate.cannot_judge:
+            missing_primary = []
+            for a in ASSET_SPECS:
+                detail = self.missing_primary_detail(a, day)
+                detail.update({
+                    "status": "数据不全、不能判",
+                    "reason_code": before_gate.reason_code,
+                    "field": before_gate.field,
+                    "field_start": before_gate.field_start,
+                    "note": before_gate.reason,
+                })
+                missing_primary.append(detail)
+            return {
+                "signal_date": day,
+                "can_judge": False,
+                "judgment": "数据不全、不能判",
+                "reason_code": before_gate.reason_code,
+                "reason": before_gate.reason,
+                "gate": before_gate.to_dict(),
+                "rankable": [],
+                "rankable_count": 0,
+                "top4": [],
+                "avg_cheapness": None,
+                "mixed_basis": False,
+                "basis_label": "数据不全、不能判",
+                "triggered_tier": None,
+                "missing_primary": missing_primary,
+                "exited_ranking": [m["asset"] for m in missing_primary],
+                "missing_assets": [
+                    {"asset": m["asset"], "name": m["name"], "status": m["status"],
+                     "missing_indicator": m["missing_indicator"], "missing_date": m["missing_date"]}
+                    for m in missing_primary
+                ],
+            }
         rank = self.ranking(day, held)
         missing_primary = [
             self.missing_primary_detail(a, day)
             for a in ASSET_SPECS if self.indicator(a, day) is None
         ]
-        can_judge = not missing_primary
-        if can_judge:
+        if not missing_primary:
             top4 = rank[:4]
             avg = sum(x["cheapness"] for x in top4) / len(top4) if top4 else None
             mixed = any(x["substitute"] for x in top4) if top4 else False
-            triggered = 0
+            triggered: int | None = 0
             if avg is not None:
                 for threshold, tier in sorted(C.A_LADDER_TIERS, key=lambda x: x[0]):
                     if avg <= threshold + 1e-9:
@@ -312,18 +353,33 @@ class AMarketData:
                         break
             judgment = "ok"
             basis_label = "混合口径（含替代，非主指标）" if mixed else "主指标平均分位"
+            gate = JG.ok()
+            reason_code = None
+            reason = None
         else:
-            # 宁可 0 档，不拿缺主指标的残缺排名算平均分位/档位。
+            # 闸门 2：主指标缺失 -> 统一不能判；不产出档位、不产出数量
+            reason = "主指标缺失：" + "；".join(
+                f"{m['name']}缺{m['missing_indicator']}（{m['missing_date']}）"
+                for m in missing_primary
+            )
+            gate = JG.gate_primary_missing(
+                reason, scope="a_leg_snapshot",
+                missing_assets=[m["asset"] for m in missing_primary],
+            )
             top4 = []
             avg = None
             mixed = False
-            triggered = 0
+            triggered = None
             judgment = "数据不全、不能判"
             basis_label = "数据不全、不能判"
+            reason_code = gate.reason_code
         return {
             "signal_date": day,
-            "can_judge": can_judge,
+            "can_judge": gate.can_judge,
             "judgment": judgment,
+            "reason_code": reason_code,
+            "reason": reason,
+            "gate": gate.to_dict(),
             "rankable": rank,
             "rankable_count": len(rank),
             "top4": top4,

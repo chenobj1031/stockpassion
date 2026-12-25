@@ -367,10 +367,12 @@ def test_a_snapshot_missing_asset_marked_cannot_judge_and_no_tier():
     assert snap["missing_assets"][0]["missing_indicator"] == "10年国债收益率5年分位"
     assert snap["missing_assets"][0]["missing_date"] == "2026-12-31"
     assert snap["exited_ranking"] == ["bond"]
-    # 宁可 0 档，不拿缺主指标的残缺排名算平均分位或档位
+    # 不能判：不产出档位（None，不是默认 0），不拿缺主指标的残缺排名算平均分位
     assert snap["top4"] == []
     assert snap["avg_cheapness"] is None
-    assert snap["triggered_tier"] == 0
+    assert snap["triggered_tier"] is None
+    assert snap["reason_code"] == "primary_indicator_missing"
+    assert snap["gate"]["status"] == "cannot_judge"
 
 
 def _primary_missing_data():
@@ -396,7 +398,10 @@ def test_a_primary_indicator_missing_is_cannot_judge_not_silent_fallback():
     snap = data.snapshot("2026-12-23")
     assert snap["can_judge"] is False
     assert snap["judgment"] == "数据不全、不能判"
-    assert snap["triggered_tier"] == 0
+    assert snap["triggered_tier"] is None
+    assert snap["reason_code"] == "primary_indicator_missing"
+    assert snap["gate"]["reason_code"] == "primary_indicator_missing"
+    assert snap["gate"]["output"] is None
     assert snap["avg_cheapness"] is None
     assert snap["top4"] == []
     assert snap["exited_ranking"] == ["hs300"]
@@ -416,7 +421,9 @@ def test_a_primary_indicator_missing_is_cannot_judge_not_silent_fallback():
     assert len(ev) == 1
     assert ev[0]["status"] == "cannot_judge"
     assert ev[0]["judgment"] == "数据不全、不能判"
-    assert ev[0]["triggered_tier"] == 0 and ev[0]["avg_cheapness"] is None
+    assert ev[0]["triggered_tier"] is None and ev[0]["avg_cheapness"] is None
+    assert ev[0]["target_each"] is None and ev[0]["assets"] == []
+    assert ev[0]["reason_code"] == "primary_indicator_missing"
     assert ev[0]["exited_ranking"] == ["hs300"]
     assert "PE_TTM 5年分位" in ev[0]["detail"]
     assert "2026-12-23" in ev[0]["detail"] and "hs300" in ev[0]["detail"]
@@ -448,9 +455,13 @@ def test_a_monthly_check_missing_primary_does_not_build_or_add():
     mc = res.monthly_checks[-1]
     assert mc["trade_date"] == "2027-01-04"
     assert mc["can_judge"] is False and mc["judgment"] == "数据不全、不能判"
-    assert mc["triggered_tier"] == 0 and mc["new_tier"] == 2
+    assert mc["triggered_tier"] is None and mc["new_tier"] is None
+    assert mc["current_tier_unchanged"] == 2
+    assert mc["reason_code"] == "primary_indicator_missing"
+    assert mc["gate"]["status"] == "cannot_judge" and mc["gate"]["output"] is None
     assert mc["exited_ranking"] == ["hs300"]
     assert mc["actions"] and mc["actions"][0]["reason"] == "数据不全、不能判"
+    assert mc["actions"][0]["reason_code"] == "primary_indicator_missing"
     ev = [e for e in res.events if e["type"] == "data_incomplete"]
     assert len(ev) == 1 and ev[0]["status"] == "cannot_judge"
     assert ev[0]["exited_ranking"] == ["hs300"]
