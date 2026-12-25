@@ -9,6 +9,7 @@ import calendar
 from datetime import date, timedelta
 from typing import Any, Iterable, Mapping, Sequence
 
+from stockpassion import judgment_gate as JG
 from stockpassion.value_v2 import config as C
 
 
@@ -331,6 +332,13 @@ def check_eligibility(
     signal = parse_day(signal_day)
     if signal is None:
         return {"eligible": False, "reason": "信号日非法"}
+    # 闸门：北交所无覆盖（口径不适用）-> 不能判，不得被默认板块/默认规则带过去
+    if JG.is_bse_stock(code, stock.get("board")):
+        gate = JG.bse_coverage_gate(code)
+        return {
+            "eligible": False, "reason": gate.reason,
+            "judgment_gate": {**gate.to_dict(), "code": code},
+        }
     if code in exclusions:
         return {"eligible": False, "reason": "v2_exclusions 19 只排除"}
     if not exists_on(stock.get("list_date"), stock.get("delist_date"), signal):

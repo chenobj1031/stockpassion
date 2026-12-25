@@ -13,6 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from stockpassion import judgment_gate as JG
 from stockpassion.value_v2.data import (
     ConsolidationEvent, MarketData, StockInfo, load_exclusions,
 )
@@ -76,9 +77,15 @@ def inspect_v2_db_coverage(
         "missing_files": missing_files,
     }
     if missing_files:
+        gate = JG.gate_primary_missing(
+            "主指标缺失：数据库文件缺失（查不到）" + "、".join(missing_files),
+            scope="v2_signal", missing_files=missing_files)
         result.update({
             "ready": False,
             "status": "查不到（数据库文件缺失）",
+            "reason_code": gate.reason_code,
+            "reason": gate.reason,
+            "judgment_gate": gate.to_dict(),
             "missing": [{"item": "db_file", "detail": p} for p in missing_files],
         })
         return result
@@ -110,11 +117,24 @@ def inspect_v2_db_coverage(
         missing.append({"item": "raw_bars", "date": trade_date,
                         "detail": f"成交日 T={trade_date} 无收盘虚拟价（查不到）"})
     ready = not missing
+    # 统一闸门：字段起始日优先；其次主指标（信号日估值/日线）缺失
+    field_gate = JG.check_field_start("valuation", signal_date, scope="v2_signal")
+    if field_gate.cannot_judge:
+        gate = field_gate
+    elif missing:
+        gate = JG.gate_primary_missing(
+            "主指标缺失：" + "；".join(m["detail"] for m in missing),
+            scope="v2_signal", missing=missing)
+    else:
+        gate = JG.ok(scope="v2_signal")
     result.update({
         "coverage": coverage,
         "missing": missing,
         "ready": ready,
         "status": "ok" if ready else "查不到（指定日期数据缺失，未计算信号；不使用旧交易日替代）",
+        "reason_code": gate.reason_code,
+        "reason": gate.reason,
+        "judgment_gate": gate.to_dict(),
         "inputs_table_counts": {},
     })
     iconn = sqlite3.connect(f"file:{inputs_path}?mode=ro", uri=True)
@@ -252,6 +272,30 @@ def compute_v2_trial_signal(
         info = evals[code]["info"]
         row["industry"] = info.industry or "未分类"
         candidates.append(row)
+    day_gate = ev.get("judgment_gate") or JG.ok(scope="v2_signal").to_dict()
+    stock_gates = list(ev.get("stock_gates") or [])
+    applicability_gates = [JG.pit_industry_history_gate().to_dict()]
+    if day_gate.get("status") == JG.STATUS_CANNOT_JUDGE:
+        return {
+            "status": "cannot_judge",
+            "reason_code": day_gate.get("reason_code"),
+            "reason": day_gate.get("reason"),
+            "judgment_gate": day_gate,
+            "stock_judgment_gates": stock_gates,
+            "applicability_gates": applicability_gates,
+            "non_rebalance_dry_run": True,
+            "note": "不能判：不评分、不产出目标名单与数量；非调仓日、只做试算，0 笔模拟成交、0 笔真实委托。",
+            "signal_date": signal_date,
+            "trade_date": trade_date,
+            "n_pool": 0, "hard_pass_n": 0, "threshold_fail": {},
+            "score_ge_60_n": 0, "top30_n": 0, "top30": [],
+            "entry_candidates_n": 0, "selected_n": 0,
+            "target_weight": None, "target_list": [],
+            "industry_weights": {}, "industry_cap": 0.25, "single_weight_cap": 0.05,
+            "constraints_ok": False, "cash_ratio": None,
+            "excluded_top": [], "initial_cash": initial_cash,
+            "trades_executed": 0, "real_orders": 0,
+        }
     selected, weight = V2BacktestEngine._select_with_industry(candidates)
 
     def _bar(code: str, day: str):
@@ -298,6 +342,11 @@ def compute_v2_trial_signal(
     cash_ratio = 1.0 - weight * len(selected) if selected else 1.0
     return {
         "status": "ok",
+        "reason_code": None,
+        "reason": None,
+        "judgment_gate": day_gate,
+        "stock_judgment_gates": stock_gates,
+        "applicability_gates": applicability_gates,
         "non_rebalance_dry_run": True,
         "note": "非调仓日、仅试算；v2 季度调仓规则（3/6/9/12 月最后交易日）未改变；0 笔模拟成交、0 笔真实委托。",
         "signal_date": signal_date,

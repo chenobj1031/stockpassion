@@ -66,8 +66,12 @@ def _check_zst_archives(data_dir: Path) -> list[dict[str, Any]]:
 
 
 def _blocked_v2_trial(coverage: dict[str, Any]) -> dict[str, Any]:
+    gate = coverage.get("judgment_gate") or {}
     return {
         "status": "查不到（指定日期数据缺失，未计算信号；不使用旧交易日数据替代，不估算）",
+        "reason_code": gate.get("reason_code"),
+        "reason": gate.get("reason"),
+        "judgment_gate": gate,
         "non_rebalance_dry_run": True,
         "note": "非调仓日、仅试算；v2 季度调仓规则未改变；因 T-1=2026-12-21 与 T=2026-12-22 数据不在库内，不计算任何信号、不生成目标名单。",
         "signal_date": coverage["signal_date"],
@@ -207,6 +211,9 @@ def build_trial_v2_payload(
         "date_available": a_as_of == DEFAULT_A_AS_OF,
         "can_judge": a_snap["can_judge"],
         "judgment": a_snap["judgment"],
+        "reason_code": a_snap.get("reason_code"),
+        "reason": a_snap.get("reason"),
+        "judgment_gate": a_snap.get("gate"),
         "tier": a_snap["triggered_tier"],
         "tier_note": ("0 档（平均分位 >40%，未触发建仓；A 腿 0%，A 预算 5,000 万全部留 A 外现金/短债口径）"
                       if a_snap["can_judge"] else "数据不全、不能判；本档不建仓"),
@@ -244,7 +251,8 @@ def build_trial_v2_payload(
             },
             {
                 "leg": "A 50% 防守腿", "capital": C.A_LEG_BUDGET,
-                "status": "ok（0 档）",
+                "status": ("ok（0 档）" if a_snap["can_judge"] else
+                           f"不能判（{a_snap.get('reason_code')}）"),
                 "signal_date": a_as_of, "trade_date": a_as_of,
                 "positions_value": 0.0, "cash": C.A_LEG_BUDGET,
                 "tier": a_trial["tier"],
@@ -362,12 +370,15 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"4. **A 50% 在 2026-12-22：{a_trial['judgment']}**："
       + (f"平均分位 **{a_trial['avg_cheapness']:.4f}%**（混合口径含替代），未触发建仓，A 腿 0%、A 预算 5,000 万现金。"
          if a_trial.get("avg_cheapness") is not None
-         else "主指标缺失，本档不建仓；缺失明细见第 4 节。"))
+         else f"原因码 **{a_trial.get('reason_code')}**（{a_trial.get('reason')}）；"
+              "不产出档位与数量，本档不建仓；缺失明细见第 4 节。"))
     a(f"5. **0 笔模拟成交、0 笔真实委托**；v2 季度调仓规则未改变（2026-12-24 为使用者拍板的一次性初始化建仓例外；v2 首个常规调仓日 {C.V2_FIRST_REBALANCE_DATE}，A 首次常规评估 {C.A_FIRST_EVAL_DATE}）。")
     a("")
     a("## 1. v2 试运行信号字段（T-1=2026-12-21 信号，T=2026-12-22 收盘虚拟价）")
     a("")
     a(f"**状态：{v2['status']}**")
+    if v2.get("reason_code"):
+        a(f"- 不能判原因码：**{v2.get('reason_code')}**（{v2.get('reason')}）；不产出目标名单与数量。")
     a("")
     a("| 请求输出项 | 结果 |")
     a("|---|---|")
@@ -449,7 +460,8 @@ def render_trial_v2_markdown(payload: dict[str, Any]) -> str:
     a(f"- 最便宜 4 个：{'、'.join(x['name'] + ' ' + format(x['cheapness'], '.2f') + '%' for x in a_trial['top4'])}")
     a(f"- 平均分位：**{a_trial['avg_cheapness']:.4f}%**（{a_trial['basis_label']}）；触发档位 **{a_trial['tier']}**；A 腿 0%、A 预算 5,000 万现金。"
       if a_trial.get("avg_cheapness") is not None
-      else f"- 判定：**{a_trial['judgment']}**；触发档位 **0**（本档不建仓）；A 腿 0%、A 预算 5,000 万现金。")
+      else f"- 判定：**{a_trial['judgment']}**；原因码 **{a_trial.get('reason_code')}**（{a_trial.get('reason')}）；"
+           "不产出档位（tier=None）与数量，本档不建仓；A 腿 0%、A 预算 5,000 万现金。")
     if a_trial.get("missing_primary"):
         for m in a_trial["missing_primary"]:
             a(f"  - 数据不全：{m['name']} 缺 **{m['missing_indicator']}**（{m['missing_date']}），退出排名；{m.get('note', '')}")

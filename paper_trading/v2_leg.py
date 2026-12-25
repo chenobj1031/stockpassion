@@ -14,6 +14,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
+from stockpassion import judgment_gate as JG
 from stockpassion.value_v2 import config as C2
 from stockpassion.value_v2.data import MarketData
 from stockpassion.value_v2.engine import V2BacktestEngine, _dec
@@ -60,6 +61,7 @@ class V2PaperLeg(V2BacktestEngine):
         self.initial_build_date = initial_build_date
 
     def run(self) -> V2PaperResult:
+        JG.assert_temperature_not_affecting_positions()
         prev_equity = self.initial_cash
         for idx, day in enumerate(self.calendar):
             prev_close_map = dict(self.last_close)

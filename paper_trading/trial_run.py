@@ -255,6 +255,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
       if snap.get("avg_cheapness") is not None
       else f"- 判定：**{snap['judgment']}**；触发档位 **0**（本档不建仓）。")
     if snap.get("missing_primary"):
+        if snap.get("reason_code"):
+            a(f"- 不能判原因码：**{snap['reason_code']}**（{snap.get('reason')}）；不产出档位与数量。")
         for m in snap["missing_primary"]:
             a(f"- 数据不全：{m['name']} 缺 **{m['missing_indicator']}**（{m['missing_date']}），退出排名；{m.get('note', '')}")
     elif snap.get("missing_assets"):

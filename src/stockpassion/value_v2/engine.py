@@ -23,6 +23,7 @@ from math import sqrt
 from statistics import mean, pstdev
 from typing import Any, Mapping
 
+from stockpassion import judgment_gate as JG
 from stockpassion.value_v2 import config as C
 from stockpassion.value_v2 import rules
 from stockpassion.value_v2.data import MarketData, rebalance_dates
@@ -468,11 +469,31 @@ class V2BacktestEngine:
             value += D(pos.shares) * _dec(pos.last_price)
         return _money(value)
 
+    def _blocked_eval(self, gate: JG.JudgmentGate) -> dict[str, Any]:
+        return {
+            "evals": {}, "n_pool": 0, "hard_pass": 0, "ranked": [],
+            "entry_candidates": [], "excluded": Counter(),
+            "threshold_fail": {"G1": 0, "G2": 0, "G3": 0, "G4": 0},
+            "score_ge_60": 0, "judgment_gate": gate.to_dict(),
+            "stock_gates": [],
+        }
+
     def _evaluate_all(self, signal_day: str) -> dict[str, Any]:
+        # 闸门 1：落在估值字段起始日之前 -> 不能判，不评分、不产目标
+        day_gate = JG.check_field_start("valuation", signal_day, scope="v2_signal")
+        if day_gate.cannot_judge:
+            return self._blocked_eval(day_gate)
+        # 闸门 2：信号日主指标（估值）缺失 -> 不能判，不得用空池默认值冒充结论
         valuation_rows = self.data.valuation.get(signal_day, {})
+        if self.data.stocks and (signal_day not in self.data.valuation or not valuation_rows):
+            day_gate = JG.gate_primary_missing(
+                f"主指标缺失：信号日 {signal_day} 估值数据查不到（无估值行）",
+                scope="v2_signal", field="valuation", signal_date=signal_day)
+            return self._blocked_eval(day_gate)
         pool_items: list[dict[str, Any]] = []
         excluded: Counter = Counter()
         evals: dict[str, dict[str, Any]] = {}
+        stock_gates: list[dict[str, Any]] = []
         for code in sorted(self.data.stocks):
             info = self.data.stocks[code]
             fund = rules.build_fundamentals(
@@ -487,6 +508,7 @@ class V2BacktestEngine:
                 stock={
                     "status": info.status, "list_date": info.list_date,
                     "delist_date": info.delist_date, "is_financial": info.is_financial,
+                    "board": info.board,
                 },
                 signal_day=signal_day, valuation_row=val_row, fund=fund,
                 risk_intervals=self.data.risk.get(code, []),
@@ -501,7 +523,13 @@ class V2BacktestEngine:
                 "eligibility_reason": elig.get("reason"), "metrics": elig if elig["eligible"] else None,
                 "hard": {"G1": False, "G2": False, "G3": False, "G4": False, "hard_pass": False},
                 "score": None, "rank": None, "scores": None,
+                "judgment_gate": elig.get("judgment_gate"),
             }
+            if elig.get("judgment_gate"):
+                stock_gates.append({
+                    **elig["judgment_gate"], "code": code,
+                    "name": info.name,
+                })
             if elig["eligible"]:
                 metrics = elig
                 hard = rules.hard_thresholds(fund, metrics)
@@ -545,6 +573,8 @@ class V2BacktestEngine:
             "entry_candidates": entry_candidates,
             "excluded": excluded, "threshold_fail": threshold_fail,
             "score_ge_60": sum(1 for it in ranked if it["score"] >= C.ENTRY_SCORE_MIN),
+            "judgment_gate": JG.ok(scope="v2_signal").to_dict(),
+            "stock_gates": stock_gates,
         }
 
     # ---------- 调仓 ----------
@@ -589,6 +619,45 @@ class V2BacktestEngine:
             if pos.pending_sell_reason is not None and pos.pending_sell_shares is None
         }
         result = self._evaluate_all(signal_day)
+        day_gate = result.get("judgment_gate") or {}
+        if day_gate.get("status") == JG.STATUS_CANNOT_JUDGE:
+            self.events.append({
+                "date": trade_day, "signal_date": signal_day,
+                "type": "cannot_judge", "status": "cannot_judge",
+                "reason_code": day_gate.get("reason_code"),
+                "reason": day_gate.get("reason"),
+                "judgment_gate": day_gate,
+                "detail": (f"{day_gate.get('reason_label')}：{day_gate.get('reason')}；"
+                           "不评目标、不产出数量、不交易"),
+            })
+            equity_after = self._equity()
+            stock_value = self._stock_value()
+            self.rebalance_stats.append({
+                "trade_date": trade_day, "signal_date": signal_day,
+                "status": "cannot_judge", "judgment_gate": day_gate,
+                "n_pool": 0, "hard_pass": 0, "score_ge_60": 0,
+                "entry_candidates": 0, "retained": 0, "new_candidates": 0,
+                "selected": 0, "selected_codes": [], "target_weight": None,
+                "target_total_weight": None, "actual_holdings": len(self.positions),
+                "actual_stock_weight": float(stock_value / equity_after) if equity_after > 0 else 0.0,
+                "cash_weight": float(self.cash / equity_after) if equity_after > 0 else 0.0,
+                "industry_weights": {}, "turnover": 0.0, "costs": 0.0,
+                "utilization_insufficient": False, "threshold_fail": {},
+                "excluded_top": [], "sell_plan": {},
+                "blocked": {"cannot_judge": day_gate.get("reason_code")},
+            })
+            return
+        for sg in result.get("stock_gates") or []:
+            self.events.append({
+                "date": trade_day, "signal_date": signal_day,
+                "type": "cannot_judge", "status": "cannot_judge",
+                "code": sg.get("code"), "name": sg.get("name"),
+                "reason_code": sg.get("reason_code"),
+                "reason": sg.get("reason"),
+                "judgment_gate": sg,
+                "detail": (f"{sg.get('reason_label')}：{sg.get('reason')}；"
+                           "该标的不入选、不产出数量"),
+            })
         evals = result["evals"]
         ranked_by_code = {it["code"]: it for it in result["ranked"]}
 
