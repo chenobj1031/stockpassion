@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from paper_trading import config as PC  # noqa: E402
+from stockpassion import judgment_gate as JG  # noqa: E402
 
 import backfill_v2_20261222 as bf  # noqa: E402
 from stockpassion import http as http_client  # noqa: E402
@@ -281,6 +282,59 @@ def db_integrity(conn: sqlite3.Connection) -> str:
         return f"error:{exc}"
 
 
+def evaluate_judgment_gates(
+    day: str,
+    *,
+    active_n: int,
+    raw_rows: int,
+    valuation_rows: int,
+    active_codes: list[str] | None = None,
+    boards: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """日报统一不能判闸门：只在报告里如实透传原因码，不产出任何档位/数量。"""
+    gates: list[dict[str, Any]] = []
+    for field in ("valuation", "stock_amount"):
+        g = JG.check_field_start(field, day, scope=f"daily_update:{field}")
+        if g.cannot_judge:
+            gates.append(g.to_dict())
+    missing_bits: list[str] = []
+    if active_n == 0:
+        missing_bits.append("活跃股 N=0")
+    if raw_rows == 0:
+        missing_bits.append(f"{day} 日线 0 行")
+    if valuation_rows == 0:
+        missing_bits.append(f"{day} 估值 0 行")
+    if missing_bits and day >= JG.FIELD_START_DATES["valuation"]:
+        g = JG.gate_primary_missing(
+            "主指标缺失：" + "；".join(missing_bits),
+            scope="daily_update:primary_indicator", date=day)
+        gates.append(g.to_dict())
+    gates.append(JG.pit_industry_history_gate().to_dict())
+    bse_codes = [
+        c for c in (active_codes or [])
+        if JG.is_bse_stock(c, (boards or {}).get(c))
+    ]
+    if bse_codes:
+        g = JG.bse_coverage_gate(",".join(bse_codes[:20]))
+        gates.append({**g.to_dict(), "codes": bse_codes})
+    sample_gate = JG.check_sample_size(
+        active_n, min_n=JG.MIN_SAMPLE_N, scope="daily_update:active_universe")
+    if sample_gate.cannot_judge:
+        gates.append(sample_gate.to_dict())
+    codes = sorted({
+        g.get("reason_code") for g in gates
+        if g.get("status") == JG.STATUS_CANNOT_JUDGE and g.get("reason_code")
+    })
+    blocking_codes = sorted(set(codes) - {JG.REASON_NOT_APPLICABLE})
+    return {
+        "status": JG.STATUS_CANNOT_JUDGE if codes else JG.STATUS_OK,
+        "cannot_judge_codes": codes,
+        "blocking_codes": blocking_codes,
+        "gates": gates,
+        "no_output_note": "不能判项不得产出档位/数量；本段只如实透传原因码与原因。",
+    }
+
+
 def day_table_stats(conn: sqlite3.Connection, table: str, day: str,
                     codes: list[str]) -> dict[str, Any]:
     """按主键 (code, trade_date) 点查当日行数，避免全表扫描；返回 rows/duplicate_codes。"""
@@ -329,6 +383,7 @@ def run_update(
         "ths_fetch_policy": None,
         "index_daily": None,
         "db_post": {},
+        "judgment_gate": None,
         "elapsed_sec": None,
         "exit_code": None,
         "report_path": str(report_path),
@@ -374,6 +429,13 @@ def run_update(
     active_codes = [r["code"] for r in conn.execute(
         "SELECT code FROM stocks WHERE status='listed' ORDER BY code")]
     active_n = len(active_codes)
+    boards: dict[str, str] = {}
+    try:
+        if "board" in {r[1] for r in conn.execute("PRAGMA table_info(stocks)")}:
+            boards = {r["code"]: (r["board"] or "") for r in conn.execute(
+                "SELECT code, board FROM stocks WHERE status='listed'")}
+    except sqlite3.Error:
+        boards = {}
     report["fetched"]["active_n"] = active_n
     logger.log(f"活跃股 N={active_n} db={db_path}")
 
@@ -626,6 +688,15 @@ def run_update(
 
     # 估值缺失率：活跃股中查不到估值的比例（停牌进 removed 不计缺失）
     val_missing_rate = len(val_missing_codes) / active_n if active_n else 1.0
+
+    # 统一不能判闸门（只透传原因码，不改抓取/写库/退出码逻辑）
+    report["judgment_gate"] = evaluate_judgment_gates(
+        day, active_n=active_n, raw_rows=raw_rows,
+        valuation_rows=len(val_rows_to_write),
+        active_codes=active_codes, boards=boards,
+    )
+    logger.log(f"[judgment-gate] codes={report['judgment_gate']['cannot_judge_codes']} "
+               f"gates={len(report['judgment_gate']['gates'])}")
 
     # ---------- 3) 写前备份 ----------
     backup_path = backup_db(db_path, day)

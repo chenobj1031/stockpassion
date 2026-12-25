@@ -31,10 +31,24 @@ from typing import Any, Iterable
 try:  # 兼容 `python -m paper_trading.site_generator` 与直接脚本运行
     from paper_trading import config as C
     from paper_trading import market_temperature as MT
+    from stockpassion import judgment_gate as JG
 except ImportError:  # pragma: no cover - 直接路径运行时
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     from paper_trading import config as C  # type: ignore
     from paper_trading import market_temperature as MT  # type: ignore
+    from stockpassion import judgment_gate as JG  # type: ignore
+
+PLAIN_GATE_REASON = {
+    "primary_indicator_missing": "主要观察指标缺失",
+    "before_field_start": "这一天早于该数据开始提供的日期",
+    "not_applicable": "这种情况没有可用的历史资料或覆盖范围",
+    "insufficient_sample": "样本数量太少，不足以得出结论",
+}
+
+
+def _plain_gate_reason(reason_code: Any) -> str:
+    return PLAIN_GATE_REASON.get(str(reason_code or ""), "原因查不到")
 
 REPO_ROOT = C.repo_root()
 DATA_ROOT = C.PERSISTENT_ROOT
@@ -828,10 +842,43 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         b = a_bench.get("H00300") if isinstance(a_bench.get("H00300"), dict) else {}
         ab.append({"code": "H00300", "value": b.get("value") or b.get("close"),
                    "ret": b.get("return_pct") or b.get("cumulative_return_pct")})
+    a_gate = first(la, aroot, keys=("judgment_gate", "gate"))
+    if not isinstance(a_gate, dict):
+        a_gate = None
+    a_reason_code = first(la, aroot, keys=("reason_code",))
+    a_reason = first(la, aroot, keys=("reason",))
+    if a_gate is None or a_reason_code is None:
+        candidates: list[dict[str, Any]] = []
+        for container in (la, aroot, last):
+            if not isinstance(container, dict):
+                continue
+            checks = container.get("monthly_checks")
+            if isinstance(checks, list):
+                candidates.extend(x for x in checks if isinstance(x, dict))
+            evs = container.get("events")
+            if isinstance(evs, list):
+                candidates.extend(x for x in evs if isinstance(x, dict))
+        for item in reversed(candidates):
+            if item.get("gate") or item.get("judgment_gate"):
+                a_gate = a_gate or item.get("gate") or item.get("judgment_gate")
+                a_reason_code = a_reason_code or item.get("reason_code")
+                a_reason = a_reason or item.get("reason")
+                if a_reason_code is not None:
+                    break
+            elif item.get("status") == "cannot_judge" and a_reason_code is None:
+                a_reason_code = item.get("reason_code")
+                a_reason = a_reason or item.get("reason")
+    if a_gate and a_reason_code is None:
+        a_reason_code = a_gate.get("reason_code")
+    if a_gate and a_reason is None:
+        a_reason = a_gate.get("reason")
     view["a"] = {
         "ledger": True, "tier": first(la, aroot, keys=("tier", "current_tier")),
         "avg": first(la, aroot, keys=("avg_cheapness", "average_cheapness")),
         "judgment": first(la, aroot, keys=("judgment",)),
+        "gate": a_gate,
+        "reason_code": a_reason_code,
+        "reason": a_reason,
         "missing_primary": first(la, aroot, keys=("missing_primary",)) or [],
         "exited_ranking": first(la, aroot, keys=("exited_ranking",)) or [],
         "cash": a_cash, "leg_value": a_leg_value, "budget": a_budget, "nav": a_nav,
@@ -1595,6 +1642,10 @@ def render_health(ctx: dict[str, Any]) -> str:
     rs = repair.get("summary", {}) if isinstance(repair.get("summary"), dict) else {}
     cc = rep.get("cross_check") if isinstance(rep.get("cross_check"), dict) else None
     index_daily = rep.get("index_daily") if isinstance(rep.get("index_daily"), dict) else None
+    jgate = rep.get("judgment_gate") if isinstance(rep.get("judgment_gate"), dict) else None
+    jgate_codes = list((jgate or {}).get("cannot_judge_codes") or [])
+    jgate_blocking = list((jgate or {}).get("blocking_codes") or [
+        c for c in jgate_codes if c != JG.REASON_NOT_APPLICABLE])
 
     kpis = "".join([
         kpi("日报日期 / 状态", f'{rep.get("date") or UNKNOWN} / {rep.get("status") or UNKNOWN}',
@@ -1636,6 +1687,10 @@ def render_health(ctx: dict[str, Any]) -> str:
                   f'H00300={((index_daily or {}).get("values") or {}).get("H00300_total_return") or UNKNOWN}；'
                   f'更新={((index_daily or {}).get("updated"))}'
                   if index_daily is not None else "日报未记录指数日线字段")),
+        kpi("不能判检查",
+            f'{len(jgate.get("gates") or [])} 项' if jgate else UNKNOWN,
+            tone="amber" if jgate_blocking else ("green" if jgate else ""),
+            note=("原因码：" + "、".join(jgate_codes)) if jgate_codes else "当日没有触发不能判检查"),
     ])
 
     # 来源分布：两个口径分开（table 负责转义，这里传原始值）
@@ -1699,7 +1754,18 @@ def render_health(ctx: dict[str, Any]) -> str:
 {source_line("docs/paper_trading_runbook_v1.md §每日 23:00 自动更新执行与读结果；" + str(ctx["report_path"]))}
 """
 
-    tech_body = f'<div class="kpis">{kpis}</div>' + repair_box + nd_tbl + mm_tbl + db_tbl + (
+    jgate_rows = [[
+        g.get("scope") or g.get("field") or "日级",
+        g.get("status"),
+        g.get("reason_code") or "",
+        g.get("reason_label") or "",
+        g.get("reason") or "",
+    ] for g in ((jgate or {}).get("gates") or []) if isinstance(g, dict)]
+    jgate_block = details_table(
+        f"不能判闸门明细（{len(jgate_rows)} 项；原因码与原因原文，点击展开）",
+        ["范围", "状态", "原因码", "类型", "原因"], jgate_rows, min_width=720,
+    ) if jgate_rows else ""
+    tech_body = f'<div class="kpis">{kpis}</div>' + jgate_block + repair_box + nd_tbl + mm_tbl + db_tbl + (
         f'<p class="src-line">写库前备份：{esc(backup)}</p>') + timer_box
 
     repair_n = rs.get("total_to_repair") if rs else None
@@ -1723,6 +1789,17 @@ def render_health(ctx: dict[str, Any]) -> str:
         f'<p class="story">当天有 <b>{num(no_data_n, 0)}</b> 只股票没有取到数据，常见原因是停牌或当天没有成交；'
         '具体是哪些股票、报告给出的原因，都放在技术细节里。</p>'
     )
+    if jgate_blocking:
+        reason_text = "、".join(dict.fromkeys(_plain_gate_reason(c) for c in jgate_blocking))
+        plain_bits.append(
+            f'<p class="story">当天有遇到不能判的情况：{esc(reason_text)}；'
+            '页面不会用默认值顶替，具体原因码收在技术细节里。</p>'
+        )
+    if JG.REASON_NOT_APPLICABLE in jgate_codes:
+        plain_bits.append(
+            '<p class="story">还有一项历史资料不适用（原因码 not_applicable），已如实记录，'
+            '没有用现在的资料硬当历史资料。</p>'
+        )
     if cc is not None:
         plain_bits.append(
             f'<p class="story">两个数据来源的核对记录在最新日报里：当天核对 <b>{num(cc.get("checked_ths_rows"), 0)}</b> 只，'
@@ -2011,8 +2088,12 @@ def render_v2(ctx: dict[str, Any]) -> str:
 def _a_current_avg(ctx: dict[str, Any]) -> tuple[Any, str]:
     st = ctx["state"]
     if st["exists"] and not st.get("error"):
-        if st["a"].get("judgment") == "数据不全、不能判":
-            return None, "账本记录：数据不全、不能判"
+        gate = st["a"].get("gate") or {}
+        if (st["a"].get("judgment") == "数据不全、不能判"
+                or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
+            code = st["a"].get("reason_code") or gate.get("reason_code")
+            return None, "账本记录：数据不全、不能判" + (
+                f"（原因码 {code}）" if code else "")
         if st["a"].get("avg") is not None:
             return st["a"].get("avg"), "账本记录"
     at = ((ctx["trial"] or {}).get("a_trial") or {})
@@ -2097,8 +2178,10 @@ def _a_seat_cards(ctx: dict[str, Any]) -> str:
     st = ctx["state"]
     seats: list[dict[str, Any]] = []
     if st["exists"] and not st.get("error"):
+        gate = st["a"].get("gate") or {}
         seats = st["a"].get("positions") or st["a"].get("top4") or []
-        if not seats and st["a"].get("judgment") != "数据不全、不能判":
+        if (not seats and st["a"].get("judgment") != "数据不全、不能判"
+                and gate.get("status") != JG.STATUS_CANNOT_JUDGE):
             seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
     else:
         seats = ((ctx["trial"] or {}).get("a_trial") or {}).get("top4") or []
@@ -2142,13 +2225,17 @@ def _plain_a(ctx: dict[str, Any]) -> str:
             f'当前阶梯档位是 <b>{tier_text}</b>（0档表示尚未第一次买入）；这一半持仓约值 <b>{value}</b>，现金约 <b>{cash}</b>。'
             f'账本记录的平均价格位置为 <b>{pct_from_number(avg) if isinstance(avg, (int, float)) else UNKNOWN}</b>（{esc(avg_source)}）。</p>'
         )
-        if st["a"].get("judgment") == "数据不全、不能判":
+        gate = st["a"].get("gate") or {}
+        if (st["a"].get("judgment") == "数据不全、不能判"
+                or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
             miss_names = "、".join(
                 str(m.get("name") or m.get("asset") or "")
                 for m in (st["a"].get("missing_primary") or []) if isinstance(m, dict)
             )
+            reason_code = st["a"].get("reason_code") or gate.get("reason_code")
             parts.append(
                 f'<div class="plain-warn"><b>数据不全、不能判：</b>{esc(miss_names)} 这次退出排名，'
+                f'原因是{esc(_plain_gate_reason(reason_code))}（原因码 <b>{esc(str(reason_code or "查不到"))}</b>）；'
                 '本次不建仓，也不拿缺数据的排名硬凑档位；缺的是哪个指标、哪一天，完整列在下方技术明细里。</div>'
             )
     else:
@@ -2197,13 +2284,19 @@ def render_a(ctx: dict[str, Any]) -> str:
                      _w(p.get("weight")), money(p.get("mv"))] for p in pos]
             out.append(table(["品种", "代码", "分位", "口径", "替代指标", "权重", "市值(元)"], rows,
                              min_width=700, numeric_cols=(2, 5, 6)))
-        if a.get("judgment") == "数据不全、不能判":
+        gate = a.get("gate") or {}
+        if (a.get("judgment") == "数据不全、不能判"
+                or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
             miss_rows = [[m.get("name") or m.get("asset"), m.get("asset"),
                           m.get("missing_indicator"), m.get("missing_date"),
                           "是" if m.get("exit_ranking") else "否", m.get("note") or ""]
                          for m in (a.get("missing_primary") or []) if isinstance(m, dict)]
-            out.append('<div class="warn"><b>数据不全、不能判：</b>主指标缺失时不做静默降级，'
-                       '该品种退出排名，本档不建仓；明细如下。</div>')
+            reason_code = a.get("reason_code") or gate.get("reason_code")
+            reason_label = gate.get("reason_label") or JG.REASON_LABELS.get(reason_code, "")
+            reason = a.get("reason") or gate.get("reason") or ""
+            out.append(f'<div class="warn"><b>数据不全、不能判：</b>原因码 <b>{esc(str(reason_code or UNKNOWN))}</b>'
+                       f'（{esc(str(reason_label or UNKNOWN))}）：{esc(str(reason or UNKNOWN))}；'
+                       '该品种退出排名，不产出档位与数量，本档不建仓；明细如下。</div>')
             out.append(table(["品种", "代码", "缺失指标", "缺失日期", "退出排名", "说明"], miss_rows,
                              min_width=760))
     else:
@@ -3111,6 +3204,21 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
         + "</div>"
     )
 
+    target_gate_plain = ""
+    for _label, _block in (("温度", target_t), ("成交额", target_v)):
+        if not _block.get("available") and _block.get("reason_code"):
+            target_gate_plain += (
+                f'<p class="story">{_label}当前不能判：'
+                f'{esc(_plain_gate_reason(_block.get("reason_code")))}'
+                f'（原因码 <b>{esc(str(_block.get("reason_code")))}</b>）；不用估计值顶替。</p>'
+            )
+    validation_gate = doc.get("validation_gate") or {}
+    if validation_gate.get("status") == JG.STATUS_CANNOT_JUDGE:
+        target_gate_plain += (
+            '<p class="story">历史验证的样本数量太少，不能当作买卖依据'
+            f'（原因码 <b>{esc(str(validation_gate.get("reason_code")))}</b>）。</p>'
+        )
+
     plain_html = f"""
 <div class="chart-card gauge-card">
   <div class="gauge-head">
@@ -3123,6 +3231,7 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
   </div>
   {svg_temp_gauge(gauge_value, cold_max=MT.BUCKET_COLD_MAX, hot_min=MT.BUCKET_HOT_MIN)}
 </div>
+{target_gate_plain}
 
 <div class="viz-grid">
   <div class="chart-card">
@@ -3176,7 +3285,8 @@ def render_market_temperature(ctx: dict[str, Any]) -> str:
 {_mt_volume_table(v_block)}
 <h3>样本区间与样本不足说明</h3>
 <ul class="tight">
-  <li>输入日期 {esc(str(target_date))}：温度 {esc(str(target_t.get("status") or UNKNOWN))}（{esc(str(target_t_reason))}）；成交额 {esc(str(target_v.get("status") or UNKNOWN))}（{esc(str(target_v_reason))}）。</li>
+  <li>输入日期 {esc(str(target_date))}：温度 {esc(str(target_t.get("status") or UNKNOWN))}（{esc(str(target_t_reason))}；原因码 {esc(str(target_t.get("reason_code") or "无"))}）；成交额 {esc(str(target_v.get("status") or UNKNOWN))}（{esc(str(target_v_reason))}；原因码 {esc(str(target_v.get("reason_code") or "无"))}）。</li>
+  <li>不能判闸门：验证样本原因码 {esc(str((val.get("judgment_gate") or validation_gate).get("reason_code") or "无"))}（{esc(str((val.get("judgment_gate") or validation_gate).get("reason") or "无"))}）；验证结论不产出可用仓位判断。</li>
   <li>最新可算温度日期：{esc(str(t_date or UNKNOWN))}；温度可用区间：{esc(str(sample.get("temperature_first_date") or UNKNOWN))} 至 {esc(str(sample.get("temperature_last_date") or UNKNOWN))}，共 {num(sample.get("temperature_days"), 0)} 个交易日。</li>
   <li>分位窗口：过去 {num(sample.get("percentile_window_days"), 0)} 个有效交易日；成交额字段只有 raw_bars.amount 自 {esc(str(sample.get("history_start") or UNKNOWN))} 起有值，历史不足的日期返回“查不到”，不用成交量顶替、不估算、不回填。</li>
   <li>验证结论（{esc(str(val.get("source") or UNKNOWN))}）：样本共 {num(val.get("sample_months"), 0)} 个月；六格样本 N = {esc(cells_text)}；全部 N&lt;30，核心假设未成立（{esc(str(val.get("verdict") or UNKNOWN))}），只能描述、不能用于调参或影响仓位。</li>
