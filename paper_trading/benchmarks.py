@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from statistics import mean, pstdev
 from typing import Any, Mapping, Sequence
 
+from stockpassion import judgment_gate as JG
 from stockpassion.value_v2 import config as C2
 
 from . import config as C
@@ -286,6 +287,8 @@ def evaluate_v2_failure_criteria(
         overall = "pass"
     else:
         overall = "insufficient_data"
+    sample_gate = JG.check_sample_size(
+        len(segments), scope="v2_failure_criteria_3y_segments")
     return {
         "overall": overall,
         "overall_label": {
@@ -297,6 +300,8 @@ def evaluate_v2_failure_criteria(
         "failed_rules": failed_rules,
         "rolling_segments": segments,
         "metrics": metrics,
+        "sample_n": len(segments),
+        "sample_gate": sample_gate.to_dict(),
         "stop_rule": ("R2-65：未通过验收，不上线、不调参、不换样本，原样存档"
                       if overall == "fail" else None),
         "note": "前向跟踪只对号入座；样本重叠，N<30 不用于调参。",
@@ -312,10 +317,12 @@ def evaluate_a_failure_criteria(
     月末收盘观察；60 个月窗口差；数据不足写“样本不足，不能判”。
     """
     if not daily:
+        sample_gate = JG.check_sample_size(0, scope="a_failure_criteria_windows")
         return {
             "overall": "insufficient_data",
             "overall_label": "样本不足，不能判（无交易日）",
             "n_windows": 0, "fail_count": 0, "windows": [],
+            "sample_gate": sample_gate.to_dict(),
             "note": "只判失败不判成功；无月末观察窗口。",
         }
     month_last: dict[str, Mapping[str, Any]] = {}
@@ -343,20 +350,25 @@ def evaluate_a_failure_criteria(
             "verdict": "fail" if fail else "not_fail",
         })
     if not windows:
+        sample_gate = JG.check_sample_size(0, scope="a_failure_criteria_windows")
         return {
             "overall": "insufficient_data",
             "overall_label": "样本不足，不能判",
             "n_windows": 0, "fail_count": 0, "windows": [],
             "missing_benchmark_days": missing_bench,
+            "sample_gate": sample_gate.to_dict(),
             "note": "需月末收盘滚动 5 年（60 个月）窗口；当前窗口 N=0，只判失败不判成功。",
         }
     fail_count = sum(1 for w in windows if w["verdict"] == "fail")
     overall = "fail" if fail_count > 0 else "not_failed"
+    sample_gate = JG.check_sample_size(
+        len(windows), scope="a_failure_criteria_windows")
     return {
         "overall": overall,
         "overall_label": ("命中失败判据：5 年滚动年化跑输 H00300" if fail_count > 0
                           else "未触发失败判据（不判成功）"),
         "n_windows": len(windows), "fail_count": fail_count, "windows": windows,
         "missing_benchmark_days": missing_bench,
+        "sample_gate": sample_gate.to_dict(),
         "note": f"月末窗口 N={len(windows)}（窗口重叠，<30 不可用于调参）；只判失败不判成功。",
     }

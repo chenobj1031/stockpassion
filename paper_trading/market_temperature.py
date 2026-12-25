@@ -26,6 +26,8 @@ from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from stockpassion import judgment_gate as JG
+
 from . import config as C
 
 HISTORY_START = "2021-01-04"      # raw_bars.amount 首个有值交易日（report_v3 §五.3）
@@ -392,6 +394,25 @@ def _temperature_block(day: str, series: Mapping[str, Any], bench: Mapping[str, 
             if day not in p4:
                 reasons.append("上涨家数占比分位历史不足或当日无可算样本")
         reason = "查不到：" + ("；".join(dict.fromkeys(reasons)) if reasons else "四项分位未同时齐备")
+        if day < HISTORY_START:
+            gate = JG.check_field_start("stock_amount", day, scope="market_temperature")
+        elif day not in series["cal_raw_idx"]:
+            gate = JG.gate_primary_missing(
+                "主指标缺失：" + reason, scope="market_temperature",
+                missing_components=missing)
+        else:
+            obs = sum(1 for d in series["s1_ma"] if d <= day)
+            if (day not in p1 and day in series["s1_ma"]) or (
+                    all(day in series[k] for k in ("s1_raw",)) and obs < PERCENTILE_WINDOW):
+                gate = JG.check_sample_size(obs, min_n=PERCENTILE_WINDOW,
+                                            scope="market_temperature_percentile")
+            elif any(day not in p for p in (p1, p2, p3, p4)) and obs < PERCENTILE_WINDOW:
+                gate = JG.check_sample_size(obs, min_n=PERCENTILE_WINDOW,
+                                            scope="market_temperature_percentile")
+            else:
+                gate = JG.gate_primary_missing(
+                    "主指标缺失：" + reason, scope="market_temperature",
+                    missing_components=missing)
         block = {
             "available": False,
             "status": "查不到",
@@ -399,6 +420,9 @@ def _temperature_block(day: str, series: Mapping[str, Any], bench: Mapping[str, 
             "value": None,
             "bucket": None,
             "reason": reason,
+            "reason_code": gate.reason_code,
+            "reason_label": gate.reason_label,
+            "judgment_gate": gate.to_dict(),
             "missing_components": missing,
             "components": {
                 "turnover": {"percentile": None, "raw_value_yuan": series["s1_ma"].get(day)},
@@ -437,6 +461,9 @@ def _temperature_block(day: str, series: Mapping[str, Any], bench: Mapping[str, 
         "value": t_val,
         "bucket": bucket,
         "reason": None,
+        "reason_code": None,
+        "reason_label": None,
+        "judgment_gate": JG.ok(scope="market_temperature").to_dict(),
         "missing_components": [],
         "components": {
             "turnover": {"percentile": c1, "raw_value_yuan": round(series["s1_ma"][day], 2)},
@@ -557,11 +584,25 @@ def _volume_block(day: str, series: Mapping[str, Any]) -> dict[str, Any]:
         "chg_60d_pct": None,
         "chg_60d_base_date": None,
         "missing_fields": [],
+        "reason_code": None,
+        "reason_label": None,
+        "judgment_gate": None,
     }
     all_raw_dates = series["cal_raw"]
+    if day < HISTORY_START:
+        field_gate = JG.check_field_start("stock_amount", day, scope="market_temperature_volume")
+        base["reason_code"] = field_gate.reason_code
+        base["reason_label"] = field_gate.reason_label
+        base["judgment_gate"] = field_gate.to_dict()
     if not all_raw_dates or day < all_raw_dates[0] or day > all_raw_dates[-1]:
         rng = f"{all_raw_dates[0]}..{all_raw_dates[-1]}" if all_raw_dates else "无数据"
         base["reason"] = f"查不到：{day} 不在 raw_bars 数据范围内（可用范围 {rng}）"
+        if base["judgment_gate"] is None:
+            gate = JG.gate_primary_missing(
+                "主指标缺失：" + base["reason"], scope="market_temperature_volume")
+            base["reason_code"] = gate.reason_code
+            base["reason_label"] = gate.reason_label
+            base["judgment_gate"] = gate.to_dict()
         return base
     n_rows = series["d_nrows"].get(day, 0)
     n_amt = series["d_namt"].get(day, 0)
@@ -571,6 +612,11 @@ def _volume_block(day: str, series: Mapping[str, Any]) -> dict[str, Any]:
     base["n_rows"] = n_rows
     if n_rows == 0:
         base["reason"] = f"查不到：{day} 库内无行情行"
+        gate = JG.gate_primary_missing(
+            "主指标缺失：" + base["reason"], scope="market_temperature_volume")
+        base["reason_code"] = gate.reason_code
+        base["reason_label"] = gate.reason_label
+        base["judgment_gate"] = gate.to_dict()
         return base
     if cov < COVERAGE_MIN:
         last_complete = None
@@ -585,13 +631,41 @@ def _volume_block(day: str, series: Mapping[str, Any]) -> dict[str, Any]:
                        f" < {COVERAGE_MIN * 100:.0f}%，判为不完整覆盖；不输出五项读数，"
                        f"上一完整覆盖交易日为 {last_complete}。"),
         })
+        gate = JG.gate_primary_missing(
+            "主指标缺失：" + base["reason"], scope="market_temperature_volume",
+            coverage=round(cov, 4))
+        base["reason_code"] = gate.reason_code
+        base["reason_label"] = gate.reason_label
+        base["judgment_gate"] = gate.to_dict()
         return base
     r = _volume_readings_for(dates, vals, day)
     if not r.get("available"):
         base.update(r)
+        if r.get("status") == "历史不足":
+            idx = dates.index(day) if day in dates else 0
+            gate = JG.check_sample_size(
+                idx + 1 if day in dates else 0, min_n=250,
+                scope="market_temperature_volume_history")
+        else:
+            gate = JG.gate_primary_missing(
+                "主指标缺失：" + str(r.get("reason") or "成交额读数查不到"),
+                scope="market_temperature_volume")
+        base["reason_code"] = gate.reason_code
+        base["reason_label"] = gate.reason_label
+        base["judgment_gate"] = gate.to_dict()
         return base
     base.update(r)
     base["available"] = bool(r.get("status") != "历史不足")
+    if base["available"]:
+        gate = JG.ok(scope="market_temperature_volume")
+    else:
+        idx = dates.index(day) if day in dates else 0
+        gate = JG.check_sample_size(
+            idx + 1 if day in dates else 0, min_n=250,
+            scope="market_temperature_volume_history")
+    base["reason_code"] = gate.reason_code
+    base["reason_label"] = gate.reason_label
+    base["judgment_gate"] = gate.to_dict()
     return base
 
 
@@ -639,18 +713,34 @@ def compute_market_temperature(
     if latest_t_date:
         latest_temp, latest_dir = _temperature_block(latest_t_date, series, bench)
     else:
+        no_latest_gate = JG.gate_insufficient_sample(
+            0, min_n=PERCENTILE_WINDOW, scope="market_temperature",
+            reason="样本不足：截至目标日，四项分位从未同时凑满 1250 个有效交易日")
         latest_temp, latest_dir = {
             "available": False, "status": "查不到", "enough_history": False, "value": None,
             "bucket": None, "reason": "查不到：截至目标日，四项分位从未同时凑满 1250 个有效交易日",
+            "reason_code": no_latest_gate.reason_code,
+            "reason_label": no_latest_gate.reason_label,
+            "judgment_gate": no_latest_gate.to_dict(),
             "missing_components": [], "components": {},
         }, {"available": False, "sign": None, "ret20_pct": None, "date": target,
              "base_date": None, "status": "查不到", "reason": "查不到：暂无可用温度日期"}
 
     v_dates = [d for d in series["s1_dates"] if d <= target]
     latest_v_date = v_dates[-1] if v_dates else None
-    latest_volume = _volume_block(latest_v_date, series) if latest_v_date else {
-        "date": None, "available": False, "status": "查不到",
-        "reason": "查不到：截至目标日没有可用的成交额序列"}
+    if latest_v_date:
+        latest_volume = _volume_block(latest_v_date, series)
+    else:
+        no_vol_gate = JG.gate_insufficient_sample(
+            0, min_n=250, scope="market_temperature_volume",
+            reason="样本不足：截至目标日没有可用的成交额序列")
+        latest_volume = {
+            "date": None, "available": False, "status": "查不到",
+            "reason": "查不到：截至目标日没有可用的成交额序列",
+            "reason_code": no_vol_gate.reason_code,
+            "reason_label": no_vol_gate.reason_label,
+            "judgment_gate": no_vol_gate.to_dict(),
+        }
 
     first_t_date = t_dates[0] if t_dates else None
 
@@ -683,6 +773,11 @@ def compute_market_temperature(
                         if volume_pairs else None),
     }
 
+    validation_cells = {"cold_up": 0, "cold_down": 5, "mid_up": 8,
+                        "mid_down": 13, "hot_up": 16, "hot_down": 3}
+    validation_gate = JG.check_sample_size(
+        max(validation_cells.values()), min_n=JG.MIN_SAMPLE_N,
+        scope="market_temperature_validation_cells")
     return {
         "date": target,
         "db_path": str(db),
@@ -691,6 +786,7 @@ def compute_market_temperature(
         "validated": False,
         "disclaimer": DISCLAIMER,
         "validation_note": VALIDATION_NOTE,
+        "validation_gate": validation_gate.to_dict(),
         "temperature": temp_block,
         "direction": direction_block,
         "volume": volume_block,
@@ -719,9 +815,10 @@ def compute_market_temperature(
             ),
             "validation": {
                 "sample_months": 45,
-                "cells": {"cold_up": 0, "cold_down": 5, "mid_up": 8,
-                          "mid_down": 13, "hot_up": 16, "hot_down": 3},
+                "cells": validation_cells,
                 "all_cells_n_lt_30": True,
+                "reason_code": validation_gate.reason_code,
+                "judgment_gate": validation_gate.to_dict(),
                 "hypothesis_holds": False,
                 "verdict": "未成立，不能作为风险信号",
                 "source": "docs/market_temperature_measure_v2.md（2026-12-24 只读测量）",
