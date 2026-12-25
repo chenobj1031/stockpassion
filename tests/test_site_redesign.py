@@ -279,6 +279,17 @@ def test_a_progress_card_matches_real_trial_avg():
 # 4. 下一交易日推演三分支
 # ---------------------------------------------------------------------------
 
+def test_health_brief_uses_latest_report_cross_check():
+    ctx = {"report": {
+        "date": "2026-12-24", "status": "ok", "failure_list": [],
+        "cross_check": {"checked_ths_rows": 96, "switched_to_tencent_n": 0, "unresolved_n": 0},
+    }}
+    answer, meaning = SG._health_brief(ctx)
+    assert "已通过" in answer
+    assert "核对 96 只" in meaning and "改用备用来源 0 只" in meaning and "仍未对上 0 只" in meaning
+    assert "查不到" not in meaning
+
+
 def test_brief_event_branch():
     ctx = _brief_ctx(tomorrow_v2_event=True)
     brief = SG.derive_next_day_brief(ctx)

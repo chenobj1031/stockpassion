@@ -19,6 +19,16 @@ import daily_update as du  # noqa: E402
 from stockpassion.throttle import RateLimitError  # noqa: E402
 
 
+@pytest.fixture(autouse=True)
+def _stub_index_daily_update(monkeypatch):
+    """已有用例聚焦个股/闸门；默认把指数日更替换为成功桩，指数失败由专门用例覆盖。"""
+    def _fake(day, **kwargs):
+        return {"ok": True, "status": "already_up_to_date", "day": day,
+                "previous_day": None, "updated": False, "raw_levels_changed": False,
+                "raw_yield_changed": False, "values": {}, "failures": []}
+    monkeypatch.setattr(du, "update_index_daily", _fake)
+
+
 def _make_db(path: Path, n: int = 100) -> None:
     c = sqlite3.connect(path)
     c.executescript("""
@@ -292,6 +302,49 @@ def test_cross_check_batch_gate_skipped_when_ths_share_low(tmp_path, monkeypatch
     # 逐只校验仍然生效：4 只偏的都已换成腾讯对齐，单只阈值没放宽
     assert cc["single_threshold"] == pytest.approx(0.005)
     assert "ths_batch_deviation_rate_exceeded" not in {f["code"] for f in rep["failure_list"]}
+
+
+def test_index_daily_success_recorded_in_report(tmp_path, monkeypatch):
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code))
+    monkeypatch.setattr(du, "fetch_valuation", lambda d, active: ([_val(day, c) for c in active], None))
+    monkeypatch.setattr(du, "update_index_daily", lambda d, **kw: {
+        "ok": True, "status": "ok", "day": d, "previous_day": "2026-12-21",
+        "updated": True, "values": {"H00300_total_return": "5928.25"},
+        "raw_levels_changed": True, "raw_yield_changed": True, "failures": []})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 0 and rep["status"] == "ok"
+    assert rep["index_daily"]["ok"] is True
+    assert rep["index_daily"]["values"]["H00300_total_return"] == "5928.25"
+    saved = json.loads((tmp_path / "reports" / f"daily_update_{day}.json").read_text(encoding="utf-8"))
+    assert saved["index_daily"]["status"] == "ok"
+
+
+def test_index_daily_failure_enters_failure_list_and_marks_report(tmp_path, monkeypatch):
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code))
+    monkeypatch.setattr(du, "fetch_valuation", lambda d, active: ([_val(day, c) for c in active], None))
+    monkeypatch.setattr(du, "update_index_daily", lambda d, **kw: {
+        "ok": False, "status": "failed", "day": d, "failures": [
+            {"code": "index_daily_fetch_failed", "reason": "中证官网 H00300 缺少 2026-12-22 收盘价"}]})
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 1 and rep["status"] == "failed"
+    codes = {f["code"] for f in rep["failure_list"]}
+    assert "index_daily_fetch_failed" in codes
+    assert rep["index_daily"]["ok"] is False
+    saved = json.loads((tmp_path / "reports" / f"daily_update_{day}.json").read_text(encoding="utf-8"))
+    assert saved["status"] == "failed" and saved["exit_code"] == 1
+    assert "index_daily_fetch_failed" in {f["code"] for f in saved["failure_list"]}
 
 
 def test_cross_check_batch_gate_fires_when_ths_dominant(tmp_path, monkeypatch):
