@@ -135,6 +135,37 @@ def test_fail_low_coverage_and_valuation_missing(tmp_path, monkeypatch):
     assert (tmp_path / "reports" / f"daily_update_{day}.json").exists()
 
 
+def test_daily_report_includes_judgment_gate_and_bse_not_applicable(tmp_path, monkeypatch):
+    """日报落盘统一不能判闸门：北交所无覆盖按 not_applicable 如实透传且不产生产出。"""
+    day = "2026-12-22"
+    db = tmp_path / "value_market.db"
+    _make_db(db)
+    c = sqlite3.connect(db)
+    c.execute("ALTER TABLE stocks ADD COLUMN board TEXT")
+    c.execute("DELETE FROM stocks WHERE code='000100.SZ'")
+    c.execute("INSERT INTO stocks(code,status,name,board) VALUES('830799.BJ','listed','北交所测试','北交所')")
+    c.commit()
+    c.close()
+    monkeypatch.setattr(du, "resolve_trading_day",
+                        lambda d, p: {"is_trading_day": True, "source": "test-calendar"})
+    monkeypatch.setattr(du, "fetch_raw_for_day", lambda code, d, fetcher: _bar(day, code))
+    monkeypatch.setattr(du, "fetch_valuation",
+                        lambda d, active: ([_val(day, c) for c in active], None))
+    rc, rep = du.run_update(day, db_path=db, report_dir=tmp_path / "reports",
+                            log_dir=tmp_path / "logs", workers=4)
+    assert rc == 0 and rep["status"] == "ok"
+    jg = rep["judgment_gate"]
+    assert jg["status"] == "cannot_judge"
+    assert "not_applicable" in jg["cannot_judge_codes"]
+    bse = [g for g in jg["gates"] if g.get("scope") == "bse_coverage"]
+    assert len(bse) == 1
+    assert bse[0]["reason_code"] == "not_applicable"
+    assert "830799.BJ" in bse[0]["codes"]
+    assert bse[0]["output"] is None and bse[0]["tier"] is None and bse[0]["quantity"] is None
+    saved = json.loads((tmp_path / "reports" / f"daily_update_{day}.json").read_text(encoding="utf-8"))
+    assert "judgment_gate" in saved and saved["judgment_gate"]["cannot_judge_codes"]
+
+
 def test_fail_db_validation_mismatch(tmp_path, monkeypatch):
     day = "2026-12-22"
     db = tmp_path / "value_market.db"; _make_db(db)

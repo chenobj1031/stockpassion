@@ -1,0 +1,253 @@
+==== 不能判闸门变异验证（临时副本执行，不改工作区） ====
+基线（未变异）定向测试：exit=0
+................                                                         [100%]
+16 passed in 0.75s
+
+==== JG-M1 [主指标缺失] A 快照把主指标缺失改回静默兜底继续算档位（data_a.py snapshot） ====
+定向测试：tests/test_judgment_gate.py::test_primary_missing_a_snapshot_and_decision_produce_no_tier_or_quantity
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_primary_missing_a_snapshot_and_decision_produce_no_tier_or_quantity ___
+
+    def test_primary_missing_a_snapshot_and_decision_produce_no_tier_or_quantity():
+        cal = ["2026-12-23", "2026-12-24"]
+        cheap = {"2026-12-23": {"zz1000": 10, "hongli": 10, "growth": 10,
+                                "cycle": 10, "bond": 10},
+                 "2026-12-24": {a: 95 for a in ASSET_SPECS}}
+        data = _a_data(cal, cheap_by_date=cheap)
+        assert data.indicator("hs300", "2026-12-23") is None
+        snap = data.snapshot("2026-12-23")
+>       assert snap["can_judge"] is False and snap["judgment"] == "数据不全、不能判"
+E       assert (True is False)
+
+tests/test_judgment_gate.py:225: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_primary_missing_a_snapshot_and_decision_produce_no_tier_or_quantity - assert (True is False)
+1 failed in 0.20s
+
+==== JG-M1b [主指标缺失（加仓判定）] A 加仓判定去掉 60 日均线缺失闸门（把缺失当作未跌破） ====
+定向测试：tests/test_judgment_gate.py::test_primary_missing_a_addon_ma_missing_is_cannot_judge_and_no_buy
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_primary_missing_a_addon_ma_missing_is_cannot_judge_and_no_buy ______
+
+    def test_primary_missing_a_addon_ma_missing_is_cannot_judge_and_no_buy():
+        cal = ["2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08"]
+        cheap = {d: {"hs300": 35, "zz1000": 35, "hongli": 35, "growth": 35,
+                     "cycle": 80, "bond": 90} for d in cal}
+        levels = {a: {d: 100.0 for d in cal} for a in ASSET_SPECS}
+        levels["hs300"].update({
+            "2027-01-04": 100.0, "2027-01-05": 201.0, "2027-01-06": 202.0,
+            "2027-01-07": 90.0, "2027-01-08": 88.0,
+        })
+        data = _a_data(cal, cheap_by_date=cheap, levels=levels)
+        data.ma60["hs300"].pop("2027-01-06")  # 加仓判定所需 60 日均线在信号日缺失
+        res = ALeg(data, start_date="2027-01-04", initial_build_date="2027-01-04",
+                   initial_budget=50_000_000.0).run()
+        assert any(t["date"] == "2027-01-06" and t["asset"] == "hs300"
+                   and t["side"] == "SELL" for t in res.trades)
+        ev = [e for e in res.events
+              if e["type"] == "data_missing" and e.get("date") == "2027-01-07"
+              and e.get("asset") == "hs300"]
+>       assert ev, "加仓判定缺 60 日均线必须显式记录，不得静默当作未触发"
+E       AssertionError: 加仓判定缺 60 日均线必须显式记录，不得静默当作未触发
+E       assert []
+
+tests/test_judgment_gate.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_primary_missing_a_addon_ma_missing_is_cannot_judge_and_no_buy - AssertionError: 加仓判定缺 60 日均线必须显式记录，不得静默当作未触发
+assert []
+1 failed in 0.26s
+
+==== JG-M2 [字段起始日之前] A 快照去掉估值起始日 2018-01-02 闸门（改回按主指标缺失兜底） ====
+定向测试：tests/test_judgment_gate.py::test_before_field_start_a_snapshot_blocks_even_when_values_exist
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_before_field_start_a_snapshot_blocks_even_when_values_exist _______
+
+    def test_before_field_start_a_snapshot_blocks_even_when_values_exist():
+        # 2017-12-29 早于估值起始日 2018-01-02；故意塞入便宜度值，旧逻辑会据此算出 3 档
+        cal = ["2017-12-29", "2018-01-02"]
+        cheap_before = {a: 10 for a in ASSET_SPECS}
+        data = _a_data(
+            cal,
+            cheap_by_date={"2017-12-29": cheap_before,
+                           "2018-01-02": cheap_before},
+            levels={a: {"2017-12-29": 100.0, "2018-01-02": 100.0} for a in ASSET_SPECS},
+        )
+        snap = data.snapshot("2017-12-29")
+        assert snap["can_judge"] is False
+>       assert snap["reason_code"] == "before_field_start"
+E       AssertionError: assert 'primary_indicator_missing' == 'before_field_start'
+E         
+E         - before_field_start
+E         + primary_indicator_missing
+
+tests/test_judgment_gate.py:303: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_before_field_start_a_snapshot_blocks_even_when_values_exist - AssertionError: assert 'primary_indicator_missing' == 'before_field_start'
+  
+  - before_field_start
+  + primary_indicator_missing
+1 failed in 0.18s
+
+==== JG-M3 [字段起始日之前] 市场体温去掉成交额 2021-01-04 起始日闸门（改回普通查不到） ====
+定向测试：tests/test_judgment_gate.py::test_before_field_start_market_temperature_20210104_and_page_reason_code
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_before_field_start_market_temperature_20210104_and_page_reason_code ___
+
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-16/test_before_field_start_market0')
+
+    def test_before_field_start_market_temperature_20210104_and_page_reason_code(tmp_path):
+        db, bench = _tiny_db_with_tiny_history(tmp_path)
+        doc = MT.compute_market_temperature("2020-12-31", db_path=db, benchmark_path=bench)
+        t = doc["temperature"]
+        assert t["available"] is False and t["value"] is None
+>       assert t["reason_code"] == "before_field_start"
+E       AssertionError: assert 'primary_indicator_missing' == 'before_field_start'
+E         
+E         - before_field_start
+E         + primary_indicator_missing
+
+tests/test_judgment_gate.py:323: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_before_field_start_market_temperature_20210104_and_page_reason_code - AssertionError: assert 'primary_indicator_missing' == 'before_field_start'
+  
+  - before_field_start
+  + primary_indicator_missing
+1 failed in 0.19s
+
+==== JG-M4 [口径不适用] v2 放行北交所标的（去掉 bse_coverage 不适用闸门） ====
+定向测试：tests/test_judgment_gate.py::test_not_applicable_bse_stock_is_not_selected_or_traded
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_not_applicable_bse_stock_is_not_selected_or_traded ____________
+
+    def test_not_applicable_bse_stock_is_not_selected_or_traded():
+        cal = ["2026-12-23", "2026-12-24"]
+        bse_code = "830799.BJ"
+        data = _v2_market(calendar=cal, stocks_extra={bse_code: "北交所"})
+        res = V2PaperLeg(data, start_date="2026-12-24",
+                         initial_build_date="2026-12-24",
+                         initial_cash=50_000_000.0).run()
+        buys = [t for t in res.trades if t["side"] == "buy"]
+>       assert len(buys) == 5, "北交所标的不得被当成普通标的买入"
+E       AssertionError: 北交所标的不得被当成普通标的买入
+E       assert 6 == 5
+E        +  where 6 = len([{'date': '2026-12-24', 'code': '000001.SZ', 'side': 'buy', 'shares': 227000, ...}, {'date': '2026-12-24', 'code': '00...ide': 'buy', 'shares': 227000, ...}, {'date': '2026-12-24', 'code': '830799.BJ', 'side': 'buy', 'shares': 249700, ...}])
+
+tests/test_judgment_gate.py:378: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_not_applicable_bse_stock_is_not_selected_or_traded - AssertionError: 北交所标的不得被当成普通标的买入
+assert 6 == 5
+ +  where 6 = len([{'date': '2026-12-24', 'code': '000001.SZ', 'side': 'buy', 'shares': 227000, ...}, {'date': '2026-12-24', 'code': '00...ide': 'buy', 'shares': 227000, ...}, {'date': '2026-12-24', 'code': '830799.BJ', 'side': 'buy', 'shares': 249700, ...}])
+1 failed in 0.26s
+
+==== JG-M5 [样本不足 N<30] 样本量闸门把 N<30 改回可判（check_sample_size 不再拦截） ====
+定向测试：tests/test_judgment_gate.py::test_insufficient_sample_gate_n_lt_30_cannot_judge
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_insufficient_sample_gate_n_lt_30_cannot_judge ______________
+
+    def test_insufficient_sample_gate_n_lt_30_cannot_judge():
+        g29 = JG.check_sample_size(29)
+>       assert g29.status == "cannot_judge"
+E       AssertionError: assert 'ok' == 'cannot_judge'
+E         
+E         - cannot_judge
+E         + ok
+
+tests/test_judgment_gate.py:413: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_insufficient_sample_gate_n_lt_30_cannot_judge - AssertionError: assert 'ok' == 'cannot_judge'
+  
+  - cannot_judge
+  + ok
+1 failed in 0.19s
+
+==== JG-M6 [不能判不产生产出] 不能判结论偷偷带上默认档位 0（to_dict 输出 tier=0） ====
+定向测试：tests/test_judgment_gate.py::test_gate_defines_four_reason_codes_and_no_output_invariant
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_gate_defines_four_reason_codes_and_no_output_invariant __________
+
+    def test_gate_defines_four_reason_codes_and_no_output_invariant():
+        assert set(JG.REASON_CODES) == {
+            "primary_indicator_missing", "before_field_start",
+            "not_applicable", "insufficient_sample",
+        }
+        gates = [
+            JG.gate_primary_missing("主指标缺失：测试"),
+            JG.check_field_start("valuation", "2017-12-29"),
+            JG.pit_industry_history_gate(),
+            JG.check_sample_size(29),
+        ]
+        assert [g.reason_code for g in gates] == list(JG.REASON_CODES)
+        for g in gates:
+            d = g.to_dict()
+            assert d["status"] == "cannot_judge" and d["can_judge"] is False
+            assert d["reason_code"] in JG.REASON_CODES and d["reason"]
+>           assert d["tier"] is None and d["quantity"] is None
+E           assert (0 is None)
+
+tests/test_judgment_gate.py:200: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_gate_defines_four_reason_codes_and_no_output_invariant - assert (0 is None)
+1 failed in 0.18s
+
+==== JG-M7 [温度不得影响仓位] 在 A 腿判定模块偷偷接入市场温度（加一行 import） ====
+定向测试：tests/test_judgment_gate.py::test_temperature_isolation_code_assertion_passes_and_catches_wiring
+结果：exit=1 -> RED（符合预期）
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_temperature_isolation_code_assertion_passes_and_catches_wiring ______
+
+    def test_temperature_isolation_code_assertion_passes_and_catches_wiring():
+        # 现有判定/仓位模块干净
+>       JG.assert_temperature_not_affecting_positions()
+
+tests/test_judgment_gate.py:570: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sources = None, modules = None
+
+    def assert_temperature_not_affecting_positions(
+        sources: Mapping[str, str] | None = None,
+        *,
+        modules: Sequence[str] | None = None,
+    ) -> None:
+        """代码级断言：判定/仓位模块不得引用市场温度，防止以后有人接上去。"""
+        refs = find_temperature_references(
+            sources if sources is not None else decision_module_sources(modules))
+        if refs:
+>           raise AssertionError(
+                "温度不得影响仓位：判定/仓位模块出现温度引用：" + "；".join(refs))
+E           AssertionError: 温度不得影响仓位：判定/仓位模块出现温度引用：paper_trading.a_leg:29 from  import market_temperature
+
+src/stockpassion/judgment_gate.py:340: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_judgment_gate.py::test_temperature_isolation_code_assertion_passes_and_catches_wiring - AssertionError: 温度不得影响仓位：判定/仓位模块出现温度引用：paper_trading.a_leg:29 from  import market_temperature
+1 failed in 0.26s
+
+==== 还原后定向测试：exit=0 ====
+................                                                         [100%]
+16 passed in 0.76s
+
+==== 变异汇总 ====
+JG-M1 | 主指标缺失 | RED（符合预期） | A 快照把主指标缺失改回静默兜底继续算档位（data_a.py snapshot） | tests/test_judgment_gate.py::test_primary_missing_a_snapshot_and_decision_produce_no_tier_or_quantity
+JG-M1b | 主指标缺失（加仓判定） | RED（符合预期） | A 加仓判定去掉 60 日均线缺失闸门（把缺失当作未跌破） | tests/test_judgment_gate.py::test_primary_missing_a_addon_ma_missing_is_cannot_judge_and_no_buy
+JG-M2 | 字段起始日之前 | RED（符合预期） | A 快照去掉估值起始日 2018-01-02 闸门（改回按主指标缺失兜底） | tests/test_judgment_gate.py::test_before_field_start_a_snapshot_blocks_even_when_values_exist
+JG-M3 | 字段起始日之前 | RED（符合预期） | 市场体温去掉成交额 2021-01-04 起始日闸门（改回普通查不到） | tests/test_judgment_gate.py::test_before_field_start_market_temperature_20210104_and_page_reason_code
+JG-M4 | 口径不适用 | RED（符合预期） | v2 放行北交所标的（去掉 bse_coverage 不适用闸门） | tests/test_judgment_gate.py::test_not_applicable_bse_stock_is_not_selected_or_traded
+JG-M5 | 样本不足 N<30 | RED（符合预期） | 样本量闸门把 N<30 改回可判（check_sample_size 不再拦截） | tests/test_judgment_gate.py::test_insufficient_sample_gate_n_lt_30_cannot_judge
+JG-M6 | 不能判不产生产出 | RED（符合预期） | 不能判结论偷偷带上默认档位 0（to_dict 输出 tier=0） | tests/test_judgment_gate.py::test_gate_defines_four_reason_codes_and_no_output_invariant
+JG-M7 | 温度不得影响仓位 | RED（符合预期） | 在 A 腿判定模块偷偷接入市场温度（加一行 import） | tests/test_judgment_gate.py::test_temperature_isolation_code_assertion_passes_and_catches_wiring
+基线 exit=0；还原后 exit=0；变异总数=8；被捕获=8
