@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import json
 import re
@@ -1501,11 +1502,38 @@ def _health_brief(ctx: dict[str, Any]) -> tuple[str, str]:
         return ("最近一份每日数据检查报告没有找到，今天的数据可靠程度查不到。",
                 "页面不会把缺报告说成检查通过。")
     fail_n = len(rep.get("failure_list", [])) if isinstance(rep.get("failure_list"), list) else None
+    cc = rep.get("cross_check") if isinstance(rep.get("cross_check"), dict) else None
     if rep.get("status") == "ok" and fail_n == 0:
+        if cc is not None:
+            return ("最近一晚的数据检查已通过，没有留下需要人工处理的失败项。",
+                    f"两个数据来源的核对已记录在最新日报里：核对 {num(cc.get('checked_ths_rows'), 0)} 只，"
+                    f"改用备用来源 {num(cc.get('switched_to_tencent_n'), 0)} 只，"
+                    f"仍未对上 {num(cc.get('unresolved_n'), 0)} 只；发现的价格偏差当晚已修复。")
         return ("最近一晚的数据检查已通过，没有留下需要人工处理的失败项。",
-                "发现的价格对不上问题当晚已经重新核对并修好；两个数据源互相核对的专门汇总在这份旧报告中缺失，这一项仍标为查不到。")
+                f"最新日报（{rep.get('date') or UNKNOWN}）未记录两个数据来源的核对汇总，这一项仍标为查不到。")
     return ("最近一晚的数据检查存在未通过或失败记录，今天的数字需要先看下方技术明细。",
             "在失败项解释清楚前，不应把异常数据当成已确认结果。")
+
+
+def _raw_levels_index_close(day: str) -> dict[str, float]:
+    """只读取数用：从 raw_levels.csv 取指定日期的 H00300/H00922 收盘。"""
+    path = REPO_ROOT / "tests" / "fixtures" / "paper_trading" / "raw" / "raw_levels.csv"
+    if not path.exists():
+        return {}
+    try:
+        with path.open("r", encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("date") != day:
+                    continue
+                out: dict[str, float] = {}
+                for key in ("H00300_total_return", "H00922_total_return"):
+                    raw = (row.get(key) or "").strip()
+                    if raw:
+                        out[key] = float(raw)
+                return out
+    except (OSError, ValueError):
+        return {}
+    return {}
 
 
 # ---------------------------------------------------------------------------
@@ -1560,6 +1588,8 @@ def render_health(ctx: dict[str, Any]) -> str:
     dbp = rep.get("db_post", {}) or {}
     repair = ctx["repair"] or {}
     rs = repair.get("summary", {}) if isinstance(repair.get("summary"), dict) else {}
+    cc = rep.get("cross_check") if isinstance(rep.get("cross_check"), dict) else None
+    index_daily = rep.get("index_daily") if isinstance(rep.get("index_daily"), dict) else None
 
     kpis = "".join([
         kpi("日报日期 / 状态", f'{rep.get("date") or UNKNOWN} / {rep.get("status") or UNKNOWN}',
@@ -1574,7 +1604,7 @@ def render_health(ctx: dict[str, Any]) -> str:
             tone="green" if (f.get("valuation_missing_n") or 1) == 0 else "red",
             note=f'估值移除（停牌等）{num(f.get("valuation_removed_n"), 0)} 行'),
         kpi("估值-收盘偏差只数", num(f.get("valuation_close_mismatch_n"), 0), tone="amber",
-            note="12-23 日报口径；当晚另有修复报告（见下）"),
+            note=f'{rep.get("date") or "当日"} 日报口径；当晚另有修复报告（见下）'),
         kpi("失败清单", num(len(rep.get("failure_list", [])), 0),
             tone="green" if not rep.get("failure_list") else "red",
             note="failure_list 条数"),
@@ -1582,10 +1612,25 @@ def render_health(ctx: dict[str, Any]) -> str:
             tone="green" if dbp.get("integrity_check") == "ok" else "red",
             note=f'raw {num(dbp.get("raw_bars_date"), 0)} 行 / 估值 {num(dbp.get("valuation_daily_date"), 0)} 行；'
                  f'重复 {num(dbp.get("raw_duplicate_rows"), 0)}/{num(dbp.get("valuation_duplicate_rows"), 0)}'),
-        kpi("换源只数（cross_check）", UNKNOWN, tone="",
-            note="12-23 23:01 日报无 cross_check 段；现脚本已有该段，需后续日报才有数"),
-        kpi("未解决只数（cross_check）", UNKNOWN, tone="",
-            note="同上；不得用修复报告的 485 只顶替本口径"),
+        kpi("换源只数（cross_check）",
+            num(cc.get("switched_to_tencent_n"), 0) if cc is not None else UNKNOWN,
+            tone="green" if cc is not None and not cc.get("switched_to_tencent_n") else "",
+            note=(f'核对同花顺 {num(cc.get("checked_ths_rows"), 0)} 只；批闸门'
+                  + ("适用" if cc.get("batch_gate_applicable") else "不适用")
+                  if cc is not None else f'{rep.get("date") or "最新"} 日报无 cross_check 段')),
+        kpi("未解决只数（cross_check）",
+            num(cc.get("unresolved_n"), 0) if cc is not None else UNKNOWN,
+            tone="green" if cc is not None and not cc.get("unresolved_n") else (
+                "red" if cc is not None else ""),
+            note=("不得用修复报告的 485 只顶替本口径" if cc is None
+                  else f'并进入失败清单的门禁项：cross_check_unresolved')),
+        kpi("指数日线（每日更新）",
+            str((index_daily or {}).get("status") or UNKNOWN),
+            tone="green" if (index_daily or {}).get("ok") else ("red" if index_daily is not None else ""),
+            note=(f'上一交易日 {(index_daily or {}).get("previous_day") or UNKNOWN}；'
+                  f'H00300={((index_daily or {}).get("values") or {}).get("H00300_total_return") or UNKNOWN}；'
+                  f'更新={((index_daily or {}).get("updated"))}'
+                  if index_daily is not None else "日报未记录指数日线字段")),
     ])
 
     # 来源分布：两个口径分开（table 负责转义，这里传原始值）
@@ -1672,8 +1717,20 @@ def render_health(ctx: dict[str, Any]) -> str:
     plain_bits.append(
         f'<p class="story">当天有 <b>{num(no_data_n, 0)}</b> 只股票没有取到数据，常见原因是停牌或当天没有成交；'
         '具体是哪些股票、报告给出的原因，都放在技术细节里。</p>'
-        '<p class="story">“两个数据源互相核对”的专门汇总在 12 月 23 日那份旧报告里没有记录，所以当天有多少只改用了另一个来源、'
-        '还有多少只没核对完，这里只能显示<b>查不到</b>。上面的价格修复笔数是另一份修复报告的数字，不能拿来代替这两个数。</p>'
+    )
+    if cc is not None:
+        plain_bits.append(
+            f'<p class="story">两个数据来源的核对记录在最新日报里：当天核对 <b>{num(cc.get("checked_ths_rows"), 0)}</b> 只，'
+            f'改用备用来源 <b>{num(cc.get("switched_to_tencent_n"), 0)}</b> 只，'
+            f'仍未对上 <b>{num(cc.get("unresolved_n"), 0)}</b> 只；上面的价格修复笔数来自另一份修复报告，算法不同、不混用。</p>'
+        )
+    else:
+        plain_bits.append(
+            f'<p class="story">最新一份日报（{esc(str(rep.get("date") or UNKNOWN))}）没有记录两个数据来源互相核对的汇总，'
+            '所以当天有多少只改用另一个来源、多少只还没核对完，这里只能显示<b>查不到</b>。'
+            '上面的价格修复笔数是另一份修复报告的数字，不能拿来代替这两个数。</p>'
+        )
+    plain_bits.append(
         '<p class="meaning">交易日当天的完整数据通常要到晚上 11 点以后才能整理好；如果数据没有通过检查，页面会保留“查不到”，不会用旧数据或猜测补齐。</p>'
     )
     plain_html = "".join(plain_bits)
@@ -1854,7 +1911,12 @@ def render_v2(ctx: dict[str, Any]) -> str:
             kpi("持仓只数", "0（无账本）"),
             kpi("持仓市值 / 现金", f'{UNKNOWN} / {UNKNOWN}', note="账本文件未生成；规则起始口径：现金 5,000 万、持仓 0"),
             kpi("累计收益", UNKNOWN, tone="", note="未开账，没有实测收益；不得用回测 34.70% 顶替"),
-            kpi("基准 H00300 / H00922", UNKNOWN, note="runbook 起始快照 baseline_date=2026-12-24、baseline_value=null，待当日收盘填入"),
+            kpi("基准 H00300 / H00922",
+                (f'{_raw_levels_index_close(C.START_DATE).get("H00300_total_return", UNKNOWN):.2f} / '
+                 f'{_raw_levels_index_close(C.START_DATE).get("H00922_total_return", UNKNOWN):.2f}')
+                if {"H00300_total_return", "H00922_total_return"} <= set(_raw_levels_index_close(C.START_DATE))
+                else UNKNOWN,
+                note=(f'来自 raw_levels.csv {C.START_DATE} 收盘；账本 baseline_value 仍为 null（state.json 未生成）')),
             kpi("下一常规调仓日", ctx.get("next_v2_event") or UNKNOWN,
                 note=f"季末最后交易日；需要 {ctx.get('v2_signal') or UNKNOWN}（T-1）收盘数据"),
         ]) + "</div>")
@@ -2555,6 +2617,8 @@ def render_gaps(ctx: dict[str, Any]) -> str:
     vt = trial.get("v2_trial") or {}
     cov = vt.get("coverage") or {}
     dm = vt.get("data_missing") or {}
+    rep = ctx.get("report") or {}
+    cc = rep.get("cross_check") if isinstance(rep.get("cross_check"), dict) else None
     cal_note_2027 = "上交所/深交所 2027 休市公告查不到（截至 2026-12-23），2027 日期为国务院通知+周末规则推算。"
 
     gaps = [
@@ -2562,11 +2626,15 @@ def render_gaps(ctx: dict[str, Any]) -> str:
          f'路径 {ctx["paths"]["state"]}；持仓、成交、累计收益、基准归一值都没有实测来源，页面一律标“查不到”。'
          "规则起始快照（2026-12-24，两腿各 5,000 万现金）只定义起始口径，不产生收益数字。",
          "paper_trading/config.py PAPER_STATE_PATH；runbook §5.1"),
-        ("2026-12-23 日报没有 cross_check 段",
-         "当日换源只数 switched_to_tencent_n、未解决只数 unresolved_n 查不到；该日报 23:01 由旧流程产出，"
-         "现 scripts/daily_update.py 已有 cross_check 产出，需后续日期日报才有真实值。"
-         "当晚修复报告的 repaired_tencent=485 是“收盘价偏差修复换源”口径，不能顶替 cross_check 指标。",
-         "data/reports/daily_update_2026-12-23.json；docs/daily_repair_20261223_v1.json"),
+    ]
+    if cc is None:
+        gaps.append((
+            f'{rep.get("date") or "最新"} 日报没有 cross_check 段',
+            "当日换源只数 switched_to_tencent_n、未解决只数 unresolved_n 查不到；需等待带 cross_check 的日报。"
+            "修复报告的 repaired_tencent=485 是“收盘价偏差修复换源”口径，不能顶替 cross_check 指标。",
+            f'data/reports/daily_update_{rep.get("date") or ""}.json；docs/daily_repair_20261223_v1.json',
+        ))
+    gaps += [
         ("下一次事件所需的未来数据尚未产生",
          f'v2 调仓日 {ctx.get("next_v2_event")} 需要 {ctx.get("v2_signal")} 数据；A 评估日 {ctx.get("next_a_event")} '
          f'需要 {ctx.get("a_signal")} 数据。这些日期在今天之后，当前查不到，禁止用 2026-12-22 快照冒充。',
@@ -2605,7 +2673,13 @@ def render_gaps(ctx: dict[str, Any]) -> str:
 """
     plain_gap_items = [
         "正式模拟账本还没有建立，所以真实持仓、成交、累计收益和比较指数表现都没有可核对来源；页面不会拿历史回测代替。",
-        "12月23日那晚的报告缺少“两个数据源互相核对”的专门汇总，所以当天有多少只改用另一个来源、多少只还没核对完，只能写查不到。",
+    ]
+    if cc is None:
+        plain_gap_items.append(
+            f"最新一份日报（{rep.get('date') or '最新'}）缺少“两个数据源互相核对”的专门汇总，"
+            "所以当天有多少只改用另一个来源、多少只还没核对完，只能写查不到。"
+        )
+    plain_gap_items += [
         "下一次季度换股和月度检查要用的是未来日期的数据；这些数据还没产生，不能提前编造。",
         "2027年交易所全年休市公告还没有查到，目前只能按国务院放假安排和周末规则推算，后续要以交易所公告为准。",
         "每晚自动整理数据的任务是否已经挂在生产电脑上，在当前只读环境里查不到，需要到值守电脑上核实。",
