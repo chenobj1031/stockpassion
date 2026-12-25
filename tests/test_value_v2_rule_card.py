@@ -37,14 +37,27 @@ def test_frozen_rule_card_and_falsification_hashes_corrected():
 
 
 def test_official_index_data_files_shape_and_returns():
+    # 2026-12-25 用中证官网 index-perf 追加 12-21~12-24 四行；冻结窗口 2021-01-04~2026-12-18
+    # 的 1445 行与区间收益断言保持不变，并额外校验追加后的总行数与新增行收盘。
+    tail = {
+        "H00300": [6015.69, 5969.06, 5928.25, 5928.32],
+        "H00922": [12080.23, 12158.47, 12221.27, 12152.73],
+    }
     for code, expected_ret in (("H00300", -0.122883), ("H00922", 0.622842)):
         doc = json.loads((ROOT / "docs" / "v2_data" / f"{code}_2021_2026.json").read_text(encoding="utf-8"))
         rows = doc["rows"]
-        assert len(rows) == 1445
-        assert rows[0]["trade_date"] == "2021-01-04"
-        assert rows[-1]["trade_date"] == "2026-12-18"
+        frozen = [r for r in rows if r["trade_date"] <= "2026-12-18"]
+        assert len(frozen) == 1445
+        assert frozen[0]["trade_date"] == "2021-01-04"
+        assert frozen[-1]["trade_date"] == "2026-12-18"
         assert doc["source"] == "csindex_official_perf"
-        assert abs(rows[-1]["close"] / rows[0]["close"] - 1.0 - expected_ret) < 1e-6
+        assert abs(frozen[-1]["close"] / frozen[0]["close"] - 1.0 - expected_ret) < 1e-6
+        assert len(rows) == 1449
+        assert [r["trade_date"] for r in rows[-4:]] == [
+            "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"]
+        assert [r["close"] for r in rows[-4:]] == tail[code]
+        assert doc["window"] == ["2021-01-04", "2026-12-24"]
+        assert doc["calendar_days"] == 1449
 
 
 def test_industry_backfill_summary_matches_luhe_requirements():

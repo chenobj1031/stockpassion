@@ -3,13 +3,13 @@
  "index_name": "沪深300全收益指数",
  "source_url_template": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00300&startDate=YYYYMMDD&endDate=YYYYMMDD",
  "source": "csindex_official_perf",
- "fetched_on": "2026-12-22",
+ "fetched_on": "2026-12-25",
  "window": [
   "2021-01-04",
-  "2026-12-18"
+  "2026-12-24"
  ],
- "calendar_days": 1445,
- "raw_rows_all_dates": 1462,
+ "calendar_days": 1449,
+ "raw_rows_all_dates": 1466,
  "rows": [
   {
    "trade_date": "2021-01-04",
@@ -8679,6 +8679,30 @@
    "trade_date": "2026-12-18",
    "close": 6020.46,
    "change_pct": 0.02,
+   "source": "csindex_official_perf"
+  },
+  {
+   "trade_date": "2026-12-21",
+   "close": 6015.69,
+   "change_pct": -0.08,
+   "source": "csindex_official_perf"
+  },
+  {
+   "trade_date": "2026-12-22",
+   "close": 5969.06,
+   "change_pct": -0.78,
+   "source": "csindex_official_perf"
+  },
+  {
+   "trade_date": "2026-12-23",
+   "close": 5928.25,
+   "change_pct": -0.68,
+   "source": "csindex_official_perf"
+  },
+  {
+   "trade_date": "2026-12-24",
+   "close": 5928.32,
+   "change_pct": 0.0,
    "source": "csindex_official_perf"
   }
  ]

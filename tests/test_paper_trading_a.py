@@ -398,3 +398,21 @@ def test_a_real_20261222_fixture_snapshot_matches_production_data():
     lmf = data.snapshot("2026-12-01")
     assert lmf["avg_cheapness"] == pytest.approx(48.3532, abs=1e-4)
     assert data.file_hashes and all(len(v) == 64 for v in data.file_hashes.values())
+
+
+def test_a_real_20261223_snapshot_uses_official_pe_and_is_tier0():
+    """2026-12-23 主指标 PE_TTM 已由中证官网补齐；平均分位 47.88% 未达 40% 一档。"""
+    data = AMarketData.from_raw_dir(FIXTURE_RAW)
+    snap = data.snapshot("2026-12-23")
+    assert snap["rankable_count"] == 6
+    assert snap["avg_cheapness"] == pytest.approx(47.880168, abs=1e-4)
+    assert snap["triggered_tier"] == 0
+    assert snap["mixed_basis"] is True
+    assert [x["asset"] for x in snap["top4"]] == ["growth", "zz1000", "cycle", "hs300"]
+    by_asset = {x["asset"]: x for x in snap["rankable"]}
+    assert by_asset["hs300"]["basis"] == "PE_TTM 5年分位" and by_asset["hs300"]["substitute"] is False
+    assert by_asset["zz1000"]["basis"] == "PE_TTM 5年分位" and by_asset["zz1000"]["substitute"] is False
+    assert by_asset["cycle"]["basis"] == "替代:PE_TTM 5年分位" and by_asset["cycle"]["substitute"] is True
+    assert by_asset["hongli"]["basis"] == "替代:PE_TTM 5年分位" and by_asset["hongli"]["substitute"] is True
+    assert by_asset["growth"]["basis"] == "替代:3年回撤5年分位" and by_asset["growth"]["substitute"] is True
+    assert by_asset["bond"]["basis"] == "10年收益率5年分位(高=便宜)" and by_asset["bond"]["substitute"] is False
