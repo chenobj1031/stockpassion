@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import math
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -518,8 +520,32 @@ def test_a_percentile_drawdown_sma_formula():
 
 def test_a_real_20261222_fixture_snapshot_matches_production_data():
     data = AMarketData.from_raw_dir(FIXTURE_RAW)
-    # raw_levels 指数日线已按中证官网管线补齐到 2026-12-24；历史 12-22 快照数值断言保持不变
-    assert data.data_as_of == "2026-12-24"
+    # 截止日从夹具数据本身读取，不写死具体日期；并校验截止日当天数据存在且完整。
+    with (FIXTURE_RAW / "raw_levels.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+        level_rows = list(csv.DictReader(fh))
+    previous_day = level_rows[-2]["date"]
+    last_row = level_rows[-1]
+    last_day = last_row["date"]
+    assert last_day > previous_day, "raw_levels 截止日必须晚于前一行"
+    assert last_day == max(r["date"] for r in level_rows), "raw_levels 最后一行必须是最新日期"
+    # 截止日当天 raw_levels 的每一列都必须有值且为有限数值（不能缺列/留空行）
+    for col, raw in last_row.items():
+        assert col == "date" or (raw or "").strip(), f"raw_levels {last_day} 缺列 {col}"
+        if col != "date":
+            value = float(raw)
+            assert math.isfinite(value), f"raw_levels {last_day} 列 {col} 不是有限数值：{raw!r}"
+    # 数值管线读出的截止日与夹具最后一行一致，且 6 个品种在截止日当天都有序列值
+    assert data.data_as_of == last_day
+    assert data.calendar[-1] == last_day
+    for asset, spec in ASSET_SPECS.items():
+        assert last_day in data.levels[asset], f"{asset} 缺截止日 {last_day} 的 levels 值"
+        assert data.levels[asset][last_day] == pytest.approx(float(last_row[spec["return_col"]]))
+    # 截止日国债收益率夹具也必须存在且非空
+    with (FIXTURE_RAW / "raw_yield_10y.csv").open("r", encoding="utf-8-sig", newline="") as fh:
+        yield_rows = list(csv.DictReader(fh))
+    assert yield_rows[-1]["date"] == last_day
+    assert (yield_rows[-1]["china_10y_yield_pct"] or "").strip()
+    assert math.isfinite(float(yield_rows[-1]["china_10y_yield_pct"]))
     snap = data.snapshot("2026-12-22")
     assert snap["rankable_count"] == 6
     assert snap["avg_cheapness"] == pytest.approx(45.966047, abs=1e-4)
