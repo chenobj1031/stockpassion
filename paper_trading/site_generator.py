@@ -31,12 +31,14 @@ from typing import Any, Iterable
 try:  # 兼容 `python -m paper_trading.site_generator` 与直接脚本运行
     from paper_trading import config as C
     from paper_trading import market_temperature as MT
+    from paper_trading import valuation as PV
     from stockpassion import judgment_gate as JG
 except ImportError:  # pragma: no cover - 直接路径运行时
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
     from paper_trading import config as C  # type: ignore
     from paper_trading import market_temperature as MT  # type: ignore
+    from paper_trading import valuation as PV  # type: ignore
     from stockpassion import judgment_gate as JG  # type: ignore
 
 PLAIN_GATE_REASON = {
@@ -667,6 +669,10 @@ class CalendarView:
         earlier = sorted(d for d in self.days if d < day)
         return earlier[-1] if earlier else None
 
+    def next_trading_day(self, day: str) -> str | None:
+        later = sorted(d for d in self.days if d > day)
+        return later[0] if later else None
+
     def quarter_end_dates(self, start: str, end: str) -> list[str]:
         """3/6/9/12 月最后一个交易日（季末最后交易日调仓）。
 
@@ -741,11 +747,31 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "path": str(path), "exists": path.exists(), "error": read_error,
         "fixture": bool(st and st.get("fixture")),
         "snapshot_date": None, "raw": st,
+        "valuation": {}, "valuation_date": None, "last_trade_date": None,
+        "has_valuation": False, "missing_count": None, "valuation_gate": None,
         "v2": {"ledger": False}, "a": {"ledger": False}, "combined": {},
     }
     if not st:
         return view
     view["snapshot_date"] = st.get("snapshot_date") or st.get("data_as_of")
+    val_block = st.get("valuation") if isinstance(st.get("valuation"), dict) else {}
+    val_date = st.get("valuation_date") or val_block.get("valuation_date")
+    last_trade_date = (st.get("last_trade_date") if "last_trade_date" in st
+                       else val_block.get("last_trade_date"))
+    if last_trade_date is None:
+        try:
+            last_trade_date = PV.find_last_trade_date(st)
+        except Exception:  # noqa: BLE001
+            last_trade_date = None
+    view["valuation"] = val_block
+    view["valuation_date"] = val_date or view["snapshot_date"]
+    view["last_trade_date"] = last_trade_date
+    view["has_valuation"] = bool(val_block)
+    view["missing_count"] = val_block.get("missing_count")
+    view["valuation_gate"] = val_block.get("judgment_gate")
+    view["next_trading_day"] = val_block.get("next_trading_day")
+    view["is_non_trading_day"] = val_block.get("is_non_trading_day")
+    view["requested_date"] = val_block.get("requested_date")
 
     daily = st.get("daily") if isinstance(st.get("daily"), list) else []
     last = daily[-1] if daily and isinstance(daily[-1], dict) else {}
@@ -808,6 +834,39 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "positions": v2_positions, "benchmarks": v2b,
         "as_of": first(lv2, last, keys=("date", "as_of", "data_as_of")),
     }
+    v2_val = val_block.get("v2") if isinstance(val_block.get("v2"), dict) else None
+    if v2_val:
+        if "positions" in v2_val and isinstance(v2_val.get("positions"), list):
+            overlaid: list[dict[str, Any]] = []
+            for p in v2_val["positions"]:
+                if not isinstance(p, dict):
+                    continue
+                row = dict(p)
+                row["mv"] = p["market_value"] if "market_value" in p else p.get("mv")
+                row["price"] = p["price"] if "price" in p else p.get("close")
+                row["shares"] = p.get("shares") if "shares" in p else p.get("units")
+                row["missing"] = bool(
+                    p.get("price_unavailable") or p.get("status") == "cannot_judge"
+                    or p.get("missing_date")
+                )
+                overlaid.append(row)
+            view["v2"]["positions"] = overlaid
+        for src_key, dst_key in (("cash", "cash"), ("positions_value", "mv"),
+                                 ("total_nav", "nav"),
+                                 ("cumulative_return_pct", "ret")):
+            if src_key in v2_val:
+                view["v2"][dst_key] = v2_val[src_key]
+        view["v2"]["as_of"] = view["valuation_date"]
+        view["v2"]["valuation_date"] = v2_val.get("valuation_date") or view["valuation_date"]
+        view["v2"]["last_trade_date"] = v2_val.get("last_trade_date") or view["last_trade_date"]
+        view["v2"]["missing_count"] = v2_val.get("missing_count", 0)
+        view["v2"]["missing"] = v2_val.get("missing") or []
+        view["v2"]["gate"] = v2_val.get("judgment_gate")
+        for key in ("previous_positions_value", "positions_value_change_amount", "price_change_sum",
+                    "explained_by_price_change", "known_positions_value", "previous_total_nav",
+                    "total_nav_change_amount", "previous_cumulative_return_pct"):
+            if key in v2_val:
+                view["v2"][key] = v2_val[key]
 
     # ---- A ----
     a_pos_raw = first(la, aroot, keys=("positions", "seats", "holdings"))
@@ -888,6 +947,42 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "eval_date": first(la, aroot, keys=("next_eval_date",)),
         "as_of": first(la, last, keys=("date", "as_of", "data_as_of")),
     }
+    a_val = val_block.get("a") if isinstance(val_block.get("a"), dict) else None
+    if a_val:
+        if "positions" in a_val and isinstance(a_val.get("positions"), list):
+            overlaid_a: list[dict[str, Any]] = []
+            for p in a_val["positions"]:
+                if not isinstance(p, dict):
+                    continue
+                row = dict(p)
+                row["asset"] = p.get("asset") or p.get("code")
+                row["name"] = p.get("name") or row["asset"]
+                row["mv"] = p["market_value"] if "market_value" in p else p.get("mv")
+                row["units"] = p.get("units") if "units" in p else p.get("shares")
+                row["missing"] = bool(
+                    p.get("price_unavailable") or p.get("status") == "cannot_judge"
+                    or p.get("missing_date")
+                )
+                overlaid_a.append(row)
+            view["a"]["positions"] = overlaid_a
+        for src_key, dst_key in (("cash", "cash"), ("positions_value", "leg_value"),
+                                 ("leg_value", "leg_value"), ("total_nav", "nav"),
+                                 ("a_budget_nav", "nav"),
+                                 ("cumulative_return_pct", "ret"),
+                                 ("budget_return_pct", "ret")):
+            if src_key in a_val:
+                view["a"][dst_key] = a_val[src_key]
+        view["a"]["as_of"] = view["valuation_date"]
+        view["a"]["valuation_date"] = a_val.get("valuation_date") or view["valuation_date"]
+        view["a"]["last_trade_date"] = a_val.get("last_trade_date") or view["last_trade_date"]
+        view["a"]["missing_count"] = a_val.get("missing_count", 0)
+        view["a"]["missing"] = a_val.get("missing") or []
+        view["a"]["valuation_gate"] = a_val.get("judgment_gate")
+        for key in ("previous_positions_value", "positions_value_change_amount", "price_change_sum",
+                    "explained_by_price_change", "known_positions_value", "previous_total_nav",
+                    "total_nav_change_amount", "previous_cumulative_return_pct"):
+            if key in a_val:
+                view["a"][key] = a_val[key]
 
     # ---- 组合层 ----
     comb = st.get("combined") if isinstance(st.get("combined"), dict) else {}
@@ -898,7 +993,21 @@ def normalize_state(st: dict[str, Any] | None, path: Path, read_error: str | Non
         "ret": first(comb, keys=("cumulative_return_pct", "total_return_pct")),
         "legs": comb.get("legs") or [],
         "note": comb.get("note"),
+        "valuation_date": view["valuation_date"],
+        "last_trade_date": view["last_trade_date"],
+        "missing_count": view["missing_count"],
     }
+    comb_val = val_block.get("combined") if isinstance(val_block.get("combined"), dict) else None
+    if comb_val:
+        for src_key, dst_key in (("total_positions_value", "mv"), ("total_cash", "cash"),
+                                 ("total_nav", "nav"), ("cumulative_return_pct", "ret")):
+            if src_key in comb_val:
+                view["combined"][dst_key] = comb_val[src_key]
+        for key in ("previous_total_positions_value", "total_positions_value_change_amount",
+                    "previous_total_cash", "previous_total_nav", "total_nav_change_amount",
+                    "price_change_sum", "explained_by_price_change", "known_total_positions_value"):
+            if key in comb_val:
+                view["combined"][key] = comb_val[key]
     return view
 
 
@@ -1061,6 +1170,8 @@ def build_context(args: argparse.Namespace) -> dict[str, Any]:
         "next_a_event": next_a_event,
         "v2_signal": v2_signal,
         "a_signal": a_signal,
+        "as_of_is_trading_day": cal.is_trading_day(as_of),
+        "next_trading_day_from_as_of": cal.next_trading_day(as_of),
         "report": report, "report_path": report_path, "report_err": report_err,
         "repair": repair, "repair_path": repair_path,
         "trial": trial, "trial_err": trial_err,
@@ -1408,6 +1519,74 @@ def _cn_date(day: str | None) -> str:
         return str(day)
 
 
+def _cn_md(day: str | None) -> str:
+    if not day:
+        return UNKNOWN
+    try:
+        d = date.fromisoformat(str(day)[:10])
+        return f"{d.month}月{d.day}日"
+    except ValueError:
+        return str(day)
+
+
+def _valuation_dates(st: dict[str, Any]) -> tuple[str | None, str | None]:
+    vd = st.get("valuation_date") or st.get("snapshot_date")
+    return vd, st.get("last_trade_date")
+
+
+def _valuation_date_plain(ctx: dict[str, Any], *, include_weekend: bool = True) -> str:
+    """价格日期 / 最后成交日 / 非交易日下一交易日说明（纯白话，不含禁用词）。"""
+    st = ctx.get("state") or {}
+    vd, lt = _valuation_dates(st)
+    bits: list[str] = []
+    if vd:
+        bits.append(f"价格截至{_cn_md(vd)}收盘")
+    if lt:
+        bits.append(f"最后一笔成交在{_cn_md(lt)}")
+    if vd and lt and str(vd) > str(lt):
+        bits.append(f"{_cn_md(lt)}之后没有新的买卖，"
+                    f"{_cn_md(vd)}的市值和净值变化全部来自收盘价变动，不是新交易")
+    if include_weekend:
+        as_of = ctx.get("as_of")
+        as_of_td = ctx.get("as_of_is_trading_day")
+        if as_of_td is False and as_of:
+            nxt = ctx.get("next_trading_day_from_as_of") or st.get("next_trading_day")
+            if not nxt and ctx.get("cal") is not None and hasattr(ctx["cal"], "next_trading_day"):
+                try:
+                    nxt = ctx["cal"].next_trading_day(as_of)
+                except Exception:  # noqa: BLE001
+                    nxt = None
+            note = f"{_cn_md(as_of)}休市，当天没有价格，沿用最近交易日{_cn_md(vd)}的收盘"
+            if nxt:
+                note += f"；下一交易日是{_cn_md(nxt)}"
+            else:
+                note += "；下一交易日查不到"
+            bits.append(note)
+    return "；".join(bits) + ("。" if bits else "")
+
+
+def _missing_plain_html(leg_view: dict[str, Any], leg_label: str) -> str:
+    missing = leg_view.get("missing") or []
+    count = leg_view.get("missing_count")
+    if count is None:
+        count = len(missing) if isinstance(missing, list) else 0
+    if not count:
+        return ""
+    names = []
+    for m in missing if isinstance(missing, list) else []:
+        if isinstance(m, dict):
+            code = m.get("code") or UNKNOWN
+            name = m.get("name") or code
+            date = _cn_md(m.get("missing_date"))
+            names.append(f"{name}（{code}，缺 {date}）")
+    listed = "、".join(names) if names else "明细在下方技术区"
+    return (
+        f'<div class="plain-warn"><b>有 {num(count, 0)} 只持仓查不到当天收盘价：</b>{esc(listed)}。'
+        f'这几只不用旧价格、也不估算，其他持仓已按当天收盘价更新；'
+        f'因为缺口 {num(count, 0)} 只，{esc(leg_label)}的总市值和总净值暂时查不到。</div>'
+    )
+
+
 def tech_details(html_text: str, summary: str = "展开查看完整数字、来源与核对过程") -> str:
     return (
         f'<details class="raw techbox"><summary>{esc(summary)}</summary>'
@@ -1503,7 +1682,13 @@ def _money_answer(ctx: dict[str, Any]) -> tuple[str, str]:
     cs = st.get("combined") or {}
     total_cap = cs.get("total_capital") or 100_000_000
     mv, cash = cs.get("mv"), cs.get("cash")
-    snap = _cn_date(st.get("snapshot_date"))
+    vd, lt = _valuation_dates(st)
+    snap = f"{_cn_md(vd)}收盘" if vd else UNKNOWN
+    missing_count = st.get("missing_count") or 0
+    if missing_count:
+        return (f"截至{snap}，有 {num(missing_count, 0)} 只持仓查不到当天收盘价，"
+                "所以总市值、总净值和今天赚多少暂时查不到。",
+                "缺价格的股票不用旧价、也不估算；其他股票已照常按当天收盘价更新。")
     if isinstance(mv, (int, float)) and isinstance(cash, (int, float)):
         assets = float(mv) + float(cash)
         profit = assets - float(total_cap)
@@ -1515,7 +1700,10 @@ def _money_answer(ctx: dict[str, Any]) -> tuple[str, str]:
             result = "相对起始1亿元，账面差额为0，暂时没赚也没亏。"
         answer = (f"截至{snap}，持仓约值{money_compact(mv)}，现金约{money_compact(cash)}，"
                   f"账户合起来约{money_compact(assets)}。{result}")
-        meaning = "这是模拟账本按已记录价格汇总的结果，不是实盘钱，也不预测以后涨跌。"
+        meaning = "这是模拟账本按最近交易日收盘价汇总的结果，不是实盘钱，也不预测以后涨跌。"
+        if vd and lt and str(vd) > str(lt):
+            meaning += (f"最后一笔成交在{_cn_md(lt)}；{_cn_md(vd)}没有新买卖，"
+                        "差额来自收盘价变动。")
         return answer, meaning
 
     ret = cs.get("ret")
@@ -1900,10 +2088,12 @@ def _plain_v2(ctx: dict[str, Any]) -> str:
         n = len(v2.get("positions") or [])
         mv = money_compact(v2.get("mv")) if v2.get("mv") is not None else UNKNOWN
         cash = money_compact(v2.get("cash")) if v2.get("cash") is not None else UNKNOWN
+        date_text = _valuation_date_plain(ctx)
         parts.append(
-            f'<p class="story">账本日期为 <b>{esc(_cn_date(st.get("snapshot_date")))}</b>，'
-            f'这一半记录了 <b>{n}</b> 只持仓，股票市值约 <b>{mv}</b>，现金约 <b>{cash}</b>。</p>'
+            f'<p class="story">{esc(date_text)}这一半记录了 <b>{n}</b> 只持仓，'
+            f'股票市值约 <b>{mv}</b>，现金约 <b>{cash}</b>。</p>'
         )
+        parts.append(_missing_plain_html(v2, "这一半"))
         parts.append(_v2_holding_cards(st))
         if v2.get("ret") is not None:
             parts.append(f'<p class="story">账本记录的累计收益率为 <b>{pct_from_number(v2.get("ret"))}</b>。</p>')
@@ -1965,6 +2155,11 @@ def render_v2(ctx: dict[str, Any]) -> str:
     # ---- 账本层 KPI / 持仓 / 基准 ----
     if st["exists"] and not st.get("error"):
         pos = v2.get("positions", [])
+        vd_v2 = v2.get("valuation_date") or st.get("valuation_date")
+        lt_v2 = v2.get("last_trade_date") or st.get("last_trade_date")
+        miss_n = v2.get("missing_count")
+        if miss_n is None:
+            miss_n = sum(1 for p in pos if p.get("missing"))
         out.append('<h3>账本记录（paper_trading/state.json）</h3><div class="kpis">' + "".join([
             kpi("持仓只数", num(len(pos), 0)),
             kpi("持仓总市值", money_compact(v2.get("mv")), note=money_exact(v2.get("mv"))),
@@ -1972,17 +2167,50 @@ def render_v2(ctx: dict[str, Any]) -> str:
             kpi("腿总净值", money_compact(v2.get("nav")), note=money_exact(v2.get("nav"))),
             kpi("累计收益", pct_from_number(v2.get("ret")) if v2.get("ret") is not None else UNKNOWN,
                 tone="green" if (v2.get("ret") or 0) > 0 else ("red" if (v2.get("ret") or 0) < 0 else "")),
+            kpi("估值日（收盘）", f"{_cn_md(vd_v2)}收盘" if vd_v2 else UNKNOWN,
+                note=f"价格来源日期 {vd_v2 or UNKNOWN}"),
+            kpi("最后成交日", _cn_md(lt_v2) if lt_v2 else UNKNOWN,
+                note=f"最后一笔成交 {lt_v2 or UNKNOWN}"),
+            kpi("缺价只数", num(miss_n, 0), tone="amber" if miss_n else "",
+                note="查不到当日收盘价的持仓只数"),
             kpi("下一常规调仓日", ctx.get("next_v2_event") or UNKNOWN,
                 note=f'信号/所需数据日 {ctx.get("v2_signal") or UNKNOWN}'),
         ]) + "</div>")
+        if v2.get("has_valuation") or "previous_positions_value" in v2 or st.get("has_valuation"):
+            reval_rows = [
+                ["估值日", vd_v2 or UNKNOWN],
+                ["最后成交日", lt_v2 or UNKNOWN],
+                ["重估前持仓市值（元）", money(v2.get("previous_positions_value"))],
+                ["重估后持仓市值（元）", money(v2.get("mv"))],
+                ["差额（元）", money(v2.get("positions_value_change_amount"))],
+                ["个股价格变动合计（元）", money(v2.get("price_change_sum"))],
+                ["差额是否全部由价格变动解释",
+                 "是" if v2.get("explained_by_price_change") else ("否" if v2.get("explained_by_price_change") is False else UNKNOWN)],
+                ["持仓数量/成本/成交是否变动", "否（本次只改市值与净值口径）"],
+            ]
+            out.append(details_table(
+                "重估前后对照（点击展开）：估值日 vs 最后成交日、差额与个股价格变动合计",
+                ["项目", "值"], reval_rows, min_width=560))
         if pos:
             rows = [[p.get("code") or UNKNOWN, p.get("name") or UNKNOWN, _w(p.get("weight")),
-                      money(p.get("mv")), num(p.get("shares"), 0), num(p.get("price"), 4)] for p in pos]
+                      money(p.get("mv")), num(p.get("shares"), 0),
+                      (f"{UNKNOWN}（缺 {_cn_md(p.get('missing_date') or vd_v2)} 收盘）"
+                       if p.get("missing") else num(p.get("price"), 4))] for p in pos]
             out.append(table(["代码", "名称", "权重", "市值（元）", "股数", "最新价"], rows,
                              min_width=620, numeric_cols=(2, 3, 4, 5)))
         else:
             out.append(_empty_state_card("账本中 v2 腿当前 0 只持仓（空仓）",
                                          ["positions 为空；现金/市值以上方账本字段为准，字段缺失显示查不到。"]))
+        v2_missing = v2.get("missing") or []
+        if v2_missing:
+            out.append(f'<div class="warn"><b>缺当日收盘价 {len(v2_missing)} 只（不能判）：</b>'
+                       '不用旧价或估算顶替；其他持仓照常重估，总市值/总净值标查不到。</div>')
+            miss_rows = [[m.get("code") or UNKNOWN, m.get("name") or UNKNOWN,
+                          m.get("missing_date") or UNKNOWN, m.get("missing_field") or UNKNOWN,
+                          m.get("reason_code") or JG.REASON_PRIMARY_INDICATOR_MISSING,
+                          m.get("reason") or ""] for m in v2_missing if isinstance(m, dict)]
+            out.append(table(["代码", "名称", "缺失日期", "缺失项", "原因码", "说明"], miss_rows,
+                             min_width=760))
         bench = v2.get("benchmarks") or []
         if bench:
             brows = [[b.get("code"), num(b.get("value"), 4),
@@ -2237,11 +2465,13 @@ def _plain_a(ctx: dict[str, Any]) -> str:
         cash = money_compact(st["a"].get("cash")) if st["a"].get("cash") is not None else UNKNOWN
         value = money_compact(st["a"].get("leg_value")) if st["a"].get("leg_value") is not None else UNKNOWN
         tier_text = num(tier, 0) if tier is not None else UNKNOWN
+        date_text = _valuation_date_plain(ctx)
         parts.append(
-            f'<p class="story">账本日期为 <b>{esc(_cn_date(st.get("snapshot_date")))}</b>，'
+            f'<p class="story">{esc(date_text)}'
             f'当前阶梯档位是 <b>{tier_text}</b>（0档表示尚未第一次买入）；这一半持仓约值 <b>{value}</b>，现金约 <b>{cash}</b>。'
             f'账本记录的平均价格位置为 <b>{pct_from_number(avg) if isinstance(avg, (int, float)) else UNKNOWN}</b>（{esc(avg_source)}）。</p>'
         )
+        parts.append(_missing_plain_html(st["a"], "这一半"))
         gate = st["a"].get("gate") or {}
         if (st["a"].get("judgment") == "数据不全、不能判"
                 or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
@@ -2286,21 +2516,59 @@ def render_a(ctx: dict[str, Any]) -> str:
 
     if st["exists"] and not st.get("error"):
         pos = a.get("positions", [])
+        vd_a = a.get("valuation_date") or st.get("valuation_date")
+        lt_a = a.get("last_trade_date") or st.get("last_trade_date")
+        miss_a = a.get("missing_count")
+        if miss_a is None:
+            miss_a = sum(1 for p in pos if p.get("missing"))
         out.append("<h3>账本记录（paper_trading/state.json）</h3><div class=\"kpis\">" + "".join([
             kpi("当前档位", num(a.get("tier"), 0) if a.get("tier") is not None else UNKNOWN),
             kpi("平均分位", pct_from_number(a.get("avg")) if a.get("avg") is not None else UNKNOWN),
             kpi("A 内持仓市值", money_compact(a.get("leg_value")), note=money_exact(a.get("leg_value"))),
             kpi("A 内现金", money_compact(a.get("cash")), note=money_exact(a.get("cash"))),
             kpi("A 预算", money_compact(a.get("budget")), note=money_exact(a.get("budget"))),
+            kpi("估值日（收盘）", f"{_cn_md(vd_a)}收盘" if vd_a else UNKNOWN,
+                note=f"价格来源日期 {vd_a or UNKNOWN}"),
+            kpi("最后成交日", _cn_md(lt_a) if lt_a else UNKNOWN,
+                note=f"最后一笔成交 {lt_a or UNKNOWN}"),
+            kpi("缺价只数", num(miss_a, 0), tone="amber" if miss_a else "",
+                note="查不到当日收盘价的持仓只数"),
             kpi("下次评估日", a.get("eval_date") or ctx.get("next_a_event") or UNKNOWN),
         ]) + "</div>")
+        if "previous_positions_value" in a or "has_valuation" in st:
+            reval_rows = [
+                ["估值日", vd_a or UNKNOWN],
+                ["最后成交日", lt_a or UNKNOWN],
+                ["重估前持仓市值（元）", money(a.get("previous_positions_value"))],
+                ["重估后持仓市值（元）", money(a.get("leg_value"))],
+                ["差额（元）", money(a.get("positions_value_change_amount"))],
+                ["品种价格变动合计（元）", money(a.get("price_change_sum"))],
+                ["差额是否全部由价格变动解释",
+                 "是" if a.get("explained_by_price_change") else ("否" if a.get("explained_by_price_change") is False else UNKNOWN)],
+                ["持仓数量/成本/成交是否变动", "否（本次只改市值与净值口径）"],
+            ]
+            out.append(details_table(
+                "A 腿重估前后对照（点击展开）：估值日 vs 最后成交日、差额与品种价格变动合计",
+                ["项目", "值"], reval_rows, min_width=560))
         if pos:
             rows = [[p.get("name") or p.get("asset") or UNKNOWN, p.get("asset") or UNKNOWN,
                      pct_from_number(p.get("cheapness")) if p.get("cheapness") is not None else UNKNOWN,
                      p.get("basis") or UNKNOWN, "是" if p.get("substitute") else "否",
-                     _w(p.get("weight")), money(p.get("mv"))] for p in pos]
+                     _w(p.get("weight")),
+                     (f"{UNKNOWN}（缺 {_cn_md(p.get('missing_date') or vd_a)} 收盘）"
+                      if p.get("missing") else money(p.get("mv")))] for p in pos]
             out.append(table(["品种", "代码", "分位", "口径", "替代指标", "权重", "市值(元)"], rows,
                              min_width=700, numeric_cols=(2, 5, 6)))
+        a_missing = a.get("missing") or []
+        if a_missing:
+            out.append(f'<div class="warn"><b>缺当日收盘价 {len(a_missing)} 只（不能判）：</b>'
+                       '不用旧价或估算顶替；其他持仓照常重估，A 腿市值/净值标查不到。</div>')
+            a_miss_rows = [[m.get("code") or UNKNOWN, m.get("name") or UNKNOWN,
+                            m.get("missing_date") or UNKNOWN, m.get("missing_field") or UNKNOWN,
+                            m.get("reason_code") or JG.REASON_PRIMARY_INDICATOR_MISSING,
+                            m.get("reason") or ""] for m in a_missing if isinstance(m, dict)]
+            out.append(table(["代码", "名称", "缺失日期", "缺失项", "原因码", "说明"], a_miss_rows,
+                             min_width=760))
         gate = a.get("gate") or {}
         if (a.get("judgment") == "数据不全、不能判"
                 or gate.get("status") == JG.STATUS_CANNOT_JUDGE):
@@ -2425,13 +2693,15 @@ def render_combo(ctx: dict[str, Any]) -> str:
         mv = st["combined"].get("mv")
         cash = st["combined"].get("cash")
         ret = st["combined"].get("ret")
-        asof = st.get("snapshot_date") or UNKNOWN
+        vd, lt = _valuation_dates(st)
+        asof = vd or UNKNOWN
     else:
         total_cap = cs.get("total_capital") or 100_000_000
         mv = cs.get("total_positions_value")
         cash = cs.get("total_cash")
         ret = None
         asof = cs.get("as_of") or "2026-12-22（试算快照）"
+        vd = lt = None
 
     legs = cs.get("legs") or []
     if st["exists"] and not st.get("error") and st["combined"].get("legs"):
@@ -2449,6 +2719,13 @@ def render_combo(ctx: dict[str, Any]) -> str:
   {kpi("两腿合计现金", money_compact(cash), note=money_exact(cash))}
   {kpi("组合累计收益", pct_from_number(ret) if ret is not None else UNKNOWN,
        note="账本无组合收益字段时查不到；不得用两腿回测收益相加")}
+  {kpi("估值日（收盘）", f"{_cn_md(vd)}收盘" if vd else UNKNOWN,
+       note=f"价格来源日期 {vd or UNKNOWN}")}
+  {kpi("最后成交日", _cn_md(lt) if lt else UNKNOWN,
+       note=f"最后一笔成交 {lt or UNKNOWN}")}
+  {kpi("缺价只数", num(st.get("missing_count") or 0, 0),
+       tone="amber" if (st.get("missing_count") or 0) else "",
+       note="查不到当日收盘价的持仓只数")}
 </div>
 <p><span class="b b-blue">只记录，不干预，不设总判据</span>
    <span class="legend-note">两条腿各判各的失败；组合层仅汇总账本、基准与失败观察，不因一条腿失败自动调整另一条腿（runbook 2026-12-23 使用者拍板口径）。</span></p>
@@ -2467,15 +2744,44 @@ def render_combo(ctx: dict[str, Any]) -> str:
             profit_text = f"账面约赚 {money_compact(diff)}"
         else:
             profit_text = f"账面约亏 {money_compact(abs(diff))}"
+    val_block = st.get("valuation") if isinstance(st.get("valuation"), dict) else {}
+    val_comb = val_block.get("combined") if isinstance(val_block.get("combined"), dict) else {}
+    date_note = _valuation_date_plain(ctx) if st["exists"] and not st.get("error") else ""
+    missing_html = ""
+    price_move_html = ""
+    if st["exists"] and not st.get("error"):
+        missing_html = _missing_plain_html(
+            {"missing": val_block.get("missing") or [],
+             "missing_count": st.get("missing_count") or len(val_block.get("missing") or [])},
+            "两条策略合计",
+        )
+        if (val_comb.get("explained_by_price_change") and vd and lt and str(vd) > str(lt)):
+            prev_mv = val_comb.get("previous_total_positions_value")
+            cur_mv = val_comb.get("total_positions_value")
+            change = val_comb.get("total_positions_value_change_amount")
+            price_sum = val_comb.get("price_change_sum")
+            if all(isinstance(x, (int, float)) for x in (prev_mv, cur_mv, change, price_sum)):
+                word = ("减少" if change < 0 else ("增加" if change > 0 else "没有变化"))
+                prev_date = val_block.get("previous_valuation_date") or lt
+                price_move_html = (
+                    f'<p class="story">从{esc(_cn_md(prev_date))}收盘到{esc(_cn_md(vd))}收盘，'
+                    f'两条策略合计持仓市值{word} <b>{esc(money_compact(abs(change)))}</b>'
+                    f'（{esc(money(prev_mv))} → {esc(money(cur_mv))}）；'
+                    f'逐只股票和品种按收盘价变动合计同样是 <b>{esc(money(price_sum))}</b>，'
+                    '期间没有新的买卖，差额全部来自价格变动，不是新交易。</p>'
+                )
     plain_html = f"""
 <p class="story">整个模拟盘一共准备 <b>1亿元</b>，进攻策略和防守策略各用 <b>5,000万元</b>。这里只把两边的钱合起来展示，不替任何一条策略做决定。</p>
+<p class="story">{esc(date_note)}</p>
+{missing_html}
+{price_move_html}
 <div class="plain-facts">
   <div class="plain-fact"><div class="pf-v">{esc(money_compact(mv))}</div><div class="pf-l">两条策略合计持仓市值</div></div>
   <div class="plain-fact"><div class="pf-v">{esc(money_compact(cash))}</div><div class="pf-l">两条策略合计现金</div></div>
   <div class="plain-fact"><div class="pf-v">{esc(asset_text)}</div><div class="pf-l">账户资产合计</div></div>
   <div class="plain-fact"><div class="pf-v">{esc(profit_text)}</div><div class="pf-l">相对起始1亿元</div></div>
 </div>
-<p class="meaning">以上数字来自{esc(source_kind)}；数据日期为 {esc(_cn_date(str(asof)) if str(asof).startswith(("20", "19")) else asof)}。如果正式账本缺失，就不会把演练数字说成今天的实账。</p>
+<p class="meaning">以上数字来自{esc(source_kind)}；{esc(date_note)}如果正式账本缺失，就不会把演练数字说成今天的实账。</p>
 <div class="plain-note"><b>只记录，不干预，不设总判据。</b>两条策略各自按自己的规则判断；一条策略的结果不会自动带动另一条策略买入、卖出或调整。</div>
 """
     return plain_section(
