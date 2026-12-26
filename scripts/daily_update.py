@@ -868,6 +868,23 @@ def update_index_daily(day: str, *, raw_levels_path: Path | None = None,
     )
 
 
+def revalue_paper_ledger(
+    day: str,
+    *,
+    state_path: Path | str | None = None,
+    db_path: Path | str | None = None,
+    a_raw_dir: Path | str | None = None,
+    apply: bool = True,
+) -> dict[str, Any]:
+    """数据更新成功后，用最近交易日收盘价给两条腿持仓做市值重估（只改市值/净值口径）。"""
+    from paper_trading import valuation as PV
+
+    return PV.revalue_ledger(
+        requested_date=day, state_path=state_path, db_path=db_path,
+        raw_dir=a_raw_dir, apply=apply,
+    )
+
+
 def generate_site() -> tuple[int, str]:
     """在仓库根目录执行页面生成器；只用接线，不改生成器口径。"""
     import subprocess
@@ -886,7 +903,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--log-dir", default=str(PC.DATA_DIR / "logs"))
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--interval", type=float, default=0.02)
+    ap.add_argument("--state", default=str(PC.PAPER_STATE_PATH),
+                    help="模拟盘账本 state.json 路径（市值重估写入；写前自动备份）")
     ap.add_argument("--skip-site", action="store_true", help="只更新数据，不生成页面（默认成功后自动生成）")
+    ap.add_argument("--skip-valuation", action="store_true", help="只更新数据，不做模拟盘持仓市值重估")
     args = ap.parse_args(argv)
     exit_code, report = run_update(
         args.date, db_path=Path(args.db), report_dir=Path(args.report_dir),
@@ -902,6 +922,30 @@ def main(argv: list[str] | None = None) -> int:
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with log_path.open("a", encoding="utf-8") as fh:
                 fh.write(line + "\n")
+
+    valuation: dict[str, Any] = {"attempted": False, "result": None}
+    if exit_code == 0 and not args.skip_valuation:
+        valuation["attempted"] = True
+        try:
+            vres = revalue_paper_ledger(
+                args.date, state_path=Path(args.state), db_path=Path(args.db),
+            )
+        except Exception as exc:  # noqa: BLE001
+            vres = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"}
+        valuation["result"] = vres
+        report["valuation"] = valuation
+        if vres.get("status") == "failed":
+            log(f"FAIL valuation: {vres.get('error')}")
+            exit_code = 1
+        else:
+            log(f"[valuation] status={vres.get('status')} valuation_date={vres.get('valuation_date')} "
+                f"last_trade_date={vres.get('last_trade_date')} missing={vres.get('missing_count')} "
+                f"applied={vres.get('applied')} backup={vres.get('backup_path')}")
+    elif exit_code != 0:
+        report["valuation"] = {"attempted": False, "result": None,
+                               "note": "数据更新失败，不做市值重估"}
+    else:
+        report["valuation"] = {"attempted": False, "result": None, "note": "--skip-valuation"}
 
     site: dict[str, Any] = {
         "attempted": False,

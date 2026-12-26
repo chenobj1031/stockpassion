@@ -303,11 +303,16 @@ def test_main_runs_site_generator_after_success(tmp_path, monkeypatch):
         "status": "ok", "exit_code": 0,
     }))
     monkeypatch.setattr(du, "generate_site", lambda: (calls.append("gen") or 0, "site ok"))
+    monkeypatch.setattr(du, "revalue_paper_ledger",
+                        lambda *a, **k: {"status": "ok", "valuation_date": "2026-12-22",
+                                         "applied": True})
     rc = du.main(["--date", "2026-12-22", "--report-dir", str(tmp_path / "reports"),
                   "--log-dir", str(tmp_path / "logs")])
     assert rc == 0 and calls == ["gen"]
     rep = json.loads((tmp_path / "reports" / "daily_update_2026-12-22.json").read_text(encoding="utf-8"))
     assert rep["site_generation"]["attempted"] is True and rep["site_generation"]["exit_code"] == 0
+    assert rep["valuation"]["attempted"] is True
+    assert rep["valuation"]["result"]["valuation_date"] == "2026-12-22"
 
 
 def test_main_does_not_run_site_generator_on_failure(tmp_path, monkeypatch):
@@ -319,11 +324,14 @@ def test_main_does_not_run_site_generator_on_failure(tmp_path, monkeypatch):
         "status": "failed", "exit_code": 1,
     }))
     monkeypatch.setattr(du, "generate_site", _no_site)
+    monkeypatch.setattr(du, "revalue_paper_ledger", lambda *a, **k: {
+        "status": "should_not_run"})
     rc = du.main(["--date", "2026-12-22", "--report-dir", str(tmp_path / "reports"),
                   "--log-dir", str(tmp_path / "logs")])
     assert rc == 1
     rep = json.loads((tmp_path / "reports" / "daily_update_2026-12-22.json").read_text(encoding="utf-8"))
     assert rep["site_generation"]["attempted"] is False
+    assert rep["valuation"]["attempted"] is False
 
 
 def _bar_source(day, code, *, price=10.0, source="ths_2026_year"):
@@ -503,3 +511,83 @@ def test_ths_retry_then_tencent_fallback_and_budget_stops_rest(monkeypatch):
     assert len(res["bars"]) == 1 and res["bars"][0]["trade_date"] == "2023-09-05"
     assert len([e for e in res["errors"] if e.startswith("ths:")]) == 1
     assert sleeps2 == [0.5, 1.0]
+
+
+def test_main_revalues_paper_ledger_after_success_without_new_trades(tmp_path, monkeypatch):
+    """数据更新成功后自动做市值重估：只改市值/净值，不新增成交、不改数量与现金。"""
+    day = "2026-12-25"
+    db = tmp_path / "value_market.db"
+    conn = sqlite3.connect(db)
+    conn.executescript("""
+    CREATE TABLE raw_bars(code TEXT NOT NULL, trade_date TEXT NOT NULL, open REAL, high REAL,
+        low REAL, close REAL, volume INTEGER, amount REAL, source TEXT NOT NULL,
+        PRIMARY KEY(code, trade_date));
+    """)
+    conn.execute("INSERT INTO raw_bars VALUES('000001.SZ', ?, 11, 11, 11, 11, 1000, 11000, 'test')",
+                 (day,))
+    conn.commit()
+    conn.close()
+    old_state = {
+        "snapshot_type": "start", "snapshot_date": "2026-12-24",
+        "total_capital": 100_000_000.0,
+        "v2_leg": {"initial_cash": 50_000_000.0, "cash": 1000.0, "positions": {}},
+        "a_leg": {"a_budget": 50_000_000.0, "a_budget_cash": 50_000_000.0,
+                  "a_leg_value": 0.0, "tier": 0, "positions": []},
+        "initial_build": {"date": "2026-12-24", "v2": {"trades": [
+            {"date": "2026-12-24", "code": "000001.SZ", "side": "buy", "shares": 1000, "price": 10.0}
+        ]}, "a": {"trades": []}},
+        "daily": [{
+            "date": "2026-12-24", "data_as_of": "2026-12-24",
+            "v2": {"cash": 1000.0, "positions_value": 10000.0, "total_nav": 11000.0,
+                   "cumulative_return_pct": 0.0,
+                   "positions": [{"code": "000001.SZ", "name": "甲股票", "shares": 1000,
+                                  "price": 10.0, "market_value": 10000.0, "mv": 10000.0}],
+                   "trades": [{"date": "2026-12-24", "code": "000001.SZ", "side": "buy",
+                               "shares": 1000, "price": 10.0}]},
+            "a": {"a_cash": 50_000_000.0, "a_leg_value": 0.0, "a_budget_nav": 50_000_000.0,
+                  "a_budget": 50_000_000.0, "positions": [], "trades": []},
+            "combined": {"total_capital": 100_000_000.0, "total_positions_value": 10000.0,
+                         "total_cash": 50_001_000.0, "total_nav": 50_011_000.0,
+                         "cumulative_return_pct": 0.0},
+        }],
+        "journal": [{"date": "2026-12-24", "leg": "v2", "trades_executed": 1}],
+        "combined": {
+            "total_capital": 100_000_000.0, "total_positions_value": 10000.0,
+            "total_cash": 50_001_000.0, "total_nav": 50_011_000.0,
+            "cumulative_return_pct": 0.0,
+            "legs": [
+                {"leg": "v2 进攻腿", "capital": 50_000_000.0, "positions_value": 10000.0,
+                 "cash": 1000.0, "nav": 11000.0, "trades": 1, "real_orders": 0},
+                {"leg": "A 50% 防守腿", "capital": 50_000_000.0, "positions_value": 0.0,
+                 "cash": 50_000_000.0, "nav": 50_000_000.0, "trades": 0, "real_orders": 0},
+            ],
+        },
+        "disclosures": [],
+    }
+    state_path = tmp_path / "state.json"
+    state_path.write_text(json.dumps(old_state, ensure_ascii=False), encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(du, "run_update", lambda *a, **k: (0, {
+        "report_path": str(tmp_path / "reports" / f"daily_update_{day}.json"),
+        "log_path": str(tmp_path / "logs" / f"daily_update_{day}.log"),
+        "status": "ok", "exit_code": 0,
+    }))
+    monkeypatch.setattr(du, "generate_site", lambda: (calls.append("gen") or 0, "site ok"))
+    rc = du.main(["--date", day, "--state", str(state_path), "--db", str(db),
+                  "--report-dir", str(tmp_path / "reports"), "--log-dir", str(tmp_path / "logs")])
+    assert rc == 0 and calls == ["gen"]
+    saved = json.loads(state_path.read_text(encoding="utf-8"))
+    assert saved["valuation_date"] == day and saved["last_trade_date"] == "2026-12-24"
+    pos = saved["valuation"]["v2"]["positions"][0]
+    assert pos["shares"] == 1000 and pos["price"] == 11.0 and pos["market_value"] == 11000.0
+    assert saved["valuation"]["v2"]["cash"] == 1000.0
+    assert saved["valuation"]["trades_added"] == 0 and saved["valuation"]["no_new_trades"] is True
+    assert saved["daily"] == old_state["daily"]
+    assert saved["initial_build"] == old_state["initial_build"]
+    assert saved["journal"] == old_state["journal"]
+    assert saved["combined"]["total_positions_value"] == 11000.0
+    assert saved["combined"]["total_nav"] == 50_012_000.0
+    rep = json.loads((tmp_path / "reports" / f"daily_update_{day}.json").read_text(encoding="utf-8"))
+    assert rep["valuation"]["attempted"] is True
+    assert rep["valuation"]["result"]["valuation_date"] == day
+    assert Path(rep["valuation"]["result"]["backup_path"]).exists()
