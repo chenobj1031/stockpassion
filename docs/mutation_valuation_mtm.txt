@@ -1,0 +1,88 @@
+==== 模拟盘持仓市值重估变异验证（V-M1：把重估改回直接用成本价） ====
+变异文件：paper_trading/valuation.py（先备份原文件，变异后原样还原并 cmp 校验一致）
+变异点：
+  v2：close = closes2.get(code)  ->  close = pos.get("avg_cost")  # 直接用成本价
+  A ：level = levels.get(asset) ...  ->  level = pos.get("avg_cost")  # 直接用成本价
+定向测试：tests/test_paper_trading_valuation.py::test_old_ledger_plus_new_close_updates_market_value_only
+
+==== 基线（未变异） ====
+exit=0
+.                                                                        [100%]
+
+==== 变异后（预期变红） ====
+exit=1
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_old_ledger_plus_new_close_updates_market_value_only ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-trae/pytest-10/test_old_ledger_plus_new_close0')
+
+    def test_old_ledger_plus_new_close_updates_market_value_only(tmp_path):
+        state = _old_state(with_a=True)
+        daily_before = _daily_snapshot(state)
+        old_combined = json.loads(json.dumps(state["combined"]))
+        db = tmp_path / "value_market.db"
+        _make_raw_db(db, [
+            ("000001.SZ", "2026-12-25", 11.0),
+            ("000002.SZ", "2026-12-25", 19.0),
+        ])
+        raw_dir = tmp_path / "raw"
+        _make_raw_levels(raw_dir, [("2026-12-24", 100.0, 100.0), ("2026-12-25", 101.0, 101.0)])
+    
+        new_state, report = PV.revalue_state(
+            state, valuation_date="2026-12-25", db_path=db, raw_dir=raw_dir,
+            requested_date="2026-12-25", is_trading_day=True, is_non_trading_day=False,
+            next_trading_day="2026-12-28",
+        )
+    
+        # 1) 数量、成本、成交、现金、历史 daily 一律不动
+        assert _daily_snapshot(new_state) == daily_before
+        assert new_state["initial_build"] == state["initial_build"]
+        assert new_state["journal"] == state["journal"]
+        v2_positions = new_state["valuation"]["v2"]["positions"]
+        assert [p["shares"] for p in v2_positions] == [1000, 2000]
+        assert [p["avg_cost"] for p in v2_positions] == [9.0, 18.0]
+        assert new_state["valuation"]["v2"]["cash"] == 1000.0
+        assert new_state["valuation"]["trades_added"] == 0
+        assert new_state["valuation"]["real_orders_added"] == 0
+        assert new_state["valuation"]["no_new_trades"] is True
+        # 历史 daily 里的旧市值仍保留（不改历史产物）；新市值只写进 valuation 与 combined
+        assert new_state["daily"][-1]["v2"]["positions_value"] == 50000.0
+    
+        # 2) 市值按新收盘价变化：1000*11=11000，2000*19=38000；合计 49000
+>       assert [p["price"] for p in v2_positions] == [11.0, 19.0]
+E       assert [9.0, 18.0] == [11.0, 19.0]
+E         
+E         At index 0 diff: 9.0 != 11.0
+E         
+E         Full diff:
+E           [
+E         -     11.0,
+E         -     19.0,
+E         ?     -
+E         +     9.0,
+E         +     18.0,
+E           ]
+
+tests/test_paper_trading_valuation.py:203: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_valuation.py::test_old_ledger_plus_new_close_updates_market_value_only - assert [9.0, 18.0] == [11.0, 19.0]
+  
+  At index 0 diff: 9.0 != 11.0
+  
+  Full diff:
+    [
+  -     11.0,
+  -     19.0,
+  ?     -
+  +     9.0,
+  +     18.0,
+    ]
+
+==== 还原后（预期变绿） ====
+exit=0
+.                                                                        [100%]
+
+==== 汇总 ====
+V-M1 | RED（符合预期） | 把重估改回直接用成本价，期望按 12-25 收盘价得到 11.0/19.0，实际退化为成本价 9.0/18.0 | tests/test_paper_trading_valuation.py::test_old_ledger_plus_new_close_updates_market_value_only
+基线 exit=0；变异后 exit=1；还原后 exit=0；还原后文件与备份逐字节一致（cmp=0）。
