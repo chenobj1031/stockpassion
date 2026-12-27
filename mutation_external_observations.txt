@@ -1,0 +1,96 @@
+==== 外部环境观测隔离变异验证（临时改工作区 a_leg.py，验证后还原） ====
+变异：在 paper_trading/a_leg.py 的 _monthly_routine 里加入 _pmi_observation = 49.4，
+并用 _pmi_observation < 50 作为产出新档位的附加条件（把 PMI 观测值接进 A 腿档位判定）。
+定向测试 1：tests/test_external_observations.py::test_decision_modules_do_not_reference_external_observations
+预期：exit=1 变红（AST 断言捕获 _pmi_observation 引用）。实际：AST_EXIT=1 变红。
+定向测试 2：tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seats
+预期：exit=1 变红（A 腿启动时执行同一 AST 断言）。实际：BEHAVIOR_EXIT=1 变红。
+还原：cp 回原始 a_leg.py，sha256 与备份一致（15e7db51...a849）；还原后两条定向测试 exit=0。
+==== 原始执行记录 ====
+=== AST guard test (mutated) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_decision_modules_do_not_reference_external_observations _________
+
+    def test_decision_modules_do_not_reference_external_observations():
+>       JG.assert_external_observations_not_affecting_positions()
+
+tests/test_external_observations.py:395: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sources = None, modules = None
+
+    def assert_external_observations_not_affecting_positions(
+        sources: Mapping[str, str] | None = None,
+        *,
+        modules: Sequence[str] | None = None,
+    ) -> None:
+        """代码级断言：判定/仓位模块不得引用外部环境观测，防止以后有人接上去。"""
+        refs = find_external_observation_references(
+            sources if sources is not None else decision_module_sources(modules))
+        if refs:
+>           raise AssertionError(
+                "外部环境观测不得影响仓位：判定/仓位模块出现引用：" + "；".join(refs))
+E           AssertionError: 外部环境观测不得影响仓位：判定/仓位模块出现引用：paper_trading.a_leg:424 name _pmi_observation；paper_trading.a_leg:425 name _pmi_observation
+
+src/stockpassion/judgment_gate.py:424: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_external_observations.py::test_decision_modules_do_not_reference_external_observations - AssertionError: 外部环境观测不得影响仓位：判定/仓位模块出现引用：paper_trading.a_leg:424 name _pmi_observation；paper_trading.a_leg:425 name _pmi_observation
+AST_EXIT=1
+=== A ladder behavior test (mutated) ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_a_ladder_20_35_50_and_equal_four_seats __________________
+
+    def test_a_ladder_20_35_50_and_equal_four_seats():
+        cal = _business_days("2026-12-31", "2027-04-05")
+        mf = set()
+        # 找每月初交易日及其 T-1 信号日
+        seen = set()
+        month_first = []
+        for d in cal:
+            if d >= "2027-01-04" and d[:7] not in seen:
+                seen.add(d[:7])
+                month_first.append(d)
+        # 信号日为月初交易日的前一交易日
+        idx = {d: i for i, d in enumerate(cal)}
+        sig_for = {d: cal[idx[d] - 1] for d in month_first if idx[d] > 0}
+        cheap = _all_dates_top4(cal, 35.0)
+        cheap[sig_for["2027-02-01"]] = {"hs300": 25, "zz1000": 25, "hongli": 25, "growth": 25, "cycle": 80, "bond": 90}
+        cheap[sig_for["2027-03-01"]] = {"hs300": 15, "zz1000": 15, "hongli": 15, "growth": 15, "cycle": 80, "bond": 90}
+        cheap[sig_for["2027-04-01"]] = {"hs300": 10, "zz1000": 10, "hongli": 10, "growth": 10, "cycle": 80, "bond": 90}
+        data = _make_data(cal, cheapness_by_date=cheap)
+>       res = ALeg(data, start_date="2027-01-04", initial_budget=50_000_000.0).run()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_paper_trading_a.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+paper_trading/a_leg.py:695: in run
+    JG.assert_external_observations_not_affecting_positions()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sources = None, modules = None
+
+    def assert_external_observations_not_affecting_positions(
+        sources: Mapping[str, str] | None = None,
+        *,
+        modules: Sequence[str] | None = None,
+    ) -> None:
+        """代码级断言：判定/仓位模块不得引用外部环境观测，防止以后有人接上去。"""
+        refs = find_external_observation_references(
+            sources if sources is not None else decision_module_sources(modules))
+        if refs:
+>           raise AssertionError(
+                "外部环境观测不得影响仓位：判定/仓位模块出现引用：" + "；".join(refs))
+E           AssertionError: 外部环境观测不得影响仓位：判定/仓位模块出现引用：paper_trading.a_leg:424 name _pmi_observation；paper_trading.a_leg:425 name _pmi_observation
+
+src/stockpassion/judgment_gate.py:424: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_paper_trading_a.py::test_a_ladder_20_35_50_and_equal_four_seats - AssertionError: 外部环境观测不得影响仓位：判定/仓位模块出现引用：paper_trading.a_leg:424 name _pmi_observation；paper_trading.a_leg:425 name _pmi_observation
+BEHAVIOR_EXIT=1
+=== restored sha check ===
+15e7db5102ef56ce942e514c71b25cb6100e1809673441115f282effb803a849  paper_trading/a_leg.py
+15e7db5102ef56ce942e514c71b25cb6100e1809673441115f282effb803a849  /tmp/a_leg.py.orig
+=== AST guard test (restored) ===
+..                                                                       [100%]
+RESTORED_EXIT=0
