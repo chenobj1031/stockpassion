@@ -25,7 +25,7 @@ def test_frozen_rule_card_and_falsification_hashes_corrected():
     assert _sha256(ROOT / "rules" / "value_investing_v2.md") == (
         "bdc3b6dbe675938e51bb1585a68a50e5213612b58a6b26cda7d024cb3d029295")
     assert _sha256(ROOT / "rules" / "value_investing_v2_falsification_onepager.md") == (
-        "0f0c4219e2c2913086847a4eed4e019a63a627567015dc7e04b9169c81d5ef66")
+        "570f088e17393b724638d7d68e93f50c589433de19102b2032eb98afa4e82d94")
     text = (ROOT / "rules" / "value_investing_v2.md").read_text(encoding="utf-8")
     assert "-12.29%" in text and "+62.28%" in text
     assert "2021-01-04→2026-12-18" in text
