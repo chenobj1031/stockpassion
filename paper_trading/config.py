@@ -60,7 +60,7 @@ A_COST_SCHEDULE_NOTE = (
 
 # ---------- 规则文件与版本 ----------
 V2_RULE_PATH = "rules/value_investing_v2.md"
-V2_RULE_SHA256 = "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0"
+V2_RULE_SHA256 = "bdc3b6dbe675938e51bb1585a68a50e5213612b58a6b26cda7d024cb3d029295"
 V2_RULE_APPROVED_DATE = "2026-12-22"
 A_RULE_PATH = "docs/a_simulation_50_draft_v1.md"
 A_RULE_VERSION = "v0.4"

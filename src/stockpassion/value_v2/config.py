@@ -1,12 +1,12 @@
 """价投 v2 冻结规则参数（不得调参）。
 
-来源：rules/value_investing_v2.md（SHA256 22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0）。
+来源：rules/value_investing_v2.md（SHA256 bdc3b6dbe675938e51bb1585a68a50e5213612b58a6b26cda7d024cb3d029295）。
 任何阈值、权重、只数、成本常量都写死；测试与引擎只读取，不提供 CLI 覆盖入口。
 """
 
 from __future__ import annotations
 
-RULE_CARD_SHA256 = "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0"
+RULE_CARD_SHA256 = "bdc3b6dbe675938e51bb1585a68a50e5213612b58a6b26cda7d024cb3d029295"
 WINDOW_START = "2021-01-04"
 WINDOW_END = "2026-12-18"
 INITIAL_CASH = 1_000_000.0

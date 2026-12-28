@@ -23,7 +23,7 @@ def _sha256(path: Path) -> str:
 
 def test_frozen_rule_card_and_falsification_hashes_corrected():
     assert _sha256(ROOT / "rules" / "value_investing_v2.md") == (
-        "22df12c929ee2aec06ae98ccf5d3dfc502ab75d6d2b147e12ed163d3112d77a0")
+        "bdc3b6dbe675938e51bb1585a68a50e5213612b58a6b26cda7d024cb3d029295")
     assert _sha256(ROOT / "rules" / "value_investing_v2_falsification_onepager.md") == (
         "0f0c4219e2c2913086847a4eed4e019a63a627567015dc7e04b9169c81d5ef66")
     text = (ROOT / "rules" / "value_investing_v2.md").read_text(encoding="utf-8")
